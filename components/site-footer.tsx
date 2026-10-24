@@ -69,23 +69,36 @@ export function SiteFooter() {
             </ul>
           </div>
 
-          {/* Modules */}
+          {/* Modules & Admin Consoles */}
           <div>
             <h3 className="mb-4 font-display text-sm font-bold uppercase tracking-wider text-gold">
-              {t('footer.modules.title')}
+              Admin & Portals
             </h3>
-            <ul className="space-y-2.5 text-sm">
-              {[
-                'footer.modules.palace',
-                'footer.modules.community',
-                'footer.modules.heritage',
-                'footer.modules.development',
-                'footer.modules.marketplace',
-              ].map((m) => (
-                <li key={m} className="text-secondary-foreground/70">
-                  {t(m as never)}
-                </li>
-              ))}
+            <ul className="space-y-2 text-xs">
+              <li>
+                <Link href="/auth" className="hover:text-gold text-secondary-foreground/80">Account & Role Switcher</Link>
+              </li>
+              <li>
+                <Link href="/admin/approvals" className="hover:text-gold text-secondary-foreground/80">Member Approvals Queue</Link>
+              </li>
+              <li>
+                <Link href="/admin/roles" className="hover:text-gold text-secondary-foreground/80">Role Management (RBAC)</Link>
+              </li>
+              <li>
+                <Link href="/admin/reports" className="hover:text-gold text-secondary-foreground/80">Financial Reports Export</Link>
+              </li>
+              <li>
+                <Link href="/admin/audit" className="hover:text-gold text-secondary-foreground/80">System Audit Log</Link>
+              </li>
+              <li>
+                <Link href="/admin/urgent-notices" className="hover:text-gold text-secondary-foreground/80">Urgent Notice Broadcast</Link>
+              </li>
+              <li>
+                <Link href="/admin/announcements" className="hover:text-gold text-secondary-foreground/80">Palace Announcements Drafts</Link>
+              </li>
+              <li>
+                <Link href="/admin/heritage" className="hover:text-gold text-secondary-foreground/80">Heritage Review Console</Link>
+              </li>
             </ul>
           </div>
 

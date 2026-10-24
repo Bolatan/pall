@@ -6,11 +6,14 @@ import { usePathname } from 'next/navigation';
 import { Crown, Menu, X, Languages } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/components/language-provider';
+import { useApp } from '@/lib/app-context';
 import { navLinks } from '@/lib/data';
 import { cn } from '@/lib/utils';
+import { AlertTriangle } from 'lucide-react';
 
 export function SiteHeader() {
   const { t, language, toggleLanguage } = useLanguage();
+  const { urgentNotices } = useApp();
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -38,6 +41,16 @@ export function SiteHeader() {
           : 'border-b border-transparent bg-background',
       )}
     >
+      {/* Top Urgent Notice Banner (US-08) */}
+      {urgentNotices.filter((n) => n.active).length > 0 && (
+        <div className="bg-destructive text-destructive-foreground px-4 py-2 text-xs font-semibold flex items-center justify-center gap-2 text-center animate-pulse">
+          <AlertTriangle className="h-4 w-4 shrink-0" />
+          <span>
+            <strong>URGENT NOTICE:</strong> {urgentNotices.filter((n) => n.active)[0].title} — {urgentNotices.filter((n) => n.active)[0].message}
+          </span>
+        </div>
+      )}
+
       {/* Top kente accent bar */}
       <div className="h-1 w-full bg-kente" />
 
