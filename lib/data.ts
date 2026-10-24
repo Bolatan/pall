@@ -16,7 +16,11 @@ export const navLinks: NavLink[] = [
   { href: '/community', key: 'nav.community' },
   { href: '/chiefs', key: 'nav.chiefs' },
   { href: '/heritage', key: 'nav.heritage' },
+  { href: '/development', key: 'home.quicklinks.development' },
+  { href: '/marketplace', key: 'home.quicklinks.marketplace' },
+  { href: '/projects', key: 'cta.support' },
   { href: '/contact', key: 'nav.contact' },
+  { href: '/auth', key: 'cta.join' },
 ];
 
 export const quickLinks = [

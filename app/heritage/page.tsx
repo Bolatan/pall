@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
+import Link from 'next/link';
 import {
   BookOpen,
   Search,
@@ -8,32 +9,48 @@ import {
   Users,
   Globe,
   Sparkles,
+  Upload,
+  ShieldAlert,
+  AlertCircle,
+  LogIn,
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useLanguage } from '@/components/language-provider';
-import { heritageItems } from '@/lib/data';
+import { useApp } from '@/lib/app-context';
 
 export default function HeritagePage() {
   const { t, language } = useLanguage();
+  const { currentUser, heritageSubmissions } = useApp();
+
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState('all');
   const [langFilter, setLangFilter] = useState('all');
 
+  // Restricted / Members-only Login Modal
+  const [loginPromptOpen, setLoginPromptOpen] = useState(false);
+  const [promptReason, setPromptReason] = useState<'members' | 'restricted'>('members');
+
+  const approvedSubmissions = useMemo(() => {
+    return heritageSubmissions.filter((h) => h.status === 'approved');
+  }, [heritageSubmissions]);
+
   const types = useMemo(() => {
-    const set = new Set(heritageItems.map((h) => h.type.en));
+    const set = new Set(approvedSubmissions.map((h) => h.type.en));
     return Array.from(set);
-  }, []);
+  }, [approvedSubmissions]);
 
   const languages = useMemo(() => {
-    const set = new Set(heritageItems.map((h) => h.language.en));
+    const set = new Set(approvedSubmissions.map((h) => h.language.en));
     return Array.from(set);
-  }, []);
+  }, [approvedSubmissions]);
 
   const filteredItems = useMemo(() => {
-    return heritageItems.filter((h) => {
+    return approvedSubmissions.filter((h) => {
       const matchesSearch =
         !search ||
         h.title[language].toLowerCase().includes(search.toLowerCase()) ||
@@ -42,7 +59,23 @@ export default function HeritagePage() {
       const matchesLang = langFilter === 'all' || h.language.en === langFilter;
       return matchesSearch && matchesType && matchesLang;
     });
-  }, [search, typeFilter, langFilter, language]);
+  }, [search, typeFilter, langFilter, language, approvedSubmissions]);
+
+  const handleItemClick = (access: 'public' | 'members' | 'restricted') => {
+    if (access === 'members') {
+      const hasMemberAccess = currentUser && ['Member', 'UnionOfficer', 'PalaceAdmin', 'SuperAdmin'].includes(currentUser.role);
+      if (!hasMemberAccess) {
+        setPromptReason('members');
+        setLoginPromptOpen(true);
+      }
+    } else if (access === 'restricted') {
+      const hasRestrictedAccess = currentUser && ['PalaceAdmin', 'SuperAdmin'].includes(currentUser.role);
+      if (!hasRestrictedAccess) {
+        setPromptReason('restricted');
+        setLoginPromptOpen(true);
+      }
+    }
+  };
 
   const getAccessIcon = (access: string) => {
     if (access === 'restricted') return <Lock className="h-3.5 w-3.5" />;
@@ -53,14 +86,14 @@ export default function HeritagePage() {
   const getAccessBadge = (access: string) => {
     if (access === 'restricted') {
       return (
-        <Badge className="bg-destructive/15 text-destructive">
+        <Badge className="bg-destructive/15 text-destructive border-destructive/20">
           {t('heritage.restricted')}
         </Badge>
       );
     }
     if (access === 'members') {
       return (
-        <Badge className="bg-primary/15 text-primary">
+        <Badge className="bg-primary/15 text-primary border-primary/20">
           {t('heritage.membersOnly')}
         </Badge>
       );
@@ -83,14 +116,32 @@ export default function HeritagePage() {
         <div className="absolute right-0 top-0 h-full w-2 bg-kente opacity-60" />
 
         <div className="container relative z-10 mx-auto flex min-h-[40vh] flex-col justify-end px-4 pb-12 lg:px-8">
-          <Badge className="mb-4 w-fit border-gold/40 bg-gold/10 text-gold backdrop-blur-sm">
-            <BookOpen className="mr-1.5 h-3.5 w-3.5" />
-            {language === 'en' ? 'Heritage' : 'Àṣà'}
-          </Badge>
-          <h1 className="font-display text-4xl font-bold tracking-tight text-secondary-foreground sm:text-5xl lg:text-6xl">
-            {t('heritage.title')}
-          </h1>
-          <p className="mt-4 max-w-2xl text-lg text-secondary-foreground/85">{t('heritage.subtitle')}</p>
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+              <Badge className="mb-4 w-fit border-gold/40 bg-gold/10 text-gold backdrop-blur-sm">
+                <BookOpen className="mr-1.5 h-3.5 w-3.5" />
+                {language === 'en' ? 'Heritage Archive' : 'Àkójọ́ Àṣà'}
+              </Badge>
+              <h1 className="font-display text-4xl font-bold tracking-tight text-secondary-foreground sm:text-5xl lg:text-6xl">
+                {t('heritage.title')}
+              </h1>
+              <p className="mt-4 max-w-2xl text-lg text-secondary-foreground/85">{t('heritage.subtitle')}</p>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <Button asChild className="bg-gold text-gold-foreground font-semibold shadow-lg hover:bg-gold/90">
+                <Link href="/heritage/submit">
+                  <Upload className="mr-2 h-4 w-4" />
+                  Submit Elder Recording (US-11)
+                </Link>
+              </Button>
+              {currentUser && ['PalaceAdmin', 'SuperAdmin'].includes(currentUser.role) && (
+                <Button asChild variant="outline" className="border-gold/40 bg-secondary-foreground/10 text-secondary-foreground">
+                  <Link href="/admin/heritage">Review Submissions (US-12)</Link>
+                </Button>
+              )}
+            </div>
+          </div>
         </div>
       </section>
 
@@ -138,11 +189,11 @@ export default function HeritagePage() {
           </Badge>
           <Badge variant="outline" className="border-success/30 text-success">
             <Globe className="mr-1.5 h-3.5 w-3.5" />
-            {heritageItems.filter((h) => h.access === 'public').length} {language === 'en' ? 'Public' : 'Gbogbo Ènìyàn'}
+            {approvedSubmissions.filter((h) => h.access === 'public').length} {language === 'en' ? 'Public' : 'Gbogbo Ènìyàn'}
           </Badge>
           <Badge variant="outline" className="border-primary/30 text-primary">
             <Users className="mr-1.5 h-3.5 w-3.5" />
-            {heritageItems.filter((h) => h.access === 'members').length} {t('heritage.membersOnly')}
+            {approvedSubmissions.filter((h) => h.access === 'members').length} {t('heritage.membersOnly')}
           </Badge>
         </div>
 
@@ -153,62 +204,108 @@ export default function HeritagePage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {filteredItems.map((item) => (
-              <Card key={item.id} className="group h-full overflow-hidden border-border/60 shadow-md transition-all hover:-translate-y-1 hover:border-gold/40 hover:shadow-xl">
-                <div className="relative aspect-video overflow-hidden">
-                  <img
-                    src={item.image}
-                    alt={item.title[language]}
-                    className={`h-full w-full object-cover transition-all duration-500 group-hover:scale-105 ${
-                      item.access !== 'public' ? 'group-hover:blur-[2px]' : ''
-                    }`}
-                    loading="lazy"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
-                  {item.access !== 'public' && (
-                    <div className="absolute inset-0 flex items-center justify-center bg-secondary/50 backdrop-blur-[3px]">
-                      <div className="flex flex-col items-center gap-2 text-secondary-foreground">
-                        {getAccessIcon(item.access)}
-                        <span className="text-xs font-medium">{t('heritage.loginPrompt')}</span>
+            {filteredItems.map((item) => {
+              const isBlocked =
+                (item.access === 'members' && (!currentUser || !['Member', 'UnionOfficer', 'PalaceAdmin', 'SuperAdmin'].includes(currentUser.role))) ||
+                (item.access === 'restricted' && (!currentUser || !['PalaceAdmin', 'SuperAdmin'].includes(currentUser.role)));
+
+              return (
+                <Card
+                  key={item.id}
+                  onClick={() => handleItemClick(item.access)}
+                  className="group cursor-pointer h-full overflow-hidden border-border/60 shadow-md transition-all hover:-translate-y-1 hover:border-gold/40 hover:shadow-xl"
+                >
+                  <div className="relative aspect-video overflow-hidden">
+                    <img
+                      src={item.image}
+                      alt={item.title[language]}
+                      className={`h-full w-full object-cover transition-all duration-500 group-hover:scale-105 ${
+                        isBlocked ? 'blur-[3px]' : ''
+                      }`}
+                      loading="lazy"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
+                    {isBlocked && (
+                      <div className="absolute inset-0 flex items-center justify-center bg-secondary/70 backdrop-blur-[2px] p-4 text-center">
+                        <div className="flex flex-col items-center gap-2 text-secondary-foreground">
+                          {getAccessIcon(item.access)}
+                          <span className="text-xs font-bold">
+                            {item.access === 'members' ? t('heritage.loginPrompt') : 'Restricted Item — Authorization Required'}
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                    <div className="absolute left-3 top-3">
+                      <Badge className="bg-gold/90 text-gold-foreground backdrop-blur-sm">
+                        {item.type[language]}
+                      </Badge>
+                    </div>
+                    <div className="absolute right-3 top-3">
+                      {getAccessBadge(item.access)}
+                    </div>
+                  </div>
+                  <div className="flex flex-col p-5">
+                    <h3 className="font-display text-lg font-bold leading-snug transition-colors group-hover:text-primary">
+                      {item.title[language]}
+                    </h3>
+                    <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground line-clamp-3">
+                      {item.description[language]}
+                    </p>
+                    <div className="mt-4 space-y-1.5 border-t border-border/40 pt-3 text-xs text-muted-foreground">
+                      <div className="flex items-center justify-between">
+                        <span className="font-medium">{t('common.contributor')}</span>
+                        <span>{item.contributor}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="font-medium">{t('common.language')}</span>
+                        <span>{item.language[language]}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="font-medium">{language === 'en' ? 'Clan / Quarter' : 'Ìdílé / Àdúgbò'}</span>
+                        <span>{item.clan[language]}</span>
                       </div>
                     </div>
-                  )}
-                  <div className="absolute left-3 top-3">
-                    <Badge className="bg-gold/90 text-gold-foreground backdrop-blur-sm">
-                      {item.type[language]}
-                    </Badge>
                   </div>
-                  <div className="absolute right-3 top-3">
-                    {getAccessBadge(item.access)}
-                  </div>
-                </div>
-                <div className="flex flex-col p-5">
-                  <h3 className="font-display text-lg font-bold leading-snug transition-colors group-hover:text-primary">
-                    {item.title[language]}
-                  </h3>
-                  <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground line-clamp-3">
-                    {item.description[language]}
-                  </p>
-                  <div className="mt-4 space-y-1.5 border-t border-border/40 pt-3 text-xs text-muted-foreground">
-                    <div className="flex items-center justify-between">
-                      <span className="font-medium">{t('common.contributor')}</span>
-                      <span>{item.contributor}</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="font-medium">{t('common.language')}</span>
-                      <span>{item.language[language]}</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="font-medium">{language === 'en' ? 'Clan / Quarter' : 'Ìdílé / Àdúgbò'}</span>
-                      <span>{item.clan[language]}</span>
-                    </div>
-                  </div>
-                </div>
-              </Card>
-            ))}
+                </Card>
+              );
+            })}
           </div>
         )}
       </section>
+
+      {/* Access Modal Prompt */}
+      <Dialog open={loginPromptOpen} onOpenChange={setLoginPromptOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <ShieldAlert className="h-5 w-5 text-amber-600" />
+              {promptReason === 'members' ? 'Members Only Content' : 'Restricted Cultural Content'}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="py-2 text-sm text-muted-foreground leading-relaxed">
+            {promptReason === 'members' ? (
+              <p>
+                This item is reserved for registered community Members. Please log in or complete your membership registration to access.
+              </p>
+            ) : (
+              <p>
+                This item is restricted and reserved for Palace Administrators and designated cultural custodians.
+              </p>
+            )}
+          </div>
+          <div className="flex justify-end gap-2 mt-4">
+            <Button variant="outline" onClick={() => setLoginPromptOpen(false)}>
+              Close
+            </Button>
+            <Button asChild className="bg-primary">
+              <Link href="/auth">
+                <LogIn className="mr-2 h-4 w-4" />
+                Go to Login / Account Portal
+              </Link>
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
