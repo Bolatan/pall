@@ -14,6 +14,7 @@ export const translations = {
     'nav.community': 'Community',
     'nav.chiefs': 'Chiefs',
     'nav.heritage': 'Heritage',
+    'nav.roles': 'User Roles',
     'nav.contact': 'Contact',
 
     'lang.toggle': 'Switch language',
@@ -129,6 +130,12 @@ export const translations = {
     'chiefs.profile.quarter': 'Quarter',
     'chiefs.profile.order': 'Order of Precedence',
 
+    'roles.title': 'User Roles & Governance',
+    'roles.subtitle': 'Overview of user roles, capabilities, and access permissions across the Ile-Ife digital platform.',
+    'roles.card.permissions': 'Key Permissions & Capabilities',
+    'roles.card.scope': 'Access Scope',
+    'roles.filter.all': 'All Roles',
+
     'heritage.title': 'Cultural Heritage Archive',
     'heritage.subtitle':
       'A living archive of the oral knowledge, proverbs, stories, oriki, and festival traditions of Ile-Ife.',
@@ -173,6 +180,7 @@ export const translations = {
     'footer.links.community': 'Community',
     'footer.links.chiefs': 'Chiefs',
     'footer.links.heritage': 'Heritage',
+    'footer.links.roles': 'User Roles',
     'footer.links.contact': 'Contact',
     'footer.modules.title': 'Platform Modules',
     'footer.modules.palace': 'Palace & Public Site',
@@ -207,6 +215,7 @@ export const translations = {
     'nav.community': 'Àgbègbè',
     'nav.chiefs': 'Ìjòyè',
     'nav.heritage': 'Àṣà',
+    'nav.roles': 'Ipò Oníṣe',
     'nav.contact': 'Ìkànnà',
 
     'lang.toggle': 'Yí padà èdè',
@@ -320,6 +329,12 @@ export const translations = {
     'chiefs.profile.quarter': 'Àdúgbò',
     'chiefs.profile.order': 'Ìpìnrọ̀',
 
+    'roles.title': 'Àwọn Ipò Oníṣe & Ìṣàkóso',
+    'roles.subtitle': 'Àtòjọ àwọn ipò oníṣe, ẹ̀tọ̀ àti àyè lórí ilé ìkẹ́kọ̀ Ilẹ̀ Ifẹ̀.',
+    'roles.card.permissions': 'Àwọn Ẹ̀tọ̀ Pàtàkì',
+    'roles.card.scope': 'Ìpín Àyè',
+    'roles.filter.all': 'Gbogbo Ipò',
+
     'heritage.title': 'Àkójọ́ Àṣà',
     'heritage.subtitle':
       'Àkójọ́ ìmọ̀ ẹnu, òwe, ìtàn, oríkì, àti àṣà Ilẹ̀ Ifẹ̀.',
@@ -364,6 +379,7 @@ export const translations = {
     'footer.links.community': 'Àgbègbè',
     'footer.links.chiefs': 'Ìjòyè',
     'footer.links.heritage': 'Àṣà',
+    'footer.links.roles': 'Ipò Oníṣe',
     'footer.links.contact': 'Ìkànnà',
     'footer.modules.title': 'Àwọn Ìpìlẹ̀',
     'footer.modules.palace': 'Ilé Ọba',

@@ -16,6 +16,7 @@ export const navLinks: NavLink[] = [
   { href: '/community', key: 'nav.community' },
   { href: '/chiefs', key: 'nav.chiefs' },
   { href: '/heritage', key: 'nav.heritage' },
+  { href: '/roles', key: 'nav.roles' },
   { href: '/contact', key: 'nav.contact' },
 ];
 
@@ -564,6 +565,171 @@ export const quarters: Quarter[] = [
   { name: { en: 'Igbodigo', yo: 'Igbodigo' }, chief: { en: 'Jigan of Ife', yo: 'Jigan' } },
 ];
 
+export type UserRoleData = {
+  id: string;
+  role: Bilingual;
+  description: Bilingual;
+  iconName: string;
+  badgeColor: string;
+  scope: Bilingual;
+  permissions: Bilingual[];
+  targetAudience: Bilingual;
+};
+
+export const userRoles: UserRoleData[] = [
+  {
+    id: 'visitor',
+    role: { en: 'Visitor', yo: 'Àlejò' },
+    description: {
+      en: 'Anyone browsing without an account.',
+      yo: 'Ẹnikẹ́ni tí ó ń wo ilé ìkẹ́kọ̀ láìní àkọọ́lẹ̀.',
+    },
+    iconName: 'Globe',
+    badgeColor: 'bg-slate-500/10 text-slate-700 border-slate-300 dark:text-slate-300',
+    scope: { en: 'Public Platform & Read-Only Content', yo: 'Ilé Ìkẹ́kọ̀ Gbogbo Ènìyàn & Àwòrán Nìkan' },
+    permissions: [
+      { en: 'Browse public palace history, lineage, and quarter information', yo: 'Wo ìtàn ọba, ìran, àti àdúgbò' },
+      { en: 'View public news, announcements, and upcoming community events', yo: 'Wo ìròyìn gbogbo ènìyàn àti àlejò àgbègbè' },
+      { en: 'Access public cultural heritage items (oriki, proverbs, stories)', yo: 'Wo àwọn àṣà gbogbo ènìyàn (oríkì, òwe, ìtàn)' },
+      { en: 'Submit audience requests to the Ooni\'s palace', yo: 'Fi ìbéèrè ìpàdé ránṣẹ́ sí ilé Ooni' },
+      { en: 'Explore marketplace business listings and tour packages', yo: 'Wo àwọn ọjà àti ìrìn-àjò' },
+    ],
+    targetAudience: { en: 'General public, tourists, researchers, and prospective members', yo: 'Gbogbo ènìyàn, onírin-àjò, àti àwọn oníṣẹ́-ìwádìí' },
+  },
+  {
+    id: 'member',
+    role: { en: 'Member', yo: 'Ọmọ Ẹgbẹ́' },
+    description: {
+      en: 'Registered indigene or resident, at home or in the diaspora.',
+      yo: 'Ọmọ bíbí tàbí onígbé tí ó forúkọ sílẹ̀, nílé tàbí lókè-èré.',
+    },
+    iconName: 'UserCheck',
+    badgeColor: 'bg-emerald-500/10 text-emerald-700 border-emerald-300 dark:text-emerald-400',
+    scope: { en: 'Member Portal, Heritage Vault & Dues Tracking', yo: 'Agbègbè Ọmọ Ẹgbẹ́, Àkójọ́ Àṣà & Owó Ọdún' },
+    permissions: [
+      { en: 'Access members-only heritage archive items and restricted historical documents', yo: 'Wo àwọn àṣà àti ìtàn ti ọmọ ẹgbẹ́ nìkan' },
+      { en: 'Pay union dues and track personal contribution history', yo: 'San owó ọdún àti wo àtòjọ owó tí ó san' },
+      { en: 'Vote in community polls and participate in development project feedback', yo: 'Dìbò nínú ìbéèrè àgbègbè àti fi ero ránṣẹ́' },
+      { en: 'RSVP to restricted community events and town hall meetings', yo: 'Ṣàtẹ́jú àlejò àgbègbè àti ìpàdé' },
+      { en: 'Receive official SMS and email updates from palace and union officers', yo: 'Gba ìkéde pàtàkì nípa SMS àti ìméèlì' },
+    ],
+    targetAudience: { en: 'Verified Ife indigenes, home residents, and global diaspora members', yo: 'Àwọn ọmọ bíbí Ilẹ̀ Ifẹ̀ nílé àti lókè-èré' },
+  },
+  {
+    id: 'chief',
+    role: { en: 'Chief', yo: 'Ìjòyè' },
+    description: {
+      en: 'Titled chief with a profile and limited publishing rights.',
+      yo: 'Ìjòyè tí ó ní oyè pẹ̀lú àkọọ́lẹ̀ àti ẹ̀tọ̀ ìgbéjáde mọ́ni-mọ̀ni.',
+    },
+    iconName: 'Crown',
+    badgeColor: 'bg-amber-500/10 text-amber-700 border-amber-300 dark:text-amber-400',
+    scope: { en: 'Quarter Governance & Chiefs Portal', yo: 'Ìṣàkóso Àdúgbò & Àyè Àwọn Ìjòyè' },
+    permissions: [
+      { en: 'Maintain and update official chief profile, quarter details, and history', yo: 'Ṣàtúnṣe àkọọ́lẹ̀ oyè, àdúgbò, àti ìtàn' },
+      { en: 'Draft and submit quarter notices, cultural commentaries, and announcements', yo: 'Kọ ìkéde àdúgbò àti ọ̀rọ̀ àṣà' },
+      { en: 'Review quarter dispute submissions and family liaison requests', yo: 'Ṣàyẹ̀wò ìyọ́ ìjà àdúgbò àti ìbéèrè ìdílé' },
+      { en: 'Access traditional council meeting agendas and confidential briefs', yo: 'Wo àtòjọ ìpàdé ìgbìmọ̀ àtijọ́' },
+      { en: 'Contribute restricted oral traditions and heritage records to the archive', yo: 'Kó àwọn oríkì àti àṣà mímọ́ pama sí àkójọ́' },
+    ],
+    targetAudience: { en: 'High Chiefs, Quarter Chiefs, and traditional title holders', yo: 'Àwọn Ìjòyè àgbà, Ìjòyè àdúgbò àti olóyè' },
+  },
+  {
+    id: 'content_editor',
+    role: { en: 'Content Editor', yo: 'Aṣàtúnṣe Àkóónú' },
+    description: {
+      en: 'Palace media aide who drafts and publishes content.',
+      yo: 'Alábàáṣepọ̀ mọ́díà ọba tí ó ń kọ àti gbé àkóónú jáde.',
+    },
+    iconName: 'FileText',
+    badgeColor: 'bg-blue-500/10 text-blue-700 border-blue-300 dark:text-blue-400',
+    scope: { en: 'Palace Media Desk & Content Management', yo: 'Mọ́díà Ọba & Ìṣàkóso Àkóónú' },
+    permissions: [
+      { en: 'Draft, format, and schedule news articles, press releases, and announcements', yo: 'Kọ, ṣàtúnṣe, àti ṣètò ìròyìn àti ìkéde' },
+      { en: 'Upload and manage media assets in the palace photo and video gallery', yo: 'Kó àwòrán àti fídíò sí ilé mọ́díà ọba' },
+      { en: 'Publish general community updates and event listings', yo: 'Gbé ìròyìn àgbègbè àti àlejò jáde' },
+      { en: 'Moderate public comments and community discussion threads', yo: 'Ṣàyẹ̀wò àwọn ọ̀rọ̀ gbogbo ènìyàn' },
+      { en: 'Prepare draft notices for Palace Admin approval before release', yo: 'Ṣètò ìkéde fún ìṣàyẹ̀wò Palace Admin' },
+    ],
+    targetAudience: { en: 'Palace press unit, media aides, and communications staff', yo: 'Àwọn alábàáṣepọ̀ mọ́díà àti akọ̀wé ọba' },
+  },
+  {
+    id: 'union_officer',
+    role: { en: 'Union Officer', yo: 'Aláṣẹ Ẹgbẹ́' },
+    description: {
+      en: 'Treasurer or secretary who manages dues, campaigns and projects.',
+      yo: 'Aláṣẹ owó tàbí akọ̀wé tí ó ń ṣàkóso owó ọdún, ìpolongo àti iṣẹ́.',
+    },
+    iconName: 'Building2',
+    badgeColor: 'bg-purple-500/10 text-purple-700 border-purple-300 dark:text-purple-400',
+    scope: { en: 'Development Union Treasury & Project Tracker', yo: 'Ìṣàkóso Owó & Iṣẹ́ Ìdàgbà' },
+    permissions: [
+      { en: 'Manage member dues records, generate receipts, and reconcile payments', yo: 'Ṣàkóso owó ọdún, pèsè rísíìtì, àti ṣàyẹ̀wò owó' },
+      { en: 'Create and launch fundraising campaigns for community development', yo: 'Dá ìpolongo owó sílẹ̀ fún iṣẹ́ ìdàgbà àgbègbè' },
+      { en: 'Publish budget allocation reports and financial transparency dashboards', yo: 'Gbé ákoọ́lẹ̀ owó àti òótọ́ jáde fún gbogbo ènìyàn' },
+      { en: 'Track infrastructure project milestones, expenses, and contractor status', yo: 'Tẹ̀lé ìlọsíwájú iṣẹ́ ìdàgbà, owó nínú rẹ̀, àti alágbaṣe' },
+      { en: 'Verify member registration applications and issue membership credentials', yo: 'Ṣàyẹ̀wò ìfágbẹ̀yìn ọmọ ẹgbẹ́ tuntun' },
+    ],
+    targetAudience: { en: 'Union Treasurers, Financial Secretaries, and Project Managers', yo: 'Àwọn akọ̀wé owó, akọ̀wé ẹgbẹ́ àti olùṣàkóso iṣẹ́' },
+  },
+  {
+    id: 'palace_admin',
+    role: { en: 'Palace Admin', yo: 'Aláṣẹ Ilé Ooni' },
+    description: {
+      en: 'Ooni\'s office; approves members, sensitive content and final publication.',
+      yo: 'Ọ́fíìsì Ooni; ó ń fọwọ́sí ọmọ ẹgbẹ́, àkóónú pàtàkì àti ìgbéjáde kẹ́yìn.',
+    },
+    iconName: 'ShieldCheck',
+    badgeColor: 'bg-rose-500/10 text-rose-700 border-rose-300 dark:text-rose-400',
+    scope: { en: 'Royal Executive Office & Publishing Approval', yo: 'Ọ́fíìsì Olórí Ọba & Ìfọwọ́sí Ìgbéjáde' },
+    permissions: [
+      { en: 'Final review and approval authority for all published news and press statements', yo: 'Ìfọwọ́sí kẹ́yìn fún gbogbo ìròyìn àti ìkéde ọba' },
+      { en: 'Approve new member registrations and grant special access classifications', yo: 'Fọwọ́sí ọmọ ẹgbẹ́ tuntun àti fún wọn ní ẹ̀tọ̀ àyè' },
+      { en: 'Manage royal audience requests, appointment calendars, and official replies', yo: 'Ṣàkóso ìbéèrè ìpàdé ọba, ìkànnà, àti ìfèsì' },
+      { en: 'Authorize restricted or sensitive cultural heritage archive publications', yo: 'Fọwọ́sí ìgbéjáde àwọn àṣà mímọ́ tí ó ní àdénẹ́nu' },
+      { en: 'Issue emergency announcements and urgent alerts to the platform', yo: 'Tẹ ìkéde pàtàkì àti ìdákúróko jade sí gbogbo ènìyàn' },
+    ],
+    targetAudience: { en: 'Principal Secretary to the Ooni, Palace Chiefs of Staff, Royal Advisory Board', yo: 'Akọ̀wé Àgbà ti Ooni, Àwọn Olùṣàkóso Ilé Ọba' },
+  },
+  {
+    id: 'vendor',
+    role: { en: 'Vendor', yo: 'Oníṣẹ́ / Oníṣòwò' },
+    description: {
+      en: 'Artisan, tour guide or business owner who lists products or services.',
+      yo: 'Oníṣẹ́-ọnà, alábájọ̀ ìrìn-àjò tàbí oníṣòwò tí ó ń tà ohun tàbí iṣẹ́.',
+    },
+    iconName: 'Store',
+    badgeColor: 'bg-orange-500/10 text-orange-700 border-orange-300 dark:text-orange-400',
+    scope: { en: 'Marketplace, Cultural Tourism & Storefront Management', yo: 'Ọjà, Ìrìn-Àjò Àṣà & Ìṣàkóso Ísọ' },
+    permissions: [
+      { en: 'Create and maintain vendor profile and storefront details', yo: 'Dá àkọọ́lẹ̀ ísọ sílẹ̀ àti ṣàtúnṣe rẹ̀' },
+      { en: 'List traditional crafts, adire textiles, beadwork, and artworks for sale', yo: 'Gbé adire, ìlẹ̀kẹ̀, àti àwòrán fún títà' },
+      { en: 'Offer guided tour packages and heritage experience bookings', yo: 'Tà ìrìn-àjò àṣà àti ẹ̀kọ́ ìrìn-àjò' },
+      { en: 'Process customer inquiries, bookings, and direct messages', yo: 'Fèsì sí ìbéèrè oníbàárà àti ìsọfúnni' },
+      { en: 'Access vendor performance analytics and sales metrics', yo: 'Wo àtòjọ ìlọsíwájú ọjà àti owó títà' },
+    ],
+    targetAudience: { en: 'Local artisans, guild members, accredited tour guides, and Ife business owners', yo: 'Àwọn oníṣẹ́-ọnà, adẹ́ṣẹ́, alábájọ̀ ìrìn-àjò, àti oníṣòwò Ifẹ̀' },
+  },
+  {
+    id: 'super_admin',
+    role: { en: 'Super Admin', yo: 'Aláṣẹ Tuntun Àgbà' },
+    description: {
+      en: 'Technical administrator; manages roles, settings and audit logs.',
+      yo: 'Olùṣàkóso ìmọ̀-ẹrọ; ó ń ṣàkóso ipò, ètò ilé ìkẹ́kọ̀ àti àkọọ́lẹ̀ àyẹ̀wò.',
+    },
+    iconName: 'KeyRound',
+    badgeColor: 'bg-indigo-500/10 text-indigo-700 border-indigo-300 dark:text-indigo-400',
+    scope: { en: 'System Settings, Role Management & Audit Logging', yo: 'Ètò Ìpínlẹ̀, Ìṣàkóso Ipò & Àkọọ́lẹ̀ Àyẹ̀wò' },
+    permissions: [
+      { en: 'Configure system settings, integrations, and global security policies', yo: 'Ṣàtúnṣe ètò ilé ìkẹ́kọ̀, ààbò, àti ìmọ̀-ẹrọ' },
+      { en: 'Assign and modify user roles and system permissions across all accounts', yo: 'Fún tàbí yí ipò oníṣe àti ẹ̀tọ̀ pín pín fún olúkúlùkù' },
+      { en: 'Inspect system-wide audit logs, security events, and login activity', yo: 'Ṣàyẹ̀wò àkọọ́lẹ̀ ilé ìkẹ́kọ̀, ààbò, àti ìwọlé' },
+      { en: 'Manage platform databases, backups, and infrastructure health', yo: 'Ṣàkóso àkójọ́ ìmọ̀-ẹrọ, àwọn àdàkọ ààbò àti ẹ̀rọ' },
+      { en: 'Deploy software updates and configure bilingual translation mappings', yo: 'Ṣe ìmúdógba ìmọ̀-ẹrọ àti ìyípadà èdè' },
+    ],
+    targetAudience: { en: 'Lead technical architects, platform engineers, and system administrators', yo: 'Àwọn oníṣẹ́ ìmọ̀-ẹrọ àti olùṣàkóso ẹ̀rọ' },
+  },
+];
 export const galleryImages = [
   { src: 'https://images.pexels.com/photos/38192540/pexels-photo-38192540.jpeg?auto=compress&cs=tinysrgb&h=650&w=940', alt: 'Traditional palace entrance in Nigeria' },
   { src: 'https://images.pexels.com/photos/39638667/pexels-photo-39638667.jpeg?auto=compress&cs=tinysrgb&h=650&w=940', alt: 'Cultural festival celebration' },
