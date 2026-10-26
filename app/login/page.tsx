@@ -133,7 +133,7 @@ export default function LoginPage() {
           </CardContent>
           <CardFooter className="flex flex-col space-y-4 text-center text-sm text-muted-foreground">
             <div>
-              Don't have an account?{' '}
+              Don&apos;t have an account?{' '}
               <Link href="/register" className="font-semibold text-primary hover:underline">
                 Register here
               </Link>
