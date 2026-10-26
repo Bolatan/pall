@@ -132,7 +132,7 @@ export default function DevelopmentPage() {
   const [applicantEmail, setApplicantEmail] = useState(user?.email || '');
   const [applicantInstitution, setApplicantInstitution] = useState('');
   const [applicantGpa, setApplicantGpa] = useState('');
-  const [applicantQuarter, setApplicantQuarter] = useState(user?.quarter || 'Iremo Quarter');
+  const [applicantQuarter, setApplicantQuarter] = useState(user?.quarter || 'Aga Quarter');
   const [applicantStatement, setApplicantStatement] = useState('');
   const [scholarshipSubmitted, setScholarshipSubmitted] = useState(false);
 
@@ -153,7 +153,7 @@ export default function DevelopmentPage() {
       const newPay: UserPayment = {
         id: `pay-${Date.now()}`,
         payerName: isAnonymous ? 'Anonymous Donor' : user?.name || 'Diaspora Indigene',
-        payerEmail: user?.email || 'member@ileife.ng',
+        payerEmail: user?.email || 'member@ikorodu.ng',
         amount: Number(payAmount),
         currency: payCurrency,
         campaignTitle: checkoutCampaign.title[language],
@@ -213,7 +213,7 @@ export default function DevelopmentPage() {
       budget: budgetNum,
       spentToDate: 0,
       location: {
-        en: newProjLocationEn || 'Ile-Ife',
+        en: newProjLocationEn || 'Ikorodu',
         yo: newProjLocationYo || newProjLocationEn || 'Ilẹ̀ Ifẹ̀',
       },
       startDate: newProjStartDate || new Date().toISOString().split('T')[0],
@@ -305,7 +305,7 @@ export default function DevelopmentPage() {
       scholarshipId: selectedScholarship.id,
       scholarshipTitle: selectedScholarship.title[language],
       applicantName: applicantName || user?.name || 'Academic Applicant',
-      applicantEmail: applicantEmail || user?.email || 'applicant@ileife.ng',
+      applicantEmail: applicantEmail || user?.email || 'applicant@ikorodu.ng',
       institution: applicantInstitution,
       gpa: applicantGpa,
       quarter: applicantQuarter,
@@ -1131,7 +1131,7 @@ export default function DevelopmentPage() {
                     required
                     value={newProjTitleEn}
                     onChange={(e) => setNewProjTitleEn(e.target.value)}
-                    placeholder="e.g. Iremo Solar Borehole Project"
+                    placeholder="e.g. Aga Solar Borehole Project"
                   />
                 </div>
                 <div>
@@ -1188,7 +1188,7 @@ export default function DevelopmentPage() {
                     required
                     value={newProjLocationEn}
                     onChange={(e) => setNewProjLocationEn(e.target.value)}
-                    placeholder="Iremo Quarter, Ile-Ife"
+                    placeholder="Aga Quarter, Ikorodu"
                   />
                 </div>
                 <div>
@@ -1532,7 +1532,7 @@ export default function DevelopmentPage() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="Iremo Quarter">Iremo Quarter</SelectItem>
+                        <SelectItem value="Aga Quarter">Aga Quarter</SelectItem>
                         <SelectItem value="Moore Quarter">Moore Quarter</SelectItem>
                         <SelectItem value="Ilode Quarter">Ilode Quarter</SelectItem>
                         <SelectItem value="Okerewe Quarter">Okerewe Quarter</SelectItem>
@@ -1560,7 +1560,7 @@ export default function DevelopmentPage() {
                     required
                     value={applicantInstitution}
                     onChange={(e) => setApplicantInstitution(e.target.value)}
-                    placeholder="Obafemi Awolowo University (OAU), Ile-Ife"
+                    placeholder="Lagos State University (LASU), Ikorodu Campus"
                   />
                 </div>
 

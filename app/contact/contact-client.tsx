@@ -69,7 +69,7 @@ export function ContactPageClient() {
       icon: MapPin,
       label: t('contact.info.address'),
       value: siteConfig.address,
-      href: 'https://maps.google.com/?q=Ooni+Palace+Enuwa+Ile+Ife',
+      href: 'https://maps.google.com/?q=Ayangburen+Palace+Ikorodu',
       isExternal: true,
     },
     {
@@ -189,7 +189,7 @@ export function ContactPageClient() {
               </h3>
               <div className="overflow-hidden rounded-xl border border-border/60 shadow-md aspect-video relative bg-muted">
                 <iframe
-                  title="Ooni Palace Map Location"
+                  title="Ayangburen Palace Map Location"
                   src={siteConfig.googleMapsEmbed}
                   className="w-full h-full border-0"
                   loading="lazy"

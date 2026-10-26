@@ -4,10 +4,10 @@ export type TranslationKey = keyof typeof translations.en;
 
 export const translations = {
   en: {
-    'site.name': 'Ile-Ife Platform',
-    'site.tagline': 'The Source of Yoruba Civilization',
+    'site.name': 'Igbe Laara Ikorodu',
+    'site.tagline': 'Ikorodu Oga — Igbe Laara',
     'site.description':
-      'The official digital home of Ile-Ife — the ancestral cradle of the Yoruba people. Explore the palace of the Ooni, community news, cultural heritage, development projects, and the marketplace.',
+      'The official digital home of Igbe Laara Ikorodu — home of Oba Ayangburen and the vibrant Ikorodu Division. Explore the palace of the Ayangburen, community news, cultural heritage, development union, and marketplace.',
 
     'nav.home': 'Home',
     'nav.palace': 'The Palace',
@@ -35,62 +35,62 @@ export const translations = {
     'cta.contribute': 'Contribute',
     'cta.book': 'Book a Tour',
 
-    'home.hero.title': 'Where the World Began',
+    'home.hero.title': 'Ikorodu Oga, Igbe Laara',
     'home.hero.subtitle':
-      'Ile-Ife — the sacred origin of the Yoruba people, home of the Ooni, and a living centre of culture, tradition, and community.',
-    'home.hero.badge': 'Official Platform of the Ooni\'s Palace',
+      'Igbe Laara Ikorodu — the historic town of commerce, cultural heritage, home of Oba Ayangburen, and a thriving Yoruba community.',
+    'home.hero.badge': "Official Platform of Oba Ayangburen's Palace",
 
     'home.quicklinks.palace': 'The Palace',
-    'home.quicklinks.palace.desc': 'The Ooni, royal lineage, history, announcements, and audience request.',
+    'home.quicklinks.palace.desc': 'The Ayangburen, royal lineage, history, announcements, and audience request.',
     'home.quicklinks.community': 'Community',
-    'home.quicklinks.community.desc': 'News, events, and notices from Ile-Ife.',
+    'home.quicklinks.community.desc': 'News, events, and notices from Igbe Laara Ikorodu.',
     'home.quicklinks.heritage': 'Heritage Archive',
-    'home.quicklinks.heritage.desc': 'Oriki, proverbs, stories, and festival records.',
+    'home.quicklinks.heritage.desc': 'Oriki, proverbs, stories, and Asa festival records.',
     'home.quicklinks.development': 'Development Union',
     'home.quicklinks.development.desc': 'Dues, donations, projects, and transparency.',
     'home.quicklinks.marketplace': 'Marketplace',
-    'home.quicklinks.marketplace.desc': 'Adire, beadwork, tours, and local businesses.',
+    'home.quicklinks.marketplace.desc': 'Crafts, textiles, tours, and local businesses.',
 
-    'home.about.title': 'A Sacred City, A Living Tradition',
+    'home.about.title': 'A Vibrant Kingdom, A Proud Heritage',
     'home.about.body':
-      'Ile-Ife is revered as the place where the world began. According to Yoruba tradition, Olodumare sent Oduduwa down from the heavens to create land at Ife. From here, the Yoruba civilisation spread across West Africa and, through the diaspora, across the world. Today, Ile-Ife remains a spiritual and cultural capital, home to the Ooni — the spiritual head of the Yoruba nation.',
-    'home.about.stat1.label': 'Years of History',
-    'home.about.stat1.value': '1,000+',
-    'home.about.stat2.label': 'Quarters (Akoda)',
-    'home.about.stat2.value': '13',
-    'home.about.stat3.label': 'Festivals Each Year',
-    'home.about.stat3.value': '20+',
+      'Ikorodu is renowned throughout Yorubaland with the famous chant "Ikorodu Oga, Igbe Laara!" As a major trading post, cultural hub, and royal seat of the Ayangburen, Ikorodu bridges ancient Yoruba customs with modern development. From its sacred festivals like Asa and Odun Oga to its vibrant craft industries and diaspora, Ikorodu stands as a beacon of unity and economic vitality.',
+    'home.about.stat1.label': 'Years of Heritage',
+    'home.about.stat1.value': '500+',
+    'home.about.stat2.label': 'Major Quarters',
+    'home.about.stat2.value': '10+',
+    'home.about.stat3.label': 'Cultural Festivals',
+    'home.about.stat3.value': '15+',
     'home.about.stat4.label': 'Diaspora Worldwide',
-    'home.about.stat4.value': 'Millions',
+    'home.about.stat4.value': 'Hundreds of Thousands',
 
     'home.news.title': 'Latest News & Announcements',
     'home.news.subtitle': 'Official updates from the palace and the community.',
     'home.events.title': 'Upcoming Events',
-    'home.events.subtitle': 'Festivals, meetings, and ceremonies in Ile-Ife.',
+    'home.events.subtitle': 'Festivals, meetings, and ceremonies in Ikorodu.',
 
-    'home.oni.title': 'The Ooni of Ife',
+    'home.oni.title': 'The Ayangburen of Ikorodu',
     'home.oni.body':
-      'The Ooni of Ife is the traditional ruler and spiritual leader of the Yoruba people. The throne of Oduduwa has been held in unbroken succession for over a thousand years, making it one of the oldest living monarchies in the world.',
+      'The Ayangburen of Ikorodu is the traditional ruler and paramount leader of Ikorodu Kingdom. The royal throne has maintained uninterrupted leadership, preserving culture, fostering commerce, and driving progress across Ikorodu Division.',
     'home.oni.current': 'Current Reign',
-    'home.oni.lineage': '51st in the line of Ooni',
+    'home.oni.lineage': 'Paramount Ruler of Ikorodu Land',
 
     'home.heritage.title': 'Cultural Heritage Archive',
     'home.heritage.subtitle':
-      'Preserving the oral knowledge, proverbs, oriki, and traditions of Ile-Ife for future generations.',
+      'Preserving the oral knowledge, proverbs, oriki, and Asa festival traditions of Ikorodu for future generations.',
     'home.heritage.featured': 'Featured Items',
 
-    'home.cta.title': 'Be Part of the Legacy',
+    'home.cta.title': 'Be Part of the Igbe Laara Legacy',
     'home.cta.body':
-      'Join the Ile-Ife community. Connect with indigenes at home and in the diaspora, support development projects, and help preserve our heritage.',
+      'Join the Igbe Laara Ikorodu community. Connect with indigenes at home and in the diaspora, support development projects, and help preserve our heritage.',
     'home.cta.note':
       'Membership is open to all indigenes and residents. Applications are reviewed by the development union.',
 
     /* Palace section translations */
-    'palace.title': 'The Palace of the Ooni of Ife',
+    'palace.title': 'The Palace of Oba Ayangburen of Ikorodu',
     'palace.subtitle':
-      'The spiritual seat of the Yoruba nation, where tradition, royal lineage, and governance have been preserved for over a thousand years.',
+      'The royal seat of Ikorodu kingdom, where tradition, royal lineage, and local governance have flourished for centuries.',
 
-    'palace.tab.profile': 'Ooni Profile',
+    'palace.tab.profile': 'Ayangburen Profile',
     'palace.tab.history': 'Founding & History',
     'palace.tab.lineage': 'Royal Lineage',
     'palace.tab.quarters': 'The Quarters',
@@ -98,44 +98,44 @@ export const translations = {
     'palace.tab.gallery': 'Photos & Videos',
     'palace.tab.audience': 'Audience Request',
 
-    'palace.oni.title': 'His Imperial Majesty, Ooni Adeyeye Enitan Ogunwusi Ojaja II',
-    'palace.oni.role': 'The 51st Ooni of Ife • Spiritual Head of the Yoruba People',
+    'palace.oni.title': 'His Royal Majesty, Oba Kabir Adewale Shotobi',
+    'palace.oni.role': 'The Ayangburen of Ikorodu • Paramount Ruler of Ikorodu Land',
     'palace.oni.bio':
-      'The Ooni of Ife is the traditional ruler and spiritual father of all Yoruba people worldwide. Reigning on the sacred throne of Oduduwa, His Imperial Majesty Ooni Adeyeye Enitan Ogunwusi Ojaja II ascended the throne in 2015 as the 51st Ooni. A champion of youth empowerment, cultural preservation, and interfaith peace, the Ooni bridges ancient Yoruba heritage with modern global diplomacy.',
+      'The Ayangburen of Ikorodu is the paramount traditional ruler and father of Ikorodu Division. Reigning from the Ayangburen Palace, His Royal Majesty Oba Kabir Adewale Shotobi ascended the throne as a champion of peace, infrastructure development, youth empowerment, and cultural preservation across Ikorodu Kingdom.',
     'palace.oni.reignLabel': 'Current Reign',
     'palace.oni.reignValue': '2015 – Present',
-    'palace.oni.dynastyLabel': 'Ruling House',
-    'palace.oni.dynastyValue': 'Giesi Royal House',
+    'palace.oni.dynastyLabel': 'Royal Dynasty',
+    'palace.oni.dynastyValue': 'Ayangburen Royal Dynasty',
 
-    'palace.founding.title': 'The Sacred Founding Story of Ile-Ife',
-    'palace.founding.subtitle': 'The origin of the world in Yoruba cosmology and sacred tradition.',
+    'palace.founding.title': 'The Founding Story of Ikorodu',
+    'palace.founding.subtitle': 'Origin of Ikorodu from Oga, farm settlements, and the royal crown.',
     'palace.founding.body1':
-      'According to Yoruba cosmology, before the world existed as land, there was only water and sky. The Supreme Creator, Olodumare, commissioned Oduduwa to descend from the heavens on a golden chain, carrying a bag of sacred earth, a five-toed cockerel, and a palm nut.',
+      'According to historical tradition, Ikorodu was founded by Oga, a brave hunter and prince from Sagamu (Remo lineage), who established a settlement in the dense bush rich with "Odu" plants ("Oko-Odu", which contracted over time into Ikorodu).',
     'palace.founding.body2':
-      'At the spot that became Ile-Ife, Oduduwa poured the earth onto the waters, and the five-toed cockerel scratched it across the abyss, expanding it into solid land. The palm nut sprouted into a majestic tree with sixteen branches representing the founding dynasties and quarters. Hence, Ile-Ife translates to "the place of expansion and land creation."',
+      'The phrase "Ikorodu Oga, Igbe Laara" commemorates the original founder Oga and the prosperity ("Igbe Laara" — life is good and flourishing) experienced by all who settle in Ikorodu. Over time, the settlement expanded into a major trade terminal on the Lagos Lagoon and a revered kingdom under the Ayangburen.',
 
-    'palace.history.title': 'Historical Evolution & Classical Civilization',
+    'palace.history.title': 'Historical Evolution & Commercial Growth',
     'palace.history.body1':
-      'From its sacred founding, Ile-Ife evolved into a powerful city-state and the spiritual cradle of West African civilization. Between the 11th and 15th centuries CE, Ife experienced a golden age of naturalistic sculpture, creating world-famous terracotta and copper alloy heads that amazed global art historians.',
+      'From a prosperous agricultural and hunting settlement, Ikorodu evolved into a premier commercial gateway between the hinterlands and the Lagos Lagoon.',
     'palace.history.body2':
-      'The city structure was organized around administrative quarters led by high chiefs, establishing a sophisticated system of checks and balances under the Ooni. Today, Ile-Ife stands as both an active modern metropolis and an revered living museum of African kingship.',
+      'Organized around traditional quarters led by high chiefs (such as the Olisa, Aro, Solomade, and Sekoni), Ikorodu established a strong system of council governance. Today, Ikorodu is one of the fastest-growing divisions in Lagos State while preserving its rich monarchical heritage.',
 
-    'palace.lineage.title': 'Royal Lineage & Past Oonis of Ife',
+    'palace.lineage.title': 'Royal Lineage & Past Ayangburens of Ikorodu',
     'palace.lineage.subtitle':
-      'Explore the unbroken succession of the 51 Ooni of Ife from Oduduwa to the present day.',
-    'palace.lineage.searchPlaceholder': 'Search past Oonis by name, reign date, or house...',
+      'Explore the royal succession of the Ayangburen of Ikorodu.',
+    'palace.lineage.searchPlaceholder': 'Search past Obas by name, reign date, or royal house...',
     'palace.lineage.filterAll': 'All Monarchs',
     'palace.lineage.note':
-      'The throne of Oduduwa has maintained continuous leadership for over ten centuries across four ruling houses: Giesi, Lafogido, Ogboru, and Osinkola.',
+      'The Ayangburen throne maintains continuous traditional governance across royal ruling lineages in Ikorodu.',
 
-    'palace.quarters.title': 'The Quarters of Ile-Ife (Akoda)',
+    'palace.quarters.title': 'The Quarters of Ikorodu',
     'palace.quarters.subtitle':
       'Each quarter holds distinct traditional duties, chief leadership, and sacred cultural landmarks.',
     'palace.quarters.chiefTitle': 'Quarter Chief',
     'palace.quarters.landmarkTitle': 'Key Landmark',
 
     'palace.announcements.title': 'Palace Announcements & Official Statements',
-    'palace.announcements.subtitle': 'Official decrees, press releases, and royal statements published by the Ooni\'s Office.',
+    'palace.announcements.subtitle': 'Official decrees, press releases, and royal statements published by Oba Ayangburen\'s Office.',
     'palace.announcements.filterAll': 'All Statements',
     'palace.announcements.filterDecree': 'Royal Decrees',
     'palace.announcements.filterPress': 'Press Releases',
@@ -145,13 +145,13 @@ export const translations = {
     'palace.announcements.close': 'Close Statement',
 
     'palace.gallery.title': 'Palace Media Gallery: Photos & Videos',
-    'palace.gallery.subtitle': 'Visual archives of royal festivals, ceremonies, diplomatic audiences, and cultural events.',
+    'palace.gallery.subtitle': 'Visual archives of royal festivals, ceremonies, diplomatic audiences, and cultural events in Ikorodu.',
     'palace.gallery.filterAllEvents': 'All Events',
-    'palace.gallery.filterOlojo': 'Olojo Festival',
-    'palace.gallery.filterEdi': 'Edi Festival',
+    'palace.gallery.filterOlojo': 'Odun Oga Festival',
+    'palace.gallery.filterEdi': 'Asa Festival',
     'palace.gallery.filterAudience': 'Royal Audiences',
     'palace.gallery.filterHeritage': 'Cultural Heritage',
-    'palace.gallery.filterYouth': 'Youth & Crafts',
+    'palace.gallery.filterYouth': 'Youth & Tech',
     'palace.gallery.filterAllMedia': 'All Media',
     'palace.gallery.filterPhotos': 'Photos Only',
     'palace.gallery.filterVideos': 'Videos Only',
@@ -159,8 +159,8 @@ export const translations = {
 
     'palace.audience.title': 'Request a Royal Audience or Appointment',
     'palace.audience.subtitle':
-      'Formal audience requests are routed directly to the Principal Secretary to the Ooni of Ife.',
-    'palace.audience.routedInfo': 'Routing destination: Palace Secretary Office (secretary@ileife.ng)',
+      'Formal audience requests are routed directly to the Principal Secretary to the Ayangburen of Ikorodu.',
+    'palace.audience.routedInfo': 'Routing destination: Palace Secretary Office (secretary@ikorodu.ng)',
     'palace.audience.name': 'Full Name / Organization',
     'palace.audience.titleRole': 'Title / Rank',
     'palace.audience.contact': 'Email Address & Phone Number',
@@ -179,7 +179,7 @@ export const translations = {
 
     'community.title': 'Community Portal',
     'community.subtitle':
-      'News, events, and notices from the palace and the people of Ile-Ife.',
+      'News, events, and notices from the palace and the people of Igbe Laara Ikorodu.',
     'community.news.title': 'News & Announcements',
     'community.news.search': 'Search news...',
     'community.news.all': 'All Categories',
@@ -193,7 +193,7 @@ export const translations = {
     'community.news.noResults': 'No news found matching your search.',
 
     'community.calendar.title': 'Event Calendar',
-    'community.calendar.subtitle': 'Upcoming festivals, meetings, funerals, and ceremonies.',
+    'community.calendar.subtitle': 'Upcoming festivals, meetings, funerals, and ceremonies in Ikorodu.',
     'community.event.category.all': 'All Events',
     'community.event.category.festival': 'Festivals',
     'community.event.category.meeting': 'Meetings',
@@ -231,7 +231,7 @@ export const translations = {
 
     'chiefs.title': 'Chiefs Directory',
     'chiefs.subtitle':
-      'The traditional council of Ile-Ife with title, photo, biography, and order of precedence.',
+      'The traditional council of Ikorodu with title, photo, biography, and order of precedence.',
     'chiefs.profile.title': 'About',
     'chiefs.profile.responsibilities': 'Responsibilities',
     'chiefs.profile.quarter': 'Quarter',
@@ -241,14 +241,14 @@ export const translations = {
     'chiefs.management': 'Manage Chiefs Directory',
 
     'roles.title': 'User Roles & Governance',
-    'roles.subtitle': 'Overview of user roles, capabilities, and access permissions across the Ile-Ife digital platform.',
+    'roles.subtitle': 'Overview of user roles, capabilities, and access permissions across the Igbe Laara Ikorodu digital platform.',
     'roles.card.permissions': 'Key Permissions & Capabilities',
     'roles.card.scope': 'Access Scope',
     'roles.filter.all': 'All Roles',
 
     'heritage.title': 'Cultural Heritage Archive',
     'heritage.subtitle':
-      'A living archive of oral knowledge, proverbs, stories, oriki, and festival traditions of Ile-Ife.',
+      'A living archive of oral knowledge, proverbs, stories, oriki, and Asa festival traditions of Ikorodu.',
     'heritage.search': 'Search items by title, description, clan or tag...',
     'heritage.filter.all': 'All Categories',
     'heritage.filter.allLang': 'All Languages',
@@ -285,7 +285,7 @@ export const translations = {
     'heritage.submit.category': 'Heritage Category',
     'heritage.submit.mediaType': 'Media Format',
     'heritage.submit.language': 'Item Language',
-    'heritage.submit.clan': 'Clan or Quarter (e.g. Iremo, Moore, Royal Lineage)',
+    'heritage.submit.clan': 'Clan or Quarter (e.g. Aga, Isele, Ejina, Ebute, Igbe)',
     'heritage.submit.mediaUrl': 'Media Link / Audio / Video URL (Optional)',
     'heritage.submit.imageUrl': 'Cover Image URL (Optional)',
     'heritage.submit.consentStatus': 'Recorded Consent Status',
@@ -299,9 +299,9 @@ export const translations = {
 
     'contact.title': 'Contact the Palace & Administrative Offices',
     'contact.subtitle':
-      'Reach the Ooni\'s palace, chat via WhatsApp, make calls, or locate us in Enuwa, Ile-Ife.',
+      'Reach Oba Ayangburen\'s palace, chat via WhatsApp, make calls, or locate us in Ikorodu, Lagos State.',
     'contact.info.title': 'Palace Contact Details',
-    'contact.info.address': 'Ooni\'s Palace, Enuwa, Ile-Ife, Osun State, Nigeria',
+    'contact.info.address': 'Ayangburen Palace, Ayangburen Road, Ikorodu, Lagos State, Nigeria',
     'contact.info.phone': 'Palace Office Phone',
     'contact.info.email': 'Official Palace Email',
     'contact.info.secretaryEmail': 'Palace Secretary Email',
@@ -312,7 +312,7 @@ export const translations = {
     'contact.map.title': 'Interactive Map & Location',
     'contact.audience.title': 'Audience Form Routed to Palace Secretary',
     'contact.audience.subtitle':
-      'Fill in this official form to request a meeting with the Palace. It is directly routed to secretary@ileife.ng.',
+      'Fill in this official form to request a meeting with the Palace. It is directly routed to secretary@ikorodu.ng.',
     'contact.audience.name': 'Full Name',
     'contact.audience.contact': 'Email or Phone Number',
     'contact.audience.purpose': 'Purpose of Meeting',
@@ -328,7 +328,7 @@ export const translations = {
     'contact.audience.error.contact': 'Please enter your email or phone number.',
     'contact.audience.error.purpose': 'Please describe the purpose of your meeting.',
 
-    'footer.about': 'The official digital platform of Ile-Ife, the ancestral home of the Yoruba people.',
+    'footer.about': 'The official digital platform of Igbe Laara Ikorodu, home of Oba Ayangburen.',
     'footer.links.palace': 'The Palace',
     'footer.links.community': 'Community',
     'footer.links.chiefs': 'Chiefs',
@@ -347,7 +347,7 @@ export const translations = {
     'footer.newsletter.button': 'Subscribe',
     'footer.rights': 'All rights reserved.',
     'footer.disclaimer':
-      'A platform for the Ooni\'s palace and the people of Ile-Ife.',
+      'A platform for Oba Ayangburen\'s palace and the people of Igbe Laara Ikorodu.',
 
     'common.by': 'By',
     'common.on': 'on',
@@ -358,8 +358,8 @@ export const translations = {
     'common.back': 'Back',
 
     /* Development Union section translations */
-    'dev.title': 'Ile-Ife Development Union & Diaspora Platform',
-    'dev.subtitle': 'Uniting Ife indigenes worldwide to finance civic infrastructure, track project milestones, and support youth education.',
+    'dev.title': 'Ikorodu Development Union & Diaspora Platform',
+    'dev.subtitle': 'Uniting Ikorodu indigenes worldwide to finance civic infrastructure, track project milestones, and support youth education.',
     'dev.tab.campaigns': 'Dues & Campaigns',
     'dev.tab.projects': 'Project Transparency',
     'dev.tab.scholarships': 'Scholarships',
@@ -385,7 +385,7 @@ export const translations = {
 
     /* Marketplace section translations */
     'mkt.title': 'Tourism, Craft Marketplace & Business Directory',
-    'mkt.subtitle': 'Explore authentic Ife craftwork, book guided cultural tours, and discover local businesses.',
+    'mkt.subtitle': 'Explore authentic Ikorodu crafts, book guided cultural tours, and discover local businesses in Ikorodu.',
     'mkt.tab.products': 'Crafts & Textiles',
     'mkt.tab.tours': 'Guided Tours',
     'mkt.tab.directory': 'Local Business Directory',
@@ -412,13 +412,13 @@ export const translations = {
     'mkt.admin.levyDesc': 'FR-MKT-06: Configure platform commission or community levy percentage deducted per sale.',
   },
   yo: {
-    'site.name': 'Ilẹ̀ Ifẹ̀',
-    'site.tagline': 'Orísun Àwọn Yorùbá',
+    'site.name': 'Ikorodu Igbe Laara',
+    'site.tagline': 'Ikorodu Oga — Igbe Laara',
     'site.description':
-      'Ilé ìkẹ́kọ̀ àti ìpínlẹ̀ òde-óní ti Ilẹ̀ Ifẹ̀ — orísun àwọn Yorùbá. Ṣàwárí ohùn ọba Ooni, ìròyìn àgbègbè, àṣà, àti ọjà.',
+      'Ilé ìkẹ́kọ̀ àti ìpínlẹ̀ òde-óní ti Igbe Laara Ikorodu — orísun Oba Ayangburen àti gbogbo àgbègbè Ikorodu.',
 
     'nav.home': 'Ilé',
-    'nav.palace': 'Ooni',
+    'nav.palace': 'Ilé Ọba',
     'nav.community': 'Àgbègbè',
     'nav.chiefs': 'Ìjòyè',
     'nav.heritage': 'Àṣà',
@@ -443,62 +443,62 @@ export const translations = {
     'cta.contribute': 'Dàpọ̀',
     'cta.book': 'Ṣàtẹ́jú Ìrìn-àjò',
 
-    'home.hero.title': 'Níbití Ayé Bẹ̀rẹ̀',
+    'home.hero.title': 'Ikorodu Oga, Igbe Laara',
     'home.hero.subtitle':
-      'Ilẹ̀ Ifẹ̀ — orísun àwọn Yorùbá, ilé Ooni, àti ibi àṣà, àṣà, àti àgbègbè.',
-    'home.hero.badge': 'Ilé Ìkẹ́kọ̀ ti Ooni',
+      'Igbe Laara Ikorodu — ìlú ìtàn àti iṣẹ́ ajé, ilé Oba Ayangburen, àti orísun àṣà àti àgbègbè Yorùbá.',
+    'home.hero.badge': 'Ilé Ìkẹ́kọ̀ ti Oba Ayangburen',
 
-    'home.quicklinks.palace': 'Ooni',
-    'home.quicklinks.palace.desc': 'Ooni, ìran ọba, ìtàn, ìkéde, àti ìbéèrè ìpàdé.',
+    'home.quicklinks.palace': 'Ilé Ọba',
+    'home.quicklinks.palace.desc': 'Ayangburen, ìran ọba, ìtàn, ìkéde, àti ìbéèrè ìpàdé.',
     'home.quicklinks.community': 'Àgbègbè',
-    'home.quicklinks.community.desc': 'Ìròyìn, àlejò, àti ìkéde ti Ilẹ̀ Ifẹ̀.',
+    'home.quicklinks.community.desc': 'Ìròyìn, àlejò, àti ìkéde ti Igbe Laara Ikorodu.',
     'home.quicklinks.heritage': 'Àkójọ́ Àṣà',
-    'home.quicklinks.heritage.desc': 'Oríkì, òwe, ìtàn, àti ìgbékalẹ̀ àjọyọ.',
+    'home.quicklinks.heritage.desc': 'Oríkì, òwe, ìtàn, àti ìgbékalẹ̀ àjọyọ Asa.',
     'home.quicklinks.development': 'Egbe Àgbàlàgbe',
     'home.quicklinks.development.desc': 'Owó ọdún, ìfẹ́yìn, iṣẹ́, àti òótọ́.',
     'home.quicklinks.marketplace': 'Ọjà',
-    'home.quicklinks.marketplace.desc': 'Adire, ìlẹ̀kẹ̀, ìrìn-àjò, àti iṣẹ́ agbègbè.',
+    'home.quicklinks.marketplace.desc': 'Ọnà, ìlẹ̀kẹ̀, ìrìn-àjò, àti iṣẹ́ agbègbè.',
 
     'home.about.title': 'Ìlú Mímọ́, Àṣà Àtí Pẹ̀',
     'home.about.body':
-      'Ilẹ̀ Ifẹ̀ ni a ń lò pé ni ibi tí ayé bẹ̀rẹ̀. Gẹ́gẹ́ bí ìtàn Yorùbá, Olódùmarè rán Odùduwà wá láti ọ̀run láti dá ilẹ̀ ní Ifẹ̀. Láti ibẹ̀, àṣà Yorùbá tàn káàkiri ilẹ̀ Yorùbá àti gbogbo ayé. Lónìí, Ilẹ̀ Ifẹ̀ jẹ́ orísun ẹ̀mí àti àṣà, ilé Ooni — olórí ẹ̀mí àwọn Yorùbá.',
+      'Ikorodu jẹ́ ìlú mọ̀ọ́mọ̀ ní ilẹ̀ Yorùbá pẹ̀lú oríkì "Ikorodu Oga, Igbe Laara!" Gẹ́gẹ́ bí orísun iṣẹ́ ajé, àṣà, àti ilé Oba Ayangburen, Ikorodu so àṣà àtijọ́ àti ìdàgbàsókè pọ̀.',
     'home.about.stat1.label': 'Ọdún Ìtàn',
-    'home.about.stat1.value': '1,000+',
-    'home.about.stat2.label': 'Àdúgbò',
-    'home.about.stat2.value': '13',
+    'home.about.stat1.value': '500+',
+    'home.about.stat2.label': 'Àdúgbò Pàtàkì',
+    'home.about.stat2.value': '10+',
     'home.about.stat3.label': 'Àjọyọ̀ Ọdún',
-    'home.about.stat3.value': '20+',
-    'home.about.stat4.label': 'Àjọ Yorùbá Lókè Èré',
-    'home.about.stat4.value': 'Mílíọ̀nù',
+    'home.about.stat3.value': '15+',
+    'home.about.stat4.label': 'Àjọ Ikorodu Lókè Èré',
+    'home.about.stat4.value': 'Ọ̀pọ̀lọpọ̀',
 
     'home.news.title': 'Ìròyìn Àtijọ́ àti Ìkéde',
     'home.news.subtitle': 'Ìmúyẹ̀ láti ọ̀dọ̀ ọba àti àgbègbè.',
     'home.events.title': 'Àlejò Tó ń Bọ̀',
-    'home.events.subtitle': 'Àjọyọ̀, ìpàdé, àti ayẹyẹ ní Ilẹ̀ Ifẹ̀.',
+    'home.events.subtitle': 'Àjọyọ̀, ìpàdé, àti ayẹyẹ ní Ikorodu.',
 
-    'home.oni.title': 'Ooni Ilẹ̀ Ifẹ̀',
+    'home.oni.title': 'Oba Ayangburen ti Ikorodu',
     'home.oni.body':
-      'Ooni Ilẹ̀ Ifẹ̀ ni olórí àtijọ́ àti olórí ẹ̀mí àwọn Yorùbá. Ìgboyà Odùduwà ti wà fún ọgọ́rùn-ọdún lọ́wọ́, ó sì jẹ́ ọ̀kan nínú àwọn ọba tí ó pẹ́ jùlọ ní ayé.',
+      'Oba Ayangburen ti Ikorodu ni olórí àtijọ́ àti olórí ẹ̀mí Ikorodu. Adé ọba ti ń ṣàkóso pẹ̀lú àlàáfíà àti ìlọsíwájú fún gbogbo ọmọ Ikorodu.',
     'home.oni.current': 'Ìjọba Lọ́wọ́lọ́wọ́',
-    'home.oni.lineage': 'Ẹ̀kẹtàlélọ́gọ́ta nínú ìran Ooni',
+    'home.oni.lineage': 'Olórí Gbọ̀ngàn Ikorodu Land',
 
     'home.heritage.title': 'Àkójọ́ Àṣà',
     'home.heritage.subtitle':
-      'Ìdàpọ̀ ìmọ̀ ẹnu, òwe, oríkì, àti àṣà Ilẹ̀ Ifẹ̀ fún àwọn ọmọ-eyín.',
+      'Ìdàpọ̀ ìmọ̀ ẹnu, òwe, oríkì, àti àṣà Ikorodu fún àwọn ọmọ-eyín.',
     'home.heritage.featured': 'Àwọn Ohun Pàtàkì',
 
-    'home.cta.title': 'Jẹ́ Ara Àṣà Wa',
+    'home.cta.title': 'Jẹ́ Ara Àṣà Igbe Laara',
     'home.cta.body':
-      'Darapọ̀ mọ́ àgbègbè Ilẹ̀ Ifẹ̀. Ṣèbá àwọn ọmọ bíbí nílé àti lókè-èré, ṣàtìlẹ́yìn iṣẹ́, kọ́ sì dàpọ̀ mọ́ àṣà wa.',
+      'Darapọ̀ mọ́ àgbègbè Igbe Laara Ikorodu. Ṣèbá àwọn ọmọ bíbí nílé àti lókè-èré, ṣàtìlẹ́yìn iṣẹ́, kọ́ sì dàpọ̀ mọ́ àṣà wa.',
     'home.cta.note':
       'Ẹgbẹ́ ṣí sí gbogbo àwọn ọmọ bíbí àti àwọn tí ń gbé. Àwọn ìfágbẹ̀yìn ń ṣàyẹ̀wò.',
 
     /* Palace section translations */
-    'palace.title': 'Ilé Ooni Ilẹ̀ Ifẹ̀',
+    'palace.title': 'Ilé Oba Ayangburen ti Ikorodu',
     'palace.subtitle':
-      'Orísun ẹ̀mí àwọn Yorùbá, níbití àṣà, ìran ọba, àti ìṣàkóso ti wà fún ọgọ́rùn-ọdún.',
+      'Orísun ọba Ikorodu, níbití àṣà, ìran ọba, àti ìṣàkóso ti wà fún ọgọ́rùn-ọdún.',
 
-    'palace.tab.profile': 'Àkọọ́lẹ̀ Ooni',
+    'palace.tab.profile': 'Àkọọ́lẹ̀ Ayangburen',
     'palace.tab.history': 'Ìdásílẹ̀ & Ìtàn',
     'palace.tab.lineage': 'Ìran Ọba',
     'palace.tab.quarters': 'Àwọn Àdúgbò',
@@ -506,44 +506,44 @@ export const translations = {
     'palace.tab.gallery': 'Àwòrán & Fídíò',
     'palace.tab.audience': 'Ìbéèrè Ìpàdé',
 
-    'palace.oni.title': 'Ọba Ooni Adeyeye Enitan Ogunwusi Ojaja II',
-    'palace.oni.role': 'Ooni Ẹ̀kẹerìndínlọ́gọ́ta ti Ilẹ̀ Ifẹ̀ • Olórí Ẹ̀mí Àwọn Yorùbá',
+    'palace.oni.title': 'Ọba Kabir Adewale Shotobi',
+    'palace.oni.role': 'Oba Ayangburen ti Ikorodu • Olórí Ikorodu Land',
     'palace.oni.bio':
-      'Ooni Ilẹ̀ Ifẹ̀ ni olórí àtijọ́ àti bábá ẹ̀mí gbogbo Yorùbá ní àgbáyé. Ní orí adé Odùduwà, Ooni Adeyeye Enitan Ogunwusi Ojaja II gun adé ní ọdún 2015 gẹ́gẹ́ bí Ooni ẹ̀kẹerìndínlọ́gọ́ta. Ó ń ṣe ìtìlẹ́yìn fún àwọn ọdọ́, àṣà, àti àlàáfíà ní àgbáyé.',
+      'Oba Ayangburen ti Ikorodu ni olórí àtijọ́ Ikorodu Division. Ọba Kabir Adewale Shotobi ń ṣàkóso pẹ̀lú ìfẹ́, àlàáfíà, ìdàgbàsókè, àti àṣà.',
     'palace.oni.reignLabel': 'Ìjọba Lọ́wọ́lọ́wọ́',
     'palace.oni.reignValue': '2015 – Lọ́wọ́lọ́wọ́',
     'palace.oni.dynastyLabel': 'Ilé Ọba',
-    'palace.oni.dynastyValue': 'Ilé Ọba Giesi',
+    'palace.oni.dynastyValue': 'Ilé Ọba Ayangburen',
 
-    'palace.founding.title': 'Ìtàn Mímọ́ Ìdásílẹ̀ Ilẹ̀ Ifẹ̀',
-    'palace.founding.subtitle': 'Orísun ayé nínú ìtàn Yorùbá àti àṣà mímọ́.',
+    'palace.founding.title': 'Ìtàn Ìdásílẹ̀ Ikorodu',
+    'palace.founding.subtitle': 'Orísun Ikorodu láti ọ̀dọ̀ Oga àti oko Odu.',
     'palace.founding.body1':
-      'Gẹ́gẹ́ bí ìtàn Yorùbá, kí ayé tó wà, omi àti ọ̀run nìkan ni ó wà. Olódùmarè rán Odùduwà láti ọ̀run lórí ẹ̀wọ̀n gọ̀òdù pẹ̀lú àpò ilẹ̀ mímọ́, àkùkọ ẹsẹ̀ márùn-ún, àti ọ̀pẹ̀.',
+      'Gẹ́gẹ́ bí ìtàn Yorùbá, Oga, ọmọ ọba àti ọdẹ ti Sagamu, ni ó tẹ Ikorodu dó sí ibi tí ewe Odu pọ̀ sí ("Oko Odu", tí ó di Ikorodu).',
     'palace.founding.body2':
-      'Ní ibi tí ó di Ilẹ̀ Ifẹ̀, Odùduwà da ilẹ̀ sí lórí omi, àkùkọ sì kọ́ ọ́ káàkiri, ó sì di ilẹ̀ gbígbẹ. Ọ̀pẹ̀ náà hu pẹ̀lú ẹ̀ka mẹ́rìnlélógún. Ìdí nìyẹn tí Ilẹ̀ Ifẹ̀ fi n jẹ́ "ibi tí ilẹ̀ ti fẹ̀."',
+      'Ọ̀rọ̀ "Ikorodu Oga, Igbe Laara" ń fi ìranti Oga àti ìlọsíwájú hàn. Bẹ́ẹ̀ ni Ikorodu ṣe di ìlú ńlá eréko àti ọjà lórí omi.',
 
-    'palace.history.title': 'Ìlọsíwájú Ìtàn & Ọnà Àtijọ́',
+    'palace.history.title': 'Ìlọsíwájú Ìtàn & Ọjà Ikorodu',
     'palace.history.body1':
-      'Láti ìbẹ̀rẹ̀ mímọ́ yìí, Ilẹ̀ Ifẹ̀ dàgbà sí ìlú ńlá àti orísun ìmọ̀ ní Áfríkà. Ní ọdún 1100 sí 1500, Ifẹ̀ ṣe àwọn idẹ àti amọ tí ó yà àgbáyé lẹ́rù pẹ̀lú ọnà wọn.',
+      'Láti oko àti ìde, Ikorodu dàgbà sí ìlú ńlá ọjà àti èbúté.',
     'palace.history.body2':
-      'Ìlú náà pín sí àdúgbò pẹ̀lú àwọn ìjòyè àgbà tí ó ń ṣe ìṣàkóso pẹ̀lú Ooni. Lónìí, Ilẹ̀ Ifẹ̀ jẹ́ ìlú òde-ọnà àti ilé àṣà ọba.',
+      'Ìlú náà pín sí àdúgbò pẹ̀lú àwọn ìjòyè àgbà gẹ́gẹ́ bí Olisa, Aro, Solomade, àti Sekoni. Lónìí, Ikorodu jẹ́ ìlú pàtàkì ní Lagos State.',
 
-    'palace.lineage.title': 'Ìran Ọba & Àwọn Ooni Àtijọ́',
+    'palace.lineage.title': 'Ìran Ọba & Àwọn Ayangburen Àtijọ́',
     'palace.lineage.subtitle':
-      'Ṣàwárí àtòjọ àwọn Ooni mẹ́tàlélọ́gọ́ta láti Odùduwà títí dé lónìí.',
-    'palace.lineage.searchPlaceholder': 'Wá Ooni nípa orúkọ, ọdún, tàbí ilé ọba...',
+      'Ṣàwárí àtòjọ àwọn Oba Ayangburen ti Ikorodu.',
+    'palace.lineage.searchPlaceholder': 'Wá Oba nípa orúkọ, ọdún, tàbí ilé ọba...',
     'palace.lineage.filterAll': 'Gbogbo Ọba',
     'palace.lineage.note':
-      'Adé Odùduwà ti wà ní ìgbésẹ̀ fún ọgọ́rùn-ọdún lọ́wọ́ ní ilé ọba mẹ́rin: Giesi, Lafogido, Ogboru, àti Osinkola.',
+      'Adé Ayangburen ti wà ní ìgbésẹ̀ fún ọ̀pọ̀lọpọ̀ ọdún ní Ikorodu.',
 
-    'palace.quarters.title': 'Àwọn Àdúgbò Ilẹ̀ Ifẹ̀ (Akoda)',
+    'palace.quarters.title': 'Àwọn Àdúgbò Ikorodu',
     'palace.quarters.subtitle':
       'Àdúgbò kọ̀ọ̀kan ní iṣẹ́ ìpìlẹ̀, ìjòyè, àti ibi mímọ́ rẹ̀.',
     'palace.quarters.chiefTitle': 'Ìjòyè Àdúgbò',
     'palace.quarters.landmarkTitle': 'Ibi Mímọ́ Pàtàkì',
 
     'palace.announcements.title': 'Ìkéde Ọba & Ọ̀rọ̀ Aṣojú',
-    'palace.announcements.subtitle': 'Ìkéde mímọ́, ọ̀rọ̀ aṣojú, àti ìpinnu ti ọ́fíìsì Ooni gbé jáde.',
+    'palace.announcements.subtitle': 'Ìkéde mímọ́, ọ̀rọ̀ aṣojú, àti ìpinnu ti ọ́fíìsì Oba Ayangburen gbé jáde.',
     'palace.announcements.filterAll': 'Gbogbo Ìkéde',
     'palace.announcements.filterDecree': 'Ìkéde Ọba',
     'palace.announcements.filterPress': 'Ọ̀rọ̀ Mọ́díà',
@@ -553,10 +553,10 @@ export const translations = {
     'palace.announcements.close': 'Tì Ìkéde',
 
     'palace.gallery.title': 'Àwòrán & Fídíò Ilé Ọba',
-    'palace.gallery.subtitle': 'Àkójọ́ fọ́tò àti fídíò lórí àjọyọ̀ ọba, ìpàdé, àti àṣà.',
+    'palace.gallery.subtitle': 'Àkójọ́ fọ́tò àti fídíò lórí àjọyọ̀ ọba, ìpàdé, àti àṣà ní Ikorodu.',
     'palace.gallery.filterAllEvents': 'Gbogbo Àlejò',
-    'palace.gallery.filterOlojo': 'Àjọyọ̀ Olojo',
-    'palace.gallery.filterEdi': 'Àjọyọ̀ Edi',
+    'palace.gallery.filterOlojo': 'Àjọyọ̀ Odun Oga',
+    'palace.gallery.filterEdi': 'Àjọyọ̀ Asa',
     'palace.gallery.filterAudience': 'Ìpàdé Ọba',
     'palace.gallery.filterHeritage': 'Àṣà àti Oríkì',
     'palace.gallery.filterYouth': 'Ọgbọ́n Ọdọ́',
@@ -565,10 +565,10 @@ export const translations = {
     'palace.gallery.filterVideos': 'Fídíò Nìkan',
     'palace.gallery.playVideo': 'Horí Fídíò',
 
-    'palace.audience.title': 'Béèrè Ìpàdé pẹ̀lú Ooni',
+    'palace.audience.title': 'Béèrè Ìpàdé pẹ̀lú Oba Ayangburen',
     'palace.audience.subtitle':
-      'Ìbéèrè ìpàdé ń lọ sí ọ́fíìsì Akọ̀wé Àgbà ti Ooni Ilẹ̀ Ifẹ̀.',
-    'palace.audience.routedInfo': 'Ibi tí ó ń lọ: Ọ́fíìsì Akọ̀wé Ọba (secretary@ileife.ng)',
+      'Ìbéèrè ìpàdé ń lọ sí ọ́fíìsì Akọ̀wé Àgbà ti Oba Ayangburen.',
+    'palace.audience.routedInfo': 'Ibi tí ó ń lọ: Ọ́fíìsì Akọ̀wé Ọba (secretary@ikorodu.ng)',
     'palace.audience.name': 'Orúkọ Kíkún / Àjọ',
     'palace.audience.titleRole': 'Oyè / Ipò',
     'palace.audience.contact': 'Ìméèlì & Fọ́ǹu',
@@ -586,7 +586,7 @@ export const translations = {
     'palace.audience.refCode': 'Nọ́mbà Ìkànnà',
 
     'community.title': 'Àgbègbè',
-    'community.subtitle': 'Ìròyìn, àlejò, àti ìkéde láti ọba àti àgbègbè.',
+    'community.subtitle': 'Ìròyìn, àlejò, àti ìkéde láti ọba àti àgbègbè Igbe Laara Ikorodu.',
     'community.news.title': 'Ìròyìn àti Ìkéde',
     'community.news.search': 'Ìròyìn wá...',
     'community.news.all': 'Gbogbo Ẹ̀ka',
@@ -600,7 +600,7 @@ export const translations = {
     'community.news.noResults': 'Kò sí ìròyìn bí ìbéèrè rẹ.',
 
     'community.calendar.title': 'Ìkànnà Àlejò',
-    'community.calendar.subtitle': 'Àjọyọ̀, ìpàdé, ìsìnkú, àti ayẹyẹ tó ń bọ̀.',
+    'community.calendar.subtitle': 'Àjọyọ̀, ìpàdé, ìsìnkú, àti ayẹyẹ tó ń bọ̀ ní Ikorodu.',
     'community.event.category.all': 'Gbogbo Àlejò',
     'community.event.category.festival': 'Àjọyọ̀',
     'community.event.category.meeting': 'Ìpàdé',
@@ -638,7 +638,7 @@ export const translations = {
 
     'chiefs.title': 'Àtòjọ Ìjòyè',
     'chiefs.subtitle':
-      'Ìgbìmọ̀ àtijọ́ Ilẹ̀ Ifẹ̀ pẹ̀lú oyè, fọ́tò, ìtàn, àti ìpìnrọ̀.',
+      'Ìgbìmọ̀ àtijọ́ Ikorodu pẹ̀lú oyè, fọ́tò, ìtàn, àti ìpìnrọ̀.',
     'chiefs.profile.title': 'Nípa',
     'chiefs.profile.responsibilities': 'Ìṣẹ́',
     'chiefs.profile.quarter': 'Àdúgbò',
@@ -648,14 +648,14 @@ export const translations = {
     'chiefs.management': 'Ṣàkóso Àtòjọ Ìjòyè',
 
     'roles.title': 'Àwọn Ipò Oníṣe & Ìṣàkóso',
-    'roles.subtitle': 'Àtòjọ àwọn ipò oníṣe, ẹ̀tọ̀ àti àyè lórí ilé ìkẹ́kọ̀ Ilẹ̀ Ifẹ̀.',
+    'roles.subtitle': 'Àtòjọ àwọn ipò oníṣe, ẹ̀tọ̀ àti àyè lórí ilé ìkẹ́kọ̀ Igbe Laara Ikorodu.',
     'roles.card.permissions': 'Àwọn Ẹ̀tọ̀ Pàtàkì',
     'roles.card.scope': 'Ìpín Àyè',
     'roles.filter.all': 'Gbogbo Ipò',
 
     'heritage.title': 'Àkójọ́ Àṣà',
     'heritage.subtitle':
-      'Àkójọ́ ìmọ̀ ẹnu, òwe, ìtàn, oríkì, àti àṣà Ilẹ̀ Ifẹ̀.',
+      'Àkójọ́ ìmọ̀ ẹnu, òwe, ìtàn, oríkì, àti àṣà Ikorodu.',
     'heritage.search': 'Tẹ orúkọ, àlàyé, ìdílé tàbí àmì láti wá...',
     'heritage.filter.all': 'Gbogbo Ẹ̀ka',
     'heritage.filter.allLang': 'Gbogbo Èdè',
@@ -671,7 +671,7 @@ export const translations = {
     'heritage.media.video': 'Fídíò',
     'heritage.consent.contributor_approved': 'Ìfọwọ́sí Aláfarawà',
     'heritage.consent.family_approved': 'Ìfọwọ́sí Ìdílé',
-    'heritage.consent.palace_approved': 'Ìfọwọ́sí Ilé Ooni',
+    'heritage.consent.palace_approved': 'Ìfọwọ́sí Ilé Oba',
     'heritage.access.public': 'Gbogbo Ènìyàn',
     'heritage.access.members': 'Ẹgbẹ́ Nìkan',
     'heritage.access.restricted': 'Àdénẹ́nu (Ìfọwọ́sí Ọba Nílò)',
@@ -692,7 +692,7 @@ export const translations = {
     'heritage.submit.category': 'Ẹ̀ka Àṣà',
     'heritage.submit.mediaType': 'Iru Mọ́díà',
     'heritage.submit.language': 'Èdè',
-    'heritage.submit.clan': 'Ìdílé tàbí Àdúgbò (àpẹẹrẹ Iremo, Moore, Ìran Ọba)',
+    'heritage.submit.clan': 'Ìdílé tàbí Àdúgbò (àpẹẹrẹ Aga, Isele, Ejina, Ebute, Igbe)',
     'heritage.submit.mediaUrl': 'Líǹkì Ohùn / Fídíò (Ti o ba fe)',
     'heritage.submit.imageUrl': 'Líǹkì Àwòrán (Ti o ba fe)',
     'heritage.submit.consentStatus': 'Ìfọwọ́sí Tí A Àkọsí',
@@ -706,9 +706,9 @@ export const translations = {
 
     'contact.title': 'Ìkànnà Ọba & Ọ́fíìsì Ìṣàkóso',
     'contact.subtitle':
-      'Kàn sí ilé Ooni, spọ̀ pẹ̀lú wa lórí WhatsApp, fọ́ǹu, tàbí wá a wa ní Enuwa, Ilẹ̀ Ifẹ̀.',
+      'Kàn sí ilé Oba Ayangburen, spọ̀ pẹ̀lú wa lórí WhatsApp, fọ́ǹu, tàbí wá a wa ní Ikorodu, Lagos State.',
     'contact.info.title': 'Ìkànnà Ọba Kíkún',
-    'contact.info.address': 'Ilé Ooni, Enuwa, Ilẹ̀ Ifẹ̀, Ìpínlẹ̀ Ọ̀ṣun, Nàìjíríà',
+    'contact.info.address': 'Ayangburen Palace, Ayangburen Road, Ikorodu, Lagos State, Nigeria',
     'contact.info.phone': 'Fọ́ǹu Ọ́fíìsì Ọba',
     'contact.info.email': 'Ìméèlì Ọba',
     'contact.info.secretaryEmail': 'Ìméèlì Akọ̀wé Ọba',
@@ -716,10 +716,10 @@ export const translations = {
     'contact.info.whatsappChat': 'Sọ̀rọ̀ pẹ̀lú Akọ̀wé Ọba lórí WhatsApp',
     'contact.info.hours': 'Wákàti Iṣẹ́ Ọ́fíìsì',
     'contact.info.hoursValue': 'Àbámẹ́ta – Ẹtị̀: 9:00 AM – 4:00 PM WAT',
-    'contact.map.title': 'Agbègbè Ilé Ooni lórí Màápu',
+    'contact.map.title': 'Agbègbè Ilé Ọba lórí Màápu',
     'contact.audience.title': 'Fọ́ọ̀mù Ìpàdé ti Akọ̀wé Ọba',
     'contact.audience.subtitle':
-      'Kọ fọ́ọ̀mù yìí láti béèrè ìpàdé pẹ̀lú Ooni. Ó ń lọ tààrà sí secretary@ileife.ng.',
+      'Kọ fọ́ọ̀mù yìí láti béèrè ìpàdé pẹ̀lú Oba Ayangburen. Ó ń lọ tààrà sí secretary@ikorodu.ng.',
     'contact.audience.name': 'Orúkọ Kíkún',
     'contact.audience.contact': 'Ìméèlì tàbí Fọ́ǹu',
     'contact.audience.purpose': 'Ìdí Ìpàdé',
@@ -735,8 +735,8 @@ export const translations = {
     'contact.audience.error.contact': 'Jọwọ̀ tè ìméèlì tàbí fọ́ǹu rẹ̀.',
     'contact.audience.error.purpose': 'Jọwọ̀ sàlàyé ìdí ìpàdé rẹ.',
 
-    'footer.about': 'Ilé ìkẹ́kọ̀ òde-ọnà ti Ilẹ̀ Ifẹ̀, orísun àwọn Yorùbá.',
-    'footer.links.palace': 'Ooni',
+    'footer.about': 'Ilé ìkẹ́kọ̀ òde-ọnà ti Igbe Laara Ikorodu, ilé Oba Ayangburen.',
+    'footer.links.palace': 'Ilé Ọba',
     'footer.links.community': 'Àgbègbè',
     'footer.links.chiefs': 'Ìjòyè',
     'footer.links.heritage': 'Àṣà',
@@ -753,7 +753,7 @@ export const translations = {
     'footer.newsletter.placeholder': 'Ìméèlì rẹ̀',
     'footer.newsletter.button': 'Dápadà',
     'footer.rights': 'Gbogbo ẹ̀tọ̀.',
-    'footer.disclaimer': 'Ilé ìkẹ́kọ̀ fún Ooni àti àwọn ènìyàn Ilẹ̀ Ifẹ̀.',
+    'footer.disclaimer': 'Ilé ìkẹ́kọ̀ fún Oba Ayangburen àti àwọn ènìyàn Igbe Laara Ikorodu.',
 
     'common.by': 'Ní',
     'common.on': 'ní',
@@ -764,8 +764,8 @@ export const translations = {
     'common.back': 'Pada',
 
     /* Development Union section translations */
-    'dev.title': 'Egbe Àgbàlàgbe Ilẹ̀ Ifẹ̀ & Àjọ Lókè Èré',
-    'dev.subtitle': 'Mú gbogbo ọmọ Ilẹ̀ Ifẹ̀ nílé àti lókè-èré ṣọ̀kan láti pèsè owó fún iṣẹ́ àgbègbè àti ẹ̀kọ́ ọdọ́.',
+    'dev.title': 'Egbe Àgbàlàgbe Ikorodu & Àjọ Lókè Èré',
+    'dev.subtitle': 'Mú gbogbo ọmọ Ikorodu nílé àti lókè-èré ṣọ̀kan láti pèsè owó fún iṣẹ́ àgbègbè àti ẹ̀kọ́ ọdọ́.',
     'dev.tab.campaigns': 'Owó Ọdún & Ìpolongo',
     'dev.tab.projects': 'Òótọ́ Iṣẹ́ Àgbègbè',
     'dev.tab.scholarships': 'Àpò Ẹ̀kọ́',
@@ -791,7 +791,7 @@ export const translations = {
 
     /* Marketplace section translations */
     'mkt.title': 'Ọjà Ọnà, Ìrìn-Àjò & Àtòjọ Oníṣẹ́',
-    'mkt.subtitle': 'Ṣàwárí aṣọ Adire, ìlẹ̀kẹ̀, fọ̀ọ̀mù ìrìn-àjò mímọ́, àti àwọn oníṣẹ́ ní Ilẹ̀ Ifẹ̀.',
+    'mkt.subtitle': 'Ṣàwárí ọnà Ikorodu, fọ̀ọ̀mù ìrìn-àjò mímọ́, àti àwọn oníṣẹ́ ní Ikorodu.',
     'mkt.tab.products': 'Aṣọ & Ọnà',
     'mkt.tab.tours': 'Ìrìn-Àjò Mímọ́',
     'mkt.tab.directory': 'Àtòjọ Oníṣẹ́ Àgbègbè',

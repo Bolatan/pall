@@ -30,8 +30,8 @@ export default function ChiefsPage() {
   const [chiefNameYo, setChiefNameYo] = useState('');
   const [chiefTitleEn, setChiefTitleEn] = useState('');
   const [chiefTitleYo, setChiefTitleYo] = useState('');
-  const [chiefQuarterEn, setChiefQuarterEn] = useState('Iremo Quarter');
-  const [chiefQuarterYo, setChiefQuarterYo] = useState('Àdúgbò Iremo');
+  const [chiefQuarterEn, setChiefQuarterEn] = useState('Aga Quarter');
+  const [chiefQuarterYo, setChiefQuarterYo] = useState('Àdúgbò Aga');
   const [chiefOrder, setChiefOrder] = useState('5');
   const [chiefBioEn, setChiefBioEn] = useState('');
   const [chiefBioYo, setChiefBioYo] = useState('');
@@ -310,7 +310,7 @@ export default function ChiefsPage() {
               <div className="space-y-2">
                 <Label>Chieftaincy Title (English) *</Label>
                 <Input
-                  placeholder="e.g. Lowa of Ife"
+                  placeholder="e.g. Olisa of Ikorodu"
                   value={chiefTitleEn}
                   onChange={(e) => setChiefTitleEn(e.target.value)}
                   required

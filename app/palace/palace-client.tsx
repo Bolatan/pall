@@ -232,7 +232,7 @@ export function PalacePageClient() {
 
       {/* Main Tab Content Container */}
       <div className="container mx-auto px-4 py-12 lg:px-8">
-        {/* TAB 1: OONI PROFILE (FR-PAL-01) */}
+        {/* TAB 1: AYANGBUREN PROFILE (FR-PAL-01) */}
         {activeTab === 'profile' && (
           <div className="space-y-12">
             <div className="grid grid-cols-1 gap-12 lg:grid-cols-5 items-center">
@@ -290,7 +290,7 @@ export function PalacePageClient() {
           </div>
         )}
 
-        {/* TAB 2: ROYAL LINEAGE & PAST OONIS (FR-PAL-01) */}
+        {/* TAB 2: ROYAL LINEAGE & PAST AYANGBURENS (FR-PAL-01) */}
         {activeTab === 'lineage' && (
           <div className="space-y-8">
             <div className="text-center max-w-2xl mx-auto">
@@ -411,7 +411,7 @@ export function PalacePageClient() {
           </div>
         )}
 
-        {/* TAB 4: THE QUARTERS OF ILE-IFE (FR-PAL-02) */}
+        {/* TAB 4: THE QUARTERS OF IKORODU (FR-PAL-02) */}
         {activeTab === 'quarters' && (
           <div className="space-y-8">
             <div className="text-center max-w-2xl mx-auto">

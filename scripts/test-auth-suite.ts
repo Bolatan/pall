@@ -6,10 +6,10 @@ async function runTestSuite() {
   // Test FR-AUTH-01: Registration with Email or Phone
   console.log('1. Testing FR-AUTH-01: Registration with Email or Phone...');
   const emailUser = authService.registerUser({
-    email: 'testemail@ileife.ng',
+    email: 'testemail@ikorodu.ng',
     password: 'Password123!',
     name: 'Test Email User',
-    quarter: 'Iremo',
+    quarter: 'Aga',
   });
   console.log('   ✓ Registered user with email:', emailUser.user.email);
 
@@ -28,7 +28,7 @@ async function runTestSuite() {
 
   // Attempt login while inactive -> Should fail
   try {
-    authService.login('testemail@ileife.ng', 'Password123!');
+    authService.login('testemail@ikorodu.ng', 'Password123!');
     throw new Error('FAIL: Login should not succeed for inactive account');
   } catch (err: any) {
     if (err.message.includes('ACCOUNT_INACTIVE')) {
@@ -39,13 +39,13 @@ async function runTestSuite() {
   }
 
   // Verify OTP
-  const activated = authService.verifyOtp('testemail@ileife.ng', emailUser.otpCode);
+  const activated = authService.verifyOtp('testemail@ikorodu.ng', emailUser.otpCode);
   console.log('   ✓ Account activated via OTP, new active status:', activated.user.isActive);
   if (!activated.user.isActive) throw new Error('FAIL: Account should be active after OTP verification');
 
   // Test FR-AUTH-03: Login, Logout, Reset forgotten password
   console.log('\n3. Testing FR-AUTH-03: Login, Logout, Password Reset...');
-  const session = authService.login('testemail@ileife.ng', 'Password123!');
+  const session = authService.login('testemail@ikorodu.ng', 'Password123!');
   console.log('   ✓ Login successful, generated access token:', session.accessToken.substring(0, 15) + '...');
 
   // Logout
@@ -55,12 +55,12 @@ async function runTestSuite() {
   console.log('   ✓ Logout invalidated token successfully');
 
   // Password reset request
-  const resetReq = authService.requestPasswordReset('testemail@ileife.ng');
+  const resetReq = authService.requestPasswordReset('testemail@ikorodu.ng');
   console.log('   ✓ Password reset requested, token:', resetReq.resetToken.substring(0, 15) + '...');
   authService.resetPassword(resetReq.resetToken, 'NewSecurePass123!');
 
   // Login with new password
-  const newSession = authService.login('testemail@ileife.ng', 'NewSecurePass123!');
+  const newSession = authService.login('testemail@ikorodu.ng', 'NewSecurePass123!');
   console.log('   ✓ Login with new password succeeded!');
 
   // Test FR-AUTH-06: Passwords hashed; short-lived tokens with refresh
@@ -80,7 +80,7 @@ async function runTestSuite() {
   console.log('   Applicant membership status before approval:', emailUser.user.membershipStatus);
   if (emailUser.user.membershipStatus !== 'PENDING') throw new Error('FAIL: Membership status should be PENDING upon registration');
 
-  const officerAccount = authService.getUserByEmailOrPhone('officer@ileife.ng')!;
+  const officerAccount = authService.getUserByEmailOrPhone('officer@ikorodu.ng')!;
   const officerPublic = {
     id: officerAccount.id,
     name: officerAccount.name,
@@ -125,7 +125,7 @@ async function runTestSuite() {
 
   // Test FR-AUTH-08: Rate Limiting
   console.log('\n8. Testing FR-AUTH-08: Rate Limiting on Login Attempts...');
-  const bruteForceTarget = 'brutetest@ileife.ng';
+  const bruteForceTarget = 'brutetest@ikorodu.ng';
   authService.registerUser({
     email: bruteForceTarget,
     password: 'CorrectPass123!',

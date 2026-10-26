@@ -94,8 +94,8 @@ export default function MarketplacePage() {
   const [newBizName, setNewBizName] = useState('');
   const [newBizCatEn, setNewBizCatEn] = useState('');
   const [newBizCatYo, setNewBizCatYo] = useState('');
-  const [newBizQuarterEn, setNewBizQuarterEn] = useState('Iremo Quarter');
-  const [newBizQuarterYo, setNewBizQuarterYo] = useState('Àdúgbò Iremo');
+  const [newBizQuarterEn, setNewBizQuarterEn] = useState('Aga Quarter');
+  const [newBizQuarterYo, setNewBizQuarterYo] = useState('Àdúgbò Aga');
   const [newBizAddressEn, setNewBizAddressEn] = useState('');
   const [newBizAddressYo, setNewBizAddressYo] = useState('');
   const [newBizPhone, setNewBizPhone] = useState('');
@@ -135,8 +135,8 @@ export default function MarketplacePage() {
   const [vOwnerName, setVOwnerName] = useState(user?.name || '');
   const [vEmail, setVEmail] = useState(user?.email || '');
   const [vPhone, setVPhone] = useState(user?.phone || '');
-  const [vQuarterEn, setVQuarterEn] = useState('Iremo Quarter');
-  const [vQuarterYo, setVQuarterYo] = useState('Àdúgbò Iremo');
+  const [vQuarterEn, setVQuarterEn] = useState('Aga Quarter');
+  const [vQuarterYo, setVQuarterYo] = useState('Àdúgbò Aga');
   const [vCategory, setVCategory] = useState<'crafts' | 'textiles' | 'sculpture' | 'tours' | 'services'>('crafts');
   const [vendorSubmitted, setVendorSubmitted] = useState(false);
 
@@ -201,8 +201,8 @@ export default function MarketplacePage() {
     }));
 
     const newOrder = createOrder({
-      buyerName: buyerName || 'Ile-Ife Buyer',
-      buyerEmail: buyerEmail || 'buyer@ileife.ng',
+      buyerName: buyerName || 'Ikorodu Buyer',
+      buyerEmail: buyerEmail || 'buyer@ikorodu.ng',
       buyerPhone: buyerPhone || '+234 800 000 0000',
       items: formattedItems,
     });
@@ -232,7 +232,7 @@ export default function MarketplacePage() {
     bookTour({
       tourId: selectedTour.id,
       customerName: tourCustomerName || 'Guest Tourist',
-      customerEmail: tourCustomerEmail || 'tourist@ileife.ng',
+      customerEmail: tourCustomerEmail || 'tourist@ikorodu.ng',
       customerPhone: tourCustomerPhone || '+234 800 000 0000',
       date: tourDate,
       guestsCount: tourGuests,
@@ -273,8 +273,8 @@ export default function MarketplacePage() {
     e.preventDefault();
     registerVendor({
       businessName: { en: vBizNameEn, yo: vBizNameYo || vBizNameEn },
-      ownerName: vOwnerName || 'Ife Vendor',
-      email: vEmail || 'vendor@ileife.ng',
+      ownerName: vOwnerName || 'Ikorodu Vendor',
+      email: vEmail || 'vendor@ikorodu.ng',
       phone: vPhone || '+234 800 000 0000',
       quarter: { en: vQuarterEn, yo: vQuarterYo },
       category: vCategory,
@@ -291,7 +291,7 @@ export default function MarketplacePage() {
   // Vendor Create Product Listing handler
   const handleAddProduct = (e: React.FormEvent) => {
     e.preventDefault();
-    const vendorNameStr = userVendorRecord ? userVendorRecord.businessName[language] : 'Verified Ife Vendor';
+    const vendorNameStr = userVendorRecord ? userVendorRecord.businessName[language] : 'Verified Ikorodu Vendor';
     const vendorIdStr = userVendorRecord ? userVendorRecord.id : 'vnd-01';
 
     addProduct({
@@ -570,7 +570,7 @@ export default function MarketplacePage() {
                           required
                           value={newTourMeetingEn}
                           onChange={(e) => setNewTourMeetingEn(e.target.value)}
-                          placeholder="e.g., Enuwa Palace Gate"
+                          placeholder="e.g., Ayangburen Palace Gate"
                         />
                       </div>
                       <div className="sm:col-span-2 lg:col-span-3">
@@ -726,8 +726,8 @@ export default function MarketplacePage() {
                           <SelectItem value="Iremo Quarter">Iremo Quarter</SelectItem>
                           <SelectItem value="Moore Quarter">Moore Quarter</SelectItem>
                           <SelectItem value="Okerewe Quarter">Okerewe Quarter</SelectItem>
-                          <SelectItem value="Ilode Quarter">Ilode Quarter</SelectItem>
-                          <SelectItem value="Enuwa Quarter">Enuwa Quarter</SelectItem>
+                          <SelectItem value="Aga Quarter">Aga Quarter</SelectItem>
+                          <SelectItem value="Isele Quarter">Isele Quarter</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
@@ -819,7 +819,7 @@ export default function MarketplacePage() {
               <div>
                 <h2 className="font-display text-2xl font-bold">{t('mkt.landmarks.title')}</h2>
                 <p className="text-sm text-muted-foreground">
-                  Sacred shrines, ancient obelisks, and monuments of Ile-Ife with geographic locations and photos.
+                  Sacred shrines, cultural monuments, and landmarks of Ikorodu with geographic locations and photos.
                 </p>
               </div>
 
@@ -898,7 +898,7 @@ export default function MarketplacePage() {
                         required
                         value={vBizNameEn}
                         onChange={(e) => setVBizNameEn(e.target.value)}
-                        placeholder="e.g., Ife Royal Coral & Bronze Studio"
+                        placeholder="e.g., Ikorodu Royal Coral & Bronze Studio"
                       />
                     </div>
 
@@ -951,13 +951,13 @@ export default function MarketplacePage() {
                     </div>
 
                     <div>
-                      <Label htmlFor="vQuarter">Quarter / Location in Ile-Ife</Label>
+                      <Label htmlFor="vQuarter">Quarter / Location in Ikorodu</Label>
                       <Input
                         id="vQuarter"
                         required
                         value={vQuarterEn}
                         onChange={(e) => setVQuarterEn(e.target.value)}
-                        placeholder="e.g., Ilode Quarter, Ile-Ife"
+                        placeholder="e.g., Aga Quarter, Ikorodu"
                       />
                     </div>
 
@@ -1014,7 +1014,7 @@ export default function MarketplacePage() {
                               required
                               value={pTitleEn}
                               onChange={(e) => setPTitleEn(e.target.value)}
-                              placeholder="e.g., Hand-carved Queen Moremi Statuette"
+                              placeholder="e.g., Hand-carved Asa Stilt Masquerade Sculpture"
                             />
                           </div>
 
@@ -1023,7 +1023,7 @@ export default function MarketplacePage() {
                             <Input
                               value={pTitleYo}
                               onChange={(e) => setPTitleYo(e.target.value)}
-                              placeholder="e.g., Àwòrán Moremi ti Igi"
+                              placeholder="e.g., Àwòrán Asa ti Igi"
                             />
                           </div>
 
