@@ -2,6 +2,7 @@ import './globals.css';
 import type { Metadata } from 'next';
 import { LanguageProvider } from '@/components/language-provider';
 import { AuthProvider } from '@/components/auth-provider';
+import { CommunityProvider } from '@/components/community-provider';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { Toaster } from '@/components/ui/toaster';
@@ -35,12 +36,14 @@ export default function RootLayout({
       <body className="font-body">
         <AuthProvider>
           <LanguageProvider>
-            <div className="relative flex min-h-screen flex-col">
-              <SiteHeader />
-              <main className="flex-1">{children}</main>
-              <SiteFooter />
-            </div>
-            <Toaster />
+            <CommunityProvider>
+              <div className="relative flex min-h-screen flex-col">
+                <SiteHeader />
+                <main className="flex-1">{children}</main>
+                <SiteFooter />
+              </div>
+              <Toaster />
+            </CommunityProvider>
           </LanguageProvider>
         </AuthProvider>
       </body>

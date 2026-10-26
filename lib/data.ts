@@ -11,6 +11,8 @@ export const siteConfig = {
 
 export type Bilingual = { en: string; yo: string };
 
+export type ContentStatus = 'draft' | 'review' | 'published' | 'archived';
+
 export type NavLink = { href: string; key: string };
 
 export const navLinks: NavLink[] = [
