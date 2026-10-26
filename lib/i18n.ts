@@ -407,6 +407,9 @@ export const translations = {
 
     'mkt.directory.search': 'Search businesses by name, category, or quarter...',
     'mkt.landmarks.title': 'Sacred Shrines & Historic Landmarks',
+
+    'mkt.admin.levyTitle': 'Community Levy & Commission Configuration',
+    'mkt.admin.levyDesc': 'FR-MKT-06: Configure platform commission or community levy percentage deducted per sale.',
   },
   yo: {
     'site.name': 'Ilẹ̀ Ifẹ̀',
@@ -810,5 +813,8 @@ export const translations = {
 
     'mkt.directory.search': 'Wá iṣẹ́ nípa orúkọ, ẹ̀ka, tàbí àdúgbò...',
     'mkt.landmarks.title': 'Àwọn Ibi Mímọ́ & Àwòrán Ìtàn',
+
+    'mkt.admin.levyTitle': 'Ìṣètò Owó Àgbègbè & Ìpín',
+    'mkt.admin.levyDesc': 'FR-MKT-06: Tún ìpín owó àgbègbè ṣe fún gbogbo ọjà tí a tà.',
   },
 } as const;
