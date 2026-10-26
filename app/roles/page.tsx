@@ -59,6 +59,7 @@ export default function UserRolesPage() {
             src="https://images.pexels.com/photos/38192540/pexels-photo-38192540.jpeg?auto=compress&cs=tinysrgb&h=800&w=1600"
             alt={t('roles.title')}
             className="h-full w-full object-cover"
+            loading="eager"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-secondary/90 via-secondary/70 to-background" />
         </div>

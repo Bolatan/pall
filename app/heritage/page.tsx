@@ -247,6 +247,7 @@ export default function HeritagePage() {
             src="https://images.pexels.com/photos/38223531/pexels-photo-38223531.jpeg?auto=compress&cs=tinysrgb&h=800&w=1600"
             alt={t('heritage.title')}
             className="h-full w-full object-cover"
+            loading="eager"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-secondary/90 via-secondary/70 to-background" />
         </div>
@@ -533,6 +534,7 @@ export default function HeritagePage() {
                       src={selectedItem.image}
                       alt={selectedItem.title[language]}
                       className="h-full w-full object-cover"
+                      loading="lazy"
                     />
                     <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
                       <Music className="h-12 w-12 text-gold animate-pulse" />
@@ -555,6 +557,7 @@ export default function HeritagePage() {
                     src={selectedItem.image}
                     alt={selectedItem.title[language]}
                     className="h-full w-full object-cover"
+                    loading="lazy"
                   />
                 </div>
               )}

@@ -249,6 +249,7 @@ export default function CommunityPage() {
             src="https://images.pexels.com/photos/31890403/pexels-photo-31890403.jpeg?auto=compress&cs=tinysrgb&h=800&w=1600"
             alt={t('community.title')}
             className="h-full w-full object-cover"
+            loading="eager"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-secondary/85 via-secondary/60 to-background" />
         </div>
@@ -669,7 +670,7 @@ export default function CommunityPage() {
 
             <div className="space-y-4 my-2">
               <div className="aspect-video w-full overflow-hidden rounded-lg">
-                <img src={selectedNews.image} alt={selectedNews.title[language]} className="h-full w-full object-cover" />
+                <img src={selectedNews.image} alt={selectedNews.title[language]} className="h-full w-full object-cover" loading="lazy" />
               </div>
 
               <div className="rounded-lg bg-muted/40 p-4 border border-border/60">
