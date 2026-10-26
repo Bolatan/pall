@@ -182,16 +182,21 @@ export default function ChiefsPage() {
 
                   <div className="absolute bottom-0 left-0 right-0 p-4 text-secondary-foreground">
                     <h3 className="font-display text-base font-bold leading-tight">{chief.name[language]}</h3>
-                    <p className="mt-0.5 text-xs text-gold/90">{chief.title[language]}</p>
+                    <p className="mt-0.5 text-xs text-gold/90 font-semibold">{chief.title[language]}</p>
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between p-3 text-xs text-muted-foreground bg-card">
-                  <div className="flex items-center gap-1.5">
-                    <MapPin className="h-3.5 w-3.5 text-primary/80" />
-                    <span>{chief.quarter[language]}</span>
+                <div className="p-4 space-y-2 bg-card border-t border-border/40">
+                  <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
+                    {chief.bio[language]}
+                  </p>
+                  <div className="flex items-center justify-between pt-1 text-xs text-muted-foreground border-t border-border/30">
+                    <div className="flex items-center gap-1.5">
+                      <MapPin className="h-3.5 w-3.5 text-primary/80" />
+                      <span>{chief.quarter[language]}</span>
+                    </div>
+                    <span className="font-semibold text-primary">{t('chiefs.profile.order')} #{chief.order}</span>
                   </div>
-                  <span className="font-semibold text-primary">{t('chiefs.profile.order')} #{chief.order}</span>
                 </div>
               </Card>
             ))}
