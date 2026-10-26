@@ -324,42 +324,96 @@ export const chiefs: Chief[] = [
   },
 ];
 
+export type HeritageCategory = 'oriki' | 'proverb' | 'story' | 'festival';
+export type HeritageMediaType = 'text' | 'image' | 'audio' | 'video';
+export type HeritageConsentStatus = 'contributor_approved' | 'family_approved' | 'palace_approved';
+export type HeritageAccessLevel = 'public' | 'members' | 'restricted';
+export type HeritageStatus = 'published' | 'pending_review';
+
 export type HeritageItem = {
   id: string;
   type: Bilingual;
+  categoryKey: HeritageCategory;
+  mediaType: HeritageMediaType;
   title: Bilingual;
   description: Bilingual;
+  textContent?: Bilingual;
+  audioUrl?: string;
+  videoUrl?: string;
   contributor: string;
   language: Bilingual;
   clan: Bilingual;
   date: string;
   image: string;
-  access: 'public' | 'members' | 'restricted';
+  access: HeritageAccessLevel;
+  consentStatus: HeritageConsentStatus;
+  tags: string[];
+  status: HeritageStatus;
 };
 
 export const heritageItems: HeritageItem[] = [
   {
     id: 'h1',
     type: { en: 'Oriki', yo: 'Oríkì' },
-    title: { en: 'Oriki of Oduduwa', yo: 'Oríkì Odùduwà' },
+    categoryKey: 'oriki',
+    mediaType: 'audio',
+    title: { en: 'Oriki of Oduduwa (Royal Progenitor)', yo: 'Oríkì Odùduwà' },
     description: {
-      en: 'The praise name of Oduduwa, progenitor of the Yoruba people, recited to honour the founder of the nation.',
-      yo: 'Oríkì Odùduwà, baba Yorùbá, tí a ń kọ́ láti bọ́wọ̀ fún ìdásílẹ̀ Yorùbá.',
+      en: 'Sacred praise poetry honoring Oduduwa, the ancestral founder of the Yoruba nation, with audio chant recording.',
+      yo: 'Oríkì mímọ́ Odùduwà, baba ńlá ilẹ̀ Yorùbá, pẹ̀lú ohùn ìkọrin àtijọ́.',
     },
+    textContent: {
+      en: 'Oduduwa, Ateworogbo, the ancestor who walked down from the heavens on a chain of gold, owner of the sacred crown and progenitor of kings.',
+      yo: 'Odùduwà, Àtẹ̀wọ̀rógbò, ọmọ adé mímọ́, ẹni tí ó sọ̀kalẹ̀ láti ọ̀run pẹ̀lú ẹ̀wọ̀n gọ̀òdù, olúwa gbogbo adé, baba àwọn ọba.',
+    },
+    audioUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
     contributor: 'Baba Onifade Awoyemi',
     language: { en: 'Yoruba', yo: 'Yorùbá' },
     clan: { en: 'Royal Lineage', yo: 'Ìran Ọba' },
     date: '2024-03-15',
     image: 'https://images.pexels.com/photos/38223531/pexels-photo-38223531.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
     access: 'public',
+    consentStatus: 'palace_approved',
+    tags: ['Oduduwa', 'Royalty', 'Praise', 'Oral History'],
+    status: 'published',
+  },
+  {
+    id: 'h2',
+    type: { en: 'Proverb', yo: 'Òwe' },
+    categoryKey: 'proverb',
+    mediaType: 'text',
+    title: { en: 'Proverb on Wisdom & Speech', yo: 'Òwe lórí Ọgbọ́n àti Ọ̀rọ̀' },
+    description: {
+      en: 'A collection of foundational Ife proverbs explaining the horse of speech and the recovery of truth.',
+      yo: 'Òwe àtijọ́ Ilẹ̀ Ifẹ̀ tí ó ń sọ pé òwe lẹṣin ọ̀rọ̀, bí ọ̀rọ̀ bá sọnù, òwe ni a fi ń wá a.',
+    },
+    textContent: {
+      en: '"Proverbs are the horses of speech; when communication is lost, proverbs are used to retrieve it." This proverb underscores the role of indirect wisdom in Yoruba conflict resolution and diplomacy.',
+      yo: '“Òwe lẹṣin ọ̀rọ̀, bí ọ̀rọ̀ bá sọnù, òwe ni a fi ń wá a.” Òwe yìí ṣe alàyé bí ọgbọ́n àtijọ́ ṣe ń yanjú ẹ̀rọ̀ àti ìjà ní ilẹ̀ Yorùbá.',
+    },
+    contributor: 'Chief Modupe Olanrewaju',
+    language: { en: 'Yoruba', yo: 'Yorùbá' },
+    clan: { en: 'Moore Quarter', yo: 'Àdúgbò Moore' },
+    date: '2024-02-20',
+    image: 'https://images.pexels.com/photos/31890403/pexels-photo-31890403.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    access: 'public',
+    consentStatus: 'family_approved',
+    tags: ['Proverb', 'Wisdom', 'Philosophy', 'Language'],
+    status: 'published',
   },
   {
     id: 'h3',
     type: { en: 'Story', yo: 'Ìtàn' },
+    categoryKey: 'story',
+    mediaType: 'image',
     title: { en: 'The Sacred Creation at Ife', yo: 'Ìdásílẹ̀ Ayé ní Ifẹ̀' },
     description: {
-      en: 'The sacred creation story of how Olodumare sent Oduduwa to create the world at Ile-Ife, the cradle of Yoruba civilisation.',
-      yo: 'Ìtàn mímọ́ bí Olódùmarè ṣe rán Odùduwà láti dá ayé ní Ilẹ̀ Ifẹ̀.',
+      en: 'The cosmological creation story of how Olodumare sent Oduduwa with a bag of earth and a five-toed cockerel to form solid earth.',
+      yo: 'Ìtàn mímọ́ bí Olódùmarè ṣe rán Odùduwà pẹ̀lú àpò ilẹ̀ mímọ́ àti àkùkọ ẹsẹ̀ márùn-ún láti dá ayé ní Ilẹ̀ Ifẹ̀.',
+    },
+    textContent: {
+      en: 'Before the earth was created, water covered everything. Olodumare dispatched Oduduwa with a golden chain, earth, and a sacred cockerel. Poured at Ile-Ife, the earth expanded ("Ife") to form the continents of the world.',
+      yo: 'Kí ayé tó wà, omi nìkan ni ó bo gbogbo ibi. Olódùmarè rán Odùduwà pẹ̀lú ẹ̀wọ̀n, ilẹ̀, àti àkùkọ mímọ́. Ní Ilẹ̀ Ifẹ̀ ni ilẹ̀ ti fẹ̀ rí gbogbo ayé.',
     },
     contributor: 'Baba Ifa Aribidesi',
     language: { en: 'Yoruba', yo: 'Yorùbá' },
@@ -367,6 +421,95 @@ export const heritageItems: HeritageItem[] = [
     date: '2024-01-10',
     image: 'https://images.pexels.com/photos/30253011/pexels-photo-30253011.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
     access: 'public',
+    consentStatus: 'palace_approved',
+    tags: ['Creation', 'Cosmology', 'Ife Origin', 'Mythology'],
+    status: 'published',
+  },
+  {
+    id: 'h4',
+    type: { en: 'Festival', yo: 'Àjọyọ̀' },
+    categoryKey: 'festival',
+    mediaType: 'video',
+    title: { en: 'Olojo Festival Sacred Rites & Aare Crown', yo: 'Àjọyọ̀ Olojo àti Adé Aare Mímọ́' },
+    description: {
+      en: 'Documentary footage detailing the 7-day seclusion rites, the emergence with the Aare Crown, and ancient prayers for humanity.',
+      yo: 'Fídíò àkójọ́ fún ọjọ́ méje ìpamọ́ Ooni, ìfarahàn pẹ̀lú Adé Aare, àti àdúrà àlàáfíà fún gbogbo àgbáyé.',
+    },
+    videoUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
+    contributor: 'Palace Cultural Directorate',
+    language: { en: 'Bilingual', yo: 'Èdè Méjì' },
+    clan: { en: 'Enuwa Royal Palace', yo: 'Aàfin Enuwa' },
+    date: '2025-10-22',
+    image: 'https://images.pexels.com/photos/39638667/pexels-photo-39638667.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    access: 'members',
+    consentStatus: 'palace_approved',
+    tags: ['Olojo', 'Aare Crown', 'Seclusion', 'Festivals'],
+    status: 'published',
+  },
+  {
+    id: 'h5',
+    type: { en: 'Story', yo: 'Ìtàn' },
+    categoryKey: 'story',
+    mediaType: 'video',
+    title: { en: 'Queen Moremi Ajasoro Heroic Saga', yo: 'Ìtàn Ọba Obìnrin Moremi Ajasoro' },
+    description: {
+      en: 'The dramatic narration of Queen Moremi\'s sacrifice and bravery to protect Ile-Ife from ancient raiders.',
+      yo: 'Ìtàn ìgboyà àti ìfẹ́yìnsì Moremi Ajasoro fún ààbò Ilẹ̀ Ifẹ̀ kúrò lọ́wọ́ àwọn ọ̀tá.',
+    },
+    videoUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
+    contributor: 'Ife Heritage Society',
+    language: { en: 'Yoruba', yo: 'Yorùbá' },
+    clan: { en: 'Moore Quarter', yo: 'Àdúgbò Moore' },
+    date: '2024-04-05',
+    image: 'https://images.pexels.com/photos/31777375/pexels-photo-31777375.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    access: 'public',
+    consentStatus: 'family_approved',
+    tags: ['Moremi', 'Heroine', 'Bravery', 'Sacrifice'],
+    status: 'published',
+  },
+  {
+    id: 'h6',
+    type: { en: 'Oriki', yo: 'Oríkì' },
+    categoryKey: 'oriki',
+    mediaType: 'text',
+    title: { en: 'Oriki Iremo Quarter & Chieftaincy', yo: 'Oríkì Àdúgbò Iremo àti Lowa' },
+    description: {
+      en: 'Lineage praise poetry for the chiefs and historic families of Iremo, seat of the Lowa of Ife.',
+      yo: 'Oríkì ìran àti ìjòyè Iremo, nítòsí àgọ́nlẹ̀ Lowa Ilẹ̀ Ifẹ̀.',
+    },
+    textContent: {
+      en: 'Iremo agba, quarter of council and diplomacy, where decision-makers gather under the royal banner of Lowa.',
+      yo: 'Iremo àgbà, àdúgbò ọgbọ́n àti ìṣàkóso, ibi tí àwọn ìjòyè ń pàdé láti bọ́wọ̀ fún lẹ́ka ọba.',
+    },
+    contributor: 'Lowa Council of Elders',
+    language: { en: 'Yoruba', yo: 'Yorùbá' },
+    clan: { en: 'Iremo Quarter', yo: 'Àdúgbò Iremo' },
+    date: '2024-05-12',
+    image: 'https://images.pexels.com/photos/31876668/pexels-photo-31876668.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    access: 'restricted',
+    consentStatus: 'palace_approved',
+    tags: ['Oriki', 'Iremo', 'Lowa', 'Chieftaincy'],
+    status: 'published',
+  },
+  {
+    id: 'h7',
+    type: { en: 'Festival', yo: 'Àjọyọ̀' },
+    categoryKey: 'festival',
+    mediaType: 'image',
+    title: { en: 'Edi Cleansing Festival & Torch Rituals', yo: 'Àjọyọ̀ Edi àti Fitila Mímọ́' },
+    description: {
+      en: 'Documentation and photo archive of the annual Edi festival, honoring Moremi\'s sacrifice with symbolic fire cleansing.',
+      yo: 'Àkójọ́ àwòrán àjọyọ̀ Edi ti ọdún, láti rántí Moremi pẹ̀lú fitila mímọ́.',
+    },
+    contributor: 'Erelu Ooni Circle',
+    language: { en: 'Yoruba', yo: 'Yorùbá' },
+    clan: { en: 'Ilode Quarter', yo: 'Àdúgbò Ilode' },
+    date: '2025-11-15',
+    image: 'https://images.pexels.com/photos/30253020/pexels-photo-30253020.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    access: 'public',
+    consentStatus: 'contributor_approved',
+    tags: ['Edi Festival', 'Cleansing', 'Moremi', 'Fire Rites'],
+    status: 'published',
   },
 ];
 
