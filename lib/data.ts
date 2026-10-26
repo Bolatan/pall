@@ -328,6 +328,63 @@ export const chiefs: Chief[] = [
   },
 ];
 
+export type ScholarshipApplication = {
+  id: string;
+  scholarshipId: string;
+  scholarshipTitle: string;
+  applicantName: string;
+  applicantEmail: string;
+  institution: string;
+  gpa: string;
+  quarter: string;
+  appliedDate: string;
+  status: 'pending' | 'under_review' | 'awarded' | 'rejected';
+  amountAwarded?: number;
+  reviewNotes?: string;
+};
+
+export const sampleScholarshipApplications: ScholarshipApplication[] = [
+  {
+    id: 'app-01',
+    scholarshipId: 'sch-01',
+    scholarshipTitle: 'Ooni Royal Undergraduate Engineering Grant 2026',
+    applicantName: 'Oluwaseun Adebayo',
+    applicantEmail: 'seun@oauife.edu.ng',
+    institution: 'Obafemi Awolowo University (OAU), Ile-Ife',
+    gpa: '4.65 / 5.00',
+    quarter: 'Iremo Quarter',
+    appliedDate: '2026-10-05',
+    status: 'awarded',
+    amountAwarded: 500000,
+    reviewNotes: 'Verified transcript and quarter chief endorsement. Awarded full grant.',
+  },
+  {
+    id: 'app-02',
+    scholarshipId: 'sch-01',
+    scholarshipTitle: 'Ooni Royal Undergraduate Engineering Grant 2026',
+    applicantName: 'Morenikeji Olanrewaju',
+    applicantEmail: 'morenike@unilag.edu.ng',
+    institution: 'University of Lagos (UNILAG)',
+    gpa: '4.80 / 5.00',
+    quarter: 'Moore Quarter',
+    appliedDate: '2026-10-12',
+    status: 'under_review',
+    reviewNotes: 'Academic credentials outstanding. Awaiting final interview.',
+  },
+  {
+    id: 'app-03',
+    scholarshipId: 'sch-02',
+    scholarshipTitle: 'Heritage Preservation & Yoruba Linguistic Research Fellowship',
+    applicantName: 'Adewale Onifade',
+    applicantEmail: 'adewale@ui.edu.ng',
+    institution: 'University of Ibadan (UI)',
+    gpa: '4.50 / 5.00',
+    quarter: 'Ilode Quarter',
+    appliedDate: '2026-10-14',
+    status: 'pending',
+  },
+];
+
 export type HeritageCategory = 'oriki' | 'proverb' | 'story' | 'festival';
 export type HeritageMediaType = 'text' | 'image' | 'audio' | 'video';
 export type HeritageConsentStatus = 'contributor_approved' | 'family_approved' | 'palace_approved';
