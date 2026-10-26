@@ -28,9 +28,13 @@ export const quickLinks = [
   { href: '/marketplace', icon: 'ShoppingBag', titleKey: 'home.quicklinks.marketplace', descKey: 'home.quicklinks.marketplace.desc' },
 ] as const;
 
+export type ContentStatus = 'draft' | 'in_review' | 'published';
+
+export type BroadcastType = 'sms' | 'email' | 'both' | 'none';
+
 export type NewsItem = {
   id: string;
-  category: 'announcement' | 'event' | 'festival' | 'community' | 'development';
+  category: 'announcement' | 'event' | 'festival' | 'community' | 'development' | 'security';
   title: Bilingual;
   excerpt: Bilingual;
   body: Bilingual;
@@ -38,6 +42,10 @@ export type NewsItem = {
   date: string;
   image: string;
   urgent?: boolean;
+  status?: ContentStatus;
+  broadcastSent?: BroadcastType;
+  broadcastTime?: string;
+  broadcastRecipientsCount?: number;
 };
 
 export const newsItems: NewsItem[] = [
@@ -140,6 +148,76 @@ export const newsItems: NewsItem[] = [
     date: '2026-10-22',
     image: 'https://images.pexels.com/photos/30253011/pexels-photo-30253011.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
     urgent: true,
+    status: 'published',
+    broadcastSent: 'sms',
+    broadcastTime: '2026-10-22 08:30',
+    broadcastRecipientsCount: 1420,
+  },
+  {
+    id: 'n7',
+    category: 'security',
+    title: {
+      en: 'EMERGENCY: Security Advisory & Night Patrol Guidance',
+      yo: 'PÀTÀKÌ ÀÀBÒ: Ìmọ̀ràn Ààbò àti Ìṣọ́ Òru',
+    },
+    excerpt: {
+      en: 'High Chief Jagun of Ife issues urgent security advisory for Iremo and Enuwa quarters regarding late-night movements during festival preparations.',
+      yo: 'Ìjòyè Jagun ń ṣe ìkéde ààbò pàtàkì fún àdúgbò Iremo àti Enuwa lórí ìrìn-àjò òru.',
+    },
+    body: {
+      en: 'In light of upcoming cultural ceremonies, the traditional security council advised all residents in Iremo and Enuwa quarters to adhere to recommended community movement hours. Security posts and local vigilant groups will maintain heightened vigilance. Emergency response contact numbers: 0800-PALACE-SEC.',
+      yo: 'Nítorí àwọn ayẹyẹ àṣà tí ó ń bọ̀, ìgbìmọ̀ ààbò ń gba gbogbo àwọn onígbé nímọ̀ràn láti tẹ̀lé àwọn wákàti ìrìn-àjò. Awọn olùṣọ́ ààbò yóò wà ní àyè.',
+    },
+    author: 'Chief Jagun of Ife / Palace Security',
+    date: '2026-10-24',
+    image: 'https://images.pexels.com/photos/31779717/pexels-photo-31779717.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    urgent: true,
+    status: 'published',
+    broadcastSent: 'both',
+    broadcastTime: '2026-10-24 10:15',
+    broadcastRecipientsCount: 3850,
+  },
+  {
+    id: 'n8',
+    category: 'announcement',
+    title: {
+      en: '[DRAFT] Proposed Quarters Cleanliness Drive Schedule',
+      yo: '[ÌṢẸ́] Àtòjọ Ìfọ̀ mọ́ Àdúgbò',
+    },
+    excerpt: {
+      en: 'Draft plan for monthly community environmental sanitation across all 13 quarters.',
+      yo: 'Àtòjọ ìṣẹ́ fún ìfọ̀ mọ́ àdúgbò mẹ́tàlá.',
+    },
+    body: {
+      en: 'This document is currently undergoing draft review by union officers and quarter chiefs prior to official publication and scheduling.',
+      yo: 'Ẹ̀yà yìí ń lọ níbẹ̀rẹ̀ ayẹ̀wò pẹ̀lú àwọn ìjòyè àdúgbò.',
+    },
+    author: 'Content Editor Desk',
+    date: '2026-10-25',
+    image: 'https://images.pexels.com/photos/31890403/pexels-photo-31890403.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    urgent: false,
+    status: 'draft',
+  },
+  {
+    id: 'n9',
+    category: 'development',
+    title: {
+      en: '[IN REVIEW] Healthcare Centre Equipment Allocation Report',
+      yo: '[ÀYẸ̀WÒ] Àtòjọ Owó àti Eto Ilé-Ìlera',
+    },
+    excerpt: {
+      en: 'Pending Palace Admin review for medical equipment distribution in Ife East.',
+      yo: 'Ìròyìn ń dúró de ìfọwọ́sí Aláṣẹ Ilé Ooni.',
+    },
+    body: {
+      en: 'Comprehensive report detailed by the Development Union detailing equipment procurement for three health clinics.',
+      yo: 'Ìròyìn kíkún lórí àwọn ẹ̀rọ ilé-ìlera tí a ra.',
+    },
+    author: 'Development Union Treasury',
+    date: '2026-10-25',
+    image: 'https://images.pexels.com/photos/37118594/pexels-photo-37118594.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    urgent: false,
+    status: 'in_review',
   },
   {
     id: 'n6',
@@ -163,6 +241,15 @@ export const newsItems: NewsItem[] = [
   },
 ];
 
+export type RSVPRecord = {
+  id: string;
+  eventId: string;
+  name: string;
+  emailOrPhone: string;
+  guests: number;
+  timestamp: string;
+};
+
 export type EventItem = {
   id: string;
   title: Bilingual;
@@ -170,10 +257,13 @@ export type EventItem = {
   time: Bilingual;
   location: Bilingual;
   category: Bilingual;
+  eventType?: 'festival' | 'meeting' | 'funeral' | 'ceremony' | 'community' | 'workshop';
   image: string;
   attending: number;
   capacity?: number;
   free: boolean;
+  rsvpEnabled?: boolean;
+  status?: ContentStatus;
 };
 
 export const eventItems: EventItem[] = [
@@ -184,10 +274,13 @@ export const eventItems: EventItem[] = [
     time: { en: '10:00 AM', yo: '10:00 AM' },
     location: { en: 'Ooni\'s Palace, Enuwa', yo: 'Ilé Ooni, Enuwa' },
     category: { en: 'Festival', yo: 'Àjọyọ̀' },
+    eventType: 'festival',
     image: 'https://images.pexels.com/photos/39638667/pexels-photo-39638667.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
     attending: 2400,
     capacity: 10000,
     free: true,
+    rsvpEnabled: true,
+    status: 'published',
   },
   {
     id: 'e2',
@@ -196,10 +289,13 @@ export const eventItems: EventItem[] = [
     time: { en: '2:00 PM', yo: '2:00 PM' },
     location: { en: 'Palace Council Hall', yo: 'Ilé Ìpàdé Ọba' },
     category: { en: 'Meeting', yo: 'Ìpàdé' },
+    eventType: 'meeting',
     image: 'https://images.pexels.com/photos/30253020/pexels-photo-30253020.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
     attending: 13,
     capacity: 13,
     free: true,
+    rsvpEnabled: true,
+    status: 'published',
   },
   {
     id: 'e3',
@@ -208,21 +304,28 @@ export const eventItems: EventItem[] = [
     time: { en: '4:00 PM', yo: '4:00 PM' },
     location: { en: 'Iremo Square', yo: 'Àgọ́nlẹ̀ Iremo' },
     category: { en: 'Community', yo: 'Àgbègbè' },
+    eventType: 'community',
     image: 'https://images.pexels.com/photos/31890403/pexels-photo-31890403.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
     attending: 120,
+    capacity: 250,
     free: true,
+    rsvpEnabled: true,
+    status: 'published',
   },
   {
     id: 'e4',
-    title: { en: 'Edi Festival', yo: 'Àjọyọ̀ Edi' },
+    title: { en: 'Edi Festival Ceremony', yo: 'Àjọyọ̀ Edi' },
     date: '2026-11-15',
     time: { en: '6:00 AM', yo: '6:00 AM' },
     location: { en: 'Ooni\'s Palace', yo: 'Ilé Ooni' },
     category: { en: 'Festival', yo: 'Àjọyọ̀' },
+    eventType: 'ceremony',
     image: 'https://images.pexels.com/photos/31777375/pexels-photo-31777375.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
     attending: 1800,
     capacity: 8000,
     free: true,
+    rsvpEnabled: true,
+    status: 'published',
   },
   {
     id: 'e5',
@@ -231,10 +334,28 @@ export const eventItems: EventItem[] = [
     time: { en: '11:00 AM', yo: '11:00 AM' },
     location: { en: 'Cultural Centre, Ile-Ife', yo: 'Sẹ́ńtà Àṣà, Ilẹ̀ Ifẹ̀' },
     category: { en: 'Workshop', yo: 'Àpéjọ̀' },
+    eventType: 'workshop',
     image: 'https://images.pexels.com/photos/38223531/pexels-photo-38223531.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
     attending: 45,
     capacity: 60,
     free: true,
+    rsvpEnabled: true,
+    status: 'published',
+  },
+  {
+    id: 'e6',
+    title: { en: 'Memorial Rite & Funeral Commemoration Ceremonies', yo: 'Àsìkò Ìgbéyàwó àti Ìsìnkú' },
+    date: '2026-12-02',
+    time: { en: '1:00 PM', yo: '1:00 PM' },
+    location: { en: 'Enuwa Royal Grounds', yo: 'Ilẹ̀ Enuwa' },
+    category: { en: 'Funeral / Ceremony', yo: 'Àyẹyẹ Ìsìnkú' },
+    eventType: 'funeral',
+    image: 'https://images.pexels.com/photos/30253020/pexels-photo-30253020.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    attending: 320,
+    capacity: 500,
+    free: true,
+    rsvpEnabled: true,
+    status: 'published',
   },
 ];
 
