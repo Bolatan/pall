@@ -14,7 +14,11 @@ export const translations = {
     'nav.community': 'Community',
     'nav.chiefs': 'Chiefs',
     'nav.heritage': 'Heritage',
+    'nav.development': 'Development Union',
+    'nav.marketplace': 'Marketplace & Tours',
     'nav.roles': 'User Roles',
+    'nav.admin': 'Admin Portal',
+    'nav.member': 'Member Portal',
     'nav.contact': 'Contact',
 
     'lang.toggle': 'Switch language',
@@ -32,6 +36,10 @@ export const translations = {
     'cta.visit': 'Visit Marketplace',
     'cta.contribute': 'Contribute',
     'cta.book': 'Book a Tour',
+    'cta.register': 'Register Account',
+    'cta.submit': 'Submit',
+    'cta.approve': 'Approve',
+    'cta.reject': 'Reject',
 
     'home.hero.title': 'Where the World Began',
     'home.hero.subtitle':
@@ -203,6 +211,7 @@ export const translations = {
     'common.contributor': 'Contributor',
     'common.language': 'Language',
     'common.back': 'Back',
+    'common.noteMissingTranslation': 'English version shown (translation pending).',
   },
   yo: {
     'site.name': 'Ilẹ̀ Ifẹ̀',
@@ -215,7 +224,11 @@ export const translations = {
     'nav.community': 'Àgbègbè',
     'nav.chiefs': 'Ìjòyè',
     'nav.heritage': 'Àṣà',
+    'nav.development': 'Egbe Àgbàlàgbe',
+    'nav.marketplace': 'Ọjà & Ìrìn-Àjò',
     'nav.roles': 'Ipò Oníṣe',
+    'nav.admin': 'Sẹ́ńtà Aláṣẹ',
+    'nav.member': 'Agbègbè Ọmọ Ẹgbẹ́',
     'nav.contact': 'Ìkànnà',
 
     'lang.toggle': 'Yí padà èdè',
@@ -233,6 +246,10 @@ export const translations = {
     'cta.visit': 'Lọ Sí Ọjà',
     'cta.contribute': 'Dàpọ̀',
     'cta.book': 'Ṣàtẹ́jú Ìrìn-àjò',
+    'cta.register': 'Forúkọ Sílẹ̀',
+    'cta.submit': 'Fi Ránṣẹ́',
+    'cta.approve': 'Fọwọ́sí',
+    'cta.reject': 'Kọ̀',
 
     'home.hero.title': 'Níbití Ayé Bẹ̀rẹ̀',
     'home.hero.subtitle':
@@ -401,5 +418,6 @@ export const translations = {
     'common.contributor': 'Aláfarawà',
     'common.language': 'Èdè',
     'common.back': 'Pada',
+    'common.noteMissingTranslation': 'Àmójútó English ti wà fún èyí.',
   },
 } as const;

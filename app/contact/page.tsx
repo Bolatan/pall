@@ -18,10 +18,12 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { useLanguage } from '@/components/language-provider';
+import { useApp } from '@/lib/app-context';
 import { siteConfig } from '@/lib/data';
 
 export default function ContactPage() {
   const { t, language } = useLanguage();
+  const { submitAudienceRequest } = useApp();
   const [form, setForm] = useState({
     name: '',
     contact: '',
@@ -45,7 +47,7 @@ export default function ContactPage() {
   const handleSubmit = (ev: React.FormEvent) => {
     ev.preventDefault();
     if (!validate()) return;
-    const ref = `IFE-${Date.now().toString(36).toUpperCase().slice(-6)}`;
+    const ref = submitAudienceRequest(form.name, form.contact, form.purpose, form.date, form.message);
     setReference(ref);
     setSubmitted(true);
   };

@@ -16,6 +16,8 @@ export const navLinks: NavLink[] = [
   { href: '/community', key: 'nav.community' },
   { href: '/chiefs', key: 'nav.chiefs' },
   { href: '/heritage', key: 'nav.heritage' },
+  { href: '/development', key: 'nav.development' },
+  { href: '/marketplace', key: 'nav.marketplace' },
   { href: '/roles', key: 'nav.roles' },
   { href: '/contact', key: 'nav.contact' },
 ];
@@ -49,7 +51,7 @@ export const newsItems: NewsItem[] = [
       yo: 'Ooni Ṣàkíyèsí Ọjọ́ Àjọyọ̀ Olojo 2026',
     },
     excerpt: {
-      en: 'His Imperial Majesty has officially announced that this year\'s Olojo festival will commence on the 14th of October, celebrating the dawn of a new dawn.',
+      en: 'His Imperial Majesty has officially announced that this year\'s Olojo festival will commence on the 14th of October, celebrating the dawn of creation.',
       yo: 'Ọba Ooni ti ṣàkíyèsí pé àjọyọ̀ Olojo Ọdún yìí yóò bẹ̀rẹ̀ ní ọjọ́ kẹrìnlélógún Oṣùẹwà, láti ṣayẹyè òmíníwájú tuntun.',
     },
     body: {
@@ -609,7 +611,7 @@ export const userRoles: UserRoleData[] = [
     permissions: [
       { en: 'Access members-only heritage archive items and restricted historical documents', yo: 'Wo àwọn àṣà àti ìtàn ti ọmọ ẹgbẹ́ nìkan' },
       { en: 'Pay union dues and track personal contribution history', yo: 'San owó ọdún àti wo àtòjọ owó tí ó san' },
-      { en: 'Vote in community polls and participate in development project feedback', yo: 'Dìbò nínú ìbéèrè àgbègbè àti fi ero ránṣẹ́' },
+      { en: 'Submit elder oral recordings with consent details', yo: 'Fi àwọn àkọọ́lẹ̀ àgbà ránṣẹ́ pẹ̀lú ìfọwọ́sí' },
       { en: 'RSVP to restricted community events and town hall meetings', yo: 'Ṣàtẹ́jú àlejò àgbègbè àti ìpàdé' },
       { en: 'Receive official SMS and email updates from palace and union officers', yo: 'Gba ìkéde pàtàkì nípa SMS àti ìméèlì' },
     ],
@@ -664,11 +666,11 @@ export const userRoles: UserRoleData[] = [
     badgeColor: 'bg-purple-500/10 text-purple-700 border-purple-300 dark:text-purple-400',
     scope: { en: 'Development Union Treasury & Project Tracker', yo: 'Ìṣàkóso Owó & Iṣẹ́ Ìdàgbà' },
     permissions: [
-      { en: 'Manage member dues records, generate receipts, and reconcile payments', yo: 'Ṣàkóso owó ọdún, pèsè rísíìtì, àti ṣàyẹ̀wò owó' },
+      { en: 'Approve or reject pending membership applications with reasons', yo: 'Fọwọ́sí tàbí kọ̀ ìfágbẹ̀yìn ọmọ ẹgbẹ́ pẹ̀lú ìdí' },
       { en: 'Create and launch fundraising campaigns for community development', yo: 'Dá ìpolongo owó sílẹ̀ fún iṣẹ́ ìdàgbà àgbègbè' },
-      { en: 'Publish budget allocation reports and financial transparency dashboards', yo: 'Gbé ákoọ́lẹ̀ owó àti òótọ́ jáde fún gbogbo ènìyàn' },
-      { en: 'Track infrastructure project milestones, expenses, and contractor status', yo: 'Tẹ̀lé ìlọsíwájú iṣẹ́ ìdàgbà, owó nínú rẹ̀, àti alágbaṣe' },
-      { en: 'Verify member registration applications and issue membership credentials', yo: 'Ṣàyẹ̀wò ìfágbẹ̀yìn ọmọ ẹgbẹ́ tuntun' },
+      { en: 'Record offline payments and enforce maker-checker approval rules', yo: 'Kọ owó tí a san sílẹ̀ àti lo ìpìlẹ̀ maker-checker' },
+      { en: 'Track infrastructure project progress, spend recalculations, and overspend warnings', yo: 'Tẹ̀lé ìlọsíwájú iṣẹ́ ìdàgbà, owó nínú rẹ̀, àti ìkéde gbé owó kọjá' },
+      { en: 'Generate financial reports with campaign and date range filters', yo: 'Pèsè àkọọ́lẹ̀ owó pẹ̀lú àlàyé ọjọ́ àti ìpolongo' },
     ],
     targetAudience: { en: 'Union Treasurers, Financial Secretaries, and Project Managers', yo: 'Àwọn akọ̀wé owó, akọ̀wé ẹgbẹ́ àti olùṣàkóso iṣẹ́' },
   },
@@ -683,11 +685,10 @@ export const userRoles: UserRoleData[] = [
     badgeColor: 'bg-rose-500/10 text-rose-700 border-rose-300 dark:text-rose-400',
     scope: { en: 'Royal Executive Office & Publishing Approval', yo: 'Ọ́fíìsì Olórí Ọba & Ìfọwọ́sí Ìgbéjáde' },
     permissions: [
-      { en: 'Final review and approval authority for all published news and press statements', yo: 'Ìfọwọ́sí kẹ́yìn fún gbogbo ìròyìn àti ìkéde ọba' },
-      { en: 'Approve new member registrations and grant special access classifications', yo: 'Fọwọ́sí ọmọ ẹgbẹ́ tuntun àti fún wọn ní ẹ̀tọ̀ àyè' },
+      { en: 'Final review and approval authority for news, announcements, and heritage content', yo: 'Ìfọwọ́sí kẹ́yìn fún gbogbo ìròyìn, ìkéde, àti àṣà' },
+      { en: 'Flag notices as urgent and trigger SMS/Email broadcasts', yo: 'Tẹ ìkéde pàtàkì àti fi SMS/Email ránṣẹ́ sí gbogbo ènìyàn' },
       { en: 'Manage royal audience requests, appointment calendars, and official replies', yo: 'Ṣàkóso ìbéèrè ìpàdé ọba, ìkànnà, àti ìfèsì' },
-      { en: 'Authorize restricted or sensitive cultural heritage archive publications', yo: 'Fọwọ́sí ìgbéjáde àwọn àṣà mímọ́ tí ó ní àdénẹ́nu' },
-      { en: 'Issue emergency announcements and urgent alerts to the platform', yo: 'Tẹ ìkéde pàtàkì àti ìdákúróko jade sí gbogbo ènìyàn' },
+      { en: 'Set heritage item visibility (Public, Members only, Restricted)', yo: 'Tọ́ka àyè wo àṣà (Gbogbo ènìyàn, Ọmọ ẹgbẹ́ nìkan, Àdénẹ́nu)' },
     ],
     targetAudience: { en: 'Principal Secretary to the Ooni, Palace Chiefs of Staff, Royal Advisory Board', yo: 'Akọ̀wé Àgbà ti Ooni, Àwọn Olùṣàkóso Ilé Ọba' },
   },
@@ -705,8 +706,7 @@ export const userRoles: UserRoleData[] = [
       { en: 'Create and maintain vendor profile and storefront details', yo: 'Dá àkọọ́lẹ̀ ísọ sílẹ̀ àti ṣàtúnṣe rẹ̀' },
       { en: 'List traditional crafts, adire textiles, beadwork, and artworks for sale', yo: 'Gbé adire, ìlẹ̀kẹ̀, àti àwòrán fún títà' },
       { en: 'Offer guided tour packages and heritage experience bookings', yo: 'Tà ìrìn-àjò àṣà àti ẹ̀kọ́ ìrìn-àjò' },
-      { en: 'Process customer inquiries, bookings, and direct messages', yo: 'Fèsì sí ìbéèrè oníbàárà àti ìsọfúnni' },
-      { en: 'Access vendor performance analytics and sales metrics', yo: 'Wo àtòjọ ìlọsíwájú ọjà àti owó títà' },
+      { en: 'Process customer orders and receive notifications', yo: 'Ṣàkóso ìbéèrè oníbàárà àti gba ìsọfúnni' },
     ],
     targetAudience: { en: 'Local artisans, guild members, accredited tour guides, and Ife business owners', yo: 'Àwọn oníṣẹ́-ọnà, adẹ́ṣẹ́, alábájọ̀ ìrìn-àjò, àti oníṣòwò Ifẹ̀' },
   },
@@ -722,14 +722,13 @@ export const userRoles: UserRoleData[] = [
     scope: { en: 'System Settings, Role Management & Audit Logging', yo: 'Ètò Ìpínlẹ̀, Ìṣàkóso Ipò & Àkọọ́lẹ̀ Àyẹ̀wò' },
     permissions: [
       { en: 'Configure system settings, integrations, and global security policies', yo: 'Ṣàtúnṣe ètò ilé ìkẹ́kọ̀, ààbò, àti ìmọ̀-ẹrọ' },
-      { en: 'Assign and modify user roles and system permissions across all accounts', yo: 'Fún tàbí yí ipò oníṣe àti ẹ̀tọ̀ pín pín fún olúkúlùkù' },
-      { en: 'Inspect system-wide audit logs, security events, and login activity', yo: 'Ṣàyẹ̀wò àkọọ́lẹ̀ ilé ìkẹ́kọ̀, ààbò, àti ìwọlé' },
-      { en: 'Manage platform databases, backups, and infrastructure health', yo: 'Ṣàkóso àkójọ́ ìmọ̀-ẹrọ, àwọn àdàkọ ààbò àti ẹ̀rọ' },
-      { en: 'Deploy software updates and configure bilingual translation mappings', yo: 'Ṣe ìmúdógba ìmọ̀-ẹrọ àti ìyípadà èdè' },
+      { en: 'Assign and modify user roles taking effect on next request', yo: 'Fún tàbí yí ipò oníṣe àti ẹ̀tọ̀ pín pín fún olúkúlùkù' },
+      { en: 'Inspect system-wide immutable audit logs with filter by user, action, or date', yo: 'Ṣàyẹ̀wò àkọọ́lẹ̀ ilé ìkẹ́kọ̀ ti kò ṣe é pa rẹ́ nípa oníṣe, iṣẹ́, àti ọjọ́' },
     ],
     targetAudience: { en: 'Lead technical architects, platform engineers, and system administrators', yo: 'Àwọn oníṣẹ́ ìmọ̀-ẹrọ àti olùṣàkóso ẹ̀rọ' },
   },
 ];
+
 export const galleryImages = [
   { src: 'https://images.pexels.com/photos/38192540/pexels-photo-38192540.jpeg?auto=compress&cs=tinysrgb&h=650&w=940', alt: 'Traditional palace entrance in Nigeria' },
   { src: 'https://images.pexels.com/photos/39638667/pexels-photo-39638667.jpeg?auto=compress&cs=tinysrgb&h=650&w=940', alt: 'Cultural festival celebration' },

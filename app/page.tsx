@@ -20,6 +20,8 @@ import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useLanguage } from '@/components/language-provider';
 import { newsItems, eventItems, heritageItems, quarters } from '@/lib/data';
+import { useApp } from '@/lib/app-context';
+import { AlertCircle, Radio } from 'lucide-react';
 
 const iconMap = {
   Crown,
@@ -40,6 +42,7 @@ function formatDate(dateStr: string, lang: string) {
 
 export default function HomePage() {
   const { t, language } = useLanguage();
+  const { urgentNotice, broadcastUrgentNotice, currentUser } = useApp();
   const [eventFilter] = useState('upcoming');
 
   const quickLinks = [
@@ -56,6 +59,39 @@ export default function HomePage() {
 
   return (
     <div className="flex flex-col">
+      {/* Urgent Notice Banner */}
+      {urgentNotice && urgentNotice.active && (
+        <div className="bg-red-600 text-white px-4 py-3 shadow-md">
+          <div className="container mx-auto flex flex-col md:flex-row items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <AlertCircle className="h-6 w-6 shrink-0 animate-pulse text-amber-300" />
+              <div>
+                <span className="font-bold text-sm tracking-wide uppercase bg-black/20 px-2 py-0.5 rounded text-amber-200 mr-2">
+                  Urgent Notice
+                </span>
+                <span className="font-semibold">{urgentNotice.title}: </span>
+                <span className="text-sm opacity-90">{urgentNotice.message}</span>
+              </div>
+            </div>
+
+            {(currentUser?.role === 'palace_admin' || currentUser?.role === 'super_admin') && (
+              <div className="flex items-center gap-2 shrink-0">
+                <Badge variant="outline" className="border-white/40 text-white text-xs">
+                  Sent Count: {urgentNotice.broadcastCount || 0}
+                </Badge>
+                <Button
+                  size="sm"
+                  onClick={() => broadcastUrgentNotice(urgentNotice.id)}
+                  className="bg-amber-400 hover:bg-amber-500 text-black font-bold shadow"
+                >
+                  <Radio className="mr-1.5 h-3.5 w-3.5" /> Broadcast SMS/Email
+                </Button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
       {/* Hero */}
       <section className="relative min-h-[85vh] w-full overflow-hidden">
         {/* Background image */}
