@@ -14,6 +14,8 @@ export const translations = {
     'nav.community': 'Community',
     'nav.chiefs': 'Chiefs',
     'nav.heritage': 'Heritage',
+    'nav.development': 'Development Union',
+    'nav.marketplace': 'Marketplace & Tourism',
     'nav.roles': 'User Roles',
     'nav.contact': 'Contact',
 
@@ -316,6 +318,57 @@ export const translations = {
     'common.contributor': 'Contributor',
     'common.language': 'Language',
     'common.back': 'Back',
+
+    /* Development Union section translations */
+    'dev.title': 'Ile-Ife Development Union & Diaspora Platform',
+    'dev.subtitle': 'Uniting Ife indigenes worldwide to finance civic infrastructure, track project milestones, and support youth education.',
+    'dev.tab.campaigns': 'Dues & Campaigns',
+    'dev.tab.projects': 'Project Transparency',
+    'dev.tab.scholarships': 'Scholarships',
+    'dev.tab.history': 'My Payment History',
+    'dev.tab.offline': 'Record Offline Payment',
+
+    'dev.campaigns.title': 'Active Dues & Fundraising Campaigns',
+    'dev.campaigns.target': 'Target Goal',
+    'dev.campaigns.raised': 'Raised to Date',
+    'dev.campaigns.donors': 'Contributors',
+    'dev.campaigns.deadline': 'Deadline',
+    'dev.campaigns.payBtn': 'Pay / Donate Online',
+
+    'dev.projects.title': 'Community Development Projects & Milestone Ledger',
+    'dev.projects.budget': 'Total Budget',
+    'dev.projects.spent': 'Spent to Date',
+    'dev.projects.progress': 'Completion Progress',
+    'dev.projects.updates': 'Project Milestone Updates',
+
+    'dev.scholarship.title': 'Royal Education Grants & Tech Scholarships',
+    'dev.scholarship.applyBtn': 'Submit Scholarship Application',
+    'dev.scholarship.award': 'Award Amount',
+
+    /* Marketplace section translations */
+    'mkt.title': 'Tourism, Craft Marketplace & Business Directory',
+    'mkt.subtitle': 'Explore authentic Ife craftwork, book guided cultural tours, and discover local businesses.',
+    'mkt.tab.products': 'Crafts & Textiles',
+    'mkt.tab.tours': 'Guided Tours',
+    'mkt.tab.directory': 'Local Business Directory',
+    'mkt.tab.landmarks': 'Sacred Landmarks & Shrines',
+    'mkt.tab.vendor': 'Become a Vendor',
+
+    'mkt.cart.title': 'Shopping Cart',
+    'mkt.cart.empty': 'Your cart is empty.',
+    'mkt.cart.checkout': 'Proceed to Checkout',
+    'mkt.products.addCart': 'Add to Cart',
+    'mkt.products.stock': 'In Stock',
+    'mkt.products.outOfStock': 'Out of Stock',
+
+    'mkt.tours.bookBtn': 'Book Tour Slot',
+    'mkt.tours.guide': 'Tour Guide',
+    'mkt.tours.duration': 'Duration',
+    'mkt.tours.meeting': 'Meeting Point',
+    'mkt.tours.slots': 'Remaining Slots',
+
+    'mkt.directory.search': 'Search businesses by name, category, or quarter...',
+    'mkt.landmarks.title': 'Sacred Shrines & Historic Landmarks',
   },
   yo: {
     'site.name': 'Ilẹ̀ Ifẹ̀',
@@ -328,6 +381,8 @@ export const translations = {
     'nav.community': 'Àgbègbè',
     'nav.chiefs': 'Ìjòyè',
     'nav.heritage': 'Àṣà',
+    'nav.development': 'Egbe Àgbàlàgbe',
+    'nav.marketplace': 'Ọjà & Ìrìn-Àjò',
     'nav.roles': 'Ipò Oníṣe',
     'nav.contact': 'Ìkànnà',
 
@@ -627,5 +682,56 @@ export const translations = {
     'common.contributor': 'Aláfarawà',
     'common.language': 'Èdè',
     'common.back': 'Pada',
+
+    /* Development Union section translations */
+    'dev.title': 'Egbe Àgbàlàgbe Ilẹ̀ Ifẹ̀ & Àjọ Lókè Èré',
+    'dev.subtitle': 'Mú gbogbo ọmọ Ilẹ̀ Ifẹ̀ nílé àti lókè-èré ṣọ̀kan láti pèsè owó fún iṣẹ́ àgbègbè àti ẹ̀kọ́ ọdọ́.',
+    'dev.tab.campaigns': 'Owó Ọdún & Ìpolongo',
+    'dev.tab.projects': 'Òótọ́ Iṣẹ́ Àgbègbè',
+    'dev.tab.scholarships': 'Àpò Ẹ̀kọ́',
+    'dev.tab.history': 'Àkọọ́lẹ̀ Owó Mi',
+    'dev.tab.offline': 'Kọ́ Owó Cash / Bank Transfer',
+
+    'dev.campaigns.title': 'Owó Ọdún & Ìpolongo Tó Lọ́wọ́',
+    'dev.campaigns.target': 'Àpò Tí À Ń Wá',
+    'dev.campaigns.raised': 'Owó Tí A Ti Ri',
+    'dev.campaigns.donors': 'Àwọn Tí Ó Dá',
+    'dev.campaigns.deadline': 'Ọjọ́ Ìparí',
+    'dev.campaigns.payBtn': 'San Owó lórí Intanẹ́ẹ̀ti',
+
+    'dev.projects.title': 'Iṣẹ́ Àgbègbè & Àkọọ́lẹ̀ Ìgbésẹ̀',
+    'dev.projects.budget': 'Àpò Owó Kíkún',
+    'dev.projects.spent': 'Owó Tí A Ti Ná',
+    'dev.projects.progress': 'Ìlọsíwájú',
+    'dev.projects.updates': 'Ìmúyẹ̀ Ìgbésẹ̀ Iṣẹ́',
+
+    'dev.scholarship.title': 'Àpò Ẹ̀kọ́ Ọba & Ìmọ̀-Ẹrọ',
+    'dev.scholarship.applyBtn': 'Fi Ìbéèrè Ẹ̀kọ́ Ránṣẹ́',
+    'dev.scholarship.award': 'Owó Ẹ̀kọ́',
+
+    /* Marketplace section translations */
+    'mkt.title': 'Ọjà Ọnà, Ìrìn-Àjò & Àtòjọ Oníṣẹ́',
+    'mkt.subtitle': 'Ṣàwárí aṣọ Adire, ìlẹ̀kẹ̀, fọ̀ọ̀mù ìrìn-àjò mímọ́, àti àwọn oníṣẹ́ ní Ilẹ̀ Ifẹ̀.',
+    'mkt.tab.products': 'Aṣọ & Ọnà',
+    'mkt.tab.tours': 'Ìrìn-Àjò Mímọ́',
+    'mkt.tab.directory': 'Àtòjọ Oníṣẹ́ Àgbègbè',
+    'mkt.tab.landmarks': 'Àwọn Ibi Mímọ́ & Àwòrán',
+    'mkt.tab.vendor': 'Kọ́ Ọjà Rẹ',
+
+    'mkt.cart.title': 'Àpò Ọjà Rẹ',
+    'mkt.cart.empty': 'Àpò ọjà rẹ ṣófo.',
+    'mkt.cart.checkout': 'San Owó Ọjà',
+    'mkt.products.addCart': 'Fi sí Àpò Ọjà',
+    'mkt.products.stock': 'Ó Wà Ní Ọjà',
+    'mkt.products.outOfStock': 'Tán Ní Ọjà',
+
+    'mkt.tours.bookBtn': 'Ṣàtẹ́jú Ìrìn-Àjò',
+    'mkt.tours.guide': 'Aṣojú Ìrìn-Àjò',
+    'mkt.tours.duration': 'Àkókò',
+    'mkt.tours.meeting': 'Ibi Ìpàdé',
+    'mkt.tours.slots': 'Àyè Tí Ó Kù',
+
+    'mkt.directory.search': 'Wá iṣẹ́ nípa orúkọ, ẹ̀ka, tàbí àdúgbò...',
+    'mkt.landmarks.title': 'Àwọn Ibi Mímọ́ & Àwòrán Ìtàn',
   },
 } as const;

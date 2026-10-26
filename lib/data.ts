@@ -19,6 +19,8 @@ export const navLinks: NavLink[] = [
   { href: '/community', key: 'nav.community' },
   { href: '/chiefs', key: 'nav.chiefs' },
   { href: '/heritage', key: 'nav.heritage' },
+  { href: '/development', key: 'nav.development' },
+  { href: '/marketplace', key: 'nav.marketplace' },
   { href: '/roles', key: 'nav.roles' },
   { href: '/contact', key: 'nav.contact' },
 ];
@@ -775,5 +777,536 @@ export const userRoles: UserRoleData[] = [
       { en: 'Issue emergency proclamations and urgent alerts to the platform', yo: 'Tẹ ìkéde pàtàkì àti ìdákúróko jade sí gbogbo ènìyàn' },
     ],
     targetAudience: { en: 'Principal Secretary to the Ooni, Palace Chiefs of Staff', yo: 'Akọ̀wé Àgbà ti Ooni, Àwọn Olùṣàkóso Ilé Ọba' },
+  },
+];
+
+// Phase 4: Development Union & Diaspora Platform Data Entities
+
+export type Campaign = {
+  id: string;
+  title: Bilingual;
+  description: Bilingual;
+  targetAmount: number;
+  raisedAmount: number;
+  currency: 'NGN' | 'USD' | 'GBP' | 'EUR';
+  deadline: string;
+  category: 'annual_dues' | 'infrastructure' | 'education' | 'health' | 'culture';
+  status: 'active' | 'completed' | 'closed';
+  donorsCount: number;
+  linkedProjectId?: string;
+};
+
+export const campaigns: Campaign[] = [
+  {
+    id: 'cmp-01',
+    title: {
+      en: '2026 Annual Indigene & Diaspora Membership Levy',
+      yo: 'Owó Ọdún Egbe Ọmọ Ìbílẹ̀ & Àjọ Lókè Èré 2026',
+    },
+    description: {
+      en: 'Standard annual civic development levy for all registered Ife indigenes at home and abroad to fund civic infrastructure.',
+      yo: 'Owó ọdún fún gbogbo ọmọ Ilẹ̀ Ifẹ̀ nílé àti lókè-èré láti ṣe ìtìlẹ́yìn fún iṣẹ́ àgbègbè.',
+    },
+    targetAmount: 30000000,
+    raisedAmount: 22500000,
+    currency: 'NGN',
+    deadline: '2026-12-31',
+    category: 'annual_dues',
+    status: 'active',
+    donorsCount: 450,
+    linkedProjectId: 'prj-01',
+  },
+  {
+    id: 'cmp-02',
+    title: {
+      en: 'Enuwa & Iremo Clean Water Solar Borehole Initiative',
+      yo: 'Iṣẹ́ Omi Mímọ́ ti Solar ní Enuwa & Iremo',
+    },
+    description: {
+      en: 'Fundraising campaign to construct 4 high-capacity solar-powered borehole stations across Iremo and Enuwa quarters.',
+      yo: 'Ìpolongo owó fún ìkọ́kọ́ sẹ́ńtà omi mímọ́ solar mẹ́rin ní Iremo àti Enuwa.',
+    },
+    targetAmount: 15000000,
+    raisedAmount: 11200000,
+    currency: 'NGN',
+    deadline: '2026-11-30',
+    category: 'infrastructure',
+    status: 'active',
+    donorsCount: 182,
+    linkedProjectId: 'prj-01',
+  },
+  {
+    id: 'cmp-03',
+    title: {
+      en: 'Ooni Education & Digital Tech Scholarship Fund',
+      yo: 'Àpò Ìfẹ́-Ìnọ́wó Ẹ̀kọ́ & Ìmọ̀-Ẹrọ ti Ooni',
+    },
+    description: {
+      en: 'Providing full university scholarships and tech bootcamp stipends for talented youth across all 13 Ife quarters.',
+      yo: 'Pèsè ìfẹ́-ìnọ́wó ẹ̀kọ́ fáfitì àti sẹ́ńtà ìmọ̀-ẹrọ fún àwọn ọdọ́ ní àdúgbò mẹ́tàlá Ifẹ̀.',
+    },
+    targetAmount: 25000000,
+    raisedAmount: 19800000,
+    currency: 'NGN',
+    deadline: '2026-10-31',
+    category: 'education',
+    status: 'active',
+    donorsCount: 210,
+    linkedProjectId: 'prj-02',
+  },
+];
+
+export type UserPayment = {
+  id: string;
+  payerName: string;
+  payerEmail: string;
+  amount: number;
+  currency: string;
+  campaignTitle: string;
+  date: string;
+  status: 'SUCCESSFUL' | 'PENDING' | 'FAILED';
+  method: 'PAYSTACK' | 'FLUTTERWAVE' | 'BANK_TRANSFER' | 'CASH';
+  receiptRef: string;
+  isAnonymous?: boolean;
+};
+
+export const sampleUserPayments: UserPayment[] = [
+  {
+    id: 'pay-101',
+    payerName: 'Oluwaseun Adebayo',
+    payerEmail: 'member@ileife.ng',
+    amount: 50000,
+    currency: 'NGN',
+    campaignTitle: '2026 Annual Indigene & Diaspora Membership Levy',
+    date: '2026-10-12',
+    status: 'SUCCESSFUL',
+    method: 'PAYSTACK',
+    receiptRef: 'RCP-2026-88912',
+    isAnonymous: false,
+  },
+  {
+    id: 'pay-102',
+    payerName: 'Oluwaseun Adebayo',
+    payerEmail: 'member@ileife.ng',
+    amount: 100000,
+    currency: 'NGN',
+    campaignTitle: 'Enuwa & Iremo Clean Water Solar Borehole Initiative',
+    date: '2026-09-28',
+    status: 'SUCCESSFUL',
+    method: 'FLUTTERWAVE',
+    receiptRef: 'RCP-2026-74510',
+    isAnonymous: false,
+  },
+];
+
+export type ProjectUpdate = {
+  id: string;
+  date: string;
+  title: Bilingual;
+  description: Bilingual;
+  amountSpent: number;
+  milestone: Bilingual;
+  image?: string;
+};
+
+export type DevelopmentProject = {
+  id: string;
+  title: Bilingual;
+  description: Bilingual;
+  budget: number;
+  spentToDate: number;
+  location: Bilingual;
+  startDate: string;
+  status: 'in_progress' | 'completed' | 'planned';
+  image: string;
+  linkedCampaignId?: string;
+  updates: ProjectUpdate[];
+};
+
+export const developmentProjects: DevelopmentProject[] = [
+  {
+    id: 'prj-01',
+    title: {
+      en: 'Iremo Water Infrastructure & Solar Pumping Station',
+      yo: 'Iṣẹ́ Omi & Sẹ́ńtà Solar ní Iremo',
+    },
+    description: {
+      en: 'Construction of deep industrial boreholes, solar generator arrays, and 50,000L elevated water tanks supplying Iremo and adjoining compounds.',
+      yo: 'Ìkọ́kọ́ sẹ́ńtà omi gígùn, solar, àti tángì omi láti fún àdúgbò Iremo ní omi mímọ́.',
+    },
+    budget: 15000000,
+    spentToDate: 10200000,
+    location: { en: 'Iremo Quarter, Ile-Ife', yo: 'Àdúgbò Iremo, Ilẹ̀ Ifẹ̀' },
+    startDate: '2026-06-01',
+    status: 'in_progress',
+    image: 'https://images.pexels.com/photos/30253011/pexels-photo-30253011.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    linkedCampaignId: 'cmp-02',
+    updates: [
+      {
+        id: 'up-101',
+        date: '2026-10-01',
+        title: { en: 'Geophysical Survey & Drilling Completed', yo: 'Ìwádìí Ilẹ̀ & Ìgégùn Omi Parí' },
+        description: {
+          en: 'Hydro-geological testing confirmed water table at 180 meters. Heavy drilling equipment successfully completed aquifer perforation.',
+          yo: 'Ìwádìí fi hàn pé omi wà ní 180m. Iṣẹ́ ìgégùn ilẹ̀ ti parí pẹ̀lú àṣeyọrí.',
+        },
+        amountSpent: 6000000,
+        milestone: { en: 'Phase 1: Drilling', yo: 'Ìgbésẹ̀ Kinní: Ìgégùn' },
+        image: 'https://images.pexels.com/photos/34752663/pexels-photo-34752663.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+      },
+      {
+        id: 'up-102',
+        date: '2026-10-18',
+        title: { en: 'Solar Panel Array & Tank Tower Erection', yo: 'Ìgbésẹ̀ Solar & Ìkọ́ Tángì Omi' },
+        description: {
+          en: 'Steel scaffolding and 50,000L tank mounted. 12kW solar inverter array installed.',
+          yo: 'A ti kọ́ tángì 50,000L àti apẹrẹ solar 12kW.',
+        },
+        amountSpent: 4200000,
+        milestone: { en: 'Phase 2: Solar & Overhead Tank', yo: 'Ìgbésẹ̀ Kejì: Solar & Tángì' },
+        image: 'https://images.pexels.com/photos/30253011/pexels-photo-30253011.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+      },
+    ],
+  },
+  {
+    id: 'prj-02',
+    title: {
+      en: 'Ife Digital Innovation Hub & Vocational Crafts Center',
+      yo: 'Sẹ́ńtà Ìmọ̀-Ẹrọ & Ọgbọ́n Ọnà ní Iremo',
+    },
+    description: {
+      en: 'Renovation of historic union hall into a modern 50-seat computer center with fiber internet, media recording booth, and Adire weaving workshop.',
+      yo: 'Ìtúnṣe ilé àgbègbè sí sẹ́ńtà ìmọ̀-ẹrọ kọ̀mpútà 50, mọ́díà, àti workshop aṣọ Adire.',
+    },
+    budget: 25000000,
+    spentToDate: 18500000,
+    location: { en: 'Enuwa / Iremo Axis', yo: 'Enuwa / Iremo' },
+    startDate: '2026-03-15',
+    status: 'in_progress',
+    image: 'https://images.pexels.com/photos/34752663/pexels-photo-34752663.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    linkedCampaignId: 'cmp-03',
+    updates: [
+      {
+        id: 'up-201',
+        date: '2026-08-10',
+        title: { en: 'Facility Structural Refurbishment & Roof Replacement', yo: 'Ìtúnṣe Ilé & Ìpààrọ̀ Òrùlé' },
+        description: { en: 'Complete roofing, ceiling insulation, and interior tiling completed.', yo: 'Ìgbésẹ̀ òrùlé, fìlọ́ọ̀, àti tẹ́ẹ̀lì parí.' },
+        amountSpent: 9500000,
+        milestone: { en: 'Civil Works', yo: 'Iṣẹ́ Ìkọ́lé' },
+      },
+      {
+        id: 'up-202',
+        date: '2026-09-25',
+        title: { en: 'Delivery of 50 Workstations & High-Speed Starlink Setup', yo: 'Ìgbégá Kọ̀mpútà 50 & Intanẹ́ẹ̀ti' },
+        description: { en: 'Installed 50 core-i7 desktop units, backup inverter batteries, and satellite broadband.', yo: 'A ti fi kọ̀mpútà 50, iná inverter, àti intanẹ́ẹ̀ti sọ́pọ̀.' },
+        amountSpent: 9000000,
+        milestone: { en: 'IT Equipment Deployment', yo: 'Ìpèsè Kọ̀mpútà' },
+      },
+    ],
+  },
+];
+
+export type ScholarshipRecord = {
+  id: string;
+  title: Bilingual;
+  fieldOfStudy: Bilingual;
+  amountPerAward: number;
+  deadline: string;
+  status: 'open' | 'under_review' | 'awarded';
+  description: Bilingual;
+};
+
+export const scholarshipRecords: ScholarshipRecord[] = [
+  {
+    id: 'sch-01',
+    title: { en: 'Ooni Royal Undergraduate Engineering Grant 2026', yo: 'Àpò Ẹ̀kọ́ Injinníà ti Ooni 2026' },
+    fieldOfStudy: { en: 'STEM / Software Engineering / Renewable Energy', yo: 'Injinníà / Ìmọ̀-Ẹrọ / Iná Solar' },
+    amountPerAward: 500000,
+    deadline: '2026-11-15',
+    status: 'open',
+    description: {
+      en: 'Merit-based financial aid for 20 undergraduate Ife students enrolled in accredited Nigerian universities.',
+      yo: 'Ìfẹ́-ìnọ́wó fún àwọn ọmọ ilé-ìwé fáfitì ogún tí ó ń kẹ́kọ̀ọ́ injinníà.',
+    },
+  },
+  {
+    id: 'sch-02',
+    title: { en: 'Heritage Preservation & Yoruba Linguistic Research Fellowship', yo: 'Àpò Ìwádìí Àṣà & Èdè Yorùbá' },
+    fieldOfStudy: { en: 'Yoruba Linguistics / African History / Archaeology', yo: 'Èdè Yorùbá / Ìtàn Áfríkà / Àṣà' },
+    amountPerAward: 750000,
+    deadline: '2026-12-01',
+    status: 'open',
+    description: {
+      en: 'Postgraduate research fellowship supporting documentation of oral traditions, shrines, and bronze metallurgy.',
+      yo: 'Ìfẹ́-ìnọ́wó fún àwọn oníṣẹ́-ìwádìí tí ó ń ṣe àkójọ́ oríkì àti ìtàn àṣà.',
+    },
+  },
+];
+
+// Phase 5: Tourism, Marketplace & Business Directory Data Entities
+
+export type Vendor = {
+  id: string;
+  businessName: Bilingual;
+  ownerName: string;
+  quarter: Bilingual;
+  category: 'crafts' | 'textiles' | 'sculpture' | 'tours' | 'services';
+  approved: boolean;
+  rating: number;
+  image: string;
+};
+
+export const sampleVendors: Vendor[] = [
+  {
+    id: 'vnd-01',
+    businessName: { en: 'Ife Royal Adire & Batik Atelier', yo: 'Ilé Aṣọ Adire & Batik ti Ifẹ̀' },
+    ownerName: 'Mama Moremi Oladipo',
+    quarter: { en: 'Ilode Quarter', yo: 'Àdúgbò Ilode' },
+    category: 'textiles',
+    approved: true,
+    rating: 4.9,
+    image: 'https://images.pexels.com/photos/34752663/pexels-photo-34752663.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+  },
+  {
+    id: 'vnd-02',
+    businessName: { en: 'Oduduwa Sacred Bronze & Bead Crafters', yo: 'Àwọn Oníṣẹ́ Idẹ & Ìlẹ̀kẹ̀ Odùduwà' },
+    ownerName: 'Master Artisan Adebayo',
+    quarter: { en: 'Iremo Quarter', yo: 'Àdúgbò Iremo' },
+    category: 'crafts',
+    approved: true,
+    rating: 4.8,
+    image: 'https://images.pexels.com/photos/30253011/pexels-photo-30253011.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+  },
+];
+
+export type Product = {
+  id: string;
+  vendorId: string;
+  vendorName: string;
+  title: Bilingual;
+  description: Bilingual;
+  price: number;
+  currency: 'NGN' | 'USD';
+  category: 'adire' | 'beadwork' | 'carving' | 'bronze' | 'souvenir';
+  image: string;
+  stock: number;
+  featured?: boolean;
+};
+
+export const marketplaceProducts: Product[] = [
+  {
+    id: 'prd-01',
+    vendorId: 'vnd-01',
+    vendorName: 'Ife Royal Adire Atelier',
+    title: { en: 'Hand-Dyed Premium Indigo Adire Eleko Fabric (5 Yards)', yo: 'Aṣọ Adire Ẹlẹ́kọ̀ Mọ́ga (Yààdì 5)' },
+    description: {
+      en: 'Authentic organic indigo dye pattern handcrafted by traditional female artisans in Ilode quarter using resist-wax techniques.',
+      yo: 'Aṣọ Adire àtijọ́ ti a fi aró ṣe pẹ̀lú ọgbọ́n ilé Ilode.',
+    },
+    price: 35000,
+    currency: 'NGN',
+    category: 'adire',
+    image: 'https://images.pexels.com/photos/34752663/pexels-photo-34752663.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    stock: 12,
+    featured: true,
+  },
+  {
+    id: 'prd-02',
+    vendorId: 'vnd-02',
+    vendorName: 'Oduduwa Sacred Bronze & Bead Crafters',
+    title: { en: 'Royal Ceremonial Coral Bead Necklace & Crown Replica Set', yo: 'Ìlẹ̀kẹ̀ Ìyùn Ọba & Adé' },
+    description: {
+      en: 'Hand-strung authentic royal coral beads designed after ancient Ife chieftaincy regalia.',
+      yo: 'Ìlẹ̀kẹ̀ ìyùn ọba àtijọ́ ti a ṣe fún ayẹyẹ àti adé.',
+    },
+    price: 85000,
+    currency: 'NGN',
+    category: 'beadwork',
+    image: 'https://images.pexels.com/photos/38223531/pexels-photo-38223531.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    stock: 5,
+    featured: true,
+  },
+  {
+    id: 'prd-03',
+    vendorId: 'vnd-02',
+    vendorName: 'Oduduwa Sacred Bronze & Bead Crafters',
+    title: { en: 'Miniature Bronze Replica Head of Ooni (Classical 12th C. Style)', yo: 'Àwòrán Idẹ Ooni ti Àtijọ́' },
+    description: {
+      en: 'Hand-cast lost-wax bronze head replica crafted according to 12th century Ife metallurgical technique.',
+      yo: 'Àwòrán idẹ Ooni ti a ṣe gẹ́gẹ́ bí ọnà idẹ àtijọ́ ti Ilẹ̀ Ifẹ̀.',
+    },
+    price: 120000,
+    currency: 'NGN',
+    category: 'bronze',
+    image: 'https://images.pexels.com/photos/30253011/pexels-photo-30253011.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    stock: 3,
+    featured: true,
+  },
+  {
+    id: 'prd-04',
+    vendorId: 'vnd-01',
+    vendorName: 'Ife Royal Adire Atelier',
+    title: { en: 'Carved Iroko Wood Talking Drum (Gangan) with Beaded Strap', yo: 'Ìlù Gangan ti Aṣo pẹ̀lú Ìlẹ̀kẹ̀' },
+    description: {
+      en: 'Hand-carved Iroko wood talking drum with genuine leather heads, tuned for traditional Yoruba praise poetry.',
+      yo: 'Ìlù Gangan ti a ṣe láti igi Iroko pẹ̀lú awọ ẹ̀ran fún oríkì.',
+    },
+    price: 45000,
+    currency: 'NGN',
+    category: 'carving',
+    image: 'https://images.pexels.com/photos/38223531/pexels-photo-38223531.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    stock: 8,
+    featured: false,
+  },
+];
+
+export type Tour = {
+  id: string;
+  title: Bilingual;
+  description: Bilingual;
+  guideName: string;
+  duration: Bilingual;
+  pricePerPerson: number;
+  currency: 'NGN' | 'USD';
+  capacityPerSlot: number;
+  bookedCount: number;
+  meetingPoint: Bilingual;
+  image: string;
+  availableDates: string[];
+};
+
+export const guidedTours: Tour[] = [
+  {
+    id: 'tour-01',
+    title: { en: 'Palace Royal Heritage & Ancient Sacred Groves Guided Walking Tour', yo: 'Ìrìn-Àjò Mímọ́ Ilé Ooni & Igbo Àtijọ́' },
+    description: {
+      en: 'Exclusive 3-hour guided pilgrimage covering Enuwa Royal Palace, Obalufe Court, and Opa Oranmiyan Staff with an official palace historian.',
+      yo: 'Ìrìn-àjò wákàti mẹ́ta pẹ̀lú akọ̀wé ọba sí ilé Ooni, ilé Obalufe, àti Ọ̀pá Ọ̀rànmíyàn.',
+    },
+    guideName: 'Chief Historian Olabisi',
+    duration: { en: '3 Hours', yo: 'Wákàti 3' },
+    pricePerPerson: 15000,
+    currency: 'NGN',
+    capacityPerSlot: 15,
+    bookedCount: 6,
+    meetingPoint: { en: 'Enuwa Palace Main Gate, Ile-Ife', yo: 'Ẹ̀bá Ilé Ooni, Enuwa, Ilẹ̀ Ifẹ̀' },
+    image: 'https://images.pexels.com/photos/38192540/pexels-photo-38192540.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    availableDates: ['2026-11-05', '2026-11-12', '2026-11-19', '2026-11-26'],
+  },
+  {
+    id: 'tour-02',
+    title: { en: 'Classical Ife Art & Bronze Foundry Masterclass Tour', yo: 'Ìrìn-Àjò Ọnà Idẹ & Amọ ti Ilẹ̀ Ifẹ̀' },
+    description: {
+      en: 'Immersive workshop visiting active bronze sculpture foundries and Adire textile master weavers in Ilode.',
+      yo: 'Ìrìn-àjò kíkọ́ ọnà idẹ àti aṣọ Adire pẹ̀lú àwọn oníṣẹ́-ọnà ní Ilode.',
+    },
+    guideName: 'Master Artisan Adebayo',
+    duration: { en: '4 Hours', yo: 'Wákàti 4' },
+    pricePerPerson: 25000,
+    currency: 'NGN',
+    capacityPerSlot: 10,
+    bookedCount: 4,
+    meetingPoint: { en: 'Ilode Quarter Craft Pavilion', yo: 'Agbègbè Àṣà Ilode' },
+    image: 'https://images.pexels.com/photos/34752663/pexels-photo-34752663.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    availableDates: ['2026-11-08', '2026-11-15', '2026-11-22'],
+  },
+];
+
+export type LocalBusiness = {
+  id: string;
+  name: string;
+  category: Bilingual;
+  quarter: Bilingual;
+  address: Bilingual;
+  phone: string;
+  hours: Bilingual;
+  approved: boolean;
+  description: Bilingual;
+  image: string;
+};
+
+export const localBusinesses: LocalBusiness[] = [
+  {
+    id: 'biz-01',
+    name: 'Oranmiyan Grand Heritage Hotel & Suites',
+    category: { en: 'Hospitality & Accommodation', yo: 'Ilé Ìsora & Àlejò' },
+    quarter: { en: 'Moore Quarter', yo: 'Àdúgbò Moore' },
+    address: { en: '12 Opa Oranmiyan Way, Moore, Ile-Ife', yo: '12 Ọ̀pá Ọ̀rànmíyàn Way, Moore, Ilẹ̀ Ifẹ̀' },
+    phone: '+234 803 123 4567',
+    hours: { en: '24/7 Daily', yo: 'Wákàti 24 Lójojúmọ́' },
+    approved: true,
+    description: {
+      en: 'Luxury boutique accommodation featuring authentic Yoruba decor, swimming pool, and traditional cuisine restaurant near royal landmarks.',
+      yo: 'Ilé ìsora pẹ̀lú aṣọ àti ọnà Yorùbá, pool omi, àti onjẹ ìbílẹ̀.',
+    },
+    image: 'https://images.pexels.com/photos/38192540/pexels-photo-38192540.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+  },
+  {
+    id: 'biz-02',
+    name: 'Olokun Royal Kitchen & Amala Spot',
+    category: { en: 'Restaurants & Traditional Foods', yo: 'Ilé Onjẹ Ìbílẹ̀' },
+    quarter: { en: 'Iremo Quarter', yo: 'Àdúgbò Iremo' },
+    address: { en: '5 Iremo Square Road, Ile-Ife', yo: '5 Ọjà Iremo, Ilẹ̀ Ifẹ̀' },
+    phone: '+234 802 987 6543',
+    hours: { en: '8:00 AM – 9:00 PM Daily', yo: '8:00 AM – 9:00 PM Lójojúmọ́' },
+    approved: true,
+    description: {
+      en: 'Famous culinary destination serving fresh Amala, Gbegiri, Ewedu, and fresh palm wine served in calabashes.',
+      yo: 'Ilé onjẹ gbajúmọ̀ fún Àmàlà, Gbegiri, Ewewù, àti ẹmu ọ̀pẹ.',
+    },
+    image: 'https://images.pexels.com/photos/31890403/pexels-photo-31890403.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+  },
+];
+
+export type Landmark = {
+  id: string;
+  name: Bilingual;
+  quarter: Bilingual;
+  category: Bilingual;
+  description: Bilingual;
+  image: string;
+  coordinates: { lat: number; lng: number };
+  mapQuery: string;
+};
+
+export const sacredLandmarks: Landmark[] = [
+  {
+    id: 'lmk-01',
+    name: { en: 'Opa Oranmiyan (Staff of Oranmiyan Monolith)', yo: 'Ọ̀pá Ọ̀rànmíyàn Mímọ́' },
+    quarter: { en: 'Okerewe Quarter', yo: 'Àdúgbò Okerewe' },
+    category: { en: 'Sacred Monolith & Shrine', yo: 'Ọ̀pá Mímọ́ & Ibọ́' },
+    description: {
+      en: 'A 5.5-meter ancient stone obelisk studded with iron trident nails, marking the grave and eternal strength of Oranmiyan, warrior prince of Ife.',
+      yo: 'Ọ̀pá mímọ́ 5.5m ti a fi ìṣetán pẹ̀lú ìṣọ́ idẹ ṣe, àmì ogun àti ọlá Ọ̀rànmíyàn.',
+    },
+    image: 'https://images.pexels.com/photos/30253011/pexels-photo-30253011.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    coordinates: { lat: 7.481, lng: 4.551 },
+    mapQuery: 'Opa+Oranmiyan+Ile+Ife',
+  },
+  {
+    id: 'lmk-02',
+    name: { en: 'Moremi Ajasoro Sacred Statue of Liberty & Shrine', yo: 'Àwòrán & Omi Moremi Ajasoro' },
+    quarter: { en: 'Moore Quarter', yo: 'Àdúgbò Moore' },
+    category: { en: 'Heroine Monument & Memorial', yo: 'Àwòrán Akọ Obìnrin' },
+    description: {
+      en: 'The 42-foot monument—the tallest statue in Nigeria—honouring Queen Moremi Ajasoro who saved Ile-Ife from ancient invaders.',
+      yo: 'Àwòrán ti ó ga jùlọ ní Nàìjíríà fún ọba obìnrin Moremi tí ó gba Ilẹ̀ Ifẹ̀.',
+    },
+    image: 'https://images.pexels.com/photos/31777375/pexels-photo-31777375.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    coordinates: { lat: 7.485, lng: 4.558 },
+    mapQuery: 'Moremi+Statue+Ile+Ife',
+  },
+  {
+    id: 'lmk-03',
+    name: { en: 'Enuwa Royal Palace Complex & Royal Court', yo: 'Ilé Ooni Enuwa' },
+    quarter: { en: 'Enuwa', yo: 'Enuwa' },
+    category: { en: 'Royal Palace & Traditional Government', yo: 'Ilé Ọba & Ìṣàkóso' },
+    description: {
+      en: 'The majestic seat of the Ooni of Ife, housing sacred ancestral chambers, council courts, and royal reception halls.',
+      yo: 'Ilé Ooni ti Ilẹ̀ Ifẹ̀, orísun ìṣàkóso àti ọ̀rọ̀ ọba.',
+    },
+    image: 'https://images.pexels.com/photos/38192540/pexels-photo-38192540.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    coordinates: { lat: 7.483, lng: 4.545 },
+    mapQuery: 'Ooni+of+Ife+Palace',
   },
 ];

@@ -55,6 +55,8 @@ export function SiteFooter() {
                 { href: '/community', key: 'footer.links.community' },
                 { href: '/chiefs', key: 'footer.links.chiefs' },
                 { href: '/heritage', key: 'footer.links.heritage' },
+                { href: '/development', key: 'nav.development' },
+                { href: '/marketplace', key: 'nav.marketplace' },
                 { href: '/roles', key: 'footer.links.roles' },
                 { href: '/contact', key: 'footer.links.contact' },
               ].map((l) => (
@@ -77,14 +79,19 @@ export function SiteFooter() {
             </h3>
             <ul className="space-y-2.5 text-sm">
               {[
-                'footer.modules.palace',
-                'footer.modules.community',
-                'footer.modules.heritage',
-                'footer.modules.development',
-                'footer.modules.marketplace',
+                { nameKey: 'footer.modules.palace', href: '/palace' },
+                { nameKey: 'footer.modules.community', href: '/community' },
+                { nameKey: 'footer.modules.heritage', href: '/heritage' },
+                { nameKey: 'footer.modules.development', href: '/development' },
+                { nameKey: 'footer.modules.marketplace', href: '/marketplace' },
               ].map((m) => (
-                <li key={m} className="text-secondary-foreground/70">
-                  {t(m as never)}
+                <li key={m.nameKey}>
+                  <Link
+                    href={m.href}
+                    className="text-secondary-foreground/70 transition-colors hover:text-gold"
+                  >
+                    {t(m.nameKey as never)}
+                  </Link>
                 </li>
               ))}
             </ul>
