@@ -2,8 +2,11 @@ export const siteConfig = {
   name: 'Ile-Ife Platform',
   url: 'https://ileife.ng',
   email: 'palace@ileife.ng',
+  secretaryEmail: 'secretary@ileife.ng',
   phone: '+234 800 000 0000',
   whatsapp: '+234 800 000 0000',
+  address: 'Ooni\'s Palace, Enuwa, Ile-Ife, Osun State, Nigeria',
+  googleMapsEmbed: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d15818.15682855598!2d4.545833!3d7.483333!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x10382f7c00000001%3A0x6b093318b76c666f!2sOoni%20of%20Ife%20Palace!5e0!3m2!1sen!2sng!4v1700000000000!5m2!1sen!2sng',
 };
 
 export type Bilingual = { en: string; yo: string };
@@ -27,6 +30,90 @@ export const quickLinks = [
   { href: '/development', icon: 'HandHeart', titleKey: 'home.quicklinks.development', descKey: 'home.quicklinks.development.desc' },
   { href: '/marketplace', icon: 'ShoppingBag', titleKey: 'home.quicklinks.marketplace', descKey: 'home.quicklinks.marketplace.desc' },
 ] as const;
+
+export type PalaceStatement = {
+  id: string;
+  category: 'decree' | 'statement' | 'announcement' | 'press_release';
+  title: Bilingual;
+  excerpt: Bilingual;
+  body: Bilingual;
+  issuedBy: Bilingual;
+  date: string;
+  urgent?: boolean;
+  refNumber: string;
+};
+
+export const palaceStatements: PalaceStatement[] = [
+  {
+    id: 'ps-01',
+    category: 'decree',
+    title: {
+      en: 'Royal Proclamation on 2026 Olojo Festival Celebrations & Seclusion Rites',
+      yo: 'Ìkéde Ọba lórí Ọjọ́ Àjọyọ̀ Olojo 2026 àti Ìpamọ́ Mímọ́',
+    },
+    excerpt: {
+      en: 'His Imperial Majesty Ooni Adeyeye Enitan Ogunwusi Ojaja II decrees the commencement date and guidelines for the 2026 Olojo Festival.',
+      yo: 'Ọba Ooni Adeyeye Enitan Ogunwusi Ojaja II kédè ọjọ́ ìbẹ̀rẹ̀ àti àwọn ìlànà fún àjọyọ̀ Olojo 2026.',
+    },
+    body: {
+      en: 'In accordance with the ancient traditions of Ile-Ife, His Imperial Majesty, the Ooni of Ife, hereby issues this royal proclamation announcing the commencement of the 2026 Olojo Festival on October 14, 2026. The seven-day sacred observance will feature the traditional seven-day seclusion of the Ooni in prayer for peace across Yorubaland and the world, the ceremonial wearing of the sacred Aare Crown, and spiritual pilgrimages to ancient holy sites.',
+      yo: 'Gẹ́gẹ́ bí àṣà àtijọ́ Ilẹ̀ Ifẹ̀, Ọba Ooni ti Ilẹ̀ Ifẹ̀ pèsè ìkéde ọba yìí tí ó ń sọ pé àjọyọ̀ Olojo 2026 yóò bẹ̀rẹ̀ ní ọjọ́ kẹrìnlélógún Oṣùẹwà, 2026. Àjọyọ̀ ọjọ́ méje mímọ́ náà yóò pẹ̀lú ìpamọ́ Ooni fún ọjọ́ méje láti gba àdúrà fún àlàáfíà ní ilẹ̀ Yorùbá àti gbogbo àgbáyé, ìṣọ̀ṣọ́ adé Aare mímọ́, àti ìrìn-àjò mímọ́ sí àwọn ibi àtijọ́.',
+    },
+    issuedBy: {
+      en: 'Office of His Imperial Majesty, Ooni of Ife',
+      yo: 'Ọ́fíìsì Olórí Ọba, Ooni ti Ilẹ̀ Ifẹ̀',
+    },
+    date: '2026-10-20',
+    urgent: true,
+    refNumber: 'PAL/PRO/2026/089',
+  },
+  {
+    id: 'ps-02',
+    category: 'press_release',
+    title: {
+      en: 'Palace Press Statement: Partnership with Diaspora Cultural Trust for Heritage Vault Preservation',
+      yo: 'Ọ̀rọ̀ Aṣojú Ọba: Ìbáṣepọ̀ pẹ̀lú Àjọ Àṣà Lókè Èré fún Ìdàpọ̀ Àkójọ́ Àṣà',
+    },
+    excerpt: {
+      en: 'The Palace Media Office announces a global digital archiving initiative to preserve oral histories, ancient brass artifacts, and lineage records.',
+      yo: 'Ọ́fíìsì Mọ́díà Ọba kédè ètò ìkẹ́kọ̀ díjí fún ìdàpọ̀ àwọn oríkì, idẹ àtijọ́, àti àkọọ́lẹ̀ ìran.',
+    },
+    body: {
+      en: 'The Office of the Palace Secretary is pleased to announce a strategic partnership between the Royal Court of Ife and the International Yoruba Diaspora Heritage Trust. This landmark initiative aims to digitize, record, and archive over 500 years of oral histories, traditional music, ritual chants, and high-resolution 3D models of royal artifacts. The digital vault will be made accessible to researchers and Yoruba descendants globally.',
+      yo: 'Ọ́fíìsì Akọ̀wé Ọba fẹ́ kédè ìbáṣepọ̀ pàtàkì láàrin Ilé Ooni àti Àjọ Àṣà Yorùbá Lókè Èré. Ètò náà dálé lórí ìkẹ́kọ̀ díjí àti àkójọ́ fún ọgọ́rùn-ọdún márùn-ún ti ìtàn ẹnu, orin àṣà, oríkì mímọ́, àti àwòrán idẹ ọba fún àwọn oníṣẹ́-ìwádìí àti ọmọ Yorùbá káàkiri àgbáyé.',
+    },
+    issuedBy: {
+      en: 'Palace Communications & Media Directorate',
+      yo: 'Lẹ́ka Ìbánisọ̀rọ̀ àti Mọ́díà Ọba',
+    },
+    date: '2026-10-15',
+    urgent: false,
+    refNumber: 'PAL/MED/2026/042',
+  },
+  {
+    id: 'ps-03',
+    category: 'statement',
+    title: {
+      en: 'Official Statement on Youth Vocational Empowerment and Digital Skills Hub',
+      yo: 'Ọ̀rọ̀ Ọba lórí Ètò Ọgbọ́n Ọdọ́ àti Sẹ́ńtà Ìmọ̀ Díjí',
+    },
+    excerpt: {
+      en: 'His Imperial Majesty reaffirming commitment to youth development through the launch of the Ife Innovation Hub in Iremo Quarter.',
+      yo: 'Ọba Ooni tunsọ ìfẹ́ rẹ̀ fún ìdàgbàsókè àwọn ọdọ́ pẹ̀lú ìṣí pẹpẹ ìmọ̀-ẹrọ Ife Innovation Hub ní Iremo.',
+    },
+    body: {
+      en: 'In line with His Imperial Majesty\'s ongoing vision for economic revitalization and youth empowerment, the Palace hereby confirms the opening of the Ife Innovation & Crafts Hub in Iremo. The hub will provide free technical training in modern software engineering, digital media, as well as traditional textile weaving (Adire) and bronze sculpture preservation for young indigenes.',
+      yo: 'Láti mú ìran Ooni ṣẹ fún ìdàgbàsókè ọ̀rọ̀-ajé àti àwọn ọdọ́, Ilé Ooni fọwọ́sí ìṣí sẹ́ńtà ìmọ̀-ẹrọ àti ọgbọ́n ọnà ní Iremo. Sẹ́ńtà náà yóò pèsè ẹ̀kọ́ ìmọ̀-ẹrọ àti ọgbọ́n aṣọ Adire àti idẹ fún àwọn ọdọ́ Ilẹ̀ Ifẹ̀.',
+    },
+    issuedBy: {
+      en: 'Principal Secretary to the Ooni of Ife',
+      yo: 'Akọ̀wé Àgbà ti Ooni ti Ilẹ̀ Ifẹ̀',
+    },
+    date: '2026-10-05',
+    urgent: false,
+    refNumber: 'PAL/SEC/2026/101',
+  },
+];
 
 export type NewsItem = {
   id: string;
@@ -93,32 +180,12 @@ export const newsItems: NewsItem[] = [
       yo: 'Egbe àgbàlàgbe ti sọ pé owó láti ọ̀dọ̀ àwọn Yorùbá lókè èré ti ju mílíọ̀nù naira marún lọ, láti ṣe ìránṣẹ́ ìmọ̀ àti ìlera.',
     },
     body: {
-      en: 'The Ile-Ife Development Union has announced a major milestone in its diaspora fundraising campaign. Contributions have now surpassed fifty million naira, with funds directed toward school renovations, a community health centre, and a borehole project serving three quarters. The union has published a full transparency report showing budget versus spend for each project.',
+      en: 'The Ile-Ife Development Union has announced a major milestone in its diaspora fundraising campaign. Contributions have now surpassed fifty million naira, with funds directed toward school renovations, a community health centre, and a borehole project serving three quarters.',
       yo: 'Egbe Àgbàlàgbe Ilẹ̀ Ifẹ̀ ti sọ ìlọ́po pàtàkì nínú ìpolongo owó ti àwọn lókè èré. Owó ti ju mílíọ̀nù naira marún lọ, pẹ̀lú owó sí ìyípadà ilé-ìwé, ilé-ìlera, àti iṣẹ́ omi.',
     },
     author: 'Development Union',
     date: '2026-10-15',
     image: 'https://images.pexels.com/photos/34752663/pexels-photo-34752663.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    urgent: false,
-  },
-  {
-    id: 'n4',
-    category: 'community',
-    title: {
-      en: 'Community Health Outreach Programme Launches Next Month',
-      yo: 'Ètò Ìlera Àgbègbè Bẹ̀rẹ̀ Oṣù Tó ń Bọ̀',
-    },
-    excerpt: {
-      en: 'A free health screening programme will be available across all quarters of Ile-Ife, supported by the development union and local volunteers.',
-      yo: 'Ètò ìyẹ̀wú ìlera làìsanwo yóò wà káàkiri gbogbo àdúgbò Ilẹ̀ Ifẹ̀, pẹ̀lú ìtìlẹ́yìn egbe àgbàlàgbe àti àwọn alábápamọ́.',
-    },
-    body: {
-      en: 'The Ile-Ife Development Union, in partnership with the Ife Central Health Centre, is launching a free community health screening programme next month. The programme will provide blood pressure checks, diabetes screening, and basic consultations across all thirteen quarters. Volunteers are welcome to register at the union office.',
-      yo: 'Egbe Àgbàlàgbe Ilẹ̀ Ifẹ̀, pẹ̀lú ìbáṣepọ̀ Ilé-ìlera Àárín Ifẹ̀, ń bẹ̀rẹ̀ ètò ìyẹ̀wú ìlera láìsanwo oṣù tó ń bọ̀. Ètò náà yóò pèsè yíyẹ̀wò ẹ̀jẹ̀ àti àjẹ̀sára káàkiri àdúgbò mẹ́tàlá.',
-    },
-    author: 'Community Office',
-    date: '2026-10-12',
-    image: 'https://images.pexels.com/photos/37118594/pexels-photo-37118594.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
     urgent: false,
   },
   {
@@ -133,33 +200,13 @@ export const newsItems: NewsItem[] = [
       yo: 'Nípàtàkì iṣẹ́ ìyípadà lórí omi, omí ní àdúgbò Moore yóò dákú fún wákàti méjìlélọ́gọ́rin.',
     },
     body: {
-      en: 'The development union has informed us that the main borehole serving Moore quarter and adjoining areas will be temporarily shut down for repairs. Water supply is expected to resume within 48 hours. Water tankers will be stationed at three points in the affected area. We apologise for the inconvenience.',
-      yo: 'Egbe àgbàlàgbe ti sọ pé omi ńlá náà tí ń ṣe àdúgbò Moore yóò dákú fún ìyípadà. Omí yóò padà ní wákàti méjìlélọ́gọ́rin. Awọ́ omi yóò wà ní àyè mẹ́ta.',
+      en: 'The development union has informed us that the main borehole serving Moore quarter and adjoining areas will be temporarily shut down for repairs. Water supply is expected to resume within 48 hours.',
+      yo: 'Egbe àgbàlàgbe ti sọ pé omi ńlá náà tí ń ṣe àdúgbò Moore yóò dákú fún ìyípadà. Omí yóò padà ní wákàti méjìlélọ́gọ́rin.',
     },
     author: 'Development Union',
     date: '2026-10-22',
     image: 'https://images.pexels.com/photos/30253011/pexels-photo-30253011.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
     urgent: true,
-  },
-  {
-    id: 'n6',
-    category: 'community',
-    title: {
-      en: 'New Youth Skill Acquisition Centre Opens in Iremo',
-      yo: 'Sẹ́ńtà Ọgbọ́n Ọdọ́ Tuntun Sí ní Iremo',
-    },
-    excerpt: {
-      en: 'A new skills training centre offering courses in tailoring, beadwork, and digital skills has opened its doors to young people.',
-      yo: 'Sẹ́ńtà ẹ̀kọ́ ọgbọ́n tuntun tí ń pèsè ìmọ̀ ìṣẹ́ àti àwọn ìmọ̀ díjí ti sí ìlẹ̀kùn fún àwọn ọdọ́.',
-    },
-    body: {
-      en: 'The palace, in collaboration with the development union, has opened a new youth skill acquisition centre in the Iremo quarter. The centre offers free training in tailoring, beadwork, adire making, and basic digital skills. Registration is open to all young residents aged 16 to 30. The first cohort begins next month.',
-      yo: 'Ọba, pẹ̀lú ìbáṣepọ̀ egbe àgbàlàgbe, ti sí sẹ́ńtà ẹ̀kọ́ ọgbọ́n tuntun ní àdúgbò Iremo. Sẹ́ńtà náà ń pèsè ẹ̀kọ́ láìsanwo ní ìṣẹ́ aṣọ, ìlẹ̀kẹ̀, adire, àti ìmọ̀ díjí.',
-    },
-    author: 'Palace Media Office',
-    date: '2026-10-08',
-    image: 'https://images.pexels.com/photos/32405947/pexels-photo-32405947.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    urgent: false,
   },
 ];
 
@@ -203,37 +250,14 @@ export const eventItems: EventItem[] = [
   },
   {
     id: 'e3',
-    title: { en: 'Community Town Hall', yo: 'Ìpàdé Àgbègbè' },
-    date: '2026-11-05',
-    time: { en: '4:00 PM', yo: '4:00 PM' },
-    location: { en: 'Iremo Square', yo: 'Àgọ́nlẹ̀ Iremo' },
-    category: { en: 'Community', yo: 'Àgbègbè' },
-    image: 'https://images.pexels.com/photos/31890403/pexels-photo-31890403.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    attending: 120,
-    free: true,
-  },
-  {
-    id: 'e4',
-    title: { en: 'Edi Festival', yo: 'Àjọyọ̀ Edi' },
+    title: { en: 'Edi Festival Celebration', yo: 'Àjọyọ̀ Edi' },
     date: '2026-11-15',
     time: { en: '6:00 AM', yo: '6:00 AM' },
-    location: { en: 'Ooni\'s Palace', yo: 'Ilé Ooni' },
+    location: { en: 'Ooni\'s Palace & Moremi Shrine', yo: 'Ilé Ooni & Omi Moremi' },
     category: { en: 'Festival', yo: 'Àjọyọ̀' },
     image: 'https://images.pexels.com/photos/31777375/pexels-photo-31777375.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
     attending: 1800,
     capacity: 8000,
-    free: true,
-  },
-  {
-    id: 'e5',
-    title: { en: 'Heritage Preservation Workshop', yo: 'Àpéjọ̀ Ìdàpọ̀ Àṣà' },
-    date: '2026-11-22',
-    time: { en: '11:00 AM', yo: '11:00 AM' },
-    location: { en: 'Cultural Centre, Ile-Ife', yo: 'Sẹ́ńtà Àṣà, Ilẹ̀ Ifẹ̀' },
-    category: { en: 'Workshop', yo: 'Àpéjọ̀' },
-    image: 'https://images.pexels.com/photos/38223531/pexels-photo-38223531.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    attending: 45,
-    capacity: 60,
     free: true,
   },
 ];
@@ -258,7 +282,7 @@ export const chiefs: Chief[] = [
     order: 1,
     image: 'https://images.pexels.com/photos/31876668/pexels-photo-31876668.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
     bio: {
-      en: 'The Lowa of Ife is one of the most senior chiefs in the palace hierarchy, responsible for advising the Ooni on matters of governance and tradition. Chief Adewoyin has served in this role for over two decades.',
+      en: 'The Lowa of Ife is one of the most senior chiefs in the palace hierarchy, responsible for advising the Ooni on matters of governance and tradition.',
       yo: 'Lowa jẹ́ ọ̀kan nínú àwọn ìjòyè pàtàkì jùlọ, ó ń ṣàmúlò ìmọ̀ràn fún Ooni lórí ìjọba àti àṣà.',
     },
     responsibilities: {
@@ -274,7 +298,7 @@ export const chiefs: Chief[] = [
     order: 2,
     image: 'https://images.pexels.com/photos/31779717/pexels-photo-31779717.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
     bio: {
-      en: 'The Jagun of Ife is the traditional war chief, a title of great historical significance. Today, the role focuses on security coordination and community safety.',
+      en: 'The Jagun of Ife is the traditional defense and security chief. Today, the role focuses on security coordination and community safety.',
       yo: 'Jagun ni olórí ogun àtijọ́, oyè pàtàkì nínú ìtàn. Lónìí, ipò náà dálé lórí ààbò àgbègbè.',
     },
     responsibilities: {
@@ -290,92 +314,12 @@ export const chiefs: Chief[] = [
     order: 3,
     image: 'https://images.pexels.com/photos/38635880/pexels-photo-38635880.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
     bio: {
-      en: 'The Obalufe is a key figure in the palace administration, responsible for the spiritual and cultural rites associated with the Ooni\'s household and the palace grounds.',
+      en: 'The Obalufe is a key figure in the palace administration, custodian of essential spiritual and cultural rites.',
       yo: 'Obalufe ni ẹni pàtàkì nínú ìṣàkóso ọba, ó ń ṣàmúlò ìṣẹ̀ ẹ̀mí àti àṣà ohùn ọba.',
     },
     responsibilities: {
       en: 'Palace rites; spiritual custodian of palace traditions.',
       yo: 'Ìṣẹ̀ ọba; alùṣọ́ àṣà ọba.',
-    },
-  },
-  {
-    id: 'c4',
-    name: { en: 'Chief Abiodun Oyediran', yo: 'Ìjòyè Abiodun Oyediran' },
-    title: { en: 'Ladin Ooni', yo: 'Ladin Ooni' },
-    quarter: { en: 'Okerewe', yo: 'Okerewe' },
-    order: 4,
-    image: 'https://images.pexels.com/photos/31876668/pexels-photo-31876668.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    bio: {
-      en: 'The Ladin Ooni serves as a close aide to the Ooni, managing daily palace affairs and coordinating communications between the palace and the community.',
-      yo: 'Ladin Ooni jẹ́ alábàáṣepọ̀ Ooni, ó ń ṣàkóso ohùn ọba àti ìbáṣepọ̀ àgbègbè.',
-    },
-    responsibilities: {
-      en: 'Palace administration; community liaison.',
-      yo: 'Ìṣàkóso ọba; alájàṣepọ̀ àgbègbè.',
-    },
-  },
-  {
-    id: 'c5',
-    name: { en: 'Chief Folake Adesina', yo: 'Ìjòyè Folake Adesina' },
-    title: { en: 'Erelu Ooni', yo: 'Erelu Ooni' },
-    quarter: { en: 'Ilode', yo: 'Ilode' },
-    order: 5,
-    image: 'https://images.pexels.com/photos/30879257/pexels-photo-30879257.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    bio: {
-      en: 'The Erelu Ooni is the most senior female chief, responsible for women\'s affairs, cultural education, and the preservation of women\'s traditions within the palace and the community.',
-      yo: 'Erelu Ooni ni obìnrin ìjòyè pàtàkì jùlọ, ó ń ṣàmúlò ohùn obìnrin àti àṣà.',
-    },
-    responsibilities: {
-      en: 'Women\'s affairs; cultural education; heritage preservation.',
-      yo: 'Ohùn obìnrin; ẹ̀kọ́ àṣà; ìdàpọ̀ àṣà.',
-    },
-  },
-  {
-    id: 'c6',
-    name: { en: 'Chief Tunde Olubunmi', yo: 'Ìjòyè Tunde Olubunmi' },
-    title: { en: 'Sanmori of Ife', yo: 'Sanmori Ilẹ̀ Ifẹ̀' },
-    quarter: { en: 'Egbedi', yo: 'Egbedi' },
-    order: 6,
-    image: 'https://images.pexels.com/photos/31779717/pexels-photo-31779717.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    bio: {
-      en: 'The Sanmori of Ife plays an important role in land matters and community dispute resolution, serving as a bridge between the palace and the families of Ile-Ife.',
-      yo: 'Sanmori ń ṣe iṣẹ́ pàtàkì lórí ilẹ̀ àti ìyọ́ ìjà, ó ń ṣe àjọṣepọ̀ láàrin ọba àti àwọn ìdílé.',
-    },
-    responsibilities: {
-      en: 'Land matters; dispute resolution; family liaison.',
-      yo: 'Ilẹ̀; ìyọ́ ìjà; alájàṣepọ̀ ìdílé.',
-    },
-  },
-  {
-    id: 'c7',
-    name: { en: 'Chief Rasaq Ogunleye', yo: 'Ìjòyè Rasaq Ogunleye' },
-    title: { en: 'Asa of Ife', yo: 'Asa Ilẹ̀ Ifẹ̀' },
-    quarter: { en: 'Modakeke', yo: 'Modakeke' },
-    order: 7,
-    image: 'https://images.pexels.com/photos/31876668/pexels-photo-31876668.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    bio: {
-      en: 'The Asa of Ife is responsible for cultural preservation, overseeing festivals, and ensuring the continuity of the oral and performing arts traditions of Ile-Ife.',
-      yo: 'Asa ń ṣe ìdàpọ̀ àṣà, nọ́mọ̀ àjọyọ̀ àti àṣà ọnà.',
-    },
-    responsibilities: {
-      en: 'Cultural preservation; festival oversight; arts coordination.',
-      yo: 'Ìdàpọ̀ àṣà; nọ́mọ̀ àjọyọ̀; ọnà.',
-    },
-  },
-  {
-    id: 'c8',
-    name: { en: 'Chief Olamide Bakare', yo: 'Ìjòyè Olamide Bakare' },
-    title: { en: 'Jigan of Ife', yo: 'Jigan Ilẹ̀ Ifẹ̀' },
-    quarter: { en: 'Igbodigo', yo: 'Igbodigo' },
-    order: 8,
-    image: 'https://images.pexels.com/photos/30879257/pexels-photo-30879257.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    bio: {
-      en: 'The Jigan of Ife is a respected elder chief who assists in the administration of the quarters and the coordination of community development projects.',
-      yo: 'Jigan jẹ́ ìjòyè àgbà, ó ń ṣàràwádì ìṣàkóso àdúgbò àti iṣẹ́ ìdàgbà.',
-    },
-    responsibilities: {
-      en: 'Quarter administration; development projects.',
-      yo: 'Ìṣàkóso àdúgbò; iṣẹ́ ìdàgbà.',
     },
   },
 ];
@@ -410,24 +354,9 @@ export const heritageItems: HeritageItem[] = [
     access: 'public',
   },
   {
-    id: 'h2',
-    type: { en: 'Proverb', yo: 'Òwe' },
-    title: { en: 'Omo ti o ba se ise omo ni', yo: 'Omo tí ó bá ṣe iṣẹ́ ọmọ ni' },
-    description: {
-      en: 'A child who does good work is truly a child. A Yoruba proverb about the value of responsibility and good character.',
-      yo: 'Omo tí ó bá ṣe iṣẹ́ ọmọ ni ọmọ. Òwe Yorùbá lórí iye ìṣẹ́ àti ọmọlúàbí.',
-    },
-    contributor: 'Iya Aduke Oyeniran',
-    language: { en: 'Yoruba', yo: 'Yorùbá' },
-    clan: { en: 'Iremo Quarter', yo: 'Àdúgbò Iremo' },
-    date: '2024-06-20',
-    image: 'https://images.pexels.com/photos/30879264/pexels-photo-30879264.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    access: 'public',
-  },
-  {
     id: 'h3',
     type: { en: 'Story', yo: 'Ìtàn' },
-    title: { en: 'The Creation at Ife', yo: 'Ìdásílẹ̀ Ayé ní Ifẹ̀' },
+    title: { en: 'The Sacred Creation at Ife', yo: 'Ìdásílẹ̀ Ayé ní Ifẹ̀' },
     description: {
       en: 'The sacred creation story of how Olodumare sent Oduduwa to create the world at Ile-Ife, the cradle of Yoruba civilisation.',
       yo: 'Ìtàn mímọ́ bí Olódùmarè ṣe rán Odùduwà láti dá ayé ní Ilẹ̀ Ifẹ̀.',
@@ -439,130 +368,221 @@ export const heritageItems: HeritageItem[] = [
     image: 'https://images.pexels.com/photos/30253011/pexels-photo-30253011.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
     access: 'public',
   },
-  {
-    id: 'h4',
-    type: { en: 'Festival', yo: 'Àjọyọ̀' },
-    title: { en: 'Olojo Festival Documentation', yo: 'Ìdásílẹ̀ Àjọyọ̀ Olojo' },
-    description: {
-      en: 'A comprehensive documentation of the Olojo festival, including the sacred Aare crown ceremony, the Ooni\'s seclusion, and the full order of events.',
-      yo: 'Ìdásílẹ̀ kíkún ti àjọyọ̀ Olojo, pẹ̀lú adé Aare àti ìpamọ́ Ooni.',
-    },
-    contributor: 'Palace Media Office',
-    language: { en: 'Yoruba', yo: 'Yorùbá' },
-    clan: { en: 'Royal Lineage', yo: 'Ìran Ọba' },
-    date: '2024-10-20',
-    image: 'https://images.pexels.com/photos/39638667/pexels-photo-39638667.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    access: 'members',
-  },
-  {
-    id: 'h5',
-    type: { en: 'Oriki', yo: 'Oríkì' },
-    title: { en: 'Oriki of Ooni', yo: 'Oríkì Ooni' },
-    description: {
-      en: 'The praise name of the Ooni, recited during palace ceremonies and festivals to honour the spiritual head of the Yoruba people.',
-      yo: 'Oríkì Ooni, tí a ń kọ́ ní àsìkò àjọyọ̀ láti bọ́wọ̀ fún olórí ẹ̀mí Yorùbá.',
-    },
-    contributor: 'Chief Modupe Olanrewaju',
-    language: { en: 'Yoruba', yo: 'Yorùbá' },
-    clan: { en: 'Royal Lineage', yo: 'Ìran Ọba' },
-    date: '2024-02-05',
-    image: 'https://images.pexels.com/photos/31876668/pexels-photo-31876668.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    access: 'restricted',
-  },
-  {
-    id: 'h6',
-    type: { en: 'Proverb', yo: 'Òwe' },
-    title: { en: 'Ile la wa, ni ile a nlo si', yo: 'Ilé là ń wá, ní ilé a ń lọ sí' },
-    description: {
-      en: 'We are from home, and to home we return. A Yoruba proverb about the enduring bond between a person and their roots.',
-      yo: 'Ilé là ń wá, ní ilé a ń lọ sí. Òwe lórí ìbáṣepọ̀ ènìyàn àti orísun rẹ̀.',
-    },
-    contributor: 'Baba Kofoworola Salami',
-    language: { en: 'Yoruba', yo: 'Yorùbá' },
-    clan: { en: 'Moore Quarter', yo: 'Àdúgbò Moore' },
-    date: '2024-07-18',
-    image: 'https://images.pexels.com/photos/31890403/pexels-photo-31890403.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    access: 'public',
-  },
-  {
-    id: 'h7',
-    type: { en: 'Story', yo: 'Ìtàn' },
-    title: { en: 'The Moremi Legend', yo: 'Ìtàn Moremi' },
-    description: {
-      en: 'The heroic tale of Queen Moremi of Ile-Ife, who sacrificed to liberate her people from raiders, one of the most celebrated stories in Yoruba history.',
-      yo: 'Ìtàn Ọba Binrín Moremi Ilẹ̀ Ifẹ̀, tí ó ṣẹ́ láti tú àwọn ènìyàn rẹ̀ sónù.',
-    },
-    contributor: 'Iya Folake Adesina',
-    language: { en: 'Yoruba', yo: 'Yorùbá' },
-    clan: { en: 'Royal Lineage', yo: 'Ìran Ọba' },
-    date: '2024-05-12',
-    image: 'https://images.pexels.com/photos/31777375/pexels-photo-31777375.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    access: 'public',
-  },
-  {
-    id: 'h8',
-    type: { en: 'Festival', yo: 'Àjọyọ̀' },
-    title: { en: 'Egungun Festival Traditions', yo: 'Àṣà Àjọyọ̀ Egungun' },
-    description: {
-      en: 'Documentation of the Egungun masquerade festival, its spiritual significance, the order of appearance, and the role of ancestral veneration in Yoruba culture.',
-      yo: 'Ìdásílẹ̀ àjọyọ̀ Egungun, òye ẹ̀mí, ìbáṣepọ̀ àti ipò bábá ní àṣà Yorùbá.',
-    },
-    contributor: 'Baba Ifa Aribidesi',
-    language: { en: 'Yoruba', yo: 'Yorùbá' },
-    clan: { en: 'Okerewe Quarter', yo: 'Àdúgbò Okerewe' },
-    date: '2024-08-30',
-    image: 'https://images.pexels.com/photos/38223531/pexels-photo-38223531.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    access: 'members',
-  },
-  {
-    id: 'h9',
-    type: { en: 'Oriki', yo: 'Oríkì' },
-    title: { en: 'Oriki for the Children of Ife', yo: 'Oríkì fún Àwọn Ọmọ Ifẹ̀' },
-    description: {
-      en: 'A collection of oriki specific to the families and children of Ile-Ife, preserving the praise traditions unique to the sacred city.',
-      yo: 'Àkójọ́ oríkì fún àwọn ìdílé àti ọmọ Ilẹ̀ Ifẹ̀.',
-    },
-    contributor: 'Iya Aduke Oyeniran',
-    language: { en: 'Yoruba', yo: 'Yorùbá' },
-    clan: { en: 'Iremo Quarter', yo: 'Àdúgbò Iremo' },
-    date: '2024-04-22',
-    image: 'https://images.pexels.com/photos/30253020/pexels-photo-30253020.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    access: 'public',
-  },
 ];
 
 export type LineageEntry = {
   order: number;
   name: string;
   reign: string;
+  dynasty?: string;
   note?: string;
+  isCurrent?: boolean;
 };
 
 export const royalLineage: LineageEntry[] = [
-  { order: 1, name: 'Oduduwa', reign: 'c. 500 CE', note: 'Progenitor of the Yoruba nation; descended from the heavens to create land at Ife.' },
-  { order: 2, name: 'Ooni Obalufon Ogbogbodirin', reign: 'c. 600 CE', note: 'Son of Oduduwa; said to have reigned for an extraordinarily long time.' },
-  { order: 3, name: 'Ooni Obalufon Alayemore', reign: 'c. 650 CE', note: 'Associated with the early development of Ife art and craft traditions.' },
-  { order: 4, name: 'Ooni Obalufon II', reign: 'c. 700 CE', note: 'Commissioned some of the earliest known bronze castings in Ife.' },
-  { order: 5, name: 'Ooni Lajamisan', reign: 'c. 1100 CE', note: 'Connected to the famous Ife terracotta and bronze heads.' },
-  { order: 10, name: 'Ooni Sijuwade Adelekan Olubuse I', reign: '1890–1910' },
-  { order: 20, name: 'Ooni Adesoji Aderemi', reign: '1930–1980', note: 'One of the longest-reigning Ooni; also served as Governor of Western Nigeria.' },
-  { order: 35, name: 'Ooni Okunade Sijuwade Olubuse II', reign: '1980–2015', note: 'Reigned for 35 years; greatly expanded the global profile of the throne.' },
-  { order: 38, name: 'Ooni Adeyeye Enitan Ogunwusi', reign: '2015–present', note: 'The 51st Ooni; known for youth empowerment and diaspora engagement.' },
+  { order: 1, name: 'Oduduwa', reign: 'c. 500 CE', dynasty: 'Founding Ancestor', note: 'Progenitor of the Yoruba nation; descended from the heavens to create land at Ile-Ife.' },
+  { order: 2, name: 'Ooni Obalufon Ogbogbodirin', reign: 'c. 600 CE', dynasty: 'Obalufon Dynasty', note: 'Son of Oduduwa; legendary ruler who consolidated the early Ife kingdom.' },
+  { order: 3, name: 'Ooni Obalufon Alayemore', reign: 'c. 650 CE', dynasty: 'Obalufon Dynasty', note: 'Renowned patron of arts, bronze craftwork, and urban organization in Ife.' },
+  { order: 4, name: 'Ooni Oranmiyan', reign: 'c. 700 CE', dynasty: 'Oranmiyan Dynasty', note: 'Warrior king, founder of Oyo Empire and Benin Royal Dynasty, returned to rule Ife.' },
+  { order: 5, name: 'Ooni Ayetise', reign: 'c. 800 CE', dynasty: 'Classical Era', note: 'Expanded diplomatic and trade relations across West Africa.' },
+  { order: 6, name: 'Ooni Lajamisan', reign: 'c. 1100 CE', dynasty: 'Golden Age of Ife Art', note: 'Connected to the peak period of world-famous Ife terracotta and copper heads.' },
+  { order: 7, name: 'Ooni Giesi', reign: 'c. 1400 CE', dynasty: 'Giesi Royal House', note: 'Established one of the four contemporary ruling houses of Ile-Ife.' },
+  { order: 8, name: 'Ooni Lafogido', reign: 'c. 1450 CE', dynasty: 'Lafogido Royal House', note: 'Progenitor of the Lafogido ruling dynasty.' },
+  { order: 9, name: 'Ooni Ogboru', reign: 'c. 1500 CE', dynasty: 'Ogboru Royal House', note: 'Reigned for over seven decades; ancestor to the Ogboru royal line.' },
+  { order: 10, name: 'Ooni Osinkola', reign: 'c. 1550 CE', dynasty: 'Osinkola Royal House', note: 'Established the Osinkola ruling branch.' },
+  { order: 46, name: 'Ooni Adelekan Olubuse I', reign: '1894–1910', dynasty: 'Ogboru Royal House', note: 'First Ooni to travel outside Ife in modern diplomatic history to settle regional peace.' },
+  { order: 47, name: 'Ooni Ademiluyi Ajagun', reign: '1910–1930', dynasty: 'Lafogido Royal House', note: 'Guarded traditional autonomy during colonial administrative changes.' },
+  { order: 48, name: 'Ooni Sir Adesoji Aderemi', reign: '1930–1980', dynasty: 'Osinkola Royal House', note: 'Reigned for 50 years; served as Governor of Western Nigeria and co-founded University of Ife (OAU).' },
+  { order: 49, name: 'Ooni Okunade Sijuwade Olubuse II', reign: '1980–2015', dynasty: 'Ogboru Royal House', note: 'Reigned for 35 years; elevated the international diplomatic standing of the Ife throne.' },
+  { order: 51, name: 'Ooni Adeyeye Enitan Ogunwusi Ojaja II', reign: '2015–present', dynasty: 'Giesi Royal House', note: 'The 51st Ooni of Ife; champion of global peace, youth empowerment, and cultural revival.', isCurrent: true },
 ];
 
 export type Quarter = {
+  id: string;
   name: Bilingual;
   chief: Bilingual;
+  landmark: Bilingual;
+  description: Bilingual;
 };
 
 export const quarters: Quarter[] = [
-  { name: { en: 'Iremo', yo: 'Iremo' }, chief: { en: 'Lowa of Ife', yo: 'Lowa' } },
-  { name: { en: 'Moore', yo: 'Moore' }, chief: { en: 'Jagun of Ife', yo: 'Jagun' } },
-  { name: { en: 'Okerewe', yo: 'Okerewe' }, chief: { en: 'Ladin Ooni', yo: 'Ladin' } },
-  { name: { en: 'Ilode', yo: 'Ilode' }, chief: { en: 'Erelu Ooni', yo: 'Erelu' } },
-  { name: { en: 'Egbedi', yo: 'Egbedi' }, chief: { en: 'Sanmori of Ife', yo: 'Sanmori' } },
-  { name: { en: 'Modakeke', yo: 'Modakeke' }, chief: { en: 'Asa of Ife', yo: 'Asa' } },
-  { name: { en: 'Igbodigo', yo: 'Igbodigo' }, chief: { en: 'Jigan of Ife', yo: 'Jigan' } },
+  {
+    id: 'iremo',
+    name: { en: 'Iremo Quarter', yo: 'Àdúgbò Iremo' },
+    chief: { en: 'Lowa of Ife', yo: 'Lowa Ilẹ̀ Ifẹ̀' },
+    landmark: { en: 'Iremo Square & Sacred Grove', yo: 'Àgọ́nlẹ̀ Iremo àti Igbo Mímọ́' },
+    description: {
+      en: 'The largest quarter in Ile-Ife, known for governance, commercial vibrancy, and being the seat of the Lowa of Ife.',
+      yo: 'Àdúgbò tó tóbi jùlọ ní Ilẹ̀ Ifẹ̀, ó gbajúmọ̀ fún ìṣàkóso, ọjà, àti ipò Lowa ti Ilẹ̀ Ifẹ̀.',
+    },
+  },
+  {
+    id: 'moore',
+    name: { en: 'Moore Quarter', yo: 'Àdúgbò Moore' },
+    chief: { en: 'Jagun of Ife', yo: 'Jagun Ilẹ̀ Ifẹ̀' },
+    landmark: { en: 'Moremi Statue of Liberty & Shrine', yo: 'Àwòrán Moremi & Omi Moremi' },
+    description: {
+      en: 'Historic quarter synonymous with Queen Moremi Ajasoro\'s legendary bravery and defense of Ife.',
+      yo: 'Àdúgbò ìtàn tí ó jẹ́ orísun Ọba Obìnrin Moremi Ajasoro àti ààbò Ilẹ̀ Ifẹ̀.',
+    },
+  },
+  {
+    id: 'okerewe',
+    name: { en: 'Okerewe Quarter', yo: 'Àdúgbò Okerewe' },
+    chief: { en: 'Ladin Ooni', yo: 'Ladin Ooni' },
+    landmark: { en: 'Oranmiyan Staff (Opa Oranmiyan)', yo: 'Ọ̀pá Ọ̀rànmíyàn Mímọ́' },
+    description: {
+      en: 'Home to the iconic Opa Oranmiyan monolith, symbolizing ancient martial strength and royal authority.',
+      yo: 'Ilé fún Ọ̀pá Ọ̀rànmíyàn mímọ́, àmì alágbára ogun àti ọlá ọba àtijọ́.',
+    },
+  },
+  {
+    id: 'ilode',
+    name: { en: 'Ilode Quarter', yo: 'Àdúgbò Ilode' },
+    chief: { en: 'Erelu Ooni', yo: 'Erelu Ooni' },
+    landmark: { en: 'Olokun Sacred Shrine', yo: 'Omi Olókun Mímọ́' },
+    description: {
+      en: 'Spiritual quarter dedicated to Olokun rites, textile weaving arts, and traditional women governance.',
+      yo: 'Àdúgbò mímọ́ fún ìṣẹ̀ Olókun, aṣọ ìpìlẹ̀, àti ìṣàkóso àwọn obìnrin.',
+    },
+  },
+  {
+    id: 'egbedi',
+    name: { en: 'Egbedi Quarter', yo: 'Àdúgbò Egbedi' },
+    chief: { en: 'Sanmori of Ife', yo: 'Sanmori Ilẹ̀ Ifẹ̀' },
+    landmark: { en: 'Egbedi Ancient Court', yo: 'Ilé Ìpàdé Egbedi Àtijọ́' },
+    description: {
+      en: 'Quarter entrusted with land customs, arbitration, and council diplomacy between royal houses.',
+      yo: 'Àdúgbò tí ó ń ṣàkóso ìṣẹ̀ ilẹ̀, ìyọ́ ìjà, àti àjọṣepọ̀ àwọn ìdílé ọba.',
+    },
+  },
+  {
+    id: 'modakeke',
+    name: { en: 'Modakeke Quarter', yo: 'Àdúgbò Modakeke' },
+    chief: { en: 'Asa of Ife', yo: 'Asa Ilẹ̀ Ifẹ̀' },
+    landmark: { en: 'Ogun Suet Court & Market', yo: 'Ọjà Ogun àti Àgọ́nlẹ̀' },
+    description: {
+      en: 'Vibrant quarter known for agricultural trade, traditional craftsmanship, and cultural resilience.',
+      yo: 'Àdúgbò agbára fún ọjà àgbẹ̀, ọnà àtijọ́, àti ìdàpọ̀ àṣà.',
+    },
+  },
+  {
+    id: 'igbodigo',
+    name: { en: 'Igbodigo Quarter', yo: 'Àdúgbò Igbodigo' },
+    chief: { en: 'Jigan of Ife', yo: 'Jigan Ilẹ̀ Ifẹ̀' },
+    landmark: { en: 'Igbodigo Cultural Pavilion', yo: 'Agbègbè Àṣà Igbodigo' },
+    description: {
+      en: 'Respected residential quarter dedicated to traditional crafts, festival drumming, and elder councils.',
+      yo: 'Àdúgbò pẹ̀lú ọgbọ́n ìlù, ọnà àtijọ́, àti ìgbìmọ̀ àgbà.',
+    },
+  },
+];
+
+export type GalleryItem = {
+  id: string;
+  type: 'photo' | 'video';
+  title: Bilingual;
+  event: 'olojo' | 'edi' | 'coronation' | 'audience' | 'youth' | 'heritage';
+  eventName: Bilingual;
+  src: string;
+  videoUrl?: string;
+  alt: string;
+  date: string;
+  description?: Bilingual;
+};
+
+export const galleryItems: GalleryItem[] = [
+  {
+    id: 'g1',
+    type: 'photo',
+    title: { en: 'Sacred Entrance to the Ooni\'s Palace', yo: 'Ẹ̀bá Mímọ́ Ilé Ooni' },
+    event: 'coronation',
+    eventName: { en: 'Royal Palace Architecture', yo: 'Ìkọ́ Ilé Ọba' },
+    src: 'https://images.pexels.com/photos/38192540/pexels-photo-38192540.jpeg?auto=compress&cs=tinysrgb&h=800&w=1200',
+    alt: 'Traditional palace entrance in Nigeria',
+    date: '2026-09-10',
+    description: { en: 'The grand ornamental gates of Enuwa Palace, Ile-Ife.', yo: 'Abo ilé ọba ní Enuwa, Ilẹ̀ Ifẹ̀.' },
+  },
+  {
+    id: 'g2',
+    type: 'photo',
+    title: { en: 'Olojo Festival Procession with Sacred Aare Crown', yo: 'Ìmọ́jú Àjọyọ̀ Olojo pẹ̀lú Adé Aare' },
+    event: 'olojo',
+    eventName: { en: 'Olojo Festival 2025', yo: 'Àjọyọ̀ Olojo 2025' },
+    src: 'https://images.pexels.com/photos/39638667/pexels-photo-39638667.jpeg?auto=compress&cs=tinysrgb&h=800&w=1200',
+    alt: 'Cultural festival celebration in Ile-Ife',
+    date: '2025-10-18',
+    description: { en: 'His Imperial Majesty emerging with the sacred Aare Crown during Olojo.', yo: 'Ọba Ooni pẹ̀lú adé Aare mímọ́ ní àjọyọ̀ Olojo.' },
+  },
+  {
+    id: 'g3',
+    type: 'video',
+    title: { en: 'Documentary: The Sacred Rites of Olojo Festival', yo: 'Fídíò Àkójọ́: Ìṣẹ̀ Mímọ́ Àjọyọ̀ Olojo' },
+    event: 'olojo',
+    eventName: { en: 'Olojo Festival Documentary', yo: 'Fídíò Ìtàn Olojo' },
+    src: 'https://images.pexels.com/photos/38223531/pexels-photo-38223531.jpeg?auto=compress&cs=tinysrgb&h=800&w=1200',
+    videoUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
+    alt: 'Traditional African drummers at Olojo festival',
+    date: '2025-10-20',
+    description: { en: 'High-definition video recording of the ritual drumming and Ooni\'s emergence.', yo: 'Fídíò kíkún lórí ìlù mímọ́ àti ìfarahàn Ooni.' },
+  },
+  {
+    id: 'g4',
+    type: 'photo',
+    title: { en: 'Edi Festival Torch Cleansing Ceremony', yo: 'Ayẹyẹ Fitila Mímọ́ ní Àjọyọ̀ Edi' },
+    event: 'edi',
+    eventName: { en: 'Edi Festival 2025', yo: 'Àjọyọ̀ Edi 2025' },
+    src: 'https://images.pexels.com/photos/31777375/pexels-photo-31777375.jpeg?auto=compress&cs=tinysrgb&h=800&w=1200',
+    alt: 'Yoruba festival rituals in Ife',
+    date: '2025-11-12',
+    description: { en: 'Traditional symbolic torch lighting commemorating Queen Moremi.', yo: 'Ìsọfọ̀ àtijọ́ pẹ̀lú fitila mímọ́ fún Moremi.' },
+  },
+  {
+    id: 'g5',
+    type: 'video',
+    title: { en: 'Royal Audience & Diplomatic Reception at Enuwa', yo: 'Fídíò Ìpàdé Ọba pẹ̀lú Àwọn Aṣojú' },
+    event: 'audience',
+    eventName: { en: 'Palace Diplomatic Audience', yo: 'Ìpàdé Aṣojú Ọba' },
+    src: 'https://images.pexels.com/photos/30253020/pexels-photo-30253020.jpeg?auto=compress&cs=tinysrgb&h=800&w=1200',
+    videoUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
+    alt: 'Diplomats and traditional chiefs in audience hall',
+    date: '2026-08-14',
+    description: { en: 'Video coverage of high diplomats visiting His Imperial Majesty at the Palace.', yo: 'Fídíò ìpàdé àwọn aṣojú àgbáyé pẹ̀lú Ooni.' },
+  },
+  {
+    id: 'g6',
+    type: 'photo',
+    title: { en: 'Ife High Chiefs in Traditional Council Attire', yo: 'Àwọn Ìjòyè Àgbà ní Aṣọ Ìpàdé' },
+    event: 'heritage',
+    eventName: { en: 'Traditional Council Assembly', yo: 'Ìpàdé Àwọn Ìjòyè' },
+    src: 'https://images.pexels.com/photos/31890403/pexels-photo-31890403.jpeg?auto=compress&cs=tinysrgb&h=800&w=1200',
+    alt: 'High chiefs of Ile-Ife in ceremonial attire',
+    date: '2026-06-22',
+    description: { en: 'Members of the traditional council assembled for official palace rites.', yo: 'Àwọn ìjòyè àgbà ní ayẹyẹ ọba.' },
+  },
+  {
+    id: 'g7',
+    type: 'video',
+    title: { en: 'Youth Innovation & Adire Weaving Showcase', yo: 'Fídíò Ọgbọ́n Ọdọ́ & Aṣọ Adire' },
+    event: 'youth',
+    eventName: { en: 'Youth Skill Exhibition', yo: 'Ayẹyẹ Ọgbọ́n Ọdọ́' },
+    src: 'https://images.pexels.com/photos/34752663/pexels-photo-34752663.jpeg?auto=compress&cs=tinysrgb&h=800&w=1200',
+    videoUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
+    alt: 'Young artisans weaving traditional textiles',
+    date: '2026-07-05',
+    description: { en: 'Demonstration of modern Adire textile art produced at the Youth Hub.', yo: 'Fídíò iṣẹ́ aṣọ Adire ti àwọn ọdọ́ ṣe.' },
+  },
+  {
+    id: 'g8',
+    type: 'photo',
+    title: { en: 'Historic Ife Bronze Replica Display', yo: 'Àwòrán Idẹ Àtijọ́ ti Ifẹ̀' },
+    event: 'heritage',
+    eventName: { en: 'Ife Classical Art Exhibition', yo: 'Àwòrán Ọnà Idẹ Ifẹ̀' },
+    src: 'https://images.pexels.com/photos/30253011/pexels-photo-30253011.jpeg?auto=compress&cs=tinysrgb&h=800&w=1200',
+    alt: 'Classical bronze sculptures of Ile-Ife',
+    date: '2026-05-30',
+    description: { en: 'Royal bronze casting exhibited at the palace museum archive.', yo: 'Àwòrán idẹ ọba ní ilé mọ́díà ọba.' },
+  },
 ];
 
 export type UserRoleData = {
@@ -591,86 +611,9 @@ export const userRoles: UserRoleData[] = [
       { en: 'Browse public palace history, lineage, and quarter information', yo: 'Wo ìtàn ọba, ìran, àti àdúgbò' },
       { en: 'View public news, announcements, and upcoming community events', yo: 'Wo ìròyìn gbogbo ènìyàn àti àlejò àgbègbè' },
       { en: 'Access public cultural heritage items (oriki, proverbs, stories)', yo: 'Wo àwọn àṣà gbogbo ènìyàn (oríkì, òwe, ìtàn)' },
-      { en: 'Submit audience requests to the Ooni\'s palace', yo: 'Fi ìbéèrè ìpàdé ránṣẹ́ sí ilé Ooni' },
-      { en: 'Explore marketplace business listings and tour packages', yo: 'Wo àwọn ọjà àti ìrìn-àjò' },
+      { en: 'Submit audience requests directly to the Palace Secretary', yo: 'Fi ìbéèrè ìpàdé ránṣẹ́ sí akọ̀wé ọba' },
     ],
     targetAudience: { en: 'General public, tourists, researchers, and prospective members', yo: 'Gbogbo ènìyàn, onírin-àjò, àti àwọn oníṣẹ́-ìwádìí' },
-  },
-  {
-    id: 'member',
-    role: { en: 'Member', yo: 'Ọmọ Ẹgbẹ́' },
-    description: {
-      en: 'Registered indigene or resident, at home or in the diaspora.',
-      yo: 'Ọmọ bíbí tàbí onígbé tí ó forúkọ sílẹ̀, nílé tàbí lókè-èré.',
-    },
-    iconName: 'UserCheck',
-    badgeColor: 'bg-emerald-500/10 text-emerald-700 border-emerald-300 dark:text-emerald-400',
-    scope: { en: 'Member Portal, Heritage Vault & Dues Tracking', yo: 'Agbègbè Ọmọ Ẹgbẹ́, Àkójọ́ Àṣà & Owó Ọdún' },
-    permissions: [
-      { en: 'Access members-only heritage archive items and restricted historical documents', yo: 'Wo àwọn àṣà àti ìtàn ti ọmọ ẹgbẹ́ nìkan' },
-      { en: 'Pay union dues and track personal contribution history', yo: 'San owó ọdún àti wo àtòjọ owó tí ó san' },
-      { en: 'Vote in community polls and participate in development project feedback', yo: 'Dìbò nínú ìbéèrè àgbègbè àti fi ero ránṣẹ́' },
-      { en: 'RSVP to restricted community events and town hall meetings', yo: 'Ṣàtẹ́jú àlejò àgbègbè àti ìpàdé' },
-      { en: 'Receive official SMS and email updates from palace and union officers', yo: 'Gba ìkéde pàtàkì nípa SMS àti ìméèlì' },
-    ],
-    targetAudience: { en: 'Verified Ife indigenes, home residents, and global diaspora members', yo: 'Àwọn ọmọ bíbí Ilẹ̀ Ifẹ̀ nílé àti lókè-èré' },
-  },
-  {
-    id: 'chief',
-    role: { en: 'Chief', yo: 'Ìjòyè' },
-    description: {
-      en: 'Titled chief with a profile and limited publishing rights.',
-      yo: 'Ìjòyè tí ó ní oyè pẹ̀lú àkọọ́lẹ̀ àti ẹ̀tọ̀ ìgbéjáde mọ́ni-mọ̀ni.',
-    },
-    iconName: 'Crown',
-    badgeColor: 'bg-amber-500/10 text-amber-700 border-amber-300 dark:text-amber-400',
-    scope: { en: 'Quarter Governance & Chiefs Portal', yo: 'Ìṣàkóso Àdúgbò & Àyè Àwọn Ìjòyè' },
-    permissions: [
-      { en: 'Maintain and update official chief profile, quarter details, and history', yo: 'Ṣàtúnṣe àkọọ́lẹ̀ oyè, àdúgbò, àti ìtàn' },
-      { en: 'Draft and submit quarter notices, cultural commentaries, and announcements', yo: 'Kọ ìkéde àdúgbò àti ọ̀rọ̀ àṣà' },
-      { en: 'Review quarter dispute submissions and family liaison requests', yo: 'Ṣàyẹ̀wò ìyọ́ ìjà àdúgbò àti ìbéèrè ìdílé' },
-      { en: 'Access traditional council meeting agendas and confidential briefs', yo: 'Wo àtòjọ ìpàdé ìgbìmọ̀ àtijọ́' },
-      { en: 'Contribute restricted oral traditions and heritage records to the archive', yo: 'Kó àwọn oríkì àti àṣà mímọ́ pama sí àkójọ́' },
-    ],
-    targetAudience: { en: 'High Chiefs, Quarter Chiefs, and traditional title holders', yo: 'Àwọn Ìjòyè àgbà, Ìjòyè àdúgbò àti olóyè' },
-  },
-  {
-    id: 'content_editor',
-    role: { en: 'Content Editor', yo: 'Aṣàtúnṣe Àkóónú' },
-    description: {
-      en: 'Palace media aide who drafts and publishes content.',
-      yo: 'Alábàáṣepọ̀ mọ́díà ọba tí ó ń kọ àti gbé àkóónú jáde.',
-    },
-    iconName: 'FileText',
-    badgeColor: 'bg-blue-500/10 text-blue-700 border-blue-300 dark:text-blue-400',
-    scope: { en: 'Palace Media Desk & Content Management', yo: 'Mọ́díà Ọba & Ìṣàkóso Àkóónú' },
-    permissions: [
-      { en: 'Draft, format, and schedule news articles, press releases, and announcements', yo: 'Kọ, ṣàtúnṣe, àti ṣètò ìròyìn àti ìkéde' },
-      { en: 'Upload and manage media assets in the palace photo and video gallery', yo: 'Kó àwòrán àti fídíò sí ilé mọ́díà ọba' },
-      { en: 'Publish general community updates and event listings', yo: 'Gbé ìròyìn àgbègbè àti àlejò jáde' },
-      { en: 'Moderate public comments and community discussion threads', yo: 'Ṣàyẹ̀wò àwọn ọ̀rọ̀ gbogbo ènìyàn' },
-      { en: 'Prepare draft notices for Palace Admin approval before release', yo: 'Ṣètò ìkéde fún ìṣàyẹ̀wò Palace Admin' },
-    ],
-    targetAudience: { en: 'Palace press unit, media aides, and communications staff', yo: 'Àwọn alábàáṣepọ̀ mọ́díà àti akọ̀wé ọba' },
-  },
-  {
-    id: 'union_officer',
-    role: { en: 'Union Officer', yo: 'Aláṣẹ Ẹgbẹ́' },
-    description: {
-      en: 'Treasurer or secretary who manages dues, campaigns and projects.',
-      yo: 'Aláṣẹ owó tàbí akọ̀wé tí ó ń ṣàkóso owó ọdún, ìpolongo àti iṣẹ́.',
-    },
-    iconName: 'Building2',
-    badgeColor: 'bg-purple-500/10 text-purple-700 border-purple-300 dark:text-purple-400',
-    scope: { en: 'Development Union Treasury & Project Tracker', yo: 'Ìṣàkóso Owó & Iṣẹ́ Ìdàgbà' },
-    permissions: [
-      { en: 'Manage member dues records, generate receipts, and reconcile payments', yo: 'Ṣàkóso owó ọdún, pèsè rísíìtì, àti ṣàyẹ̀wò owó' },
-      { en: 'Create and launch fundraising campaigns for community development', yo: 'Dá ìpolongo owó sílẹ̀ fún iṣẹ́ ìdàgbà àgbègbè' },
-      { en: 'Publish budget allocation reports and financial transparency dashboards', yo: 'Gbé ákoọ́lẹ̀ owó àti òótọ́ jáde fún gbogbo ènìyàn' },
-      { en: 'Track infrastructure project milestones, expenses, and contractor status', yo: 'Tẹ̀lé ìlọsíwájú iṣẹ́ ìdàgbà, owó nínú rẹ̀, àti alágbaṣe' },
-      { en: 'Verify member registration applications and issue membership credentials', yo: 'Ṣàyẹ̀wò ìfágbẹ̀yìn ọmọ ẹgbẹ́ tuntun' },
-    ],
-    targetAudience: { en: 'Union Treasurers, Financial Secretaries, and Project Managers', yo: 'Àwọn akọ̀wé owó, akọ̀wé ẹgbẹ́ àti olùṣàkóso iṣẹ́' },
   },
   {
     id: 'palace_admin',
@@ -681,62 +624,13 @@ export const userRoles: UserRoleData[] = [
     },
     iconName: 'ShieldCheck',
     badgeColor: 'bg-rose-500/10 text-rose-700 border-rose-300 dark:text-rose-400',
-    scope: { en: 'Royal Executive Office & Publishing Approval', yo: 'Ọ́fíìsì Olórí Ọba & Ìfọwọ́sí Ìgbéjáde' },
+    scope: { en: 'Royal Executive Office & Audience Management', yo: 'Ọ́fíìsì Olórí Ọba & Ìṣàkóso Ìpàdé' },
     permissions: [
-      { en: 'Final review and approval authority for all published news and press statements', yo: 'Ìfọwọ́sí kẹ́yìn fún gbogbo ìròyìn àti ìkéde ọba' },
-      { en: 'Approve new member registrations and grant special access classifications', yo: 'Fọwọ́sí ọmọ ẹgbẹ́ tuntun àti fún wọn ní ẹ̀tọ̀ àyè' },
-      { en: 'Manage royal audience requests, appointment calendars, and official replies', yo: 'Ṣàkóso ìbéèrè ìpàdé ọba, ìkànnà, àti ìfèsì' },
+      { en: 'Final review and approval authority for published news and press statements', yo: 'Ìfọwọ́sí kẹ́yìn fún gbogbo ìròyìn àti ìkéde ọba' },
+      { en: 'Manage royal audience requests routed to Palace Secretary', yo: 'Ṣàkóso ìbéèrè ìpàdé ọba ti akọ̀wé ọba' },
       { en: 'Authorize restricted or sensitive cultural heritage archive publications', yo: 'Fọwọ́sí ìgbéjáde àwọn àṣà mímọ́ tí ó ní àdénẹ́nu' },
-      { en: 'Issue emergency announcements and urgent alerts to the platform', yo: 'Tẹ ìkéde pàtàkì àti ìdákúróko jade sí gbogbo ènìyàn' },
+      { en: 'Issue emergency proclamations and urgent alerts to the platform', yo: 'Tẹ ìkéde pàtàkì àti ìdákúróko jade sí gbogbo ènìyàn' },
     ],
-    targetAudience: { en: 'Principal Secretary to the Ooni, Palace Chiefs of Staff, Royal Advisory Board', yo: 'Akọ̀wé Àgbà ti Ooni, Àwọn Olùṣàkóso Ilé Ọba' },
+    targetAudience: { en: 'Principal Secretary to the Ooni, Palace Chiefs of Staff', yo: 'Akọ̀wé Àgbà ti Ooni, Àwọn Olùṣàkóso Ilé Ọba' },
   },
-  {
-    id: 'vendor',
-    role: { en: 'Vendor', yo: 'Oníṣẹ́ / Oníṣòwò' },
-    description: {
-      en: 'Artisan, tour guide or business owner who lists products or services.',
-      yo: 'Oníṣẹ́-ọnà, alábájọ̀ ìrìn-àjò tàbí oníṣòwò tí ó ń tà ohun tàbí iṣẹ́.',
-    },
-    iconName: 'Store',
-    badgeColor: 'bg-orange-500/10 text-orange-700 border-orange-300 dark:text-orange-400',
-    scope: { en: 'Marketplace, Cultural Tourism & Storefront Management', yo: 'Ọjà, Ìrìn-Àjò Àṣà & Ìṣàkóso Ísọ' },
-    permissions: [
-      { en: 'Create and maintain vendor profile and storefront details', yo: 'Dá àkọọ́lẹ̀ ísọ sílẹ̀ àti ṣàtúnṣe rẹ̀' },
-      { en: 'List traditional crafts, adire textiles, beadwork, and artworks for sale', yo: 'Gbé adire, ìlẹ̀kẹ̀, àti àwòrán fún títà' },
-      { en: 'Offer guided tour packages and heritage experience bookings', yo: 'Tà ìrìn-àjò àṣà àti ẹ̀kọ́ ìrìn-àjò' },
-      { en: 'Process customer inquiries, bookings, and direct messages', yo: 'Fèsì sí ìbéèrè oníbàárà àti ìsọfúnni' },
-      { en: 'Access vendor performance analytics and sales metrics', yo: 'Wo àtòjọ ìlọsíwájú ọjà àti owó títà' },
-    ],
-    targetAudience: { en: 'Local artisans, guild members, accredited tour guides, and Ife business owners', yo: 'Àwọn oníṣẹ́-ọnà, adẹ́ṣẹ́, alábájọ̀ ìrìn-àjò, àti oníṣòwò Ifẹ̀' },
-  },
-  {
-    id: 'super_admin',
-    role: { en: 'Super Admin', yo: 'Aláṣẹ Tuntun Àgbà' },
-    description: {
-      en: 'Technical administrator; manages roles, settings and audit logs.',
-      yo: 'Olùṣàkóso ìmọ̀-ẹrọ; ó ń ṣàkóso ipò, ètò ilé ìkẹ́kọ̀ àti àkọọ́lẹ̀ àyẹ̀wò.',
-    },
-    iconName: 'KeyRound',
-    badgeColor: 'bg-indigo-500/10 text-indigo-700 border-indigo-300 dark:text-indigo-400',
-    scope: { en: 'System Settings, Role Management & Audit Logging', yo: 'Ètò Ìpínlẹ̀, Ìṣàkóso Ipò & Àkọọ́lẹ̀ Àyẹ̀wò' },
-    permissions: [
-      { en: 'Configure system settings, integrations, and global security policies', yo: 'Ṣàtúnṣe ètò ilé ìkẹ́kọ̀, ààbò, àti ìmọ̀-ẹrọ' },
-      { en: 'Assign and modify user roles and system permissions across all accounts', yo: 'Fún tàbí yí ipò oníṣe àti ẹ̀tọ̀ pín pín fún olúkúlùkù' },
-      { en: 'Inspect system-wide audit logs, security events, and login activity', yo: 'Ṣàyẹ̀wò àkọọ́lẹ̀ ilé ìkẹ́kọ̀, ààbò, àti ìwọlé' },
-      { en: 'Manage platform databases, backups, and infrastructure health', yo: 'Ṣàkóso àkójọ́ ìmọ̀-ẹrọ, àwọn àdàkọ ààbò àti ẹ̀rọ' },
-      { en: 'Deploy software updates and configure bilingual translation mappings', yo: 'Ṣe ìmúdógba ìmọ̀-ẹrọ àti ìyípadà èdè' },
-    ],
-    targetAudience: { en: 'Lead technical architects, platform engineers, and system administrators', yo: 'Àwọn oníṣẹ́ ìmọ̀-ẹrọ àti olùṣàkóso ẹ̀rọ' },
-  },
-];
-export const galleryImages = [
-  { src: 'https://images.pexels.com/photos/38192540/pexels-photo-38192540.jpeg?auto=compress&cs=tinysrgb&h=650&w=940', alt: 'Traditional palace entrance in Nigeria' },
-  { src: 'https://images.pexels.com/photos/39638667/pexels-photo-39638667.jpeg?auto=compress&cs=tinysrgb&h=650&w=940', alt: 'Cultural festival celebration' },
-  { src: 'https://images.pexels.com/photos/30253011/pexels-photo-30253011.jpeg?auto=compress&cs=tinysrgb&h=650&w=940', alt: 'Vibrant Nigerian traditional architecture' },
-  { src: 'https://images.pexels.com/photos/31777375/pexels-photo-39638667.jpeg?auto=compress&cs=tinysrgb&h=650&w=940', alt: 'Yoruba festival in Osogbo' },
-  { src: 'https://images.pexels.com/photos/38223531/pexels-photo-38223531.jpeg?auto=compress&cs=tinysrgb&h=650&w=940', alt: 'African drummers at cultural celebration' },
-  { src: 'https://images.pexels.com/photos/30253020/pexels-photo-30253020.jpeg?auto=compress&cs=tinysrgb&h=650&w=940', alt: 'Men in traditional attire' },
-  { src: 'https://images.pexels.com/photos/31890403/pexels-photo-31890403.jpeg?auto=compress&cs=tinysrgb&h=650&w=940', alt: 'Nigerians in traditional attire at festival' },
-  { src: 'https://images.pexels.com/photos/34752663/pexels-photo-34752663.jpeg?auto=compress&cs=tinysrgb&h=650&w=940', alt: 'Celebration in traditional African attire' },
 ];
