@@ -107,8 +107,8 @@ export default function CommunityPage() {
   const [eventDate, setEventDate] = useState('');
   const [eventTimeEn, setEventTimeEn] = useState('10:00 AM WAT');
   const [eventTimeYo, setEventTimeYo] = useState('10:00 AM WAT');
-  const [eventLocationEn, setEventLocationEn] = useState("Ooni's Palace, Enuwa");
-  const [eventLocationYo, setEventLocationYo] = useState('Ilé Ooni, Enuwa');
+  const [eventLocationEn, setEventLocationEn] = useState("Ayangburen Palace, Aga");
+  const [eventLocationYo, setEventLocationYo] = useState('Ilé Ayangburen, Aga');
   const [eventCatKey, setEventCatKey] = useState<EventCategoryType>('festival');
   const [eventCapacity, setEventCapacity] = useState('500');
   const [eventRsvpEnabled, setEventRsvpEnabled] = useState(true);

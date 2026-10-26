@@ -143,7 +143,7 @@ export default function HomePage() {
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
           <div>
             <Badge variant="outline" className="mb-4 border-gold/30 text-primary">
-              {language === 'en' ? 'About Ile-Ife' : 'Nípa Ilẹ̀ Ifẹ̀'}
+              {language === 'en' ? 'About Igbe Laara Ikorodu' : 'Nípa Igbe Laara Ikorodu'}
             </Badge>
             <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
               {t('home.about.title')}
@@ -295,7 +295,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Ooni Section */}
+      {/* Ayangburen Section */}
       <section className="relative overflow-hidden bg-secondary text-secondary-foreground">
         <div className="container mx-auto px-4 py-20 lg:px-8">
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">

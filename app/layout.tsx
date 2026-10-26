@@ -9,17 +9,17 @@ import { SiteFooter } from '@/components/site-footer';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://ileife.ng'),
+  metadataBase: new URL('https://ikorodu.ng'),
   title: {
-    default: 'Ile-Ife Platform — The Source of Yoruba Civilization',
-    template: '%s | Ile-Ife Platform',
+    default: 'Igbe Laara Ikorodu — Ikorodu Oga Community Platform',
+    template: '%s | Igbe Laara Ikorodu',
   },
   description:
-    'The official digital home of Ile-Ife, the ancestral cradle of the Yoruba people. Explore the palace of the Ooni, community news, cultural heritage, development projects, and the marketplace.',
+    'The official digital home of Igbe Laara Ikorodu — home of the Ayangburen, community news, cultural heritage, development projects, and marketplace.',
   openGraph: {
-    title: 'Ile-Ife Platform — The Source of Yoruba Civilization',
+    title: 'Igbe Laara Ikorodu — Ikorodu Oga Community Platform',
     description:
-      'The official digital home of Ile-Ife — palace, community, heritage, development, and marketplace.',
+      'The official digital home of Igbe Laara Ikorodu — palace, community, heritage, development, and marketplace.',
     type: 'website',
   },
   twitter: {

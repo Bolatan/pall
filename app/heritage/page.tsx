@@ -208,7 +208,7 @@ export default function HeritagePage() {
       videoUrl: formMediaType === 'video' ? formMediaUrl || 'https://www.youtube.com/embed/dQw4w9WgXcQ' : undefined,
       contributor: user?.name || 'Authorized Contributor',
       language: newLangBilingual,
-      clan: { en: formClan || 'Ile-Ife Indigene', yo: formClan || 'Ọmọ Ilẹ̀ Ifẹ̀' },
+      clan: { en: formClan || 'Ikorodu Indigene', yo: formClan || 'Ọmọ Ikorodu' },
       date: new Date().toISOString().split('T')[0],
       image: formImageUrl || 'https://images.pexels.com/photos/38223531/pexels-photo-38223531.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
       access: formAccess,
@@ -774,7 +774,7 @@ export default function HeritagePage() {
                     id="clan"
                     value={formClan}
                     onChange={(e) => setFormClan(e.target.value)}
-                    placeholder="e.g. Iremo Quarter / Royal Lineage"
+                    placeholder="e.g. Aga Quarter / Royal Lineage"
                     className="mt-1"
                   />
                 </div>

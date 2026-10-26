@@ -17,7 +17,7 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-const LOCAL_STORAGE_SESSION_KEY = 'ile_ife_auth_session';
+const LOCAL_STORAGE_SESSION_KEY = 'igbe_laara_ikorodu_auth_session';
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<UserPublic | null>(null);

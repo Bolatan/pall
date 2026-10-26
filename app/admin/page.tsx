@@ -295,7 +295,7 @@ export default function SingleAdminPanelPage() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.setAttribute('download', `ile_ife_membership_report_${new Date().toISOString().split('T')[0]}.csv`);
+    link.setAttribute('download', `ikorodu_membership_report_${new Date().toISOString().split('T')[0]}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -331,7 +331,7 @@ export default function SingleAdminPanelPage() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.setAttribute('download', `ile_ife_financial_report_${new Date().toISOString().split('T')[0]}.csv`);
+    link.setAttribute('download', `ikorodu_financial_report_${new Date().toISOString().split('T')[0]}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -345,7 +345,7 @@ export default function SingleAdminPanelPage() {
       <!DOCTYPE html>
       <html>
         <head>
-          <title>Ile-Ife Platform - Official Membership Report</title>
+          <title>Igbe Laara Ikorodu - Official Membership Report</title>
           <style>
             body { font-family: system-ui, sans-serif; padding: 24px; color: #1e293b; }
             h1 { color: #9a3412; font-size: 24px; margin-bottom: 4px; }
@@ -360,7 +360,7 @@ export default function SingleAdminPanelPage() {
         </head>
         <body>
           <div class="header">
-            <h1>Ooni Palace & Development Union - Ile-Ife</h1>
+            <h1>Oba Ayangburen Palace & Development Union - Ikorodu</h1>
             <p style="margin:0; font-size: 14px; font-weight: bold;">Verified Official Membership Report</p>
           </div>
           <div class="meta">
@@ -419,7 +419,7 @@ export default function SingleAdminPanelPage() {
       <!DOCTYPE html>
       <html>
         <head>
-          <title>Ile-Ife Platform - Financial & Dues Report</title>
+          <title>Igbe Laara Ikorodu - Financial & Dues Report</title>
           <style>
             body { font-family: system-ui, sans-serif; padding: 24px; color: #1e293b; }
             h1 { color: #15803d; font-size: 24px; margin-bottom: 4px; }
@@ -433,7 +433,7 @@ export default function SingleAdminPanelPage() {
         </head>
         <body>
           <div class="header">
-            <h1>Ile-Ife Development Union & Treasury</h1>
+            <h1>Ikorodu Development Union & Treasury</h1>
             <p style="margin:0; font-size: 14px; font-weight: bold;">Comprehensive Financial & Treasury Audit Report</p>
           </div>
           <div class="meta">
