@@ -59,6 +59,9 @@ interface MarketplaceContextType {
   }) => TourBooking | null;
   registerBusiness: (data: Omit<LocalBusiness, 'id' | 'approved' | 'createdAt'>) => LocalBusiness;
   approveBusiness: (businessId: string, approve: boolean) => void;
+  deleteProduct: (productId: string) => void;
+  deleteVendor: (vendorId: string) => void;
+  deleteBusiness: (businessId: string) => void;
   updateLevyConfig: (config: LevyConfig) => void;
 }
 
@@ -341,6 +344,39 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
     [vendors, products, orders, tours, tourBookings, levyConfig, saveState]
   );
 
+  const deleteProduct = useCallback(
+    (productId: string) => {
+      setProducts((prev) => {
+        const updated = prev.filter((p) => p.id !== productId);
+        saveState(vendors, updated, orders, tours, tourBookings, businesses, levyConfig);
+        return updated;
+      });
+    },
+    [vendors, orders, tours, tourBookings, businesses, levyConfig, saveState]
+  );
+
+  const deleteVendor = useCallback(
+    (vendorId: string) => {
+      setVendors((prev) => {
+        const updated = prev.filter((v) => v.id !== vendorId);
+        saveState(updated, products, orders, tours, tourBookings, businesses, levyConfig);
+        return updated;
+      });
+    },
+    [products, orders, tours, tourBookings, businesses, levyConfig, saveState]
+  );
+
+  const deleteBusiness = useCallback(
+    (businessId: string) => {
+      setBusinesses((prev) => {
+        const updated = prev.filter((b) => b.id !== businessId);
+        saveState(vendors, products, orders, tours, tourBookings, updated, levyConfig);
+        return updated;
+      });
+    },
+    [vendors, products, orders, tours, tourBookings, levyConfig, saveState]
+  );
+
   const updateLevyConfig = useCallback(
     (config: LevyConfig) => {
       setLevyConfig(config);
@@ -373,6 +409,9 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
         bookTour,
         registerBusiness,
         approveBusiness,
+        deleteProduct,
+        deleteVendor,
+        deleteBusiness,
         updateLevyConfig,
       }}
     >

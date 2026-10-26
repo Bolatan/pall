@@ -45,7 +45,11 @@ export default function DashboardPage() {
 
   const isApproved = user.membershipStatus === 'APPROVED';
   const isPending = user.membershipStatus === 'PENDING';
-  const isOfficerOrAdmin = user.role === 'UNION_OFFICER' || user.role === 'PALACE_ADMIN';
+  const isOfficerOrAdmin =
+    user.role === 'UNION_OFFICER' ||
+    user.role === 'PALACE_ADMIN' ||
+    user.role === 'SUPER_ADMIN' ||
+    user.role === 'CONTENT_EDITOR';
 
   return (
     <div className="container mx-auto max-w-5xl px-4 py-8 space-y-8">
@@ -68,7 +72,7 @@ export default function DashboardPage() {
           <div className="flex items-center gap-2">
             {isOfficerOrAdmin && (
               <Button asChild variant="secondary" className="shadow-sm">
-                <Link href="/admin/memberships">Admin Control Panel</Link>
+                <Link href="/admin">Admin Control Panel</Link>
               </Button>
             )}
             <Button
