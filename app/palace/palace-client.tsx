@@ -151,6 +151,7 @@ export function PalacePageClient() {
             src="https://images.pexels.com/photos/38192538/pexels-photo-38192538.jpeg?auto=compress&cs=tinysrgb&h=800&w=1600"
             alt={t('palace.title')}
             className="h-full w-full object-cover"
+            loading="eager"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-secondary/85 via-secondary/60 to-background" />
         </div>
@@ -713,6 +714,7 @@ export function PalacePageClient() {
                           src={selectedGalleryItem.src}
                           alt={selectedGalleryItem.title[language]}
                           className="h-full w-full object-cover"
+                          loading="lazy"
                         />
                       </div>
                     )}

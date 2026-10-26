@@ -112,6 +112,7 @@ export function ContactPageClient() {
             src="https://images.pexels.com/photos/39121199/pexels-photo-39121199.jpeg?auto=compress&cs=tinysrgb&h=800&w=1600"
             alt={t('contact.title')}
             className="h-full w-full object-cover"
+            loading="eager"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-secondary/85 via-secondary/60 to-background" />
         </div>

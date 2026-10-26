@@ -102,6 +102,7 @@ export default function ChiefsPage() {
             src="https://images.pexels.com/photos/30253020/pexels-photo-30253020.jpeg?auto=compress&cs=tinysrgb&h=800&w=1600"
             alt={t('chiefs.title')}
             className="h-full w-full object-cover"
+            loading="eager"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-secondary/85 via-secondary/60 to-background" />
         </div>
@@ -204,7 +205,7 @@ export default function ChiefsPage() {
           <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setSelectedChief(null)} />
           <Card className="relative z-10 max-h-[90vh] w-full max-w-2xl overflow-y-auto border-gold/30 shadow-2xl">
             <div className="relative aspect-[16/9] overflow-hidden">
-              <img src={selectedChief.image} alt={selectedChief.name[language]} className="h-full w-full object-cover" />
+              <img src={selectedChief.image} alt={selectedChief.name[language]} className="h-full w-full object-cover" loading="lazy" />
               <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
               <Button
                 variant="ghost"
