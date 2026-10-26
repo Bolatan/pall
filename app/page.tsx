@@ -19,7 +19,8 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useLanguage } from '@/components/language-provider';
-import { newsItems, eventItems, heritageItems, quarters } from '@/lib/data';
+import { useCommunity } from '@/components/community-provider';
+import { heritageItems, quarters } from '@/lib/data';
 
 const iconMap = {
   Crown,
@@ -40,6 +41,7 @@ function formatDate(dateStr: string, lang: string) {
 
 export default function HomePage() {
   const { t, language } = useLanguage();
+  const { urgentNotices, publishedNews, publishedEvents } = useCommunity();
   const [eventFilter] = useState('upcoming');
 
   const quickLinks = [
@@ -50,12 +52,39 @@ export default function HomePage() {
     { href: '/marketplace', icon: 'ShoppingBag', titleKey: 'home.quicklinks.marketplace', descKey: 'home.quicklinks.marketplace.desc' },
   ] as const;
 
-  const latestNews = newsItems.filter((n) => !n.urgent).slice(0, 3);
-  const upcomingEvents = eventItems.slice(0, 4);
+  const latestNews = publishedNews.slice(0, 3);
+  const upcomingEvents = publishedEvents.slice(0, 4);
   const featuredHeritage = heritageItems.filter((h) => h.access === 'public').slice(0, 3);
 
   return (
     <div className="flex flex-col">
+      {/* Urgent Notice Banner (US-08) */}
+      {urgentNotices.length > 0 && (
+        <div className="bg-destructive text-destructive-foreground py-3 px-4 shadow-lg border-b border-destructive/20 relative z-20">
+          <div className="container mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-sm">
+            <div className="flex items-center gap-2.5 font-medium">
+              <span className="relative flex h-3 w-3 shrink-0">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-3 w-3 bg-white"></span>
+              </span>
+              <Badge variant="outline" className="border-white/40 text-white bg-white/10 uppercase tracking-wider text-[10px] shrink-0 font-bold">
+                {language === 'en' ? 'URGENT PALACE NOTICE' : 'ÌKÉDE PÀTÀKÌ ILÉ ỌBA'}
+              </Badge>
+              <span className="line-clamp-1 font-semibold">{urgentNotices[0].title[language]}</span>
+            </div>
+            <div className="flex items-center gap-3 shrink-0">
+              <span className="text-xs text-white/80 hidden md:inline">{urgentNotices[0].author}</span>
+              <Button asChild size="sm" variant="secondary" className="h-8 text-xs font-bold bg-white text-destructive hover:bg-white/90">
+                <Link href="/community">
+                  {language === 'en' ? 'Read Notice' : 'Kà Ìkéde'}
+                  <ArrowRight className="ml-1 h-3.5 w-3.5" />
+                </Link>
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Hero */}
       <section className="relative min-h-[85vh] w-full overflow-hidden">
         {/* Background image */}

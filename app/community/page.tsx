@@ -70,7 +70,14 @@ export default function CommunityPage() {
     addNewsPost,
     addEventItem,
     updateContentStatus,
+    dispatchEmergencyBroadcast,
   } = useCommunity();
+
+  // Broadcast Confirmation Dialog State
+  const [broadcastTarget, setBroadcastTarget] = useState<NewsItemExt | null>(null);
+  const [broadcastSmsOption, setBroadcastSmsOption] = useState(true);
+  const [broadcastEmailOption, setBroadcastEmailOption] = useState(true);
+  const [broadcastSuccessMsg, setBroadcastSuccessMsg] = useState('');
 
   // News State
   const [newsSearch, setNewsSearch] = useState('');
@@ -154,10 +161,12 @@ export default function CommunityPage() {
 
   // Filtered Events
   const filteredEvents = useMemo(() => {
-    return publishedEvents.filter((e) => {
-      if (eventCategory === 'all') return true;
-      return e.categoryKey === eventCategory;
-    });
+    return publishedEvents
+      .filter((e) => {
+        if (eventCategory === 'all') return true;
+        return e.categoryKey === eventCategory;
+      })
+      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
   }, [publishedEvents, eventCategory]);
 
   // Handle Post Creation
@@ -347,15 +356,32 @@ export default function CommunityPage() {
                     </div>
                   </div>
 
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="border-destructive/40 text-destructive hover:bg-destructive hover:text-destructive-foreground self-end md:self-start shrink-0"
-                    onClick={() => setSelectedNews(notice)}
-                  >
-                    {t('cta.readMore')}
-                    <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
-                  </Button>
+                  <div className="flex flex-wrap items-center gap-2 self-end md:self-start shrink-0">
+                    {isEditorOrAdmin && (
+                      <Button
+                        variant="default"
+                        size="sm"
+                        className="bg-destructive text-destructive-foreground hover:bg-destructive/90 shrink-0 font-bold"
+                        onClick={() => {
+                          setBroadcastTarget(notice);
+                          setBroadcastSmsOption(true);
+                          setBroadcastEmailOption(true);
+                        }}
+                      >
+                        <Radio className="mr-1.5 h-3.5 w-3.5 animate-pulse" />
+                        {language === 'en' ? 'Broadcast Notice' : 'Fi Ránṣẹ́ Àkọọ́lẹ̀'}
+                      </Button>
+                    )}
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="border-destructive/40 text-destructive hover:bg-destructive hover:text-destructive-foreground shrink-0"
+                      onClick={() => setSelectedNews(notice)}
+                    >
+                      {t('cta.readMore')}
+                      <ArrowRight className="ml-1.5 h-3.5 w-3.5" />
+                    </Button>
+                  </div>
                 </div>
               </Card>
             ))}
@@ -701,6 +727,91 @@ export default function CommunityPage() {
             <DialogFooter>
               <Button variant="outline" onClick={() => setSelectedNews(null)}>
                 Close
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+      )}
+
+      {/* Emergency Broadcast Confirmation Dialog (US-08) */}
+      {broadcastTarget && (
+        <Dialog open={!!broadcastTarget} onOpenChange={() => setBroadcastTarget(null)}>
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle className="font-display text-xl text-destructive flex items-center gap-2">
+                <Radio className="h-5 w-5 animate-pulse text-destructive" />
+                Confirm Emergency Broadcast
+              </DialogTitle>
+              <DialogDescription>
+                Dispatch notice to members who opted in for SMS and/or email notifications. Send counts will be logged.
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="space-y-4 my-2">
+              <div className="rounded-lg bg-destructive/10 p-3.5 border border-destructive/20 space-y-1">
+                <Badge className="bg-destructive text-white uppercase text-[10px] font-bold">
+                  {broadcastTarget.category}
+                </Badge>
+                <h4 className="font-bold text-sm text-foreground">{broadcastTarget.title[language]}</h4>
+                <p className="text-xs text-muted-foreground line-clamp-2">{broadcastTarget.excerpt[language]}</p>
+              </div>
+
+              <div className="space-y-3">
+                <div className="flex items-center justify-between rounded-lg border p-3">
+                  <div className="space-y-0.5">
+                    <Label className="text-sm font-bold flex items-center gap-1.5">
+                      <Send className="h-3.5 w-3.5 text-primary" />
+                      SMS Broadcast
+                    </Label>
+                    <p className="text-xs text-muted-foreground">Deliver via SMS to ~1,450 opted-in members</p>
+                  </div>
+                  <Switch checked={broadcastSmsOption} onCheckedChange={setBroadcastSmsOption} />
+                </div>
+
+                <div className="flex items-center justify-between rounded-lg border p-3">
+                  <div className="space-y-0.5">
+                    <Label className="text-sm font-bold flex items-center gap-1.5">
+                      <BellRing className="h-3.5 w-3.5 text-primary" />
+                      Email Broadcast
+                    </Label>
+                    <p className="text-xs text-muted-foreground">Deliver via Email to ~3,200 subscribers</p>
+                  </div>
+                  <Switch checked={broadcastEmailOption} onCheckedChange={setBroadcastEmailOption} />
+                </div>
+              </div>
+
+              {broadcastSuccessMsg && (
+                <div className="rounded-lg bg-emerald-500/15 border border-emerald-500/30 p-3 text-emerald-700 dark:text-emerald-300 font-semibold text-xs flex items-center gap-2">
+                  <CheckCircle2 className="h-4 w-4 shrink-0" />
+                  {broadcastSuccessMsg}
+                </div>
+              )}
+            </div>
+
+            <DialogFooter className="gap-2 sm:gap-0">
+              <Button variant="outline" onClick={() => setBroadcastTarget(null)}>
+                Cancel
+              </Button>
+              <Button
+                className="bg-destructive text-destructive-foreground hover:bg-destructive/90 font-bold"
+                onClick={() => {
+                  const sender = user?.name || 'Palace Administration';
+                  const log = dispatchEmergencyBroadcast(
+                    broadcastTarget.id,
+                    broadcastSmsOption,
+                    broadcastEmailOption,
+                    sender
+                  );
+                  setBroadcastSuccessMsg(
+                    `Broadcast dispatched! SMS sent: ${log.smsCount.toLocaleString()} | Email sent: ${log.emailCount.toLocaleString()}. Send count logged.`
+                  );
+                  setTimeout(() => {
+                    setBroadcastSuccessMsg('');
+                    setBroadcastTarget(null);
+                  }, 2000);
+                }}
+              >
+                Confirm & Dispatch
               </Button>
             </DialogFooter>
           </DialogContent>
