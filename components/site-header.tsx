@@ -39,7 +39,11 @@ export function SiteHeader() {
   const isActive = (href: string) =>
     href === '/' ? pathname === '/' : pathname.startsWith(href);
 
-  const isOfficerOrAdmin = user?.role === 'UNION_OFFICER' || user?.role === 'PALACE_ADMIN';
+  const isOfficerOrAdmin =
+    user?.role === 'UNION_OFFICER' ||
+    user?.role === 'PALACE_ADMIN' ||
+    user?.role === 'SUPER_ADMIN' ||
+    user?.role === 'CONTENT_EDITOR';
 
   return (
     <header
@@ -90,7 +94,7 @@ export function SiteHeader() {
           ))}
           {isOfficerOrAdmin && (
             <Link
-              href="/admin/memberships"
+              href="/admin"
               className={cn(
                 'relative rounded-md px-3 py-2 text-sm font-semibold transition-colors text-amber-700 dark:text-amber-400 hover:text-primary flex items-center gap-1.5',
                 isActive('/admin') ? 'text-primary' : ''
@@ -143,9 +147,9 @@ export function SiteHeader() {
                 </DropdownMenuItem>
                 {isOfficerOrAdmin && (
                   <DropdownMenuItem asChild>
-                    <Link href="/admin/memberships" className="cursor-pointer flex items-center gap-2">
+                    <Link href="/admin" className="cursor-pointer flex items-center gap-2">
                       <ShieldAlert className="h-4 w-4 text-amber-600" />
-                      Admin Approvals & Logs
+                      Admin Panel & Governance
                     </Link>
                   </DropdownMenuItem>
                 )}
@@ -207,10 +211,10 @@ export function SiteHeader() {
             ))}
             {isOfficerOrAdmin && (
               <Link
-                href="/admin/memberships"
+                href="/admin"
                 className="rounded-lg px-4 py-3 text-sm font-semibold text-amber-700 hover:bg-muted"
               >
-                Admin Approvals & Logs
+                Admin Panel & Governance
               </Link>
             )}
             <div className="mt-2 flex flex-col gap-2 border-t border-border pt-3">

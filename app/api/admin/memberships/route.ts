@@ -15,9 +15,15 @@ export async function GET(request: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    if (actor.role !== 'UNION_OFFICER' && actor.role !== 'PALACE_ADMIN') {
+    const allowed =
+      actor.role === 'UNION_OFFICER' ||
+      actor.role === 'PALACE_ADMIN' ||
+      actor.role === 'SUPER_ADMIN' ||
+      actor.role === 'CONTENT_EDITOR';
+
+    if (!allowed) {
       return NextResponse.json(
-        { error: 'FORBIDDEN: Requires Union Officer or Palace Admin role.' },
+        { error: 'FORBIDDEN: Requires Administrative role.' },
         { status: 403 }
       );
     }
@@ -38,9 +44,14 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    if (actor.role !== 'UNION_OFFICER' && actor.role !== 'PALACE_ADMIN') {
+    const allowed =
+      actor.role === 'UNION_OFFICER' ||
+      actor.role === 'PALACE_ADMIN' ||
+      actor.role === 'SUPER_ADMIN';
+
+    if (!allowed) {
       return NextResponse.json(
-        { error: 'FORBIDDEN: Requires Union Officer or Palace Admin role.' },
+        { error: 'FORBIDDEN: Requires Admin or Officer role.' },
         { status: 403 }
       );
     }

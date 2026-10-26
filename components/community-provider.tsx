@@ -40,6 +40,7 @@ interface CommunityContextType {
   addEventItem: (data: Partial<EventItemExt> & { title: EventItemExt['title']; date: string; categoryKey: EventItemExt['categoryKey'] }) => EventItemExt;
   addChiefItem: (data: Partial<ChiefExt> & { name: ChiefExt['name']; title: ChiefExt['title']; order: number }) => ChiefExt;
   updateContentStatus: (type: 'news' | 'event' | 'chief', id: string, newStatus: ContentStatus) => void;
+  deleteContentItem: (type: 'news' | 'event' | 'chief', id: string) => void;
   dispatchEmergencyBroadcast: (noticeId: string, sms: boolean, email: boolean, senderName: string) => BroadcastLog;
 }
 
@@ -342,6 +343,31 @@ export function CommunityProvider({ children }: { children: React.ReactNode }) {
     [newsItems, eventItems, chiefs, broadcastLogs, saveState]
   );
 
+  const deleteContentItem = useCallback(
+    (type: 'news' | 'event' | 'chief', id: string) => {
+      if (type === 'news') {
+        setNewsItems((prev) => {
+          const updated = prev.filter((item) => item.id !== id);
+          saveState(updated, eventItems, chiefs, broadcastLogs);
+          return updated;
+        });
+      } else if (type === 'event') {
+        setEventItems((prev) => {
+          const updated = prev.filter((item) => item.id !== id);
+          saveState(newsItems, updated, chiefs, broadcastLogs);
+          return updated;
+        });
+      } else if (type === 'chief') {
+        setChiefs((prev) => {
+          const updated = prev.filter((item) => item.id !== id);
+          saveState(newsItems, eventItems, updated, broadcastLogs);
+          return updated;
+        });
+      }
+    },
+    [newsItems, eventItems, chiefs, broadcastLogs, saveState]
+  );
+
   return (
     <CommunityContext.Provider
       value={{
@@ -360,6 +386,7 @@ export function CommunityProvider({ children }: { children: React.ReactNode }) {
         addEventItem,
         addChiefItem,
         updateContentStatus,
+        deleteContentItem,
         dispatchEmergencyBroadcast,
       }}
     >

@@ -1,4 +1,12 @@
-export type UserRole = 'USER' | 'UNION_OFFICER' | 'PALACE_ADMIN';
+export type UserRole =
+  | 'USER'
+  | 'MEMBER'
+  | 'CHIEF'
+  | 'CONTENT_EDITOR'
+  | 'UNION_OFFICER'
+  | 'PALACE_ADMIN'
+  | 'VENDOR'
+  | 'SUPER_ADMIN';
 
 export type MembershipStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
 

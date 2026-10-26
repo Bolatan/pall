@@ -427,13 +427,61 @@ class AuthStore {
     }, 'AUTH', 'PASSWORD_RESET_SUCCESS', targetUser.id, {});
   }
 
+  // Role Assignment & Revocation Workflow (FR-ADM-02)
+  public updateUserRole(
+    actor: UserPublic,
+    targetUserId: string,
+    newRole: UserRole
+  ): UserPublic {
+    const isAuthorized =
+      actor.role === 'UNION_OFFICER' ||
+      actor.role === 'PALACE_ADMIN' ||
+      actor.role === 'SUPER_ADMIN';
+
+    if (!isAuthorized) {
+      throw new Error('FORBIDDEN: Only Admins and Union Officers can assign or revoke user roles.');
+    }
+
+    const target = this.getUserById(targetUserId);
+    if (!target) {
+      throw new Error('Target user not found.');
+    }
+
+    const previousRole = target.role;
+    target.role = newRole;
+    target.updatedAt = new Date().toISOString();
+
+    this.recordAuditLog(
+      {
+        id: actor.id,
+        name: actor.name,
+        role: actor.role,
+      },
+      'ADMIN',
+      'USER_ROLE_UPDATED',
+      target.id,
+      {
+        targetName: target.name,
+        targetEmail: target.email,
+        previousRole,
+        newRole,
+      }
+    );
+
+    return toPublicUser(target);
+  }
+
   // Membership Approval Workflow (FR-AUTH-05)
   public updateMembershipStatus(
     actor: UserPublic,
     targetUserId: string,
     status: 'APPROVED' | 'REJECTED'
   ): UserPublic {
-    if (actor.role !== 'UNION_OFFICER' && actor.role !== 'PALACE_ADMIN') {
+    if (
+      actor.role !== 'UNION_OFFICER' &&
+      actor.role !== 'PALACE_ADMIN' &&
+      actor.role !== 'SUPER_ADMIN'
+    ) {
       throw new Error('FORBIDDEN: Only Union Officers and Palace Admins can review membership applications.');
     }
 
@@ -486,7 +534,12 @@ class AuthStore {
   }
 
   public getAuditLogs(actor: UserPublic): AuditLog[] {
-    if (actor.role !== 'UNION_OFFICER' && actor.role !== 'PALACE_ADMIN') {
+    if (
+      actor.role !== 'UNION_OFFICER' &&
+      actor.role !== 'PALACE_ADMIN' &&
+      actor.role !== 'SUPER_ADMIN' &&
+      actor.role !== 'CONTENT_EDITOR'
+    ) {
       throw new Error('FORBIDDEN: Only Union Officers and Palace Admins can access audit logs.');
     }
     // Return copy sorted by latest timestamp
