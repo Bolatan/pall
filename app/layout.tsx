@@ -1,25 +1,13 @@
 import './globals.css';
 import type { Metadata } from 'next';
-import { Playfair_Display, Plus_Jakarta_Sans } from 'next/font/google';
 import { LanguageProvider } from '@/components/language-provider';
 import { AuthProvider } from '@/components/auth-provider';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { Toaster } from '@/components/ui/toaster';
 
-const display = Playfair_Display({
-  subsets: ['latin'],
-  variable: '--font-display',
-  display: 'swap',
-});
-
-const body = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  variable: '--font-body',
-  display: 'swap',
-});
-
 export const metadata: Metadata = {
+  metadataBase: new URL('https://ileife.ng'),
   title: {
     default: 'Ile-Ife Platform — The Source of Yoruba Civilization',
     template: '%s | Ile-Ife Platform',
@@ -44,7 +32,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${display.variable} ${body.variable} font-body`}>
+      <body className="font-body">
         <AuthProvider>
           <LanguageProvider>
             <div className="relative flex min-h-screen flex-col">

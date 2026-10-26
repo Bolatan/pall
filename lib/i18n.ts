@@ -39,7 +39,7 @@ export const translations = {
     'home.hero.badge': 'Official Platform of the Ooni\'s Palace',
 
     'home.quicklinks.palace': 'The Palace',
-    'home.quicklinks.palace.desc': 'The Ooni, the royal lineage, and palace announcements.',
+    'home.quicklinks.palace.desc': 'The Ooni, royal lineage, history, announcements, and audience request.',
     'home.quicklinks.community': 'Community',
     'home.quicklinks.community.desc': 'News, events, and notices from Ile-Ife.',
     'home.quicklinks.heritage': 'Heritage Archive',
@@ -83,27 +83,97 @@ export const translations = {
     'home.cta.note':
       'Membership is open to all indigenes and residents. Applications are reviewed by the development union.',
 
-    'palace.title': 'The Palace of the Ooni',
+    /* Palace section translations */
+    'palace.title': 'The Palace of the Ooni of Ife',
     'palace.subtitle':
-      'The spiritual seat of the Yoruba nation, where tradition has been kept for over a thousand years.',
-    'palace.oni.title': 'The Ooni of Ife',
-    'palace.oni.role': 'Spiritual Head of the Yoruba People',
+      'The spiritual seat of the Yoruba nation, where tradition, royal lineage, and governance have been preserved for over a thousand years.',
+
+    'palace.tab.profile': 'Ooni Profile',
+    'palace.tab.history': 'Founding & History',
+    'palace.tab.lineage': 'Royal Lineage',
+    'palace.tab.quarters': 'The Quarters',
+    'palace.tab.announcements': 'Palace Statements',
+    'palace.tab.gallery': 'Photos & Videos',
+    'palace.tab.audience': 'Audience Request',
+
+    'palace.oni.title': 'His Imperial Majesty, Ooni Adeyeye Enitan Ogunwusi Ojaja II',
+    'palace.oni.role': 'The 51st Ooni of Ife • Spiritual Head of the Yoruba People',
     'palace.oni.bio':
-      'The Ooni is the custodian of the sacred traditions of Ile-Ife and the spiritual father of all Yoruba people, at home and in the diaspora. The throne traces its origin to Oduduwa, the progenitor of the Yoruba nation, making the Ooni one of the most revered traditional rulers in Africa.',
-    'palace.lineage.title': 'The Royal Lineage',
-    'palace.lineage.subtitle':
-      'A list of notable Ooni of Ife across the centuries, in the order of their reign.',
-    'palace.lineage.note':
-      'This is a representative selection. The full list contains 51 reigns in unbroken succession.',
-    'palace.history.title': 'The History of Ile-Ife',
+      'The Ooni of Ife is the traditional ruler and spiritual father of all Yoruba people worldwide. Reigning on the sacred throne of Oduduwa, His Imperial Majesty Ooni Adeyeye Enitan Ogunwusi Ojaja II ascended the throne in 2015 as the 51st Ooni. A champion of youth empowerment, cultural preservation, and interfaith peace, the Ooni bridges ancient Yoruba heritage with modern global diplomacy.',
+    'palace.oni.reignLabel': 'Current Reign',
+    'palace.oni.reignValue': '2015 – Present',
+    'palace.oni.dynastyLabel': 'Ruling House',
+    'palace.oni.dynastyValue': 'Giesi Royal House',
+
+    'palace.founding.title': 'The Sacred Founding Story of Ile-Ife',
+    'palace.founding.subtitle': 'The origin of the world in Yoruba cosmology and sacred tradition.',
+    'palace.founding.body1':
+      'According to Yoruba cosmology, before the world existed as land, there was only water and sky. The Supreme Creator, Olodumare, commissioned Oduduwa to descend from the heavens on a golden chain, carrying a bag of sacred earth, a five-toed cockerel, and a palm nut.',
+    'palace.founding.body2':
+      'At the spot that became Ile-Ife, Oduduwa poured the earth onto the waters, and the five-toed cockerel scratched it across the abyss, expanding it into solid land. The palm nut sprouted into a majestic tree with sixteen branches representing the founding dynasties and quarters. Hence, Ile-Ife translates to "the place of expansion and land creation."',
+
+    'palace.history.title': 'Historical Evolution & Classical Civilization',
     'palace.history.body1':
-      'Ile-Ife is regarded as the cradle of Yoruba civilisation and, in Yoruba cosmology, the very place where the world was created. According to tradition, the supreme being Olodumare sent Oduduwa from the heavens with a cockerel, a handful of dirt, and a palm nut. Oduduwa scattered the dirt at Ife, the cockerel scratched it into land, and the palm nut grew into the first tree — and so the world was made.',
+      'From its sacred founding, Ile-Ife evolved into a powerful city-state and the spiritual cradle of West African civilization. Between the 11th and 15th centuries CE, Ife experienced a golden age of naturalistic sculpture, creating world-famous terracotta and copper alloy heads that amazed global art historians.',
     'palace.history.body2':
-      'From this sacred beginning, Ile-Ife grew into a great city and the centre of a civilization that spread across what is now Nigeria, Benin, and Togo. Its artists produced some of the finest bronze and terracotta sculpture the world has known — the Ife heads, discovered in 1910, stunned the world with their naturalism and remain among Africa\'s greatest artistic treasures.',
-    'palace.history.body3':
-      'Ile-Ife is organised into quarters, each with its own chief, traditions, and responsibilities. The city\'s major festivals — Olojo, Edi, Oro, and others — draw people from across the Yoruba world and the global diaspora. Today, Ile-Ife is both a living spiritual capital and a modern community, balancing the weight of its ancient traditions with the needs of its people.',
-    'palace.quarters.title': 'The Quarters of Ile-Ife',
-    'palace.gallery.title': 'Gallery',
+      'The city structure was organized around administrative quarters led by high chiefs, establishing a sophisticated system of checks and balances under the Ooni. Today, Ile-Ife stands as both an active modern metropolis and an revered living museum of African kingship.',
+
+    'palace.lineage.title': 'Royal Lineage & Past Oonis of Ife',
+    'palace.lineage.subtitle':
+      'Explore the unbroken succession of the 51 Ooni of Ife from Oduduwa to the present day.',
+    'palace.lineage.searchPlaceholder': 'Search past Oonis by name, reign date, or house...',
+    'palace.lineage.filterAll': 'All Monarchs',
+    'palace.lineage.note':
+      'The throne of Oduduwa has maintained continuous leadership for over ten centuries across four ruling houses: Giesi, Lafogido, Ogboru, and Osinkola.',
+
+    'palace.quarters.title': 'The Quarters of Ile-Ife (Akoda)',
+    'palace.quarters.subtitle':
+      'Each quarter holds distinct traditional duties, chief leadership, and sacred cultural landmarks.',
+    'palace.quarters.chiefTitle': 'Quarter Chief',
+    'palace.quarters.landmarkTitle': 'Key Landmark',
+
+    'palace.announcements.title': 'Palace Announcements & Official Statements',
+    'palace.announcements.subtitle': 'Official decrees, press releases, and royal statements published by the Ooni\'s Office.',
+    'palace.announcements.filterAll': 'All Statements',
+    'palace.announcements.filterDecree': 'Royal Decrees',
+    'palace.announcements.filterPress': 'Press Releases',
+    'palace.announcements.filterStatement': 'Statements',
+    'palace.announcements.ref': 'Ref. No',
+    'palace.announcements.readFull': 'Read Full Statement',
+    'palace.announcements.close': 'Close Statement',
+
+    'palace.gallery.title': 'Palace Media Gallery: Photos & Videos',
+    'palace.gallery.subtitle': 'Visual archives of royal festivals, ceremonies, diplomatic audiences, and cultural events.',
+    'palace.gallery.filterAllEvents': 'All Events',
+    'palace.gallery.filterOlojo': 'Olojo Festival',
+    'palace.gallery.filterEdi': 'Edi Festival',
+    'palace.gallery.filterAudience': 'Royal Audiences',
+    'palace.gallery.filterHeritage': 'Cultural Heritage',
+    'palace.gallery.filterYouth': 'Youth & Crafts',
+    'palace.gallery.filterAllMedia': 'All Media',
+    'palace.gallery.filterPhotos': 'Photos Only',
+    'palace.gallery.filterVideos': 'Videos Only',
+    'palace.gallery.playVideo': 'Watch Video',
+
+    'palace.audience.title': 'Request a Royal Audience or Appointment',
+    'palace.audience.subtitle':
+      'Formal audience requests are routed directly to the Principal Secretary to the Ooni of Ife.',
+    'palace.audience.routedInfo': 'Routing destination: Palace Secretary Office (secretary@ileife.ng)',
+    'palace.audience.name': 'Full Name / Organization',
+    'palace.audience.titleRole': 'Title / Rank',
+    'palace.audience.contact': 'Email Address & Phone Number',
+    'palace.audience.category': 'Purpose Category',
+    'palace.audience.catCourtesy': 'Cultural Courtesy Call',
+    'palace.audience.catResearch': 'Academic / Heritage Research',
+    'palace.audience.catDiplomatic': 'Diplomatic / Official Delegation',
+    'palace.audience.catCommunity': 'Community Governance / Chieftaincy',
+    'palace.audience.preferredDate': 'Preferred Meeting Date',
+    'palace.audience.letter': 'Request Details & Purpose',
+    'palace.audience.submitBtn': 'Submit Request to Palace Secretary',
+    'palace.audience.successTitle': 'Audience Request Sent to Palace Secretary',
+    'palace.audience.successBody':
+      'Your request has been successfully routed to the Office of the Palace Secretary. A formal reply will be sent to your provided contact details.',
+    'palace.audience.refCode': 'Request Reference',
 
     'community.title': 'Community Portal',
     'community.subtitle':
@@ -147,28 +217,31 @@ export const translations = {
     'heritage.restricted': 'Restricted',
     'heritage.loginPrompt': 'Please log in to view this item.',
 
-    'contact.title': 'Contact the Palace',
+    'contact.title': 'Contact the Palace & Administrative Offices',
     'contact.subtitle':
-      'Reach the Ooni\'s palace, send an audience request, or find us in Ile-Ife.',
-    'contact.info.title': 'Palace Contact',
+      'Reach the Ooni\'s palace, chat via WhatsApp, make calls, or locate us in Enuwa, Ile-Ife.',
+    'contact.info.title': 'Palace Contact Details',
     'contact.info.address': 'Ooni\'s Palace, Enuwa, Ile-Ife, Osun State, Nigeria',
-    'contact.info.phone': 'Phone',
-    'contact.info.email': 'Email',
-    'contact.info.whatsapp': 'WhatsApp',
-    'contact.info.hours': 'Office Hours',
-    'contact.info.hoursValue': 'Mon–Fri, 9:00 AM – 4:00 PM WAT',
-    'contact.audience.title': 'Request an Audience',
+    'contact.info.phone': 'Palace Office Phone',
+    'contact.info.email': 'Official Palace Email',
+    'contact.info.secretaryEmail': 'Palace Secretary Email',
+    'contact.info.whatsapp': 'WhatsApp Contact Line',
+    'contact.info.whatsappChat': 'Chat with Palace Secretary on WhatsApp',
+    'contact.info.hours': 'Administrative Office Hours',
+    'contact.info.hoursValue': 'Monday – Friday: 9:00 AM – 4:00 PM WAT',
+    'contact.map.title': 'Interactive Map & Location',
+    'contact.audience.title': 'Audience Form Routed to Palace Secretary',
     'contact.audience.subtitle':
-      'Submit a request for a meeting with the palace. The palace secretary will review your request and respond.',
+      'Fill in this official form to request a meeting with the Palace. It is directly routed to secretary@ileife.ng.',
     'contact.audience.name': 'Full Name',
-    'contact.audience.contact': 'Email or Phone',
+    'contact.audience.contact': 'Email or Phone Number',
     'contact.audience.purpose': 'Purpose of Meeting',
     'contact.audience.date': 'Preferred Date',
-    'contact.audience.message': 'Additional Details',
-    'contact.audience.submit': 'Submit Request',
-    'contact.audience.success.title': 'Request Received',
+    'contact.audience.message': 'Additional Notes',
+    'contact.audience.submit': 'Send to Palace Secretary',
+    'contact.audience.success.title': 'Message Transmitted to Palace Secretary',
     'contact.audience.success.body':
-      'Your request has been received. The palace secretary will contact you. Your reference number is:',
+      'Your message has been delivered to the Palace Secretary. You will receive an official response shortly.',
     'contact.audience.success.another': 'Submit Another Request',
     'contact.audience.error.required': 'Please fill in all required fields.',
     'contact.audience.error.name': 'Please enter your full name.',
@@ -240,7 +313,7 @@ export const translations = {
     'home.hero.badge': 'Ilé Ìkẹ́kọ̀ ti Ooni',
 
     'home.quicklinks.palace': 'Ooni',
-    'home.quicklinks.palace.desc': 'Ooni, ìran ọba, àti ìkéde ohùn.',
+    'home.quicklinks.palace.desc': 'Ooni, ìran ọba, ìtàn, ìkéde, àti ìbéèrè ìpàdé.',
     'home.quicklinks.community': 'Àgbègbè',
     'home.quicklinks.community.desc': 'Ìròyìn, àlejò, àti ìkéde ti Ilẹ̀ Ifẹ̀.',
     'home.quicklinks.heritage': 'Àkójọ́ Àṣà',
@@ -284,27 +357,97 @@ export const translations = {
     'home.cta.note':
       'Ẹgbẹ́ ṣí sí gbogbo àwọn ọmọ bíbí àti àwọn tí ń gbé. Àwọn ìfágbẹ̀yìn ń ṣàyẹ̀wò.',
 
-    'palace.title': 'Ilé Ooni',
+    /* Palace section translations */
+    'palace.title': 'Ilé Ooni Ilẹ̀ Ifẹ̀',
     'palace.subtitle':
-      'Ilé ẹ̀mí àwọn Yorùbá, níbití àṣà ti wà fún ọgọ́rùn-ọdún.',
-    'palace.oni.title': 'Ooni Ilẹ̀ Ifẹ̀',
-    'palace.oni.role': 'Olórí Ẹ̀mí Àwọn Yorùbá',
+      'Orísun ẹ̀mí àwọn Yorùbá, níbití àṣà, ìran ọba, àti ìṣàkóso ti wà fún ọgọ́rùn-ọdún.',
+
+    'palace.tab.profile': 'Àkọọ́lẹ̀ Ooni',
+    'palace.tab.history': 'Ìdásílẹ̀ & Ìtàn',
+    'palace.tab.lineage': 'Ìran Ọba',
+    'palace.tab.quarters': 'Àwọn Àdúgbò',
+    'palace.tab.announcements': 'Ìkéde Ọba',
+    'palace.tab.gallery': 'Àwòrán & Fídíò',
+    'palace.tab.audience': 'Ìbéèrè Ìpàdé',
+
+    'palace.oni.title': 'Ọba Ooni Adeyeye Enitan Ogunwusi Ojaja II',
+    'palace.oni.role': 'Ooni Ẹ̀kẹerìndínlọ́gọ́ta ti Ilẹ̀ Ifẹ̀ • Olórí Ẹ̀mí Àwọn Yorùbá',
     'palace.oni.bio':
-      'Ooni ni olùṣọ́ àṣà mímọ́ Ilẹ̀ Ifẹ̀ àti bábá ẹ̀mí gbogbo Yorùbá, nílé àti lókè-èré. Ìgboyà tèlé Odùduwà, baba Yorùbá, ó sì jẹ́ ọ̀kan nínú àwọn ọba tí a ń bọ̀ jùlò ní Áfríkà.',
-    'palace.lineage.title': 'Ìran Ọba',
-    'palace.lineage.subtitle':
-      'Àtòjọ àwọn Ooni Ilẹ̀ Ifẹ̀ nípa ọdún ìjọba wọn.',
-    'palace.lineage.note':
-      'Yìí ni àyẹ́. Àtòjọ kíkún ní ẹ̀kẹtàlélọ́gọ́ta ìjọba.',
-    'palace.history.title': 'Ìtàn Ilẹ̀ Ifẹ̀',
+      'Ooni Ilẹ̀ Ifẹ̀ ni olórí àtijọ́ àti bábá ẹ̀mí gbogbo Yorùbá ní àgbáyé. Ní orí adé Odùduwà, Ooni Adeyeye Enitan Ogunwusi Ojaja II gun adé ní ọdún 2015 gẹ́gẹ́ bí Ooni ẹ̀kẹerìndínlọ́gọ́ta. Ó ń ṣe ìtìlẹ́yìn fún àwọn ọdọ́, àṣà, àti àlàáfíà ní àgbáyé.',
+    'palace.oni.reignLabel': 'Ìjọba Lọ́wọ́lọ́wọ́',
+    'palace.oni.reignValue': '2015 – Lọ́wọ́lọ́wọ́',
+    'palace.oni.dynastyLabel': 'Ilé Ọba',
+    'palace.oni.dynastyValue': 'Ilé Ọba Giesi',
+
+    'palace.founding.title': 'Ìtàn Mímọ́ Ìdásílẹ̀ Ilẹ̀ Ifẹ̀',
+    'palace.founding.subtitle': 'Orísun ayé nínú ìtàn Yorùbá àti àṣà mímọ́.',
+    'palace.founding.body1':
+      'Gẹ́gẹ́ bí ìtàn Yorùbá, kí ayé tó wà, omi àti ọ̀run nìkan ni ó wà. Olódùmarè rán Odùduwà láti ọ̀run lórí ẹ̀wọ̀n gọ̀òdù pẹ̀lú àpò ilẹ̀ mímọ́, àkùkọ ẹsẹ̀ márùn-ún, àti ọ̀pẹ̀.',
+    'palace.founding.body2':
+      'Ní ibi tí ó di Ilẹ̀ Ifẹ̀, Odùduwà da ilẹ̀ sí lórí omi, àkùkọ sì kọ́ ọ́ káàkiri, ó sì di ilẹ̀ gbígbẹ. Ọ̀pẹ̀ náà hu pẹ̀lú ẹ̀ka mẹ́rìnlélógún. Ìdí nìyẹn tí Ilẹ̀ Ifẹ̀ fi n jẹ́ "ibi tí ilẹ̀ ti fẹ̀."',
+
+    'palace.history.title': 'Ìlọsíwájú Ìtàn & Ọnà Àtijọ́',
     'palace.history.body1':
-      'Ilẹ̀ Ifẹ̀ ni a ń sọ pé ni orísun Yorùbá, àti nínú ìtàn Yorùbá, ibi tí ayé ti dá. Olódùmarè rán Odùduwà láti ọ̀run pẹ̀lú àkùkọ, epo ilẹ̀, àti ọ̀pẹ̀. Odùduwà sò epo ilẹ̀ náà ní Ifẹ̀, àkùkọ kọ́ ọ́ di ilẹ̀, ọ̀pẹ̀ sì dàgbà — ayé sì wà.',
+      'Láti ìbẹ̀rẹ̀ mímọ́ yìí, Ilẹ̀ Ifẹ̀ dàgbà sí ìlú ńlá àti orísun ìmọ̀ ní Áfríkà. Ní ọdún 1100 sí 1500, Ifẹ̀ ṣe àwọn idẹ àti amọ tí ó yà àgbáyé lẹ́rù pẹ̀lú ọnà wọn.',
     'palace.history.body2':
-      'Láti ìbẹ̀rẹ̀ yìí, Ilẹ̀ Ifẹ̀ dàgbà sí ìlú ńlá àti ìpínlẹ̀ ọlọ́gbọ́n tí ó tàn káàkiri. Àwọn oníṣẹ́-ọnà rẹ̀ ṣe àwọn àwòrán idẹ àti amọ tí ó rẹ́wà — orí Ifẹ̀, tí a rí ní 1910, yà àgbáyé lẹ́rù pẹ̀lú òde-ọ́nà wọn.',
-    'palace.history.body3':
-      'Ilẹ̀ Ifẹ̀ pín sí àdúgbò, ọkọọkan ní olórí àti àṣà rẹ̀. Àwọn àjọyọ̀ ńlá — Olojo, Edi, Oro — ń kó àwọn Yorùbá láti gbogbo ayé. Lónìí, Ilẹ̀ Ifẹ̀ jẹ́ orísun ẹ̀mí àti àgbègbè òde-ọnà.',
-    'palace.quarters.title': 'Àwọn Àdúgbò Ilẹ̀ Ifẹ̀',
-    'palace.gallery.title': 'Àwọn Àwòrán',
+      'Ìlú náà pín sí àdúgbò pẹ̀lú àwọn ìjòyè àgbà tí ó ń ṣe ìṣàkóso pẹ̀lú Ooni. Lónìí, Ilẹ̀ Ifẹ̀ jẹ́ ìlú òde-ọnà àti ilé àṣà ọba.',
+
+    'palace.lineage.title': 'Ìran Ọba & Àwọn Ooni Àtijọ́',
+    'palace.lineage.subtitle':
+      'Ṣàwárí àtòjọ àwọn Ooni mẹ́tàlélọ́gọ́ta láti Odùduwà títí dé lónìí.',
+    'palace.lineage.searchPlaceholder': 'Wá Ooni nípa orúkọ, ọdún, tàbí ilé ọba...',
+    'palace.lineage.filterAll': 'Gbogbo Ọba',
+    'palace.lineage.note':
+      'Adé Odùduwà ti wà ní ìgbésẹ̀ fún ọgọ́rùn-ọdún lọ́wọ́ ní ilé ọba mẹ́rin: Giesi, Lafogido, Ogboru, àti Osinkola.',
+
+    'palace.quarters.title': 'Àwọn Àdúgbò Ilẹ̀ Ifẹ̀ (Akoda)',
+    'palace.quarters.subtitle':
+      'Àdúgbò kọ̀ọ̀kan ní iṣẹ́ ìpìlẹ̀, ìjòyè, àti ibi mímọ́ rẹ̀.',
+    'palace.quarters.chiefTitle': 'Ìjòyè Àdúgbò',
+    'palace.quarters.landmarkTitle': 'Ibi Mímọ́ Pàtàkì',
+
+    'palace.announcements.title': 'Ìkéde Ọba & Ọ̀rọ̀ Aṣojú',
+    'palace.announcements.subtitle': 'Ìkéde mímọ́, ọ̀rọ̀ aṣojú, àti ìpinnu ti ọ́fíìsì Ooni gbé jáde.',
+    'palace.announcements.filterAll': 'Gbogbo Ìkéde',
+    'palace.announcements.filterDecree': 'Ìkéde Ọba',
+    'palace.announcements.filterPress': 'Ọ̀rọ̀ Mọ́díà',
+    'palace.announcements.filterStatement': 'Ọ̀rọ̀ Aṣojú',
+    'palace.announcements.ref': 'Nọ́mbà Ìkànnà',
+    'palace.announcements.readFull': 'Ka Ìkéde Kíkún',
+    'palace.announcements.close': 'Tì Ìkéde',
+
+    'palace.gallery.title': 'Àwòrán & Fídíò Ilé Ọba',
+    'palace.gallery.subtitle': 'Àkójọ́ fọ́tò àti fídíò lórí àjọyọ̀ ọba, ìpàdé, àti àṣà.',
+    'palace.gallery.filterAllEvents': 'Gbogbo Àlejò',
+    'palace.gallery.filterOlojo': 'Àjọyọ̀ Olojo',
+    'palace.gallery.filterEdi': 'Àjọyọ̀ Edi',
+    'palace.gallery.filterAudience': 'Ìpàdé Ọba',
+    'palace.gallery.filterHeritage': 'Àṣà àti Oríkì',
+    'palace.gallery.filterYouth': 'Ọgbọ́n Ọdọ́',
+    'palace.gallery.filterAllMedia': 'Gbogbo Mọ́díà',
+    'palace.gallery.filterPhotos': 'Fọ́tò Nìkan',
+    'palace.gallery.filterVideos': 'Fídíò Nìkan',
+    'palace.gallery.playVideo': 'Horí Fídíò',
+
+    'palace.audience.title': 'Béèrè Ìpàdé pẹ̀lú Ooni',
+    'palace.audience.subtitle':
+      'Ìbéèrè ìpàdé ń lọ sí ọ́fíìsì Akọ̀wé Àgbà ti Ooni Ilẹ̀ Ifẹ̀.',
+    'palace.audience.routedInfo': 'Ibi tí ó ń lọ: Ọ́fíìsì Akọ̀wé Ọba (secretary@ileife.ng)',
+    'palace.audience.name': 'Orúkọ Kíkún / Àjọ',
+    'palace.audience.titleRole': 'Oyè / Ipò',
+    'palace.audience.contact': 'Ìméèlì & Fọ́ǹu',
+    'palace.audience.category': 'Ìdí Ìpàdé',
+    'palace.audience.catCourtesy': 'Ìkíni Àṣà',
+    'palace.audience.catResearch': 'Ìwádìí Ìtàn & Àṣà',
+    'palace.audience.catDiplomatic': 'Ìpàdé Aṣojú Ìjọba',
+    'palace.audience.catCommunity': 'Ìṣàkóso Àdúgbò & Oyè',
+    'palace.audience.preferredDate': 'Ọjọ́ Tó Fẹ̀rẹ̀',
+    'palace.audience.letter': 'Àlàyé Ìbéèrè Ìpàdé',
+    'palace.audience.submitBtn': 'Fi Ìbéèrè Ránṣẹ́ sí Akọ̀wé Ọba',
+    'palace.audience.successTitle': 'A ti fi Ìbéèrè Ránṣẹ́ sí Akọ̀wé Ọba',
+    'palace.audience.successBody':
+      'A ti fi ìbéèrè rẹ ránṣẹ́ sí Akọ̀wé Ọba. Ìfèsì yóò wá sí ìméèlì tàbí fọ́ǹu rẹ.',
+    'palace.audience.refCode': 'Nọ́mbà Ìkànnà',
 
     'community.title': 'Àgbègbè',
     'community.subtitle': 'Ìròyìn, àlejò, àti ìkéde láti ọba àti àgbègbè.',
@@ -346,28 +489,31 @@ export const translations = {
     'heritage.restricted': 'Àdénẹ́nu',
     'heritage.loginPrompt': 'Jọwọ̀ wọ́ láti wò èyí.',
 
-    'contact.title': 'Ìkànnà Ọba',
+    'contact.title': 'Ìkànnà Ọba & Ọ́fíìsì Ìṣàkóso',
     'contact.subtitle':
-      'Fọwọ́sí Ooni, fi ìbéèrè ìpàdé ránṣẹ́, tàbí wá a wa ní Ilẹ̀ Ifẹ̀.',
-    'contact.info.title': 'Ìkànnà Ọba',
+      'Kàn sí ilé Ooni, spọ̀ pẹ̀lú wa lórí WhatsApp, fọ́ǹu, tàbí wá a wa ní Enuwa, Ilẹ̀ Ifẹ̀.',
+    'contact.info.title': 'Ìkànnà Ọba Kíkún',
     'contact.info.address': 'Ilé Ooni, Enuwa, Ilẹ̀ Ifẹ̀, Ìpínlẹ̀ Ọ̀ṣun, Nàìjíríà',
-    'contact.info.phone': 'Fọ́ǹu',
-    'contact.info.email': 'Ìméèlì',
-    'contact.info.whatsapp': 'WhatsApp',
-    'contact.info.hours': 'Wákàti Iṣẹ́',
-    'contact.info.hoursValue': 'Mon–Fri, 9:00 AM – 4:00 PM WAT',
-    'contact.audience.title': 'Béèrè Ìpàdé',
+    'contact.info.phone': 'Fọ́ǹu Ọ́fíìsì Ọba',
+    'contact.info.email': 'Ìméèlì Ọba',
+    'contact.info.secretaryEmail': 'Ìméèlì Akọ̀wé Ọba',
+    'contact.info.whatsapp': 'Láìnì WhatsApp Ọba',
+    'contact.info.whatsappChat': 'Sọ̀rọ̀ pẹ̀lú Akọ̀wé Ọba lórí WhatsApp',
+    'contact.info.hours': 'Wákàti Iṣẹ́ Ọ́fíìsì',
+    'contact.info.hoursValue': 'Àbámẹ́ta – Ẹtị̀: 9:00 AM – 4:00 PM WAT',
+    'contact.map.title': 'Agbègbè Ilé Ooni lórí Màápu',
+    'contact.audience.title': 'Fọ́ọ̀mù Ìpàdé ti Akọ̀wé Ọba',
     'contact.audience.subtitle':
-      'Fi ìbéèrè ìpàdé ránṣẹ́. Akọ̀wé ọba yóò ṣàyẹ̀wò ìbéèrè rẹ.',
+      'Kọ fọ́ọ̀mù yìí láti béèrè ìpàdé pẹ̀lú Ooni. Ó ń lọ tààrà sí secretary@ileife.ng.',
     'contact.audience.name': 'Orúkọ Kíkún',
     'contact.audience.contact': 'Ìméèlì tàbí Fọ́ǹu',
     'contact.audience.purpose': 'Ìdí Ìpàdé',
     'contact.audience.date': 'Ọjọ́ Tó Fẹ̀rẹ̀',
     'contact.audience.message': 'Àlàyé Diẹ̀ Sii',
-    'contact.audience.submit': 'Fi Ìbéèrè Ránṣẹ́',
-    'contact.audience.success.title': 'A Gba Ìbéèrè Rẹ̀',
+    'contact.audience.submit': 'Fi Ránṣẹ́ sí Akọ̀wé Ọba',
+    'contact.audience.success.title': 'A ti Fi Ìṣẹ́ Ránṣẹ́ sí Akọ̀wé Ọba',
     'contact.audience.success.body':
-      'A ti gba ìbéèrè rẹ̀. Akọ̀wé ọba yóò kàn rẹ. Nọ́mbà ìkànnà rẹ̀:',
+      'A ti fi ìṣẹ́ rẹ ránṣẹ́ sí Akọ̀wé Ọba. Ìfèsì yóò wá sí ọ lọ́ọ́lọ́ọ́.',
     'contact.audience.success.another': 'Fi Ìbéèrè Mìíràn Ránṣẹ́',
     'contact.audience.error.required': 'Jọwọ̀ kó gbogbo àyè pàtàkì.',
     'contact.audience.error.name': 'Jọwọ̀ tè orúkọ rẹ̀.',
