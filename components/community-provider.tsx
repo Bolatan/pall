@@ -105,7 +105,9 @@ export function CommunityProvider({ children }: { children: React.ReactNode }) {
   }, [newsItems]);
 
   const publishedEvents = useMemo(() => {
-    return eventItems.filter((e) => e.status === 'published');
+    return eventItems
+      .filter((e) => e.status === 'published')
+      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
   }, [eventItems]);
 
   const publishedChiefs = useMemo(() => {

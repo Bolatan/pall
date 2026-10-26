@@ -366,6 +366,7 @@ export default function DevelopmentPage() {
             src="https://images.pexels.com/photos/34752663/pexels-photo-34752663.jpeg?auto=compress&cs=tinysrgb&h=800&w=1600"
             alt={t('dev.title')}
             className="h-full w-full object-cover"
+            loading="eager"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-secondary/85 via-secondary/65 to-background" />
         </div>
@@ -617,6 +618,7 @@ export default function DevelopmentPage() {
                             src={project.image}
                             alt={project.title[language]}
                             className="h-full w-full object-cover"
+                            loading="lazy"
                           />
                           <div className="absolute top-3 left-3 flex items-center gap-2">
                             <Badge className="bg-secondary/90 text-secondary-foreground">
@@ -758,6 +760,7 @@ export default function DevelopmentPage() {
                                           src={update.image}
                                           alt={update.title[language]}
                                           className="h-full w-full object-cover"
+                                          loading="lazy"
                                         />
                                       </div>
                                     )}

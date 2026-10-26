@@ -356,6 +356,7 @@ export default function MarketplacePage() {
             src="https://images.pexels.com/photos/38223531/pexels-photo-38223531.jpeg?auto=compress&cs=tinysrgb&h=800&w=1600"
             alt={t('mkt.title')}
             className="h-full w-full object-cover"
+            loading="eager"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-secondary/85 via-secondary/65 to-background" />
         </div>
@@ -459,6 +460,7 @@ export default function MarketplacePage() {
                           src={product.image}
                           alt={product.title[language]}
                           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                          loading="lazy"
                         />
                         {product.featured && (
                           <div className="absolute top-3 left-3">
@@ -605,7 +607,7 @@ export default function MarketplacePage() {
                   <Card key={tour.id} className="overflow-hidden border-border/60 shadow-lg flex flex-col justify-between">
                     <div>
                       <div className="relative aspect-video overflow-hidden">
-                        <img src={tour.image} alt={tour.title[language]} className="h-full w-full object-cover" />
+                        <img src={tour.image} alt={tour.title[language]} className="h-full w-full object-cover" loading="lazy" />
                         <div className="absolute top-3 left-3">
                           <Badge className="bg-secondary/90 text-secondary-foreground">GUIDED TOUR</Badge>
                         </div>
@@ -826,7 +828,7 @@ export default function MarketplacePage() {
                   <Card key={lmk.id} className="overflow-hidden border-border/60 shadow-md flex flex-col justify-between">
                     <div>
                       <div className="relative aspect-[4/3] overflow-hidden">
-                        <img src={lmk.image} alt={lmk.name[language]} className="h-full w-full object-cover" />
+                        <img src={lmk.image} alt={lmk.name[language]} className="h-full w-full object-cover" loading="lazy" />
                         <div className="absolute top-3 left-3">
                           <Badge className="bg-gold text-gold-foreground">{lmk.category[language]}</Badge>
                         </div>
@@ -1345,7 +1347,7 @@ export default function MarketplacePage() {
                 <div className="space-y-4">
                   {cartItems.map((item) => (
                     <div key={item.product.id} className="flex items-center gap-3 border-b border-border/40 pb-3">
-                      <img src={item.product.image} alt={item.product.title[language]} className="h-12 w-12 rounded object-cover" />
+                      <img src={item.product.image} alt={item.product.title[language]} className="h-12 w-12 rounded object-cover" loading="lazy" />
                       <div className="flex-1 text-xs">
                         <p className="font-bold line-clamp-1">{item.product.title[language]}</p>
                         <p className="text-primary font-semibold">{formatCurrency(item.product.price)}</p>
