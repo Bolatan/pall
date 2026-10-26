@@ -55,6 +55,7 @@ export function SiteFooter() {
                 { href: '/community', key: 'footer.links.community' },
                 { href: '/chiefs', key: 'footer.links.chiefs' },
                 { href: '/heritage', key: 'footer.links.heritage' },
+                { href: '/roles', key: 'footer.links.roles' },
                 { href: '/contact', key: 'footer.links.contact' },
               ].map((l) => (
                 <li key={l.href}>
