@@ -3,14 +3,24 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Crown, Menu, X, Languages } from 'lucide-react';
+import { Crown, Menu, X, Languages, User, LogOut, ShieldAlert, LayoutDashboard } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { useLanguage } from '@/components/language-provider';
+import { useAuth } from '@/components/auth-provider';
 import { navLinks } from '@/lib/data';
 import { cn } from '@/lib/utils';
 
 export function SiteHeader() {
   const { t, language, toggleLanguage } = useLanguage();
+  const { user, logout } = useAuth();
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -28,6 +38,8 @@ export function SiteHeader() {
 
   const isActive = (href: string) =>
     href === '/' ? pathname === '/' : pathname.startsWith(href);
+
+  const isOfficerOrAdmin = user?.role === 'UNION_OFFICER' || user?.role === 'PALACE_ADMIN';
 
   return (
     <header
@@ -76,6 +88,18 @@ export function SiteHeader() {
               )}
             </Link>
           ))}
+          {isOfficerOrAdmin && (
+            <Link
+              href="/admin/memberships"
+              className={cn(
+                'relative rounded-md px-3 py-2 text-sm font-semibold transition-colors text-amber-700 dark:text-amber-400 hover:text-primary flex items-center gap-1.5',
+                isActive('/admin') ? 'text-primary' : ''
+              )}
+            >
+              <ShieldAlert className="h-4 w-4" />
+              Admin
+            </Link>
+          )}
         </nav>
 
         {/* Actions */}
@@ -89,13 +113,66 @@ export function SiteHeader() {
             <Languages className="mr-1.5 h-4 w-4" />
             {language === 'en' ? 'Yorùbá' : 'English'}
           </Button>
-          <Button
-            asChild
-            size="sm"
-            className="hidden bg-gradient-to-r from-primary to-gold font-semibold shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30 md:inline-flex"
-          >
-            <Link href="/contact">{t('cta.audience')}</Link>
-          </Button>
+
+          {user ? (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="border-gold/30 flex items-center gap-2">
+                  <User className="h-4 w-4 text-primary" />
+                  <span className="hidden sm:inline font-medium max-w-[120px] truncate">{user.name}</span>
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuLabel>
+                  <div className="flex flex-col space-y-1">
+                    <p className="text-sm font-medium leading-none">{user.name}</p>
+                    <p className="text-xs leading-none text-muted-foreground">{user.email || user.phone}</p>
+                    <div className="pt-1">
+                      <span className="inline-block rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
+                        {user.role}
+                      </span>
+                    </div>
+                  </div>
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link href="/dashboard" className="cursor-pointer flex items-center gap-2">
+                    <LayoutDashboard className="h-4 w-4" />
+                    Dashboard
+                  </Link>
+                </DropdownMenuItem>
+                {isOfficerOrAdmin && (
+                  <DropdownMenuItem asChild>
+                    <Link href="/admin/memberships" className="cursor-pointer flex items-center gap-2">
+                      <ShieldAlert className="h-4 w-4 text-amber-600" />
+                      Admin Approvals & Logs
+                    </Link>
+                  </DropdownMenuItem>
+                )}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onClick={() => logout()}
+                  className="cursor-pointer text-destructive focus:text-destructive flex items-center gap-2"
+                >
+                  <LogOut className="h-4 w-4" />
+                  Log Out
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          ) : (
+            <div className="flex items-center gap-2">
+              <Button asChild variant="ghost" size="sm" className="text-foreground/80 hover:text-primary">
+                <Link href="/login">Log In</Link>
+              </Button>
+              <Button
+                asChild
+                size="sm"
+                className="hidden bg-gradient-to-r from-primary to-gold font-semibold shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30 md:inline-flex"
+              >
+                <Link href="/register">Register</Link>
+              </Button>
+            </div>
+          )}
 
           {/* Mobile toggle */}
           <Button
@@ -128,19 +205,43 @@ export function SiteHeader() {
                 {t(link.key as never)}
               </Link>
             ))}
-            <div className="mt-2 flex items-center gap-2 border-t border-border pt-3">
+            {isOfficerOrAdmin && (
+              <Link
+                href="/admin/memberships"
+                className="rounded-lg px-4 py-3 text-sm font-semibold text-amber-700 hover:bg-muted"
+              >
+                Admin Approvals & Logs
+              </Link>
+            )}
+            <div className="mt-2 flex flex-col gap-2 border-t border-border pt-3">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={toggleLanguage}
-                className="flex-1 border-gold/30"
+                className="w-full border-gold/30"
               >
                 <Languages className="mr-1.5 h-4 w-4" />
                 {language === 'en' ? t('lang.yo') : t('lang.en')}
               </Button>
-              <Button asChild size="sm" className="flex-1">
-                <Link href="/contact">{t('cta.audience')}</Link>
-              </Button>
+              {user ? (
+                <div className="flex gap-2">
+                  <Button asChild size="sm" variant="outline" className="flex-1">
+                    <Link href="/dashboard">Dashboard</Link>
+                  </Button>
+                  <Button size="sm" variant="destructive" className="flex-1" onClick={() => logout()}>
+                    Log Out
+                  </Button>
+                </div>
+              ) : (
+                <div className="flex gap-2">
+                  <Button asChild variant="outline" size="sm" className="flex-1">
+                    <Link href="/login">Log In</Link>
+                  </Button>
+                  <Button asChild size="sm" className="flex-1">
+                    <Link href="/register">Register</Link>
+                  </Button>
+                </div>
+              )}
             </div>
           </nav>
         </div>
