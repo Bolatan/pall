@@ -4,6 +4,7 @@ import { LanguageProvider } from '@/components/language-provider';
 import { AuthProvider } from '@/components/auth-provider';
 import { CommunityProvider } from '@/components/community-provider';
 import { MarketplaceProvider } from '@/components/marketplace-provider';
+import { CampaignsProvider } from '@/components/campaigns-provider';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { Toaster } from '@/components/ui/toaster';
@@ -39,12 +40,14 @@ export default function RootLayout({
           <LanguageProvider>
             <CommunityProvider>
               <MarketplaceProvider>
-                <div className="relative flex min-h-screen flex-col">
-                  <SiteHeader />
-                  <main className="flex-1">{children}</main>
-                  <SiteFooter />
-                </div>
-                <Toaster />
+                <CampaignsProvider>
+                  <div className="relative flex min-h-screen flex-col">
+                    <SiteHeader />
+                    <main className="flex-1">{children}</main>
+                    <SiteFooter />
+                  </div>
+                  <Toaster />
+                </CampaignsProvider>
               </MarketplaceProvider>
             </CommunityProvider>
           </LanguageProvider>

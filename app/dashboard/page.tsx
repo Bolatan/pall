@@ -4,6 +4,8 @@ import React, { useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/components/auth-provider';
+import { useCampaigns } from '@/components/campaigns-provider';
+import { useLanguage } from '@/components/language-provider';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -20,11 +22,23 @@ import {
   Phone,
   LogOut,
   Sparkles,
+  CreditCard,
+  AlertTriangle,
+  History,
+  Check,
 } from 'lucide-react';
+
+function formatCurrency(amount: number, currency: string = 'NGN') {
+  const symbols: Record<string, string> = { NGN: '₦', USD: '$', GBP: '£', EUR: '€' };
+  const symbol = symbols[currency] || currency;
+  return `${symbol}${amount.toLocaleString()}`;
+}
 
 export default function DashboardPage() {
   const router = useRouter();
   const { user, session, isLoading, logout, refreshAuth } = useAuth();
+  const { userPayments, unpaidLevies, payLevy } = useCampaigns();
+  const { language } = useLanguage();
 
   useEffect(() => {
     if (!isLoading && !user) {
@@ -86,6 +100,60 @@ export default function DashboardPage() {
           </div>
         </div>
       </div>
+
+      {/* US-14: Unpaid Levies Alert Banner & Direct Action */}
+      {unpaidLevies.length > 0 && (
+        <Card className="border-amber-500/40 bg-amber-500/5 shadow-md p-6 space-y-4">
+          <div className="flex items-center justify-between border-b border-amber-500/20 pb-3">
+            <div className="flex items-center gap-2">
+              <AlertTriangle className="h-5 w-5 text-amber-600" />
+              <h2 className="font-display text-lg font-bold text-foreground">
+                Outstanding Levies & Unpaid Dues ({unpaidLevies.length})
+              </h2>
+            </div>
+            <Badge variant="outline" className="border-amber-500 text-amber-700 bg-amber-50 dark:bg-amber-950/40 text-xs">
+              Action Required
+            </Badge>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {unpaidLevies.map((levy) => (
+              <div
+                key={levy.id}
+                className="rounded-xl border border-amber-500/30 bg-card p-4 flex flex-col justify-between space-y-3"
+              >
+                <div>
+                  <div className="flex items-center justify-between text-xs text-muted-foreground mb-1">
+                    <span className="font-mono text-[10px] uppercase font-bold text-amber-700 dark:text-amber-400">
+                      {levy.category.replace('_', ' ')}
+                    </span>
+                    <span className="font-semibold text-rose-600 dark:text-rose-400">
+                      Due Date: {levy.dueDate}
+                    </span>
+                  </div>
+                  <h3 className="font-display font-bold text-base text-foreground">
+                    {levy.title[language] || levy.title.en}
+                  </h3>
+                  <div className="mt-2 text-xl font-bold font-display text-primary">
+                    {formatCurrency(levy.amount, levy.currency)}
+                  </div>
+                </div>
+
+                <div className="flex gap-2 pt-2 border-t border-border/40">
+                  <Button
+                    size="sm"
+                    className="w-full bg-gradient-to-r from-primary to-gold text-primary-foreground text-xs"
+                    onClick={() => payLevy(levy.id, 'PAYSTACK')}
+                  >
+                    <CreditCard className="mr-1.5 h-3.5 w-3.5" />
+                    Pay Levy Now ({formatCurrency(levy.amount, levy.currency)})
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
 
       {/* Main Grid */}
       <div className="grid gap-6 md:grid-cols-3">
@@ -255,6 +323,77 @@ export default function DashboardPage() {
           </CardFooter>
         </Card>
       </div>
+
+      {/* US-14: Member Payment History Section */}
+      <Card className="border-gold/20 shadow-md">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-xl font-bold">
+            <History className="h-5 w-5 text-primary" />
+            My Payment History & Ledger (US-14)
+          </CardTitle>
+          <CardDescription>
+            Complete immutable history of online payments, recorded offline levies, dates, and campaign statuses.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            {userPayments.length === 0 ? (
+              <div className="p-8 text-center text-sm text-muted-foreground italic">
+                No payment history recorded for this account.
+              </div>
+            ) : (
+              userPayments.map((pay) => (
+                <div
+                  key={pay.id}
+                  className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-xl border border-border/60 p-4 hover:border-gold/30 transition-colors bg-card"
+                >
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      {pay.status === 'SUCCESSFUL' && <CheckCircle2 className="h-4 w-4 text-emerald-500" />}
+                      {pay.status === 'PENDING' && <Clock className="h-4 w-4 text-amber-500" />}
+                      {pay.status === 'FAILED' && <XCircle className="h-4 w-4 text-rose-500" />}
+                      <span className="font-display text-base font-bold">{pay.campaignTitle}</span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+                      <span>Receipt Ref: <strong>{pay.receiptRef}</strong></span>
+                      <span>•</span>
+                      <span>Method: <strong>{pay.method}</strong></span>
+                      <span>•</span>
+                      <span>Date: {pay.date}</span>
+                    </div>
+                    {pay.recordedBy && (
+                      <p className="text-[11px] text-amber-600 dark:text-amber-400">
+                        Recorded offline by officer: {pay.recordedBy} {pay.approvedBy ? `| Approved by: ${pay.approvedBy}` : '| Awaiting 2nd Officer Approval'}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="text-left sm:text-right">
+                    <div className="font-display text-lg font-bold text-primary">
+                      {formatCurrency(pay.amount, pay.currency)}
+                    </div>
+                    {pay.status === 'SUCCESSFUL' && (
+                      <Badge className="bg-emerald-600 text-white text-[10px]">
+                        SUCCESSFUL
+                      </Badge>
+                    )}
+                    {pay.status === 'PENDING' && (
+                      <Badge variant="outline" className="border-amber-500 text-amber-700 bg-amber-50 text-[10px]">
+                        PENDING VERIFICATION
+                      </Badge>
+                    )}
+                    {pay.status === 'FAILED' && (
+                      <Badge variant="destructive" className="text-[10px]">
+                        FAILED / CANCELLED
+                      </Badge>
+                    )}
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </CardContent>
+      </Card>
     </div>
   );
 }

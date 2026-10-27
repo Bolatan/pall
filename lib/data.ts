@@ -751,9 +751,10 @@ export type Campaign = {
   currency: 'NGN' | 'USD' | 'GBP' | 'EUR';
   deadline: string;
   category: 'annual_dues' | 'infrastructure' | 'education' | 'health' | 'culture';
-  status: 'active' | 'completed' | 'closed';
+  status: 'draft' | 'active' | 'completed' | 'closed';
   donorsCount: number;
   linkedProjectId?: string;
+  createdBy?: string;
 };
 
 export const campaigns: Campaign[] = [
@@ -814,6 +815,80 @@ export const campaigns: Campaign[] = [
     donorsCount: 210,
     linkedProjectId: 'prj-02',
   },
+  {
+    id: 'cmp-04-draft',
+    title: {
+      en: 'Ikorodu Cultural Heritage Archives & Digital Preservation',
+      yo: 'Ìpamo Àṣà & Ìtàn Ikorodu Lórí Ẹrọ Íńtánẹ́ẹ̀tì',
+    },
+    description: {
+      en: 'Draft fundraising campaign to digitize royal artifacts, oral histories, and ancient festival archives.',
+      yo: 'Ìpolongo àkọ́kọ́ fún àkọsílẹ̀ àwọn ohun àgbàlá àti àṣà àbínibí.',
+    },
+    targetAmount: 10000000,
+    raisedAmount: 0,
+    currency: 'NGN',
+    deadline: '2026-12-15',
+    category: 'culture',
+    status: 'draft',
+    donorsCount: 0,
+    createdBy: 'Chief Secretary',
+  },
+  {
+    id: 'cmp-05-closed',
+    title: {
+      en: '2025 Emergency Health Clinic Rapid Response Fund',
+      yo: 'Àpò Ìpinnu Lu Aláfià Ti Ọdún 2025',
+    },
+    description: {
+      en: 'Previous campaign for emergency clinic supplies and ambulances (Closed to new contributions).',
+      yo: 'Ìpolongo ìṣáájú fún ìpèsè ilé-ìwòsàn kánjúkánjú.',
+    },
+    targetAmount: 20000000,
+    raisedAmount: 20000000,
+    currency: 'NGN',
+    deadline: '2025-12-31',
+    category: 'health',
+    status: 'closed',
+    donorsCount: 320,
+  },
+];
+
+export type UnpaidLevy = {
+  id: string;
+  title: Bilingual;
+  amount: number;
+  currency: 'NGN' | 'USD' | 'GBP' | 'EUR';
+  dueDate: string;
+  campaignId: string;
+  category: string;
+};
+
+export const sampleUnpaidLevies: UnpaidLevy[] = [
+  {
+    id: 'levy-2026-01',
+    title: {
+      en: '2026 Quarters Security & Infrastructure Development Levy',
+      yo: 'Owó Àbò & Ìgbéga Àdúgbò 2026',
+    },
+    amount: 15000,
+    currency: 'NGN',
+    dueDate: '2026-11-15',
+    campaignId: 'cmp-01',
+    category: 'annual_dues',
+  },
+  {
+    id: 'levy-2026-02',
+    title: {
+      en: 'Ikorodu Community Secretariat Maintenance Fund',
+      yo: 'Owó Àtúnṣe Ilé Àgbàlá Ikorodu',
+    },
+    amount: 25000,
+    currency: 'NGN',
+    dueDate: '2026-12-01',
+    campaignId: 'cmp-02',
+    category: 'infrastructure',
+  },
 ];
 
 export type UserPayment = {
@@ -823,11 +898,17 @@ export type UserPayment = {
   amount: number;
   currency: string;
   campaignTitle: string;
+  campaignId?: string;
   date: string;
   status: 'SUCCESSFUL' | 'PENDING' | 'FAILED';
   method: 'PAYSTACK' | 'FLUTTERWAVE' | 'BANK_TRANSFER' | 'CASH';
   receiptRef: string;
   isAnonymous?: boolean;
+  recordedBy?: string;
+  recordedByEmail?: string;
+  approvedBy?: string;
+  proofRef?: string;
+  failureReason?: string;
 };
 
 export const sampleUserPayments: UserPayment[] = [
@@ -838,6 +919,7 @@ export const sampleUserPayments: UserPayment[] = [
     amount: 50000,
     currency: 'NGN',
     campaignTitle: '2026 Annual Indigene & Diaspora Membership Levy',
+    campaignId: 'cmp-01',
     date: '2026-10-12',
     status: 'SUCCESSFUL',
     method: 'PAYSTACK',
@@ -851,11 +933,29 @@ export const sampleUserPayments: UserPayment[] = [
     amount: 100000,
     currency: 'NGN',
     campaignTitle: 'Aga & Ebute Clean Water Solar Borehole Initiative',
+    campaignId: 'cmp-02',
     date: '2026-09-28',
     status: 'SUCCESSFUL',
     method: 'FLUTTERWAVE',
     receiptRef: 'RCP-2026-74510',
     isAnonymous: false,
+  },
+  {
+    id: 'pay-103-pending-offline',
+    payerName: 'Chief Olabisi Adeyemi',
+    payerEmail: 'chief.olabisi@ikorodu.ng',
+    amount: 200000,
+    currency: 'NGN',
+    campaignTitle: 'Aga & Ebute Clean Water Solar Borehole Initiative',
+    campaignId: 'cmp-02',
+    date: '2026-10-25',
+    status: 'PENDING',
+    method: 'BANK_TRANSFER',
+    receiptRef: 'RCP-OFFLINE-9921',
+    isAnonymous: false,
+    recordedBy: 'Union Officer',
+    recordedByEmail: 'officer@ikorodu.ng',
+    proofRef: 'bank_transfer_receipt_0991.pdf',
   },
 ];
 

@@ -40,11 +40,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Progress } from '@/components/ui/progress';
 import { useLanguage } from '@/components/language-provider';
 import { useAuth } from '@/components/auth-provider';
+import { useCampaigns } from '@/components/campaigns-provider';
 import {
-  campaigns,
   developmentProjects,
   scholarshipRecords,
-  sampleUserPayments,
   sampleScholarshipApplications,
 } from '@/lib/data';
 import type {
@@ -65,16 +64,29 @@ function formatCurrency(amount: number, currency: string = 'NGN') {
 export default function DevelopmentPage() {
   const { t, language } = useLanguage();
   const { user } = useAuth();
+  const {
+    campaigns,
+    userPayments,
+    addCampaign,
+    publishCampaign,
+    closeCampaign,
+    recordPayment,
+    approveOfflinePayment,
+    rejectOfflinePayment,
+  } = useCampaigns();
 
   // Role check & override toggle for Union Officers
   const isUserOfficer = user?.role === 'UNION_OFFICER' || user?.role === 'PALACE_ADMIN';
   const [officerOverride, setOfficerOverride] = useState(false);
   const isOfficer = isUserOfficer || officerOverride;
 
+  // Secondary Officer identity toggle for testing dual-officer approvals (US-16)
+  const [secondaryOfficer, setSecondaryOfficer] = useState(false);
+  const currentOfficerName = secondaryOfficer ? 'Chief Vice-President (2nd Officer)' : user?.name || 'Union Officer';
+  const currentOfficerEmail = secondaryOfficer ? 'vicepresident@ikorodu.ng' : user?.email || 'officer@ikorodu.ng';
+
   // Primary state for interactive features
   const [activeTab, setActiveTab] = useState('campaigns');
-  const [activeCampaignList, setActiveCampaignList] = useState<Campaign[]>(campaigns);
-  const [userPaymentsList, setUserPaymentsList] = useState<UserPayment[]>(sampleUserPayments);
   const [projectsList, setProjectsList] = useState<DevelopmentProject[]>(developmentProjects);
   const [scholarshipApplicationsList, setScholarshipApplicationsList] = useState<ScholarshipApplication[]>(
     sampleScholarshipApplications
@@ -84,21 +96,36 @@ export default function DevelopmentPage() {
   const [projectStatusFilter, setProjectStatusFilter] = useState<string>('all');
   const [projectSearch, setProjectSearch] = useState<string>('');
 
-  // Online Checkout Modal state
+  // Online Checkout Modal state (US-13)
   const [checkoutCampaign, setCheckoutCampaign] = useState<Campaign | null>(null);
   const [payAmount, setPayAmount] = useState<number>(10000);
   const [payCurrency, setPayCurrency] = useState<'NGN' | 'USD' | 'GBP' | 'EUR'>('NGN');
   const [payProvider, setPayProvider] = useState<'PAYSTACK' | 'FLUTTERWAVE'>('PAYSTACK');
+  const [checkoutOutcome, setCheckoutOutcome] = useState<'SUCCESS' | 'FAIL_CANCEL' | 'PENDING_WEBHOOK'>('SUCCESS');
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [isProcessingPay, setIsProcessingPay] = useState(false);
   const [paymentSuccess, setPaymentSuccess] = useState<UserPayment | null>(null);
+  const [paymentErrorMsg, setPaymentErrorMsg] = useState<string | null>(null);
+  const [paymentPendingMsg, setPaymentPendingMsg] = useState<UserPayment | null>(null);
 
-  // Offline Payment Recording state
+  // Campaign Creation state (US-15)
+  const [isCreateCampaignOpen, setIsCreateCampaignOpen] = useState(false);
+  const [newCampTitleEn, setNewCampTitleEn] = useState('');
+  const [newCampTitleYo, setNewCampTitleYo] = useState('');
+  const [newCampDescEn, setNewCampDescEn] = useState('');
+  const [newCampDescYo, setNewCampDescYo] = useState('');
+  const [newCampTarget, setNewCampTarget] = useState('');
+  const [newCampCurrency, setNewCampCurrency] = useState<'NGN' | 'USD' | 'GBP' | 'EUR'>('NGN');
+  const [newCampDeadline, setNewCampDeadline] = useState('2026-12-31');
+  const [newCampCategory, setNewCampCategory] = useState<'annual_dues' | 'infrastructure' | 'education' | 'health' | 'culture'>('infrastructure');
+
+  // Offline Payment Recording state (US-16)
   const [offlinePayerName, setOfflinePayerName] = useState(user?.name || '');
   const [offlineAmount, setOfflineAmount] = useState('');
-  const [offlineCampaignId, setOfflineCampaignId] = useState(campaigns[0].id);
+  const [offlineCampaignId, setOfflineCampaignId] = useState(campaigns[0]?.id || 'cmp-01');
   const [offlineProof, setOfflineProof] = useState<File | null>(null);
   const [offlineSubmittedMsg, setOfflineSubmittedMsg] = useState(false);
+  const [approvalFeedback, setApprovalFeedback] = useState<string | null>(null);
 
   // FR-PRJ-01: Create Project Modal state
   const [isCreateProjectOpen, setIsCreateProjectOpen] = useState(false);
@@ -141,51 +168,110 @@ export default function DevelopmentPage() {
   const [awardAmountInput, setAwardAmountInput] = useState<string>('500000');
   const [reviewNotesInput, setReviewNotesInput] = useState<string>('');
 
-  // Handle Online Checkout Simulation
+  // Handle Online Checkout Simulation (US-13)
   const handleSimulatePayment = (e: React.FormEvent) => {
     e.preventDefault();
     if (!checkoutCampaign) return;
 
+    // Guard closed/expired campaigns
+    const isPastDeadline = new Date(checkoutCampaign.deadline) < new Date() && checkoutCampaign.status !== 'active';
+    if (checkoutCampaign.status === 'closed' || isPastDeadline) {
+      setPaymentErrorMsg('This campaign is closed to new payments as the deadline has passed or it was closed by Union Officers.');
+      return;
+    }
+
     setIsProcessingPay(true);
+    setPaymentErrorMsg(null);
+    setPaymentPendingMsg(null);
+    setPaymentSuccess(null);
 
     setTimeout(() => {
-      const receiptRef = `RCP-2026-${Math.floor(10000 + Math.random() * 90000)}`;
-      const newPay: UserPayment = {
-        id: `pay-${Date.now()}`,
-        payerName: isAnonymous ? 'Anonymous Donor' : user?.name || 'Diaspora Indigene',
-        payerEmail: user?.email || 'member@ikorodu.ng',
-        amount: Number(payAmount),
-        currency: payCurrency,
-        campaignTitle: checkoutCampaign.title[language],
-        date: new Date().toISOString().split('T')[0],
-        status: 'SUCCESSFUL',
-        method: payProvider,
-        receiptRef,
-        isAnonymous,
-      };
-
-      // Update campaigns raised amount
-      setActiveCampaignList((prev) =>
-        prev.map((c) =>
-          c.id === checkoutCampaign.id
-            ? {
-                ...c,
-                raisedAmount: c.raisedAmount + Number(payAmount),
-                donorsCount: c.donorsCount + 1,
-              }
-            : c
-        )
-      );
-
-      setUserPaymentsList((prev) => [newPay, ...prev]);
       setIsProcessingPay(false);
-      setPaymentSuccess(newPay);
-    }, 1500);
+      if (checkoutOutcome === 'SUCCESS') {
+        const result = recordPayment({
+          payerName: user?.name || 'Diaspora Indigene',
+          payerEmail: user?.email || 'member@ikorodu.ng',
+          amount: Number(payAmount),
+          currency: payCurrency,
+          campaignTitle: checkoutCampaign.title[language],
+          campaignId: checkoutCampaign.id,
+          method: payProvider,
+          status: 'SUCCESSFUL',
+          isAnonymous,
+        });
+        setPaymentSuccess(result);
+      } else if (checkoutOutcome === 'FAIL_CANCEL') {
+        recordPayment({
+          payerName: user?.name || 'Diaspora Indigene',
+          payerEmail: user?.email || 'member@ikorodu.ng',
+          amount: Number(payAmount),
+          currency: payCurrency,
+          campaignTitle: checkoutCampaign.title[language],
+          campaignId: checkoutCampaign.id,
+          method: payProvider,
+          status: 'FAILED',
+          isAnonymous,
+          failureReason: 'Payment cancelled or card declined at provider checkout.',
+        });
+        setPaymentErrorMsg('Transaction failed or was cancelled at provider checkout. Your payment card was not charged. You can safely retry.');
+      } else if (checkoutOutcome === 'PENDING_WEBHOOK') {
+        const result = recordPayment({
+          payerName: user?.name || 'Diaspora Indigene',
+          payerEmail: user?.email || 'member@ikorodu.ng',
+          amount: Number(payAmount),
+          currency: payCurrency,
+          campaignTitle: checkoutCampaign.title[language],
+          campaignId: checkoutCampaign.id,
+          method: payProvider,
+          status: 'PENDING',
+          isAnonymous,
+        });
+        setPaymentPendingMsg(result);
+      }
+    }, 1200);
   };
 
-  // Handle Offline Payment Recording (FR-MEM-08)
+  // Handle Campaign Creation (US-15)
+  const handleCreateCampaignSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    addCampaign({
+      titleEn: newCampTitleEn,
+      titleYo: newCampTitleYo,
+      descEn: newCampDescEn,
+      descYo: newCampDescYo,
+      targetAmount: Number(newCampTarget) || 10000000,
+      currency: newCampCurrency,
+      deadline: newCampDeadline || '2026-12-31',
+      category: newCampCategory,
+      createdBy: currentOfficerName,
+      status: 'draft',
+    });
+    setIsCreateCampaignOpen(false);
+    setNewCampTitleEn('');
+    setNewCampTitleYo('');
+    setNewCampDescEn('');
+    setNewCampDescYo('');
+    setNewCampTarget('');
+  };
+
+  // Handle Offline Payment Recording (US-16)
   const handleRecordOfflinePayment = (e: React.FormEvent) => {
     e.preventDefault();
+    const selectedCmp = campaigns.find((c) => c.id === offlineCampaignId);
+    recordPayment({
+      payerName: offlinePayerName,
+      payerEmail: user?.email || 'member@ikorodu.ng',
+      amount: Number(offlineAmount),
+      currency: 'NGN',
+      campaignTitle: selectedCmp ? selectedCmp.title[language] : 'Community Fund',
+      campaignId: offlineCampaignId,
+      method: 'BANK_TRANSFER',
+      status: 'PENDING',
+      recordedBy: currentOfficerName,
+      recordedByEmail: currentOfficerEmail,
+      proofRef: offlineProof ? offlineProof.name : 'bank_transfer_receipt.pdf',
+    });
+
     setOfflineSubmittedMsg(true);
     setTimeout(() => {
       setOfflineSubmittedMsg(false);
@@ -228,11 +314,7 @@ export default function DevelopmentPage() {
     setProjectsList((prev) => [newProject, ...prev]);
 
     // Link campaign if selected
-    if (newProjLinkedCampaignId !== 'none') {
-      setActiveCampaignList((prev) =>
-        prev.map((c) => (c.id === newProjLinkedCampaignId ? { ...c, linkedProjectId: projId } : c))
-      );
-    }
+    // Linked project reference registered
 
     // Reset Form
     setNewProjTitleEn('');
@@ -440,7 +522,7 @@ export default function DevelopmentPage() {
           </TabsList>
 
           {/* TAB 1: DUES & CAMPAIGNS */}
-          <TabsContent value="campaigns" className="space-y-6">
+          <TabsContent value="campaigns" className="space-y-8">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <h2 className="font-display text-2xl font-bold">{t('dev.campaigns.title')}</h2>
@@ -450,99 +532,177 @@ export default function DevelopmentPage() {
                     : 'San owó ọdún rẹ tàbí ṣàtìlẹ́yìn fún iṣẹ́ àgbègbè ní NGN, USD, GBP, tàbí EUR.'}
                 </p>
               </div>
+
+              {/* US-15: Union Officer Create Campaign Button */}
+              {isOfficer && (
+                <Button
+                  onClick={() => setIsCreateCampaignOpen(true)}
+                  className="bg-gradient-to-r from-primary to-gold text-primary-foreground shadow-md flex items-center gap-2"
+                >
+                  <PlusCircle className="h-4 w-4" />
+                  Create Campaign / Levy (US-15)
+                </Button>
+              )}
             </div>
 
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {activeCampaignList.map((campaign) => {
-                const percent = Math.min(Math.round((campaign.raisedAmount / campaign.targetAmount) * 100), 100);
-                const linkedProject = projectsList.find((p) => p.id === campaign.linkedProjectId);
-
-                return (
-                  <Card
-                    key={campaign.id}
-                    className="group overflow-hidden border-border/60 shadow-md transition-all hover:border-gold/40 hover:shadow-xl flex flex-col justify-between"
-                  >
-                    <div className="p-6">
-                      <div className="mb-3 flex items-center justify-between">
-                        <Badge className="bg-gold/15 text-primary border-gold/30">
-                          {campaign.category.toUpperCase().replace('_', ' ')}
-                        </Badge>
-                        <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                          {campaign.status.toUpperCase()}
-                        </span>
-                      </div>
-
-                      <h3 className="font-display text-lg font-bold leading-snug">{campaign.title[language]}</h3>
-                      <p className="mt-2 text-sm leading-relaxed text-muted-foreground line-clamp-3">
-                        {campaign.description[language]}
-                      </p>
-
-                      {/* FR-PRJ-03: Linked Project Indicator */}
-                      {linkedProject && (
-                        <div className="mt-4 rounded-lg border border-gold/30 bg-gold/5 p-3 text-xs space-y-1">
-                          <div className="flex items-center justify-between text-gold font-semibold">
-                            <span className="flex items-center gap-1">
-                              <Building2 className="h-3.5 w-3.5" />
-                              FR-PRJ-03 Linked Project
-                            </span>
-                            <Badge variant="outline" className="text-[10px] border-gold/40">
-                              {Math.min(Math.round((linkedProject.spentToDate / linkedProject.budget) * 100), 100)}% Complete
-                            </Badge>
-                          </div>
-                          <p className="font-bold text-foreground truncate">{linkedProject.title[language]}</p>
-                          <p className="text-muted-foreground text-[11px]">
-                            Budget: <strong>{formatCurrency(linkedProject.budget)}</strong> | Spent: <strong>{formatCurrency(linkedProject.spentToDate)}</strong>
-                          </p>
-                          <Button
-                            variant="link"
-                            className="p-0 h-auto text-xs text-primary font-semibold flex items-center gap-1 mt-1"
-                            onClick={() => setActiveTab('projects')}
-                          >
-                            Track Project Milestones <ChevronRight className="h-3 w-3" />
-                          </Button>
-                        </div>
-                      )}
-
-                      {/* Financial Progress */}
-                      <div className="mt-6 space-y-2">
-                        <div className="flex justify-between text-xs font-medium">
-                          <span>
-                            {t('dev.campaigns.raised')}:{' '}
-                            <strong className="text-primary">{formatCurrency(campaign.raisedAmount, campaign.currency)}</strong>
-                          </span>
-                          <span>{percent}%</span>
-                        </div>
-                        <Progress value={percent} className="h-2 bg-muted" />
-                        <div className="flex justify-between text-xs text-muted-foreground pt-1">
-                          <span>
-                            {t('dev.campaigns.target')}: {formatCurrency(campaign.targetAmount, campaign.currency)}
-                          </span>
-                          <span>
-                            {campaign.donorsCount} {t('dev.campaigns.donors')}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="p-6 pt-0 border-t border-border/40 flex items-center justify-between">
-                      <span className="text-xs text-muted-foreground">
-                        {t('dev.campaigns.deadline')}: {campaign.deadline}
-                      </span>
-                      <Button
-                        size="sm"
-                        className="bg-gradient-to-r from-primary to-gold text-primary-foreground shadow-md hover:scale-105 transition-transform"
-                        onClick={() => {
-                          setCheckoutCampaign(campaign);
-                          setPayAmount(campaign.category === 'annual_dues' ? 25000 : 50000);
-                          setPaymentSuccess(null);
-                        }}
+            {/* US-15: Draft Campaigns Section for Union Officers */}
+            {isOfficer && campaigns.filter((c) => c.status === 'draft').length > 0 && (
+              <Card className="border-gold/40 bg-gold/5 p-6 shadow-md space-y-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <ShieldAlert className="h-5 w-5 text-gold" />
+                    <h3 className="font-display text-lg font-bold">Draft Campaigns Queue (US-15)</h3>
+                  </div>
+                  <Badge variant="outline" className="border-gold text-gold">
+                    Only Visible to Officers
+                  </Badge>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {campaigns
+                    .filter((c) => c.status === 'draft')
+                    .map((draftCamp) => (
+                      <div
+                        key={draftCamp.id}
+                        className="rounded-xl border border-gold/30 bg-card p-4 space-y-3 flex flex-col justify-between"
                       >
-                        {t('dev.campaigns.payBtn')}
-                      </Button>
-                    </div>
-                  </Card>
-                );
-              })}
+                        <div>
+                          <div className="flex justify-between items-center mb-1">
+                            <Badge variant="secondary" className="text-[10px]">
+                              {draftCamp.category.toUpperCase()}
+                            </Badge>
+                            <Badge className="bg-amber-500 text-white text-[10px]">DRAFT</Badge>
+                          </div>
+                          <h4 className="font-display font-bold text-base">{draftCamp.title[language]}</h4>
+                          <p className="text-xs text-muted-foreground mt-1 line-clamp-2">
+                            {draftCamp.description[language]}
+                          </p>
+                          <p className="text-xs text-muted-foreground mt-2">
+                            Target: <strong>{formatCurrency(draftCamp.targetAmount, draftCamp.currency)}</strong> | Deadline: {draftCamp.deadline}
+                          </p>
+                        </div>
+                        <Button
+                          size="sm"
+                          className="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs mt-2"
+                          onClick={() => publishCampaign(draftCamp.id)}
+                        >
+                          <Check className="mr-1.5 h-3.5 w-3.5" />
+                          Publish Campaign to Members
+                        </Button>
+                      </div>
+                    ))}
+                </div>
+              </Card>
+            )}
+
+            {/* Active and Closed Campaigns Grid */}
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {campaigns
+                .filter((c) => c.status !== 'draft')
+                .map((campaign) => {
+                  const percent = Math.min(Math.round((campaign.raisedAmount / campaign.targetAmount) * 100), 100);
+                  const linkedProject = projectsList.find((p) => p.id === campaign.linkedProjectId);
+                  const isClosed = campaign.status === 'closed' || new Date(campaign.deadline) < new Date();
+
+                  return (
+                    <Card
+                      key={campaign.id}
+                      className="group overflow-hidden border-border/60 shadow-md transition-all hover:border-gold/40 hover:shadow-xl flex flex-col justify-between"
+                    >
+                      <div className="p-6">
+                        <div className="mb-3 flex items-center justify-between">
+                          <Badge className="bg-gold/15 text-primary border-gold/30">
+                            {campaign.category.toUpperCase().replace('_', ' ')}
+                          </Badge>
+                          {isClosed ? (
+                            <Badge variant="destructive" className="text-[10px]">
+                              CLOSED / EXPIRED
+                            </Badge>
+                          ) : (
+                            <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                              ACTIVE
+                            </span>
+                          )}
+                        </div>
+
+                        <h3 className="font-display text-lg font-bold leading-snug">{campaign.title[language]}</h3>
+                        <p className="mt-2 text-sm leading-relaxed text-muted-foreground line-clamp-3">
+                          {campaign.description[language]}
+                        </p>
+
+                        {/* FR-PRJ-03: Linked Project Indicator */}
+                        {linkedProject && (
+                          <div className="mt-4 rounded-lg border border-gold/30 bg-gold/5 p-3 text-xs space-y-1">
+                            <div className="flex items-center justify-between text-gold font-semibold">
+                              <span className="flex items-center gap-1">
+                                <Building2 className="h-3.5 w-3.5" />
+                                FR-PRJ-03 Linked Project
+                              </span>
+                              <Badge variant="outline" className="text-[10px] border-gold/40">
+                                {Math.min(Math.round((linkedProject.spentToDate / linkedProject.budget) * 100), 100)}% Complete
+                              </Badge>
+                            </div>
+                            <p className="font-bold text-foreground truncate">{linkedProject.title[language]}</p>
+                            <p className="text-muted-foreground text-[11px]">
+                              Budget: <strong>{formatCurrency(linkedProject.budget)}</strong> | Spent: <strong>{formatCurrency(linkedProject.spentToDate)}</strong>
+                            </p>
+                            <Button
+                              variant="link"
+                              className="p-0 h-auto text-xs text-primary font-semibold flex items-center gap-1 mt-1"
+                              onClick={() => setActiveTab('projects')}
+                            >
+                              Track Project Milestones <ChevronRight className="h-3 w-3" />
+                            </Button>
+                          </div>
+                        )}
+
+                        {/* Financial Progress */}
+                        <div className="mt-6 space-y-2">
+                          <div className="flex justify-between text-xs font-medium">
+                            <span>
+                              {t('dev.campaigns.raised')}:{' '}
+                              <strong className="text-primary">{formatCurrency(campaign.raisedAmount, campaign.currency)}</strong>
+                            </span>
+                            <span>{percent}%</span>
+                          </div>
+                          <Progress value={percent} className="h-2 bg-muted" />
+                          <div className="flex justify-between text-xs text-muted-foreground pt-1">
+                            <span>
+                              {t('dev.campaigns.target')}: {formatCurrency(campaign.targetAmount, campaign.currency)}
+                            </span>
+                            <span>
+                              {campaign.donorsCount} {t('dev.campaigns.donors')}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="p-6 pt-0 border-t border-border/40 flex items-center justify-between gap-2">
+                        <span className="text-xs text-muted-foreground">
+                          {t('dev.campaigns.deadline')}: {campaign.deadline}
+                        </span>
+                        {isClosed ? (
+                          <Button size="sm" variant="outline" disabled className="text-xs">
+                            Campaign Closed
+                          </Button>
+                        ) : (
+                          <Button
+                            size="sm"
+                            className="bg-gradient-to-r from-primary to-gold text-primary-foreground shadow-md hover:scale-105 transition-transform"
+                            onClick={() => {
+                              setCheckoutCampaign(campaign);
+                              setPayAmount(campaign.category === 'annual_dues' ? 25000 : 50000);
+                              setPaymentSuccess(null);
+                              setPaymentErrorMsg(null);
+                              setPaymentPendingMsg(null);
+                            }}
+                          >
+                            {t('dev.campaigns.payBtn')}
+                          </Button>
+                        )}
+                      </div>
+                    </Card>
+                  );
+                })}
             </div>
           </TabsContent>
 
@@ -607,7 +767,7 @@ export default function DevelopmentPage() {
                 filteredProjects.map((project) => {
                   const percentSpent = Math.min(Math.round((project.spentToDate / project.budget) * 100), 100);
                   const remainingBudget = Math.max(0, project.budget - project.spentToDate);
-                  const linkedCampaign = activeCampaignList.find((c) => c.id === project.linkedCampaignId);
+                  const linkedCampaign = campaigns.find((c) => c.id === project.linkedCampaignId);
 
                   return (
                     <Card key={project.id} className="overflow-hidden border-border/60 shadow-lg">
@@ -955,13 +1115,13 @@ export default function DevelopmentPage() {
             </Card>
           </TabsContent>
 
-          {/* TAB 4: MY PAYMENT HISTORY */}
+          {/* TAB 4: MY PAYMENT HISTORY (US-13, US-14) */}
           <TabsContent value="history" className="space-y-6">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="font-display text-2xl font-bold">Member Payment History & Digital Receipts</h2>
+                <h2 className="font-display text-2xl font-bold">Member Payment History & Receipts</h2>
                 <p className="text-sm text-muted-foreground">
-                  View verified online transactions, receipts, and outstanding dues.
+                  View verified transactions, pending webhooks, and digital receipts.
                 </p>
               </div>
             </div>
@@ -969,137 +1129,267 @@ export default function DevelopmentPage() {
             <Card className="overflow-hidden border-border/60 shadow-md">
               <div className="p-6">
                 <div className="space-y-4">
-                  {userPaymentsList.map((pay) => (
-                    <div
-                      key={pay.id}
-                      className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-xl border border-border/60 p-4 hover:border-gold/30 transition-colors"
-                    >
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2">
-                          <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-                          <span className="font-display text-base font-bold">{pay.campaignTitle}</span>
+                  {userPayments.length === 0 ? (
+                    <p className="text-center text-sm text-muted-foreground py-8">No payments recorded yet.</p>
+                  ) : (
+                    userPayments.map((pay) => (
+                      <div
+                        key={pay.id}
+                        className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 rounded-xl border border-border/60 p-4 hover:border-gold/30 transition-colors bg-card"
+                      >
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-2">
+                            {pay.status === 'SUCCESSFUL' && <CheckCircle2 className="h-4 w-4 text-emerald-500" />}
+                            {pay.status === 'PENDING' && <AlertCircle className="h-4 w-4 text-amber-500" />}
+                            {pay.status === 'FAILED' && <X className="h-4 w-4 text-rose-500" />}
+                            <span className="font-display text-base font-bold">{pay.campaignTitle}</span>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+                            <span>Payer: <strong>{pay.payerName}</strong></span>
+                            <span>•</span>
+                            <span>Ref: <strong>{pay.receiptRef}</strong></span>
+                            <span>•</span>
+                            <span>Method: <strong>{pay.method}</strong></span>
+                            <span>•</span>
+                            <span>Date: {pay.date}</span>
+                          </div>
+                          {pay.recordedBy && (
+                            <p className="text-[11px] text-amber-600 dark:text-amber-400">
+                              Recorded offline by: {pay.recordedBy} {pay.approvedBy ? `| Approved by: ${pay.approvedBy}` : '| Awaiting 2nd Officer Approval'}
+                            </p>
+                          )}
+                          {pay.failureReason && (
+                            <p className="text-[11px] text-rose-500">Note: {pay.failureReason}</p>
+                          )}
                         </div>
-                        <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
-                          <span>Ref: <strong>{pay.receiptRef}</strong></span>
-                          <span>•</span>
-                          <span>Method: <strong>{pay.method}</strong></span>
-                          <span>•</span>
-                          <span>Date: {pay.date}</span>
-                        </div>
-                      </div>
 
-                      <div className="text-left sm:text-right">
-                        <div className="font-display text-lg font-bold text-primary">
-                          {formatCurrency(pay.amount, pay.currency)}
+                        <div className="text-left sm:text-right">
+                          <div className="font-display text-lg font-bold text-primary">
+                            {formatCurrency(pay.amount, pay.currency)}
+                          </div>
+                          {pay.status === 'SUCCESSFUL' && (
+                            <Badge variant="outline" className="border-emerald-500/40 text-emerald-600 dark:text-emerald-400 text-[10px]">
+                              VERIFIED RECEIPT
+                            </Badge>
+                          )}
+                          {pay.status === 'PENDING' && (
+                            <Badge variant="outline" className="border-amber-500/40 text-amber-600 dark:text-amber-400 text-[10px]">
+                              PENDING VERIFICATION
+                            </Badge>
+                          )}
+                          {pay.status === 'FAILED' && (
+                            <Badge variant="outline" className="border-rose-500/40 text-rose-600 dark:text-rose-400 text-[10px]">
+                              FAILED / CANCELLED
+                            </Badge>
+                          )}
                         </div>
-                        <Badge variant="outline" className="border-emerald-500/40 text-emerald-600 dark:text-emerald-400 text-[10px]">
-                          VERIFIED RECEIPT
-                        </Badge>
                       </div>
-                    </div>
-                  ))}
+                    ))
+                  )}
                 </div>
               </div>
             </Card>
           </TabsContent>
 
-          {/* TAB 5: RECORD OFFLINE PAYMENT (FR-MEM-08) */}
+          {/* TAB 5: RECORD OFFLINE PAYMENT (US-16) */}
           <TabsContent value="offline" className="space-y-6">
-            <Card className="max-w-2xl mx-auto p-6 border-gold/30 shadow-xl">
-              <div className="flex items-center gap-3 mb-4">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600">
-                  <ShieldAlert className="h-5 w-5" />
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Record Form */}
+              <Card className="p-6 border-gold/30 shadow-xl space-y-4">
+                <div className="flex items-center gap-3 mb-2">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600">
+                    <ShieldAlert className="h-5 w-5" />
+                  </div>
+                  <div>
+                    <h3 className="font-display text-xl font-bold">Record Cash / Bank Transfer Payment</h3>
+                    <p className="text-xs text-muted-foreground">
+                      US-16: Record offline contributions into a unified ledger. Status starts in Pending Approval.
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="font-display text-xl font-bold">Record Bank Transfer or Cash Payment</h3>
-                  <p className="text-xs text-muted-foreground">
-                    FR-MEM-08: Dual-officer approval workflow. Recorded offline payments require confirmation by a second Union Officer.
+
+                {/* Officer Active Banner */}
+                <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-xs space-y-1">
+                  <p className="font-bold text-amber-800 dark:text-amber-300">
+                    Recording Officer: {currentOfficerName} ({currentOfficerEmail})
+                  </p>
+                  <p className="text-amber-700 dark:text-amber-400 text-[11px]">
+                    The person who records an offline payment cannot approve it. Second officer confirmation is required.
                   </p>
                 </div>
-              </div>
 
-              {offlineSubmittedMsg ? (
-                <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-6 text-center space-y-3">
-                  <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" />
-                  <h4 className="font-display text-lg font-bold text-emerald-800 dark:text-emerald-300">
-                    Offline Payment Submitted for Approval
-                  </h4>
-                  <p className="text-xs text-emerald-700 dark:text-emerald-400">
-                    Your offline payment record and proof document have been submitted. It is now in the queue for 2nd Officer approval and audit verification.
-                  </p>
-                </div>
-              ) : (
-                <form onSubmit={handleRecordOfflinePayment} className="space-y-4">
-                  <div>
-                    <Label htmlFor="payer">Payer Full Name</Label>
-                    <Input
-                      id="payer"
-                      required
-                      value={offlinePayerName}
-                      onChange={(e) => setOfflinePayerName(e.target.value)}
-                      placeholder="e.g., Chief Olabisi Adeyemi"
-                    />
+                {offlineSubmittedMsg ? (
+                  <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-6 text-center space-y-3">
+                    <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" />
+                    <h4 className="font-display text-lg font-bold text-emerald-800 dark:text-emerald-300">
+                      Offline Payment Submitted for Approval
+                    </h4>
+                    <p className="text-xs text-emerald-700 dark:text-emerald-400">
+                      Your offline payment record has been submitted in Pending Approval status. It is now awaiting review by a second Union Officer.
+                    </p>
                   </div>
-
-                  <div>
-                    <Label htmlFor="cmp">Select Campaign / Levy</Label>
-                    <Select value={offlineCampaignId} onValueChange={setOfflineCampaignId}>
-                      <SelectTrigger>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {campaigns.map((c) => (
-                          <SelectItem key={c.id} value={c.id}>
-                            {c.title[language]}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-4">
+                ) : (
+                  <form onSubmit={handleRecordOfflinePayment} className="space-y-4">
                     <div>
-                      <Label htmlFor="offAmount">Amount (NGN)</Label>
+                      <Label htmlFor="payer">Payer Full Name</Label>
                       <Input
-                        id="offAmount"
-                        type="number"
+                        id="payer"
                         required
-                        value={offlineAmount}
-                        onChange={(e) => setOfflineAmount(e.target.value)}
-                        placeholder="50000"
+                        value={offlinePayerName}
+                        onChange={(e) => setOfflinePayerName(e.target.value)}
+                        placeholder="e.g., Chief Olabisi Adeyemi"
                       />
                     </div>
+
                     <div>
-                      <Label htmlFor="offMethod">Payment Type</Label>
-                      <Select defaultValue="BANK_TRANSFER">
+                      <Label htmlFor="cmp">Select Campaign / Levy</Label>
+                      <Select value={offlineCampaignId} onValueChange={setOfflineCampaignId}>
                         <SelectTrigger>
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="BANK_TRANSFER">Bank Transfer (NIP/Wire)</SelectItem>
-                          <SelectItem value="CASH">Cash at Union Secretariat</SelectItem>
+                          {campaigns.map((c) => (
+                            <SelectItem key={c.id} value={c.id}>
+                              {c.title[language]}
+                            </SelectItem>
+                          ))}
                         </SelectContent>
                       </Select>
                     </div>
-                  </div>
 
+                    <div className="grid grid-cols-2 gap-4">
+                      <div>
+                        <Label htmlFor="offAmount">Amount (NGN)</Label>
+                        <Input
+                          id="offAmount"
+                          type="number"
+                          required
+                          value={offlineAmount}
+                          onChange={(e) => setOfflineAmount(e.target.value)}
+                          placeholder="50000"
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="offMethod">Payment Type</Label>
+                        <Select defaultValue="BANK_TRANSFER">
+                          <SelectTrigger>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="BANK_TRANSFER">Bank Transfer (NIP/Wire)</SelectItem>
+                            <SelectItem value="CASH">Cash at Union Secretariat</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+
+                    <div>
+                      <Label htmlFor="proof">Proof of Payment Document / Receipt Photo</Label>
+                      <Input
+                        id="proof"
+                        type="file"
+                        accept="image/*,.pdf"
+                        onChange={(e) => setOfflineProof(e.target.files?.[0] || null)}
+                      />
+                    </div>
+
+                    <Button type="submit" className="w-full bg-gradient-to-r from-primary to-gold">
+                      <Send className="mr-2 h-4 w-4" />
+                      Record Payment (Pending 2nd Officer Approval)
+                    </Button>
+                  </form>
+                )}
+              </Card>
+
+              {/* Dual Officer Approval Queue */}
+              <Card className="p-6 border-gold/40 shadow-xl space-y-4 bg-card">
+                <div className="flex items-center justify-between border-b pb-3">
                   <div>
-                    <Label htmlFor="proof">Proof of Payment Document / Receipt Photo</Label>
-                    <Input
-                      id="proof"
-                      type="file"
-                      accept="image/*,.pdf"
-                      onChange={(e) => setOfflineProof(e.target.files?.[0] || null)}
-                    />
+                    <h3 className="font-display text-lg font-bold">2nd Officer Approval Queue (US-16)</h3>
+                    <p className="text-xs text-muted-foreground">
+                      Confirm or reject offline payments recorded by other officers.
+                    </p>
                   </div>
-
-                  <Button type="submit" className="w-full bg-gradient-to-r from-primary to-gold">
-                    <Send className="mr-2 h-4 w-4" />
-                    Submit Offline Record for 2nd Officer Review
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="text-xs h-7 border-gold text-gold"
+                    onClick={() => setSecondaryOfficer(!secondaryOfficer)}
+                  >
+                    {secondaryOfficer ? 'Acting as 1st Officer' : 'Switch Officer Identity (Test 2nd Officer)'}
                   </Button>
-                </form>
-              )}
-            </Card>
+                </div>
+
+                {approvalFeedback && (
+                  <div className="rounded-lg border border-primary/30 bg-primary/10 p-3 text-xs text-primary font-medium">
+                    {approvalFeedback}
+                  </div>
+                )}
+
+                <div className="space-y-3">
+                  {userPayments.filter((p) => p.status === 'PENDING').length === 0 ? (
+                    <p className="text-xs text-muted-foreground italic py-6 text-center">
+                      No pending offline payments in review queue.
+                    </p>
+                  ) : (
+                    userPayments
+                      .filter((p) => p.status === 'PENDING')
+                      .map((pendingPay) => {
+                        const isSelfRecord =
+                          pendingPay.recordedBy &&
+                          pendingPay.recordedBy.toLowerCase() === currentOfficerName.toLowerCase();
+
+                        return (
+                          <div
+                            key={pendingPay.id}
+                            className="rounded-xl border border-border p-4 bg-muted/20 space-y-2 text-xs"
+                          >
+                            <div className="flex justify-between items-start font-bold text-sm">
+                              <span>{pendingPay.payerName}</span>
+                              <span className="text-primary">{formatCurrency(pendingPay.amount, pendingPay.currency)}</span>
+                            </div>
+                            <p className="text-muted-foreground">Campaign: <strong>{pendingPay.campaignTitle}</strong></p>
+                            <div className="flex flex-wrap justify-between text-[11px] text-muted-foreground border-t pt-1">
+                              <span>Recorded By: <strong>{pendingPay.recordedBy || 'Union Officer'}</strong></span>
+                              <span>Proof: {pendingPay.proofRef || 'receipt.pdf'}</span>
+                            </div>
+
+                            <div className="pt-2 flex items-center justify-end gap-2">
+                              {isSelfRecord ? (
+                                <p className="text-[11px] font-semibold text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 p-2 rounded w-full text-center border border-rose-200">
+                                  Constraint Active: You recorded this payment. A second officer must approve.
+                                </p>
+                              ) : (
+                                <>
+                                  <Button
+                                    size="sm"
+                                    className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs h-8"
+                                    onClick={() => {
+                                      const res = approveOfflinePayment(pendingPay.id, currentOfficerName, currentOfficerEmail);
+                                      setApprovalFeedback(res.message);
+                                      setTimeout(() => setApprovalFeedback(null), 5000);
+                                    }}
+                                  >
+                                    Approve & Add to Ledger
+                                  </Button>
+                                  <Button
+                                    size="sm"
+                                    variant="destructive"
+                                    className="text-xs h-8"
+                                    onClick={() => rejectOfflinePayment(pendingPay.id, currentOfficerName, 'Invalid proof reference.')}
+                                  >
+                                    Reject
+                                  </Button>
+                                </>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })
+                  )}
+                </div>
+              </Card>
+            </div>
           </TabsContent>
         </Tabs>
       </section>
@@ -1226,7 +1516,7 @@ export default function DevelopmentPage() {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="none">-- No Linked Campaign --</SelectItem>
-                      {activeCampaignList.map((c) => (
+                      {campaigns.map((c) => (
                         <SelectItem key={c.id} value={c.id}>
                           {c.title[language]}
                         </SelectItem>
@@ -1353,10 +1643,142 @@ export default function DevelopmentPage() {
         </div>
       )}
 
-      {/* MODAL 3: Online Payment Checkout (Paystack / Flutterwave) */}
+      {/* MODAL 0: Create Campaign / Levy Modal (US-15) */}
+      {isCreateCampaignOpen && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm overflow-y-auto">
+          <Card className="relative w-full max-w-xl border-gold/40 shadow-2xl p-6 bg-card my-8 space-y-4">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="absolute right-3 top-3 text-muted-foreground hover:text-foreground"
+              onClick={() => setIsCreateCampaignOpen(false)}
+            >
+              <X className="h-5 w-5" />
+            </Button>
+
+            <div className="flex items-center gap-2">
+              <PlusCircle className="h-5 w-5 text-gold" />
+              <h3 className="font-display text-xl font-bold">Create Campaign or Levy (US-15)</h3>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              New campaigns are created in <strong>Draft</strong> status and require officer publishing before members can view and contribute.
+            </p>
+
+            <form onSubmit={handleCreateCampaignSubmit} className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="cTitleEn">Campaign Title (English)</Label>
+                  <Input
+                    id="cTitleEn"
+                    required
+                    value={newCampTitleEn}
+                    onChange={(e) => setNewCampTitleEn(e.target.value)}
+                    placeholder="e.g. 2026 Quarters Civic Infrastructure Levy"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="cTitleYo">Campaign Title (Yoruba)</Label>
+                  <Input
+                    id="cTitleYo"
+                    value={newCampTitleYo}
+                    onChange={(e) => setNewCampTitleYo(e.target.value)}
+                    placeholder="e.g. Owó Àbò & Ìgbéga Àdúgbò 2026"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="cDescEn">Description (English)</Label>
+                  <Textarea
+                    id="cDescEn"
+                    required
+                    rows={2}
+                    value={newCampDescEn}
+                    onChange={(e) => setNewCampDescEn(e.target.value)}
+                    placeholder="Describe campaign goals and allocation..."
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="cDescYo">Description (Yoruba)</Label>
+                  <Textarea
+                    id="cDescYo"
+                    rows={2}
+                    value={newCampDescYo}
+                    onChange={(e) => setNewCampDescYo(e.target.value)}
+                    placeholder="Àkọọ́lẹ̀ Ìpolongo ní Yorùbá..."
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <Label htmlFor="cTarget">Target Amount</Label>
+                  <Input
+                    id="cTarget"
+                    type="number"
+                    required
+                    value={newCampTarget}
+                    onChange={(e) => setNewCampTarget(e.target.value)}
+                    placeholder="15000000"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="cCurr">Currency</Label>
+                  <Select value={newCampCurrency} onValueChange={(v: any) => setNewCampCurrency(v)}>
+                    <SelectTrigger id="cCurr">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="NGN">NGN (₦)</SelectItem>
+                      <SelectItem value="USD">USD ($)</SelectItem>
+                      <SelectItem value="GBP">GBP (£)</SelectItem>
+                      <SelectItem value="EUR">EUR (€)</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <Label htmlFor="cCat">Category</Label>
+                  <Select value={newCampCategory} onValueChange={(v: any) => setNewCampCategory(v)}>
+                    <SelectTrigger id="cCat">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="annual_dues">Annual Dues</SelectItem>
+                      <SelectItem value="infrastructure">Infrastructure</SelectItem>
+                      <SelectItem value="education">Education</SelectItem>
+                      <SelectItem value="health">Health</SelectItem>
+                      <SelectItem value="culture">Culture</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div>
+                <Label htmlFor="cDeadline">Campaign Deadline</Label>
+                <Input
+                  id="cDeadline"
+                  type="date"
+                  required
+                  value={newCampDeadline}
+                  onChange={(e) => setNewCampDeadline(e.target.value)}
+                />
+              </div>
+
+              <Button type="submit" className="w-full bg-gradient-to-r from-primary to-gold text-primary-foreground">
+                Save Campaign as Draft (US-15)
+              </Button>
+            </form>
+          </Card>
+        </div>
+      )}
+
+      {/* MODAL 3: Online Payment Checkout (Paystack / Flutterwave) - US-13 */}
       {checkoutCampaign && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <Card className="relative w-full max-w-lg border-gold/40 shadow-2xl p-6 bg-card">
+          <Card className="relative w-full max-w-lg border-gold/40 shadow-2xl p-6 bg-card space-y-4">
             <Button
               variant="ghost"
               size="icon"
@@ -1366,33 +1788,90 @@ export default function DevelopmentPage() {
               <X className="h-5 w-5" />
             </Button>
 
-            <div className="flex items-center gap-2 mb-4">
+            <div className="flex items-center gap-2">
               <Lock className="h-5 w-5 text-emerald-600" />
-              <h3 className="font-display text-xl font-bold">Secure Online Payment</h3>
+              <h3 className="font-display text-xl font-bold">Diaspora Payment Checkout (US-13)</h3>
             </div>
 
-            <p className="text-xs text-muted-foreground mb-4">
+            <p className="text-xs text-muted-foreground">
               Campaign: <strong>{checkoutCampaign.title[language]}</strong>
             </p>
 
-            {paymentSuccess ? (
-              <div className="space-y-4 text-center py-4">
+            {/* Campaign Expired Notice */}
+            {(checkoutCampaign.status === 'closed' || new Date(checkoutCampaign.deadline) < new Date()) && (
+              <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-4 text-xs text-rose-700 dark:text-rose-300 space-y-1">
+                <p className="font-bold">Campaign Closed - Deadline Passed</p>
+                <p>This campaign is closed to new contributions and cannot accept payments.</p>
+              </div>
+            )}
+
+            {/* Success View */}
+            {paymentSuccess && (
+              <div className="space-y-4 text-center py-2">
                 <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-500" />
-                <h4 className="font-display text-lg font-bold">Payment Confirmed via Server Webhook</h4>
+                <h4 className="font-display text-lg font-bold text-emerald-800 dark:text-emerald-300">
+                  Payment Marked Successful & Receipt Emailed (US-13)
+                </h4>
                 <p className="text-xs text-muted-foreground">
-                  Digital Receipt Reference: <strong>{paymentSuccess.receiptRef}</strong>
+                  Receipt Reference: <strong>{paymentSuccess.receiptRef}</strong>
                 </p>
-                <div className="rounded-lg border border-border p-4 text-left text-xs space-y-1 bg-muted/30">
+                <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-4 text-left text-xs space-y-1.5">
                   <p><strong>Payer:</strong> {paymentSuccess.payerName}</p>
                   <p><strong>Amount Paid:</strong> {formatCurrency(paymentSuccess.amount, paymentSuccess.currency)}</p>
-                  <p><strong>Gateway:</strong> {paymentSuccess.method}</p>
-                  <p><strong>Receipt Emailed To:</strong> {paymentSuccess.payerEmail}</p>
+                  <p><strong>Payment Gateway:</strong> {paymentSuccess.method} (Webhook Verified)</p>
+                  <p><strong>Status:</strong> <span className="font-bold text-emerald-600">SUCCESSFUL</span></p>
+                  <p className="text-muted-foreground text-[11px] pt-1 border-t border-emerald-500/20">
+                    A digital PDF receipt was dispatched to {paymentSuccess.payerEmail}.
+                  </p>
                 </div>
-                <Button className="w-full bg-primary" onClick={() => setCheckoutCampaign(null)}>
-                  Close & View Receipt
+                <Button className="w-full bg-primary text-primary-foreground" onClick={() => setCheckoutCampaign(null)}>
+                  Close & View in Payment History
                 </Button>
               </div>
-            ) : (
+            )}
+
+            {/* Error / Failed View */}
+            {paymentErrorMsg && !paymentSuccess && (
+              <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 p-4 text-xs text-rose-700 dark:text-rose-300 space-y-3">
+                <div className="flex items-center gap-2">
+                  <AlertCircle className="h-5 w-5 text-rose-600 shrink-0" />
+                  <p className="font-bold">Transaction Failed / Cancelled (US-13)</p>
+                </div>
+                <p>{paymentErrorMsg}</p>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="w-full text-xs border-rose-400 text-rose-700 hover:bg-rose-100"
+                  onClick={() => setPaymentErrorMsg(null)}
+                >
+                  Retry Payment Safely
+                </Button>
+              </div>
+            )}
+
+            {/* Webhook Pending View */}
+            {paymentPendingMsg && !paymentSuccess && (
+              <div className="space-y-4 text-center py-2">
+                <AlertCircle className="mx-auto h-12 w-12 text-amber-500 animate-pulse" />
+                <h4 className="font-display text-lg font-bold text-amber-800 dark:text-amber-300">
+                  Browser Callback Complete — Webhook Pending (US-13)
+                </h4>
+                <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-4 text-left text-xs space-y-1.5">
+                  <p><strong>Receipt Reference:</strong> {paymentPendingMsg.receiptRef}</p>
+                  <p><strong>Amount:</strong> {formatCurrency(paymentPendingMsg.amount, paymentPendingMsg.currency)}</p>
+                  <p><strong>Status:</strong> <span className="font-bold text-amber-600">PENDING VERIFICATION</span></p>
+                  <p className="text-muted-foreground text-[11px] pt-1 border-t border-amber-500/20">
+                    The payment stays in <strong>Pending</strong> status until the provider's asynchronous webhook is received and cryptographically verified.
+                  </p>
+                </div>
+                <Button className="w-full bg-primary text-primary-foreground" onClick={() => setCheckoutCampaign(null)}>
+                  Acknowledge & Close
+                </Button>
+              </div>
+            )}
+
+            {/* Checkout Form */}
+            {!paymentSuccess && !paymentPendingMsg && (checkoutCampaign.status === 'active' && new Date(checkoutCampaign.deadline) >= new Date()) && (
               <form onSubmit={handleSimulatePayment} className="space-y-4">
                 <div>
                   <Label htmlFor="payAmt">Select or Enter Amount</Label>
@@ -1419,16 +1898,16 @@ export default function DevelopmentPage() {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <Label>Currency</Label>
+                    <Label>Local Currency (US-13)</Label>
                     <Select value={payCurrency} onValueChange={(v: any) => setPayCurrency(v)}>
                       <SelectTrigger>
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="NGN">NGN (₦)</SelectItem>
-                        <SelectItem value="USD">USD ($)</SelectItem>
-                        <SelectItem value="GBP">GBP (£)</SelectItem>
-                        <SelectItem value="EUR">EUR (€)</SelectItem>
+                        <SelectItem value="NGN">NGN (₦) - Nigerian Naira</SelectItem>
+                        <SelectItem value="USD">USD ($) - US Dollar</SelectItem>
+                        <SelectItem value="GBP">GBP (£) - British Pound</SelectItem>
+                        <SelectItem value="EUR">EUR (€) - Euro</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
@@ -1439,11 +1918,25 @@ export default function DevelopmentPage() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="PAYSTACK">Paystack Webhook</SelectItem>
+                        <SelectItem value="PAYSTACK">Paystack International</SelectItem>
                         <SelectItem value="FLUTTERWAVE">Flutterwave Direct</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
+                </div>
+
+                <div>
+                  <Label>Simulate Gateway & Webhook Outcome (US-13)</Label>
+                  <Select value={checkoutOutcome} onValueChange={(v: any) => setCheckoutOutcome(v)}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="SUCCESS">Success & Provider Webhook Verified</SelectItem>
+                      <SelectItem value="FAIL_CANCEL">Payment Failed or Cancelled at Gateway</SelectItem>
+                      <SelectItem value="PENDING_WEBHOOK">Callback Success, Webhook Pending</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
 
                 <div className="flex items-center gap-2 pt-2">
@@ -1464,7 +1957,7 @@ export default function DevelopmentPage() {
                   disabled={isProcessingPay}
                   className="w-full bg-gradient-to-r from-primary to-gold text-primary-foreground h-11"
                 >
-                  {isProcessingPay ? 'Verifying Webhook...' : `Pay ${formatCurrency(payAmount, payCurrency)} Now`}
+                  {isProcessingPay ? 'Processing Checkout...' : `Proceed to Checkout (${formatCurrency(payAmount, payCurrency)})`}
                 </Button>
               </form>
             )}

@@ -5,8 +5,9 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/components/auth-provider';
 import { useCommunity } from '@/components/community-provider';
 import { useMarketplace } from '@/components/marketplace-provider';
+import { useCampaigns } from '@/components/campaigns-provider';
 import { UserPublic, AuditLog, UserRole } from '@/lib/auth/types';
-import { campaigns, sampleUserPayments, developmentProjects, scholarshipRecords } from '@/lib/data';
+import { developmentProjects, scholarshipRecords } from '@/lib/data';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -65,6 +66,8 @@ export default function SingleAdminPanelPage() {
   const { user, getAuthHeader, isLoading } = useAuth();
   const community = useCommunity();
   const marketplace = useMarketplace();
+  const { campaigns, userPayments, approveOfflinePayment, rejectOfflinePayment } = useCampaigns();
+  const [adminFeedback, setAdminFeedback] = useState<string | null>(null);
 
   // Local state for backend API integration
   const [pendingApps, setPendingApps] = useState<UserPublic[]>([]);
@@ -305,7 +308,7 @@ export default function SingleAdminPanelPage() {
     const headers = ['Transaction ID', 'Payer/Buyer', 'Type', 'Amount (NGN)', 'Payment Ref', 'Date', 'Status'];
 
     // Payments
-    const payRows = sampleUserPayments.map((p) => [
+    const payRows = userPayments.map((p) => [
       p.id,
       `"${p.payerName.replace(/"/g, '""')}"`,
       `Campaign Dues: ${p.campaignTitle}`,
@@ -458,7 +461,7 @@ export default function SingleAdminPanelPage() {
               </tr>
             </thead>
             <tbody>
-              ${sampleUserPayments
+              ${userPayments
                 .map(
                   (p) => `
                 <tr>
@@ -743,6 +746,100 @@ export default function SingleAdminPanelPage() {
         {/* 2. MEMBERS & ROLE MANAGEMENT TAB (FR-ADM-01, FR-ADM-02) */}
         <TabsContent value="members" className="space-y-6">
           {/* Pending Applications Section */}
+          {/* US-16: Offline Payment Dual-Officer Approval Queue in Admin */}
+          {userPayments.filter((p) => p.status === 'PENDING').length > 0 && (
+            <Card className="border-amber-500/40 bg-amber-500/5 shadow-md p-6 space-y-4">
+              <div className="flex items-center justify-between border-b border-amber-500/20 pb-3">
+                <div className="flex items-center gap-2">
+                  <ShieldAlert className="h-5 w-5 text-amber-600" />
+                  <h3 className="font-display text-lg font-bold text-foreground">
+                    Offline Payments Dual-Officer Review Queue (US-16)
+                  </h3>
+                </div>
+                <Badge variant="outline" className="border-amber-500 text-amber-700 bg-amber-50">
+                  {userPayments.filter((p) => p.status === 'PENDING').length} Pending Review
+                </Badge>
+              </div>
+
+              {adminFeedback && (
+                <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-emerald-700 dark:text-emerald-300 font-semibold">
+                  {adminFeedback}
+                </div>
+              )}
+
+              <div className="rounded-md border overflow-x-auto bg-card">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Payer</TableHead>
+                      <TableHead>Campaign / Levy</TableHead>
+                      <TableHead>Amount</TableHead>
+                      <TableHead>Recorded By</TableHead>
+                      <TableHead>Proof Reference</TableHead>
+                      <TableHead className="text-right">Dual-Officer Action (US-16)</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {userPayments
+                      .filter((p) => p.status === 'PENDING')
+                      .map((p) => {
+                        const isSelfRecord =
+                          p.recordedBy && p.recordedBy.toLowerCase() === user.name.toLowerCase();
+
+                        return (
+                          <TableRow key={p.id}>
+                            <TableCell className="font-semibold text-xs">
+                              {p.payerName}
+                              <p className="text-[10px] text-muted-foreground font-normal">{p.payerEmail}</p>
+                            </TableCell>
+                            <TableCell className="text-xs">{p.campaignTitle}</TableCell>
+                            <TableCell className="font-bold text-xs text-primary">
+                              ₦{p.amount.toLocaleString()}
+                            </TableCell>
+                            <TableCell className="text-xs text-amber-700 dark:text-amber-400 font-medium">
+                              {p.recordedBy || 'Union Officer'}
+                            </TableCell>
+                            <TableCell className="text-xs font-mono text-muted-foreground">
+                              {p.proofRef || 'bank_receipt.pdf'}
+                            </TableCell>
+                            <TableCell className="text-right">
+                              {isSelfRecord ? (
+                                <Badge variant="outline" className="border-rose-400 text-rose-600 bg-rose-50 text-[10px]">
+                                  Self-Record (2nd Officer Required)
+                                </Badge>
+                              ) : (
+                                <div className="flex justify-end gap-1.5">
+                                  <Button
+                                    size="sm"
+                                    className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs h-7"
+                                    onClick={() => {
+                                      const res = approveOfflinePayment(p.id, user.name, user.email);
+                                      setAdminFeedback(res.message);
+                                      setTimeout(() => setAdminFeedback(null), 5000);
+                                    }}
+                                  >
+                                    Approve Payment
+                                  </Button>
+                                  <Button
+                                    size="sm"
+                                    variant="destructive"
+                                    className="text-xs h-7"
+                                    onClick={() => rejectOfflinePayment(p.id, user.name, 'Proof unverified.')}
+                                  >
+                                    Reject
+                                  </Button>
+                                </div>
+                              )}
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })}
+                  </TableBody>
+                </Table>
+              </div>
+            </Card>
+          )}
+
           <Card className="border-gold/20 shadow-md">
             <CardHeader>
               <CardTitle className="text-xl font-bold flex items-center gap-2">
@@ -964,7 +1061,7 @@ export default function SingleAdminPanelPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {sampleUserPayments.map((p) => (
+                    {userPayments.map((p) => (
                       <TableRow key={p.id}>
                         <TableCell className="font-mono text-xs font-semibold">{p.receiptRef}</TableCell>
                         <TableCell className="font-medium text-xs">{p.payerName}</TableCell>
@@ -977,7 +1074,9 @@ export default function SingleAdminPanelPage() {
                         </TableCell>
                         <TableCell className="text-xs">{p.date}</TableCell>
                         <TableCell>
-                          <Badge className="bg-emerald-600 text-[10px]">{p.status}</Badge>
+                          {p.status === 'SUCCESSFUL' && <Badge className="bg-emerald-600 text-[10px]">SUCCESSFUL</Badge>}
+                          {p.status === 'PENDING' && <Badge variant="outline" className="border-amber-500 text-amber-700 bg-amber-50 text-[10px]">PENDING</Badge>}
+                          {p.status === 'FAILED' && <Badge variant="destructive" className="text-[10px]">FAILED</Badge>}
                         </TableCell>
                       </TableRow>
                     ))}
