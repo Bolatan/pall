@@ -114,7 +114,10 @@ export default function DevelopmentPage() {
   const [newProjImage, setNewProjImage] = useState('');
   const [newProjLinkedCampaignId, setNewProjLinkedCampaignId] = useState<string>('none');
 
-  // FR-PRJ-02: Post Update Modal state
+  // US-17: Selected Project Modal/View state
+  const [selectedProjectForView, setSelectedProjectForView] = useState<DevelopmentProject | null>(null);
+
+  // FR-PRJ-02 & US-18: Post Update Modal state
   const [updatingProject, setUpdatingProject] = useState<DevelopmentProject | null>(null);
   const [upTitleEn, setUpTitleEn] = useState('');
   const [upTitleYo, setUpTitleYo] = useState('');
@@ -125,6 +128,8 @@ export default function DevelopmentPage() {
   const [upAmountSpent, setUpAmountSpent] = useState('');
   const [upDate, setUpDate] = useState(new Date().toISOString().split('T')[0]);
   const [upImage, setUpImage] = useState('');
+  const [upOverrunNote, setUpOverrunNote] = useState('');
+  const [upOverrunError, setUpOverrunError] = useState('');
 
   // FR-PRJ-05: Scholarship Application Modal state
   const [selectedScholarship, setSelectedScholarship] = useState<ScholarshipRecord | null>(null);
@@ -246,12 +251,21 @@ export default function DevelopmentPage() {
     setIsCreateProjectOpen(false);
   };
 
-  // Handle FR-PRJ-02: Post Progress Update Submit
+  // Handle FR-PRJ-02 & US-18: Post Progress Update Submit
   const handlePostUpdate = (e: React.FormEvent) => {
     e.preventDefault();
     if (!updatingProject) return;
 
     const addedSpend = Number(upAmountSpent) || 0;
+    const newTotalSpend = updatingProject.spentToDate + addedSpend;
+    const isOverBudget = newTotalSpend > updatingProject.budget;
+
+    // US-18: Given spend would exceed budget, when I save, then I see a warning and must add a note
+    if (isOverBudget && !upOverrunNote.trim()) {
+      setUpOverrunError('A note explaining why total spend exceeds the project budget is required.');
+      return;
+    }
+
     const updateObj: ProjectUpdate = {
       id: `up-${Date.now()}`,
       date: upDate || new Date().toISOString().split('T')[0],
@@ -269,18 +283,24 @@ export default function DevelopmentPage() {
         yo: upMilestoneYo || upMilestoneEn || 'Ìgbésẹ̀ Iṣẹ́',
       },
       image: upImage || undefined,
+      overrunNote: isOverBudget ? upOverrunNote.trim() : undefined,
     };
 
     setProjectsList((prev) =>
-      prev.map((p) =>
-        p.id === updatingProject.id
-          ? {
-              ...p,
-              spentToDate: p.spentToDate + addedSpend,
-              updates: [updateObj, ...p.updates],
-            }
-          : p
-      )
+      prev.map((p) => {
+        if (p.id === updatingProject.id) {
+          const updatedProj = {
+            ...p,
+            spentToDate: newTotalSpend,
+            updates: [updateObj, ...p.updates],
+          };
+          if (selectedProjectForView?.id === p.id) {
+            setSelectedProjectForView(updatedProj);
+          }
+          return updatedProj;
+        }
+        return p;
+      })
     );
 
     // Reset Form
@@ -292,6 +312,8 @@ export default function DevelopmentPage() {
     setUpMilestoneYo('');
     setUpAmountSpent('');
     setUpImage('');
+    setUpOverrunNote('');
+    setUpOverrunError('');
     setUpdatingProject(null);
   };
 
@@ -496,9 +518,12 @@ export default function DevelopmentPage() {
                           <Button
                             variant="link"
                             className="p-0 h-auto text-xs text-primary font-semibold flex items-center gap-1 mt-1"
-                            onClick={() => setActiveTab('projects')}
+                            onClick={() => {
+                              setSelectedProjectForView(linkedProject);
+                              setActiveTab('projects');
+                            }}
                           >
-                            Track Project Milestones <ChevronRight className="h-3 w-3" />
+                            Track Project Milestones & Progress <ChevronRight className="h-3 w-3" />
                           </Button>
                         </div>
                       )}
@@ -649,18 +674,28 @@ export default function DevelopmentPage() {
                                 </div>
                               </div>
 
-                              {/* FR-PRJ-02 Officer Add Update Action */}
-                              {isOfficer && (
+                              <div className="flex items-center gap-2">
                                 <Button
                                   size="sm"
                                   variant="outline"
-                                  className="border-gold/50 text-xs flex items-center gap-1.5 hover:bg-gold/10"
-                                  onClick={() => setUpdatingProject(project)}
+                                  className="border-primary/40 text-primary text-xs flex items-center gap-1.5 hover:bg-primary/10"
+                                  onClick={() => setSelectedProjectForView(project)}
                                 >
-                                  <PlusCircle className="h-3.5 w-3.5 text-gold" />
-                                  Post Progress Update (FR-PRJ-02)
+                                  <Eye className="h-3.5 w-3.5 text-primary" />
+                                  Open Project Details
                                 </Button>
-                              )}
+                                {isOfficer && (
+                                  <Button
+                                    size="sm"
+                                    variant="outline"
+                                    className="border-gold/50 text-xs flex items-center gap-1.5 hover:bg-gold/10"
+                                    onClick={() => setUpdatingProject(project)}
+                                  >
+                                    <PlusCircle className="h-3.5 w-3.5 text-gold" />
+                                    Post Progress Update (FR-PRJ-02)
+                                  </Button>
+                                )}
+                              </div>
                             </div>
 
                             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
@@ -765,10 +800,21 @@ export default function DevelopmentPage() {
                                       </div>
                                     )}
 
+                                    {update.overrunNote && (
+                                      <div className="mt-2 rounded-md border border-amber-500/40 bg-amber-500/10 p-2 text-xs text-amber-800 dark:text-amber-300 flex items-start gap-1.5">
+                                        <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-amber-600" />
+                                        <div>
+                                          <span className="font-bold">Budget Overrun Explanation Note: </span>
+                                          <span>{update.overrunNote}</span>
+                                        </div>
+                                      </div>
+                                    )}
+
                                     <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] pt-1 border-t border-border/30 text-muted-foreground">
                                       <Badge variant="outline" className="border-gold/40 text-gold text-[10px]">
                                         Milestone: {update.milestone[language]}
-                                      </Badge>                                      <span>
+                                      </Badge>
+                                      <span>
                                         Amount Spent: <strong>{formatCurrency(update.amountSpent)}</strong>
                                       </span>
                                     </div>
@@ -1104,6 +1150,167 @@ export default function DevelopmentPage() {
         </Tabs>
       </section>
 
+      {/* MODAL 0: Open Project Details View (US-17) */}
+      {selectedProjectForView && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm overflow-y-auto">
+          <Card className="relative w-full max-w-3xl border-gold/40 shadow-2xl p-6 bg-card my-8 max-h-[90vh] overflow-y-auto space-y-6">
+            <Button
+              variant="ghost"
+              size="icon"
+              className="absolute right-3 top-3 text-muted-foreground hover:text-foreground"
+              onClick={() => setSelectedProjectForView(null)}
+            >
+              <X className="h-5 w-5" />
+            </Button>
+
+            <div className="space-y-2 pr-8">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge className="bg-secondary text-secondary-foreground">
+                  {selectedProjectForView.status === 'in_progress' ? 'IN PROGRESS' : selectedProjectForView.status.toUpperCase()}
+                </Badge>
+                <Badge className="bg-gold/20 text-gold border-gold/30 font-mono text-xs">
+                  {Math.min(Math.round((selectedProjectForView.spentToDate / selectedProjectForView.budget) * 100), 100)}% COMPLETE
+                </Badge>
+              </div>
+
+              <h2 className="font-display text-2xl font-bold">{selectedProjectForView.title[language]}</h2>
+              <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
+                <span className="flex items-center gap-1 text-gold font-medium">
+                  <MapPin className="h-3.5 w-3.5" />
+                  {selectedProjectForView.location[language]}
+                </span>
+                <span>•</span>
+                <span className="flex items-center gap-1">
+                  <Calendar className="h-3.5 w-3.5" />
+                  Start Date: {selectedProjectForView.startDate}
+                </span>
+              </div>
+            </div>
+
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              {selectedProjectForView.description[language]}
+            </p>
+
+            {/* Main Project Photo */}
+            {selectedProjectForView.image && (
+              <div className="relative aspect-video rounded-xl overflow-hidden border border-border/60">
+                <img
+                  src={selectedProjectForView.image}
+                  alt={selectedProjectForView.title[language]}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+            )}
+
+            {/* Financial Overview Cards: Budget, Spent to Date, Percent Complete */}
+            <div className="grid grid-cols-3 gap-4 rounded-xl border border-border/60 bg-muted/30 p-4">
+              <div>
+                <p className="text-xs text-muted-foreground uppercase font-semibold">Total Budget</p>
+                <p className="font-display text-base sm:text-lg font-bold text-primary">
+                  {formatCurrency(selectedProjectForView.budget)}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground uppercase font-semibold">Spent to Date</p>
+                <p className="font-display text-base sm:text-lg font-bold text-emerald-600 dark:text-emerald-400">
+                  {formatCurrency(selectedProjectForView.spentToDate)}
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground uppercase font-semibold">Percent Complete</p>
+                <p className="font-display text-base sm:text-lg font-bold text-gold">
+                  {Math.min(Math.round((selectedProjectForView.spentToDate / selectedProjectForView.budget) * 100), 100)}%
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <div className="flex justify-between text-xs font-semibold">
+                <span>Progress Execution vs Budget</span>
+                <span className="text-primary font-mono">
+                  {Math.min(Math.round((selectedProjectForView.spentToDate / selectedProjectForView.budget) * 100), 100)}%
+                </span>
+              </div>
+              <Progress
+                value={Math.min(Math.round((selectedProjectForView.spentToDate / selectedProjectForView.budget) * 100), 100)}
+                className="h-2.5 bg-muted"
+              />
+            </div>
+
+            {/* Photos & Update Gallery */}
+            <div className="border-t border-border/60 pt-4 space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="font-display text-base font-bold">
+                  Project Milestone Photos & Dated Updates ({selectedProjectForView.updates.length})
+                </h3>
+                {isOfficer && (
+                  <Button
+                    size="sm"
+                    className="bg-gold/20 text-gold hover:bg-gold/30 border border-gold/40 text-xs flex items-center gap-1.5"
+                    onClick={() => {
+                      setUpOverrunNote('');
+                      setUpOverrunError('');
+                      setUpdatingProject(selectedProjectForView);
+                    }}
+                  >
+                    <PlusCircle className="h-3.5 w-3.5" />
+                    Post Update (FR-PRJ-02)
+                  </Button>
+                )}
+              </div>
+
+              {selectedProjectForView.updates.length === 0 ? (
+                <p className="text-xs text-muted-foreground italic">No progress updates posted yet for this project.</p>
+              ) : (
+                <div className="space-y-4">
+                  {selectedProjectForView.updates.map((update) => (
+                    <div key={update.id} className="rounded-xl border border-border/60 p-4 bg-card text-xs space-y-2">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 font-semibold">
+                        <span className="text-foreground text-sm">{update.title[language]}</span>
+                        <Badge variant="outline" className="w-fit text-[11px] text-muted-foreground">
+                          {update.date}
+                        </Badge>
+                      </div>
+
+                      <p className="text-muted-foreground leading-relaxed">{update.description[language]}</p>
+
+                      {update.image && (
+                        <div className="rounded-lg overflow-hidden aspect-video max-h-56 border">
+                          <img
+                            src={update.image}
+                            alt={update.title[language]}
+                            className="h-full w-full object-cover"
+                          />
+                        </div>
+                      )}
+
+                      {update.overrunNote && (
+                        <div className="rounded-md border border-amber-500/40 bg-amber-500/10 p-2.5 text-xs text-amber-800 dark:text-amber-300 flex items-start gap-1.5">
+                          <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-amber-600" />
+                          <div>
+                            <span className="font-bold">Budget Overrun Explanation Note: </span>
+                            <span>{update.overrunNote}</span>
+                          </div>
+                        </div>
+                      )}
+
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs pt-2 border-t border-border/40 text-muted-foreground">
+                        <Badge variant="outline" className="border-gold/40 text-gold text-[10px]">
+                          Milestone: {update.milestone[language]}
+                        </Badge>
+                        <span>
+                          Expenditure Logged: <strong>{formatCurrency(update.amountSpent)}</strong>
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </Card>
+        </div>
+      )}
+
       {/* MODAL 1: Create New Development Project (FR-PRJ-01) */}
       {isCreateProjectOpen && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm overflow-y-auto">
@@ -1254,104 +1461,158 @@ export default function DevelopmentPage() {
         </div>
       )}
 
-      {/* MODAL 2: Post Project Progress Update (FR-PRJ-02) */}
-      {updatingProject && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm overflow-y-auto">
-          <Card className="relative w-full max-w-lg border-gold/40 shadow-2xl p-6 bg-card my-8">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="absolute right-3 top-3 text-muted-foreground hover:text-foreground"
-              onClick={() => setUpdatingProject(null)}
-            >
-              <X className="h-5 w-5" />
-            </Button>
+      {/* MODAL 2: Post Project Progress Update (FR-PRJ-02 & US-18) */}
+      {updatingProject && (() => {
+        const addedSpendNum = Number(upAmountSpent) || 0;
+        const newTotalSpendCalc = updatingProject.spentToDate + addedSpendNum;
+        const isBudgetExceededCalc = newTotalSpendCalc > updatingProject.budget;
+        const excessAmountCalc = newTotalSpendCalc - updatingProject.budget;
 
-            <div className="flex items-center gap-2 mb-2">
-              <TrendingUp className="h-5 w-5 text-gold" />
-              <h3 className="font-display text-xl font-bold">Post Milestone Progress Update (FR-PRJ-02)</h3>
-            </div>
-            <p className="text-xs text-muted-foreground mb-4">
-              Target Project: <strong>{updatingProject.title[language]}</strong>
-            </p>
-
-            <form onSubmit={handlePostUpdate} className="space-y-4">
-              <div>
-                <Label htmlFor="uTitle">Update Title (English)</Label>
-                <Input
-                  id="uTitle"
-                  required
-                  value={upTitleEn}
-                  onChange={(e) => setUpTitleEn(e.target.value)}
-                  placeholder="e.g. Drilling Phase Completed & Tank Mounted"
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="uDesc">Update Description</Label>
-                <Textarea
-                  id="uDesc"
-                  required
-                  rows={2}
-                  value={upDescEn}
-                  onChange={(e) => setUpDescEn(e.target.value)}
-                  placeholder="Describe progress, materials delivered, or labor performed..."
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="uMile">Milestone Name</Label>
-                  <Input
-                    id="uMile"
-                    required
-                    value={upMilestoneEn}
-                    onChange={(e) => setUpMilestoneEn(e.target.value)}
-                    placeholder="e.g. Phase 2: Drilling"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="uSpend">Additional Amount Spent (NGN)</Label>
-                  <Input
-                    id="uSpend"
-                    type="number"
-                    required
-                    value={upAmountSpent}
-                    onChange={(e) => setUpAmountSpent(e.target.value)}
-                    placeholder="2500000"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="uDate">Update Date</Label>
-                  <Input
-                    id="uDate"
-                    type="date"
-                    required
-                    value={upDate}
-                    onChange={(e) => setUpDate(e.target.value)}
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="uImg">Photo Log URL</Label>
-                  <Input
-                    id="uImg"
-                    placeholder="https://..."
-                    value={upImage}
-                    onChange={(e) => setUpImage(e.target.value)}
-                  />
-                </div>
-              </div>
-
-              <Button type="submit" className="w-full bg-primary text-primary-foreground">
-                Submit Progress Update & Record Spend
+        return (
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm overflow-y-auto">
+            <Card className="relative w-full max-w-lg border-gold/40 shadow-2xl p-6 bg-card my-8 space-y-4">
+              <Button
+                variant="ghost"
+                size="icon"
+                className="absolute right-3 top-3 text-muted-foreground hover:text-foreground"
+                onClick={() => {
+                  setUpdatingProject(null);
+                  setUpOverrunError('');
+                }}
+              >
+                <X className="h-5 w-5" />
               </Button>
-            </form>
-          </Card>
-        </div>
-      )}
+
+              <div className="flex items-center gap-2 mb-1">
+                <TrendingUp className="h-5 w-5 text-gold" />
+                <h3 className="font-display text-xl font-bold">Post Milestone Progress Update (FR-PRJ-02 & US-18)</h3>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Target Project: <strong>{updatingProject.title[language]}</strong> (Budget: {formatCurrency(updatingProject.budget)} | Spent: {formatCurrency(updatingProject.spentToDate)})
+              </p>
+
+              {/* US-18 Overrun Warning Banner */}
+              {isBudgetExceededCalc && (
+                <div className="rounded-xl border border-amber-500/50 bg-amber-500/10 p-4 text-xs text-amber-900 dark:text-amber-200 space-y-1">
+                  <div className="flex items-center gap-2 font-bold text-amber-800 dark:text-amber-300">
+                    <AlertCircle className="h-4 w-4 shrink-0 text-amber-600" />
+                    <span>Warning: Total Spend Exceeds Project Budget!</span>
+                  </div>
+                  <p className="leading-relaxed">
+                    Current spent to date: <strong>{formatCurrency(updatingProject.spentToDate)}</strong>. Adding <strong>{formatCurrency(addedSpendNum)}</strong> will bring total spend to <strong>{formatCurrency(newTotalSpendCalc)}</strong>, exceeding the project budget of <strong>{formatCurrency(updatingProject.budget)}</strong> by <strong>{formatCurrency(excessAmountCalc)}</strong>.
+                  </p>
+                  <p className="font-semibold text-amber-800 dark:text-amber-300 pt-1">
+                    An overrun note explaining why spend exceeds budget is required before saving.
+                  </p>
+                </div>
+              )}
+
+              <form onSubmit={handlePostUpdate} className="space-y-4">
+                <div>
+                  <Label htmlFor="uTitle">Update Title (English)</Label>
+                  <Input
+                    id="uTitle"
+                    required
+                    value={upTitleEn}
+                    onChange={(e) => setUpTitleEn(e.target.value)}
+                    placeholder="e.g. Drilling Phase Completed & Tank Mounted"
+                  />
+                </div>
+
+                <div>
+                  <Label htmlFor="uDesc">Update Description</Label>
+                  <Textarea
+                    id="uDesc"
+                    required
+                    rows={2}
+                    value={upDescEn}
+                    onChange={(e) => setUpDescEn(e.target.value)}
+                    placeholder="Describe progress, materials delivered, or labor performed..."
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="uMile">Milestone Name</Label>
+                    <Input
+                      id="uMile"
+                      required
+                      value={upMilestoneEn}
+                      onChange={(e) => setUpMilestoneEn(e.target.value)}
+                      placeholder="e.g. Phase 2: Drilling"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="uSpend">Additional Amount Spent (NGN)</Label>
+                    <Input
+                      id="uSpend"
+                      type="number"
+                      required
+                      value={upAmountSpent}
+                      onChange={(e) => {
+                        setUpAmountSpent(e.target.value);
+                        setUpOverrunError('');
+                      }}
+                      placeholder="2500000"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <Label htmlFor="uDate">Update Date</Label>
+                    <Input
+                      id="uDate"
+                      type="date"
+                      required
+                      value={upDate}
+                      onChange={(e) => setUpDate(e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="uImg">Photo Log URL</Label>
+                    <Input
+                      id="uImg"
+                      placeholder="https://..."
+                      value={upImage}
+                      onChange={(e) => setUpImage(e.target.value)}
+                    />
+                  </div>
+                </div>
+
+                {/* US-18 Overrun Explanation Note Field */}
+                {isBudgetExceededCalc && (
+                  <div className="space-y-1 pt-1">
+                    <Label htmlFor="uOverrunNote" className="flex items-center gap-1.5 font-bold text-amber-800 dark:text-amber-300">
+                      <AlertCircle className="h-4 w-4 text-amber-600" />
+                      Budget Overrun Explanation Note <span className="text-destructive">*</span>
+                    </Label>
+                    <Textarea
+                      id="uOverrunNote"
+                      required
+                      rows={2}
+                      value={upOverrunNote}
+                      onChange={(e) => {
+                        setUpOverrunNote(e.target.value);
+                        if (e.target.value.trim()) setUpOverrunError('');
+                      }}
+                      placeholder="Required: Explain why total spend exceeds the project budget (e.g. unexpected ground conditions, material inflation)..."
+                      className={upOverrunError ? 'border-destructive' : 'border-amber-500/60'}
+                    />
+                    {upOverrunError && (
+                      <p className="text-[11px] font-semibold text-destructive">{upOverrunError}</p>
+                    )}
+                  </div>
+                )}
+
+                <Button type="submit" className="w-full bg-primary text-primary-foreground">
+                  Submit Progress Update & Recalculate Spend
+                </Button>
+              </form>
+            </Card>
+          </div>
+        );
+      })()}
 
       {/* MODAL 3: Online Payment Checkout (Paystack / Flutterwave) */}
       {checkoutCampaign && (
