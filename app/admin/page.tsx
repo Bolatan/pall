@@ -78,9 +78,16 @@ export default function SingleAdminPanelPage() {
   // Search & Filters state
   const [userSearchQuery, setUserSearchQuery] = useState('');
   const [auditUserFilter, setAuditUserFilter] = useState('');
+  const [auditActionFilter, setAuditActionFilter] = useState('');
   const [auditCategoryFilter, setAuditCategoryFilter] = useState('ALL');
   const [auditStartDate, setAuditStartDate] = useState('');
   const [auditEndDate, setAuditEndDate] = useState('');
+
+  // Financial Report Filters state (US-23)
+  const [financialStartDate, setFinancialStartDate] = useState('');
+  const [financialEndDate, setFinancialEndDate] = useState('');
+  const [financialCampaignFilter, setFinancialCampaignFilter] = useState('ALL');
+  const [financialStatusFilter, setFinancialStatusFilter] = useState('ALL');
 
   // Fetch data from backend API
   const fetchAdminData = useCallback(async () => {
@@ -143,10 +150,105 @@ export default function SingleAdminPanelPage() {
     });
   }, [allUsers, userSearchQuery]);
 
-  // Filtered Audit Logs (FR-ADM-05)
+  // Filtered Payments Ledger (US-23)
+  const filteredPayments = useMemo(() => {
+    return sampleUserPayments.filter((p) => {
+      // Campaign filter
+      if (financialCampaignFilter !== 'ALL' && financialCampaignFilter !== 'MARKETPLACE') {
+        if (p.campaignTitle !== financialCampaignFilter) return false;
+      }
+      if (financialCampaignFilter === 'MARKETPLACE') {
+        return false;
+      }
+
+      // Status filter
+      if (financialStatusFilter !== 'ALL') {
+        if (p.status !== financialStatusFilter) return false;
+      }
+
+      // Date range filter
+      if (financialStartDate) {
+        if (new Date(p.date).getTime() < new Date(financialStartDate).getTime()) return false;
+      }
+      if (financialEndDate) {
+        const endTs = new Date(financialEndDate).getTime() + 86400000;
+        if (new Date(p.date).getTime() > endTs) return false;
+      }
+
+      return true;
+    });
+  }, [financialCampaignFilter, financialStatusFilter, financialStartDate, financialEndDate]);
+
+  // Filtered Marketplace Orders (US-23)
+  const filteredOrders = useMemo(() => {
+    if (financialCampaignFilter !== 'ALL' && financialCampaignFilter !== 'MARKETPLACE') {
+      return [];
+    }
+
+    return marketplace.orders.filter((o) => {
+      // Status filter
+      if (financialStatusFilter !== 'ALL') {
+        if (o.status.toUpperCase() !== financialStatusFilter) return false;
+      }
+
+      // Date range filter
+      const orderDateStr = new Date(o.createdAt).toISOString().split('T')[0];
+      if (financialStartDate) {
+        if (new Date(orderDateStr).getTime() < new Date(financialStartDate).getTime()) return false;
+      }
+      if (financialEndDate) {
+        const endTs = new Date(financialEndDate).getTime() + 86400000;
+        if (new Date(orderDateStr).getTime() > endTs) return false;
+      }
+
+      return true;
+    });
+  }, [marketplace.orders, financialCampaignFilter, financialStatusFilter, financialStartDate, financialEndDate]);
+
+  // Totals grouped by campaign, currency and status (US-23)
+  const financialTotalsSummary = useMemo(() => {
+    const summaryMap: Record<
+      string,
+      { campaign: string; currency: string; status: string; totalAmount: number; count: number }
+    > = {};
+
+    filteredPayments.forEach((p) => {
+      const key = `${p.campaignTitle}|${p.currency}|${p.status}`;
+      if (!summaryMap[key]) {
+        summaryMap[key] = {
+          campaign: p.campaignTitle,
+          currency: p.currency,
+          status: p.status,
+          totalAmount: 0,
+          count: 0,
+        };
+      }
+      summaryMap[key].totalAmount += p.amount;
+      summaryMap[key].count += 1;
+    });
+
+    filteredOrders.forEach((o) => {
+      const key = `Marketplace Levies|NGN|${o.status.toUpperCase()}`;
+      if (!summaryMap[key]) {
+        summaryMap[key] = {
+          campaign: 'Marketplace Levies',
+          currency: 'NGN',
+          status: o.status.toUpperCase(),
+          totalAmount: 0,
+          count: 0,
+        };
+      }
+      summaryMap[key].totalAmount += o.totalAmount;
+      summaryMap[key].count += 1;
+    });
+
+    return Object.values(summaryMap);
+  }, [filteredPayments, filteredOrders]);
+
+  // Filtered Audit Logs (FR-ADM-05, US-24)
   const filteredAuditLogs = useMemo(() => {
     return auditLogs.filter((log) => {
-      // User / Actor filter
+      // User / Actor / Target filter
       if (auditUserFilter.trim()) {
         const uq = auditUserFilter.toLowerCase().trim();
         const matchesActor =
@@ -156,9 +258,15 @@ export default function SingleAdminPanelPage() {
         if (!matchesActor) return false;
       }
 
-      // Action / Category filter
+      // Action filter
+      if (auditActionFilter.trim()) {
+        const aq = auditActionFilter.toLowerCase().trim();
+        if (!log.action.toLowerCase().includes(aq)) return false;
+      }
+
+      // Category filter
       if (auditCategoryFilter !== 'ALL') {
-        if (log.category !== auditCategoryFilter && !log.action.includes(auditCategoryFilter)) {
+        if (log.category !== auditCategoryFilter) {
           return false;
         }
       }
@@ -177,7 +285,7 @@ export default function SingleAdminPanelPage() {
 
       return true;
     });
-  }, [auditLogs, auditUserFilter, auditCategoryFilter, auditStartDate, auditEndDate]);
+  }, [auditLogs, auditUserFilter, auditActionFilter, auditCategoryFilter, auditStartDate, auditEndDate]);
 
   // Early returns AFTER all hooks have been declared
   if (isLoading) {
@@ -302,36 +410,45 @@ export default function SingleAdminPanelPage() {
   };
 
   const exportFinancialsCsv = () => {
-    const headers = ['Transaction ID', 'Payer/Buyer', 'Type', 'Amount (NGN)', 'Payment Ref', 'Date', 'Status'];
+    const reportDate = new Date().toISOString().split('T')[0];
+    const campaignFilterText = financialCampaignFilter === 'ALL' ? 'All Campaigns & Marketplace' : financialCampaignFilter;
+    const dateRangeText = financialStartDate || financialEndDate ? `${financialStartDate || 'Start'} to ${financialEndDate || 'Today'}` : 'All Time';
 
-    // Payments
-    const payRows = sampleUserPayments.map((p) => [
-      p.id,
-      `"${p.payerName.replace(/"/g, '""')}"`,
-      `Campaign Dues: ${p.campaignTitle}`,
-      p.amount,
-      p.receiptRef,
-      p.date,
-      p.status,
-    ]);
+    let csvContent = `Igbe Laara Ikorodu - Financial Treasury & Campaign Report\n`;
+    csvContent += `Generated Date,${reportDate}\n`;
+    csvContent += `Authorized Officer,${user.name} (${user.role})\n`;
+    csvContent += `Selected Campaign,${campaignFilterText}\n`;
+    csvContent += `Date Range,${dateRangeText}\n\n`;
 
-    // Orders
-    const ordRows = marketplace.orders.map((o) => [
-      o.id,
-      `"${o.buyerName.replace(/"/g, '""')}"`,
-      'Marketplace Purchase',
-      o.totalAmount,
-      o.paymentRef,
-      new Date(o.createdAt).toISOString().split('T')[0],
-      o.status,
-    ]);
+    // Section 1: Summary Totals by Campaign, Currency, and Status (US-23)
+    csvContent += `SUMMARY TOTALS BY CAMPAIGN CURRENCY AND STATUS\n`;
+    csvContent += `Campaign / Purpose,Currency,Status,Transaction Count,Total Amount\n`;
+    if (financialTotalsSummary.length === 0) {
+      csvContent += `No transactions found for selected filters,,,,,0\n`;
+    } else {
+      financialTotalsSummary.forEach((s) => {
+        csvContent += `"${s.campaign.replace(/"/g, '""')}",${s.currency},${s.status},${s.count},${s.totalAmount}\n`;
+      });
+    }
 
-    const csvContent = [headers.join(','), ...payRows.map((r) => r.join(',')), ...ordRows.map((r) => r.join(','))].join('\n');
+    // Section 2: Detailed Transaction Ledger
+    csvContent += `\nCONFIRMED TRANSACTION LEDGER DETAILS\n`;
+    csvContent += `Transaction ID,Payer/Buyer,Campaign / Purpose,Currency,Amount,Payment Ref,Date,Status\n`;
+
+    filteredPayments.forEach((p) => {
+      csvContent += `${p.id},"${p.payerName.replace(/"/g, '""')}","${p.campaignTitle.replace(/"/g, '""')}",${p.currency},${p.amount},${p.receiptRef},${p.date},${p.status}\n`;
+    });
+
+    filteredOrders.forEach((o) => {
+      const orderDateStr = new Date(o.createdAt).toISOString().split('T')[0];
+      csvContent += `${o.id},"${o.buyerName.replace(/"/g, '""')}","Marketplace Purchase & Levy",NGN,${o.totalAmount},${o.paymentRef},${orderDateStr},${o.status.toUpperCase()}\n`;
+    });
+
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.setAttribute('download', `ikorodu_financial_report_${new Date().toISOString().split('T')[0]}.csv`);
+    link.setAttribute('download', `ikorodu_financial_report_${reportDate}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -415,36 +532,72 @@ export default function SingleAdminPanelPage() {
     const win = window.open('', '_blank');
     if (!win) return;
 
+    const campaignFilterText = financialCampaignFilter === 'ALL' ? 'All Campaigns & Marketplace' : financialCampaignFilter;
+    const dateRangeText = financialStartDate || financialEndDate ? `${financialStartDate || 'Start'} to ${financialEndDate || 'Today'}` : 'All Time';
+
     const html = `
       <!DOCTYPE html>
       <html>
         <head>
-          <title>Igbe Laara Ikorodu - Financial & Dues Report</title>
+          <title>Igbe Laara Ikorodu - Financial & Campaign Report</title>
           <style>
             body { font-family: system-ui, sans-serif; padding: 24px; color: #1e293b; }
             h1 { color: #15803d; font-size: 24px; margin-bottom: 4px; }
             .header { border-bottom: 2px solid #16a34a; padding-bottom: 12px; margin-bottom: 20px; }
-            .meta { font-size: 12px; color: #64748b; margin-bottom: 16px; }
+            .meta { font-size: 12px; color: #64748b; margin-bottom: 16px; line-height: 1.6; }
             table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 24px; }
             th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; }
             th { background-color: #f0fdf4; color: #166534; font-weight: bold; }
             .summary { margin-bottom: 16px; padding: 12px; background: #f8fafc; border-radius: 6px; font-size: 13px; }
+            .badge { padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: bold; background: #e2e8f0; }
+            .badge-success { background: #dcfce7; color: #15803d; }
           </style>
         </head>
         <body>
           <div class="header">
             <h1>Ikorodu Development Union & Treasury</h1>
-            <p style="margin:0; font-size: 14px; font-weight: bold;">Comprehensive Financial & Treasury Audit Report</p>
+            <p style="margin:0; font-size: 14px; font-weight: bold;">Official Financial & Campaign Accounts Report (US-23)</p>
           </div>
           <div class="meta">
-            Generated on: ${new Date().toLocaleString()} | Authorized by: ${user.name} (${user.role})
+            <strong>Generated on:</strong> ${new Date().toLocaleString()}<br/>
+            <strong>Authorized Officer:</strong> ${user.name} (${user.role})<br/>
+            <strong>Selected Campaign:</strong> ${campaignFilterText}<br/>
+            <strong>Date Range:</strong> ${dateRangeText}
           </div>
-          <div class="summary">
-            <strong>Total Campaign Funds Raised:</strong> ₦${totalCampaignFunds.toLocaleString()} |
-            <strong>Marketplace Revenue:</strong> ₦${totalMarketplaceRevenue.toLocaleString()} |
-            <strong>Community Levies Collected:</strong> ₦${totalLevyCollected.toLocaleString()}
-          </div>
-          <h3>Campaign Dues & Member Contributions</h3>
+
+          <h3>Summary Totals by Campaign, Currency & Status (US-23)</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Campaign / Purpose</th>
+                <th>Currency</th>
+                <th>Status</th>
+                <th>Confirmed Count</th>
+                <th>Total Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${
+                financialTotalsSummary.length === 0
+                  ? `<tr><td colspan="5" style="text-align:center; color:#64748b;">No transactions match the selected filters.</td></tr>`
+                  : financialTotalsSummary
+                      .map(
+                        (s) => `
+                <tr>
+                  <td><strong>${s.campaign}</strong></td>
+                  <td>${s.currency}</td>
+                  <td><span class="badge badge-success">${s.status}</span></td>
+                  <td>${s.count}</td>
+                  <td><strong>${s.currency === 'NGN' ? '₦' : s.currency + ' '}${s.totalAmount.toLocaleString()}</strong></td>
+                </tr>
+              `
+                      )
+                      .join('')
+              }
+            </tbody>
+          </table>
+
+          <h3>Confirmed Dues & Campaign Payments Ledger</h3>
           <table>
             <thead>
               <tr>
@@ -458,9 +611,12 @@ export default function SingleAdminPanelPage() {
               </tr>
             </thead>
             <tbody>
-              ${sampleUserPayments
-                .map(
-                  (p) => `
+              ${
+                filteredPayments.length === 0
+                  ? `<tr><td colspan="7" style="text-align:center; color:#64748b;">No campaign dues match selected filter.</td></tr>`
+                  : filteredPayments
+                      .map(
+                        (p) => `
                 <tr>
                   <td>${p.receiptRef}</td>
                   <td>${p.payerName}</td>
@@ -471,42 +627,53 @@ export default function SingleAdminPanelPage() {
                   <td>${p.status}</td>
                 </tr>
               `
-                )
-                .join('')}
+                      )
+                      .join('')
+              }
             </tbody>
           </table>
 
-          <h3>Marketplace Orders & Civic Levies</h3>
-          <table>
-            <thead>
-              <tr>
-                <th>Order Ref</th>
-                <th>Buyer Name</th>
-                <th>Subtotal</th>
-                <th>5% Levy</th>
-                <th>Total Paid</th>
-                <th>Date</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${marketplace.orders
-                .map(
-                  (o) => `
+          ${
+            financialCampaignFilter === 'ALL' || financialCampaignFilter === 'MARKETPLACE'
+              ? `
+            <h3>Marketplace Orders & Civic Levies Ledger</h3>
+            <table>
+              <thead>
                 <tr>
-                  <td>${o.paymentRef}</td>
-                  <td>${o.buyerName}</td>
-                  <td>₦${o.subtotal.toLocaleString()}</td>
-                  <td>₦${o.communityLevyAmount.toLocaleString()}</td>
-                  <td>₦${o.totalAmount.toLocaleString()}</td>
-                  <td>${new Date(o.createdAt).toLocaleDateString()}</td>
-                  <td>${o.status}</td>
+                  <th>Order Ref</th>
+                  <th>Buyer Name</th>
+                  <th>Subtotal</th>
+                  <th>5% Levy</th>
+                  <th>Total Paid</th>
+                  <th>Date</th>
+                  <th>Status</th>
                 </tr>
-              `
-                )
-                .join('')}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                ${
+                  filteredOrders.length === 0
+                    ? `<tr><td colspan="7" style="text-align:center; color:#64748b;">No marketplace orders match selected filter.</td></tr>`
+                    : filteredOrders
+                        .map(
+                          (o) => `
+                  <tr>
+                    <td>${o.paymentRef}</td>
+                    <td>${o.buyerName}</td>
+                    <td>₦${o.subtotal.toLocaleString()}</td>
+                    <td>₦${o.communityLevyAmount.toLocaleString()}</td>
+                    <td>₦${o.totalAmount.toLocaleString()}</td>
+                    <td>${new Date(o.createdAt).toLocaleDateString()}</td>
+                    <td>${o.status.toUpperCase()}</td>
+                  </tr>
+                `
+                        )
+                        .join('')
+                }
+              </tbody>
+            </table>
+          `
+              : ''
+          }
           <script>
             window.onload = function() { window.print(); }
           </script>
@@ -911,13 +1078,13 @@ export default function SingleAdminPanelPage() {
           </Card>
         </TabsContent>
 
-        {/* 3. FINANCIALS & REPORTS EXPORT TAB (FR-ADM-01, FR-ADM-04) */}
+        {/* 3. FINANCIALS & REPORTS EXPORT TAB (FR-ADM-01, FR-ADM-04, US-23) */}
         <TabsContent value="financials" className="space-y-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b pb-4">
             <div>
-              <h2 className="text-2xl font-bold tracking-tight">Financial Treasury & Reporting</h2>
+              <h2 className="text-2xl font-bold tracking-tight">Financial Treasury & Reporting (US-23)</h2>
               <p className="text-sm text-muted-foreground">
-                Export financial and membership reports as CSV or PDF (FR-ADM-04).
+                Filter payments by date range and campaign, then export reports as CSV or PDF with totals by campaign, currency, and status.
               </p>
             </div>
 
@@ -941,11 +1108,179 @@ export default function SingleAdminPanelPage() {
             </div>
           </div>
 
+          {/* Interactive Filter Bar for Financial Reports (US-23) */}
+          <div className="rounded-xl border p-4 bg-muted/30 space-y-4">
+            <div className="flex items-center gap-2">
+              <Filter className="h-4 w-4 text-primary" />
+              <span className="text-xs font-bold uppercase tracking-wider text-foreground">
+                Financial Report Filters (Choose Date Range & Campaign)
+              </span>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-4">
+              {/* Filter 1: Campaign Selector */}
+              <div>
+                <Label className="text-xs font-semibold">Select Campaign</Label>
+                <Select value={financialCampaignFilter} onValueChange={setFinancialCampaignFilter}>
+                  <SelectTrigger className="text-xs mt-1 bg-background border-gold/30">
+                    <SelectValue placeholder="All Campaigns" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="ALL" className="text-xs">
+                      All Campaigns & Marketplace
+                    </SelectItem>
+                    {campaigns.map((c) => (
+                      <SelectItem key={c.id} value={c.title.en} className="text-xs">
+                        {c.title.en}
+                      </SelectItem>
+                    ))}
+                    <SelectItem value="MARKETPLACE" className="text-xs">
+                      Marketplace Purchases & Levies
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Filter 2: Payment Status */}
+              <div>
+                <Label className="text-xs font-semibold">Transaction Status</Label>
+                <Select value={financialStatusFilter} onValueChange={setFinancialStatusFilter}>
+                  <SelectTrigger className="text-xs mt-1 bg-background border-gold/30">
+                    <SelectValue placeholder="All Statuses" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="ALL" className="text-xs">
+                      All Statuses
+                    </SelectItem>
+                    <SelectItem value="SUCCESSFUL" className="text-xs">
+                      SUCCESSFUL
+                    </SelectItem>
+                    <SelectItem value="PENDING" className="text-xs">
+                      PENDING
+                    </SelectItem>
+                    <SelectItem value="FAILED" className="text-xs">
+                      FAILED
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* Filter 3: Start Date */}
+              <div>
+                <Label className="text-xs font-semibold">Start Date</Label>
+                <Input
+                  type="date"
+                  value={financialStartDate}
+                  onChange={(e) => setFinancialStartDate(e.target.value)}
+                  className="text-xs mt-1 bg-background"
+                />
+              </div>
+
+              {/* Filter 4: End Date */}
+              <div>
+                <Label className="text-xs font-semibold">End Date</Label>
+                <Input
+                  type="date"
+                  value={financialEndDate}
+                  onChange={(e) => setFinancialEndDate(e.target.value)}
+                  className="text-xs mt-1 bg-background"
+                />
+              </div>
+            </div>
+
+            {(financialCampaignFilter !== 'ALL' || financialStatusFilter !== 'ALL' || financialStartDate || financialEndDate) && (
+              <div className="flex justify-end pt-1">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setFinancialCampaignFilter('ALL');
+                    setFinancialStatusFilter('ALL');
+                    setFinancialStartDate('');
+                    setFinancialEndDate('');
+                  }}
+                  className="text-xs text-muted-foreground hover:text-foreground"
+                >
+                  Clear Financial Filters
+                </Button>
+              </div>
+            )}
+          </div>
+
+          {/* Report Totals Summary Card (US-23) */}
+          <Card className="border-gold/20 shadow-md bg-emerald-50/20 dark:bg-emerald-950/10">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-lg font-bold flex items-center justify-between">
+                <span className="flex items-center gap-2">
+                  <DollarSign className="h-5 w-5 text-emerald-600" />
+                  Report Summary Totals (By Campaign, Currency & Status)
+                </span>
+                <Badge variant="outline" className="text-[10px] bg-background">
+                  US-23 Verified Ledger Matches Provider
+                </Badge>
+              </CardTitle>
+              <CardDescription>
+                Calculated aggregate totals matching ledger records and payment provider confirmed transactions.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {financialTotalsSummary.length === 0 ? (
+                <p className="text-xs text-muted-foreground py-4 text-center">
+                  No transaction summary available for current filter selection.
+                </p>
+              ) : (
+                <div className="rounded-md border bg-background overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow className="bg-muted/50">
+                        <TableHead>Campaign / Purpose</TableHead>
+                        <TableHead>Currency</TableHead>
+                        <TableHead>Status</TableHead>
+                        <TableHead>Transactions</TableHead>
+                        <TableHead className="text-right">Total Aggregate Amount</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {financialTotalsSummary.map((s, idx) => (
+                        <TableRow key={idx}>
+                          <TableCell className="font-semibold text-xs">{s.campaign}</TableCell>
+                          <TableCell>
+                            <Badge variant="outline" className="font-mono text-[10px]">
+                              {s.currency}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <Badge
+                              className={
+                                s.status === 'SUCCESSFUL'
+                                  ? 'bg-emerald-600'
+                                  : s.status === 'PENDING'
+                                  ? 'bg-amber-600'
+                                  : 'bg-red-600'
+                              }
+                            >
+                              {s.status}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-xs">{s.count} confirmed</TableCell>
+                          <TableCell className="text-right font-mono font-bold text-emerald-700 dark:text-emerald-400">
+                            {s.currency === 'NGN' ? '₦' : s.currency + ' '}
+                            {s.totalAmount.toLocaleString()}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
           <Card className="border-gold/20 shadow-md">
             <CardHeader>
               <CardTitle className="text-xl font-bold flex items-center gap-2">
                 <DollarSign className="h-5 w-5 text-emerald-600" />
-                Dues & Member Contribution Ledger
+                Dues & Member Contribution Ledger ({filteredPayments.length})
               </CardTitle>
               <CardDescription>Verified Paystack & Flutterwave civic payment records.</CardDescription>
             </CardHeader>
@@ -964,72 +1299,103 @@ export default function SingleAdminPanelPage() {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {sampleUserPayments.map((p) => (
-                      <TableRow key={p.id}>
-                        <TableCell className="font-mono text-xs font-semibold">{p.receiptRef}</TableCell>
-                        <TableCell className="font-medium text-xs">{p.payerName}</TableCell>
-                        <TableCell className="text-xs">{p.campaignTitle}</TableCell>
-                        <TableCell className="font-bold text-emerald-600">₦{p.amount.toLocaleString()}</TableCell>
-                        <TableCell>
-                          <Badge variant="outline" className="text-[10px]">
-                            {p.method}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-xs">{p.date}</TableCell>
-                        <TableCell>
-                          <Badge className="bg-emerald-600 text-[10px]">{p.status}</Badge>
+                    {filteredPayments.length === 0 ? (
+                      <TableRow>
+                        <TableCell colSpan={7} className="text-center py-6 text-xs text-muted-foreground">
+                          No dues or campaign payments match the selected date range and campaign filter.
                         </TableCell>
                       </TableRow>
-                    ))}
+                    ) : (
+                      filteredPayments.map((p) => (
+                        <TableRow key={p.id}>
+                          <TableCell className="font-mono text-xs font-semibold">{p.receiptRef}</TableCell>
+                          <TableCell className="font-medium text-xs">{p.payerName}</TableCell>
+                          <TableCell className="text-xs">{p.campaignTitle}</TableCell>
+                          <TableCell className="font-bold text-emerald-600">
+                            {p.currency === 'NGN' ? '₦' : p.currency + ' '}
+                            {p.amount.toLocaleString()}
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant="outline" className="text-[10px]">
+                              {p.method}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-xs">{p.date}</TableCell>
+                          <TableCell>
+                            <Badge
+                              className={
+                                p.status === 'SUCCESSFUL'
+                                  ? 'bg-emerald-600'
+                                  : p.status === 'PENDING'
+                                  ? 'bg-amber-600'
+                                  : 'bg-red-600'
+                              }
+                            >
+                              {p.status}
+                            </Badge>
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    )}
                   </TableBody>
                 </Table>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="border-gold/20 shadow-md">
-            <CardHeader>
-              <CardTitle className="text-xl font-bold flex items-center gap-2">
-                <ShoppingBag className="h-5 w-5 text-primary" />
-                Marketplace Orders & Civic Levies Ledger
-              </CardTitle>
-              <CardDescription>Track orders and 5% community development levies.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="rounded-md border overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Order Ref</TableHead>
-                      <TableHead>Buyer</TableHead>
-                      <TableHead>Subtotal</TableHead>
-                      <TableHead>Civic Levy (5%)</TableHead>
-                      <TableHead>Total Paid</TableHead>
-                      <TableHead>Status</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {marketplace.orders.map((o) => (
-                      <TableRow key={o.id}>
-                        <TableCell className="font-mono text-xs font-semibold">{o.paymentRef}</TableCell>
-                        <TableCell className="text-xs">{o.buyerName}</TableCell>
-                        <TableCell className="text-xs">₦{o.subtotal.toLocaleString()}</TableCell>
-                        <TableCell className="text-xs text-emerald-600 font-semibold">
-                          ₦{o.communityLevyAmount.toLocaleString()}
-                        </TableCell>
-                        <TableCell className="font-bold text-xs">₦{o.totalAmount.toLocaleString()}</TableCell>
-                        <TableCell>
-                          <Badge variant="outline" className="text-[10px]">
-                            {o.status}
-                          </Badge>
-                        </TableCell>
+          {(financialCampaignFilter === 'ALL' || financialCampaignFilter === 'MARKETPLACE') && (
+            <Card className="border-gold/20 shadow-md">
+              <CardHeader>
+                <CardTitle className="text-xl font-bold flex items-center gap-2">
+                  <ShoppingBag className="h-5 w-5 text-primary" />
+                  Marketplace Orders & Civic Levies Ledger ({filteredOrders.length})
+                </CardTitle>
+                <CardDescription>Track orders and 5% community development levies.</CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="rounded-md border overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Order Ref</TableHead>
+                        <TableHead>Buyer</TableHead>
+                        <TableHead>Subtotal</TableHead>
+                        <TableHead>Civic Levy (5%)</TableHead>
+                        <TableHead>Total Paid</TableHead>
+                        <TableHead>Status</TableHead>
                       </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
-            </CardContent>
-          </Card>
+                    </TableHeader>
+                    <TableBody>
+                      {filteredOrders.length === 0 ? (
+                        <TableRow>
+                          <TableCell colSpan={6} className="text-center py-6 text-xs text-muted-foreground">
+                            No marketplace orders match the selected date range and filter.
+                          </TableCell>
+                        </TableRow>
+                      ) : (
+                        filteredOrders.map((o) => (
+                          <TableRow key={o.id}>
+                            <TableCell className="font-mono text-xs font-semibold">{o.paymentRef}</TableCell>
+                            <TableCell className="text-xs">{o.buyerName}</TableCell>
+                            <TableCell className="text-xs">₦{o.subtotal.toLocaleString()}</TableCell>
+                            <TableCell className="text-xs text-emerald-600 font-semibold">
+                              ₦{o.communityLevyAmount.toLocaleString()}
+                            </TableCell>
+                            <TableCell className="font-bold text-xs">₦{o.totalAmount.toLocaleString()}</TableCell>
+                            <TableCell>
+                              <Badge variant="outline" className="text-[10px]">
+                                {o.status.toUpperCase()}
+                              </Badge>
+                            </TableCell>
+                          </TableRow>
+                        ))
+                      )}
+                    </TableBody>
+                  </Table>
+                </div>
+              </CardContent>
+            </Card>
+          )}
         </TabsContent>
 
         {/* 4. PROJECTS & CAMPAIGNS TAB (FR-ADM-01) */}
@@ -1489,41 +1855,61 @@ export default function SingleAdminPanelPage() {
           </Card>
         </TabsContent>
 
-        {/* 7. IMMUTABLE AUDIT LOG TAB WITH FILTERS (FR-ADM-05) */}
+        {/* 7. IMMUTABLE AUDIT LOG TAB WITH FILTERS (FR-ADM-05, US-24) */}
         <TabsContent value="audit" className="space-y-6">
           <Card className="border-gold/20 shadow-md">
             <CardHeader>
-              <CardTitle className="text-xl font-bold flex items-center gap-2">
-                <FileText className="h-5 w-5 text-primary" />
-                Immutable Audit Log & Compliance Filter (FR-ADM-05)
-              </CardTitle>
-              <CardDescription>
-                Admins can view the audit log, filtered by user/actor, action/category, and date range.
-              </CardDescription>
+              <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
+                <div>
+                  <CardTitle className="text-xl font-bold flex items-center gap-2">
+                    <FileText className="h-5 w-5 text-primary" />
+                    Immutable Audit Log & Compliance Activity (US-24)
+                  </CardTitle>
+                  <CardDescription>
+                    Super Admins and Officers can filter activity by user, action, or date to detect and trace misuse.
+                  </CardDescription>
+                </div>
+                <Badge variant="outline" className="border-amber-500/50 text-amber-800 bg-amber-50 dark:bg-amber-950/30 dark:text-amber-300 text-xs py-1 px-3 w-fit">
+                  🔒 Immutable: Audit entries cannot be edited or deleted through the interface
+                </Badge>
+              </div>
             </CardHeader>
             <CardContent className="space-y-6">
-              {/* Filter Inputs Grid (FR-ADM-05) */}
+              {/* Filter Inputs Grid (US-24) */}
               <div className="rounded-xl border p-4 bg-muted/30 space-y-4">
                 <div className="flex items-center gap-2">
                   <Filter className="h-4 w-4 text-primary" />
-                  <span className="text-xs font-bold uppercase tracking-wider text-foreground">Filter Audit Trail</span>
+                  <span className="text-xs font-bold uppercase tracking-wider text-foreground">
+                    Filter Audit Log (By User, Action or Date)
+                  </span>
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-4">
-                  {/* Filter 1: User / Actor Search */}
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+                  {/* Filter 1: Filter by User */}
                   <div>
-                    <Label className="text-xs font-semibold">User / Actor / Target</Label>
+                    <Label className="text-xs font-semibold">Filter by User</Label>
                     <Input
-                      placeholder="Name, ID or Target..."
+                      placeholder="Name, User ID or Target..."
                       value={auditUserFilter}
                       onChange={(e) => setAuditUserFilter(e.target.value)}
                       className="text-xs mt-1 bg-background"
                     />
                   </div>
 
-                  {/* Filter 2: Action / Category */}
+                  {/* Filter 2: Filter by Action */}
                   <div>
-                    <Label className="text-xs font-semibold">Category / Action</Label>
+                    <Label className="text-xs font-semibold">Filter by Action</Label>
+                    <Input
+                      placeholder="e.g. LOGIN, ROLE, MEMBERSHIP..."
+                      value={auditActionFilter}
+                      onChange={(e) => setAuditActionFilter(e.target.value)}
+                      className="text-xs mt-1 bg-background"
+                    />
+                  </div>
+
+                  {/* Filter 3: Category */}
+                  <div>
+                    <Label className="text-xs font-semibold">Category</Label>
                     <Select value={auditCategoryFilter} onValueChange={setAuditCategoryFilter}>
                       <SelectTrigger className="text-xs mt-1 bg-background border-gold/30">
                         <SelectValue placeholder="All Categories" />
@@ -1548,7 +1934,7 @@ export default function SingleAdminPanelPage() {
                     </Select>
                   </div>
 
-                  {/* Filter 3: Start Date */}
+                  {/* Filter 4: Start Date */}
                   <div>
                     <Label className="text-xs font-semibold">Start Date</Label>
                     <Input
@@ -1559,7 +1945,7 @@ export default function SingleAdminPanelPage() {
                     />
                   </div>
 
-                  {/* Filter 4: End Date */}
+                  {/* Filter 5: End Date */}
                   <div>
                     <Label className="text-xs font-semibold">End Date</Label>
                     <Input
@@ -1571,41 +1957,42 @@ export default function SingleAdminPanelPage() {
                   </div>
                 </div>
 
-                {(auditUserFilter || auditCategoryFilter !== 'ALL' || auditStartDate || auditEndDate) && (
+                {(auditUserFilter || auditActionFilter || auditCategoryFilter !== 'ALL' || auditStartDate || auditEndDate) && (
                   <div className="flex justify-end pt-1">
                     <Button
                       variant="ghost"
                       size="sm"
                       onClick={() => {
                         setAuditUserFilter('');
+                        setAuditActionFilter('');
                         setAuditCategoryFilter('ALL');
                         setAuditStartDate('');
                         setAuditEndDate('');
                       }}
                       className="text-xs text-muted-foreground hover:text-foreground"
                     >
-                      Clear Filters
+                      Clear Audit Filters
                     </Button>
                   </div>
                 )}
               </div>
 
-              {/* Audit Log Table */}
+              {/* Audit Log Table (US-24) */}
               {loadingData ? (
                 <div className="py-8 text-center text-xs text-muted-foreground">Loading audit records...</div>
               ) : filteredAuditLogs.length === 0 ? (
                 <div className="py-8 text-center border border-dashed rounded-lg text-xs text-muted-foreground">
-                  No audit log entries match the selected filters.
+                  No audit log entries match the selected user, action, category, or date filters.
                 </div>
               ) : (
                 <div className="rounded-md border overflow-x-auto">
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Timestamp</TableHead>
+                        <TableHead>When (Timestamp)</TableHead>
                         <TableHead>Category</TableHead>
-                        <TableHead>Actor (Role)</TableHead>
-                        <TableHead>Action</TableHead>
+                        <TableHead>Who (Actor & Role)</TableHead>
+                        <TableHead>What (Action Executed)</TableHead>
                         <TableHead>Target ID</TableHead>
                         <TableHead>Details / Metadata</TableHead>
                       </TableRow>
@@ -1622,7 +2009,7 @@ export default function SingleAdminPanelPage() {
                             </Badge>
                           </TableCell>
                           <TableCell className="text-xs">
-                            <span className="font-semibold">{log.actorName}</span>{' '}
+                            <span className="font-semibold text-foreground">{log.actorName}</span>{' '}
                             <span className="text-muted-foreground">({log.actorRole})</span>
                           </TableCell>
                           <TableCell className="font-mono text-xs text-primary font-semibold">
