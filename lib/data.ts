@@ -867,6 +867,7 @@ export type ProjectUpdate = {
   amountSpent: number;
   milestone: Bilingual;
   image?: string;
+  overrunNote?: string;
 };
 
 export type DevelopmentProject = {
