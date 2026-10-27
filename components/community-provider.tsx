@@ -11,18 +11,31 @@ import {
   initialEventItems,
   initialChiefs,
 } from '@/lib/community-store';
-import { ContentStatus } from '@/lib/data';
+import { ContentStatus, HeritageItem, heritageItems as initialHeritageItems, HeritageAccessLevel } from '@/lib/data';
+
+export type UserNotification = {
+  id: string;
+  userId?: string;
+  title: string;
+  message: string;
+  date: string;
+  read: boolean;
+};
 
 interface CommunityContextType {
   newsItems: NewsItemExt[];
   eventItems: EventItemExt[];
   chiefs: ChiefExt[];
+  heritageItems: HeritageItem[];
   broadcastLogs: BroadcastLog[];
+  userNotifications: UserNotification[];
 
   publishedNews: NewsItemExt[];
   urgentNotices: NewsItemExt[];
   publishedEvents: EventItemExt[];
   publishedChiefs: ChiefExt[];
+  publishedHeritage: HeritageItem[];
+  pendingHeritage: HeritageItem[];
 
   draftItems: {
     news: NewsItemExt[];
@@ -39,6 +52,10 @@ interface CommunityContextType {
   addNewsPost: (data: Partial<NewsItemExt> & { title: NewsItemExt['title']; category: NewsItemExt['category'] }) => NewsItemExt;
   addEventItem: (data: Partial<EventItemExt> & { title: EventItemExt['title']; date: string; categoryKey: EventItemExt['categoryKey'] }) => EventItemExt;
   addChiefItem: (data: Partial<ChiefExt> & { name: ChiefExt['name']; title: ChiefExt['title']; order: number }) => ChiefExt;
+  addHeritageItem: (item: Omit<HeritageItem, 'id' | 'status' | 'date'>) => HeritageItem;
+  approveHeritageItem: (id: string, visibility: HeritageAccessLevel) => void;
+  rejectHeritageItem: (id: string, reason: string) => void;
+  deleteHeritageItem: (id: string) => void;
   updateContentStatus: (type: 'news' | 'event' | 'chief', id: string, newStatus: ContentStatus) => void;
   deleteContentItem: (type: 'news' | 'event' | 'chief', id: string) => void;
   dispatchEmergencyBroadcast: (noticeId: string, sms: boolean, email: boolean, senderName: string) => BroadcastLog;
@@ -52,7 +69,9 @@ export function CommunityProvider({ children }: { children: React.ReactNode }) {
   const [newsItems, setNewsItems] = useState<NewsItemExt[]>(initialNewsItems);
   const [eventItems, setEventItems] = useState<EventItemExt[]>(initialEventItems);
   const [chiefs, setChiefs] = useState<ChiefExt[]>(initialChiefs);
+  const [heritageItems, setHeritageItems] = useState<HeritageItem[]>(initialHeritageItems);
   const [broadcastLogs, setBroadcastLogs] = useState<BroadcastLog[]>([]);
+  const [userNotifications, setUserNotifications] = useState<UserNotification[]>([]);
 
   // Load state from localStorage if available
   useEffect(() => {
@@ -63,7 +82,9 @@ export function CommunityProvider({ children }: { children: React.ReactNode }) {
         if (parsed.newsItems) setNewsItems(parsed.newsItems);
         if (parsed.eventItems) setEventItems(parsed.eventItems);
         if (parsed.chiefs) setChiefs(parsed.chiefs);
+        if (parsed.heritageItems) setHeritageItems(parsed.heritageItems);
         if (parsed.broadcastLogs) setBroadcastLogs(parsed.broadcastLogs);
+        if (parsed.userNotifications) setUserNotifications(parsed.userNotifications);
       }
     } catch (e) {
       console.error('Failed to load community state from storage:', e);
@@ -76,7 +97,9 @@ export function CommunityProvider({ children }: { children: React.ReactNode }) {
       newNews: NewsItemExt[],
       newEvents: EventItemExt[],
       newChiefs: ChiefExt[],
-      newLogs: BroadcastLog[]
+      newHeritage: HeritageItem[],
+      newLogs: BroadcastLog[],
+      newNotifs: UserNotification[]
     ) => {
       try {
         localStorage.setItem(
@@ -85,7 +108,9 @@ export function CommunityProvider({ children }: { children: React.ReactNode }) {
             newsItems: newNews,
             eventItems: newEvents,
             chiefs: newChiefs,
+            heritageItems: newHeritage,
             broadcastLogs: newLogs,
+            userNotifications: newNotifs,
           })
         );
       } catch (e) {
@@ -115,6 +140,14 @@ export function CommunityProvider({ children }: { children: React.ReactNode }) {
       .filter((c) => c.status === 'published')
       .sort((a, b) => a.order - b.order);
   }, [chiefs]);
+
+  const publishedHeritage = useMemo(() => {
+    return heritageItems.filter((h) => h.status === 'published');
+  }, [heritageItems]);
+
+  const pendingHeritage = useMemo(() => {
+    return heritageItems.filter((h) => h.status === 'pending_review');
+  }, [heritageItems]);
 
   const draftItems = useMemo(() => {
     return {
@@ -163,11 +196,11 @@ export function CommunityProvider({ children }: { children: React.ReactNode }) {
           };
         });
 
-        saveState(newsItems, updated, chiefs, broadcastLogs);
+        saveState(newsItems, updated, chiefs, heritageItems, broadcastLogs, userNotifications);
         return updated;
       });
     },
-    [newsItems, chiefs, broadcastLogs, saveState]
+    [newsItems, chiefs, heritageItems, broadcastLogs, userNotifications, saveState]
   );
 
   const dispatchEmergencyBroadcast = useCallback(
@@ -199,7 +232,7 @@ export function CommunityProvider({ children }: { children: React.ReactNode }) {
               broadcastLogs: [log, ...(n.broadcastLogs || [])],
             };
           });
-          saveState(updatedNews, eventItems, chiefs, newLogs);
+          saveState(updatedNews, eventItems, chiefs, heritageItems, newLogs, userNotifications);
           return updatedNews;
         });
         return newLogs;
@@ -207,7 +240,7 @@ export function CommunityProvider({ children }: { children: React.ReactNode }) {
 
       return log;
     },
-    [newsItems, eventItems, chiefs, saveState]
+    [newsItems, eventItems, chiefs, heritageItems, userNotifications, saveState]
   );
 
   const addNewsPost = useCallback(
@@ -232,7 +265,7 @@ export function CommunityProvider({ children }: { children: React.ReactNode }) {
 
       setNewsItems((prev) => {
         const updated = [newItem, ...prev];
-        saveState(updated, eventItems, chiefs, broadcastLogs);
+        saveState(updated, eventItems, chiefs, heritageItems, broadcastLogs, userNotifications);
         return updated;
       });
 
@@ -247,7 +280,7 @@ export function CommunityProvider({ children }: { children: React.ReactNode }) {
 
       return newItem;
     },
-    [eventItems, chiefs, broadcastLogs, saveState, dispatchEmergencyBroadcast]
+    [eventItems, chiefs, heritageItems, broadcastLogs, userNotifications, saveState, dispatchEmergencyBroadcast]
   );
 
   const addEventItem = useCallback(
@@ -283,13 +316,13 @@ export function CommunityProvider({ children }: { children: React.ReactNode }) {
 
       setEventItems((prev) => {
         const updated = [newItem, ...prev];
-        saveState(newsItems, updated, chiefs, broadcastLogs);
+        saveState(newsItems, updated, chiefs, heritageItems, broadcastLogs, userNotifications);
         return updated;
       });
 
       return newItem;
     },
-    [newsItems, chiefs, broadcastLogs, saveState]
+    [newsItems, chiefs, heritageItems, broadcastLogs, userNotifications, saveState]
   );
 
   const addChiefItem = useCallback(
@@ -311,13 +344,119 @@ export function CommunityProvider({ children }: { children: React.ReactNode }) {
 
       setChiefs((prev) => {
         const updated = [...prev, newItem].sort((a, b) => a.order - b.order);
-        saveState(newsItems, eventItems, updated, broadcastLogs);
+        saveState(newsItems, eventItems, updated, heritageItems, broadcastLogs, userNotifications);
         return updated;
       });
 
       return newItem;
     },
-    [newsItems, eventItems, broadcastLogs, saveState]
+    [newsItems, eventItems, heritageItems, broadcastLogs, userNotifications, saveState]
+  );
+
+  // Heritage Actions
+  const addHeritageItem = useCallback(
+    (itemData: Omit<HeritageItem, 'id' | 'status' | 'date'>): HeritageItem => {
+      const newItem: HeritageItem = {
+        ...itemData,
+        id: `h_sub_${Date.now()}`,
+        status: 'pending_review',
+        date: new Date().toISOString().split('T')[0],
+      };
+
+      setHeritageItems((prev) => {
+        const updated = [newItem, ...prev];
+        saveState(newsItems, eventItems, chiefs, updated, broadcastLogs, userNotifications);
+        return updated;
+      });
+
+      return newItem;
+    },
+    [newsItems, eventItems, chiefs, broadcastLogs, userNotifications, saveState]
+  );
+
+  const approveHeritageItem = useCallback(
+    (id: string, visibility: HeritageAccessLevel) => {
+      setHeritageItems((prev) => {
+        const updated = prev.map((item) => {
+          if (item.id === id) {
+            return {
+              ...item,
+              status: 'published' as const,
+              access: visibility,
+            };
+          }
+          return item;
+        });
+
+        // Add notification for the contributor if applicable
+        const target = prev.find((i) => i.id === id);
+        let updatedNotifs = userNotifications;
+        if (target) {
+          const notif: UserNotification = {
+            id: `notif_${Date.now()}`,
+            userId: target.contributorId,
+            title: 'Heritage Submission Approved!',
+            message: `Your submission "${target.title.en}" has been approved by Palace Admin with access level "${visibility}".`,
+            date: new Date().toISOString(),
+            read: false,
+          };
+          updatedNotifs = [notif, ...userNotifications];
+          setUserNotifications(updatedNotifs);
+        }
+
+        saveState(newsItems, eventItems, chiefs, updated, broadcastLogs, updatedNotifs);
+        return updated;
+      });
+    },
+    [newsItems, eventItems, chiefs, broadcastLogs, userNotifications, saveState]
+  );
+
+  const rejectHeritageItem = useCallback(
+    (id: string, reason: string) => {
+      setHeritageItems((prev) => {
+        const updated = prev.map((item) => {
+          if (item.id === id) {
+            return {
+              ...item,
+              status: 'rejected' as const,
+              rejectionReason: reason,
+            };
+          }
+          return item;
+        });
+
+        // Notify contributor
+        const target = prev.find((i) => i.id === id);
+        let updatedNotifs = userNotifications;
+        if (target) {
+          const notif: UserNotification = {
+            id: `notif_${Date.now()}`,
+            userId: target.contributorId,
+            title: 'Heritage Submission Update',
+            message: `Your submission "${target.title.en}" was not approved. Reason: ${reason}`,
+            date: new Date().toISOString(),
+            read: false,
+          };
+          updatedNotifs = [notif, ...userNotifications];
+          setUserNotifications(updatedNotifs);
+        }
+
+        saveState(newsItems, eventItems, chiefs, updated, broadcastLogs, updatedNotifs);
+        return updated;
+      });
+    },
+    [newsItems, eventItems, chiefs, broadcastLogs, userNotifications, saveState]
+  );
+
+  const deleteHeritageItem = useCallback(
+    (id: string) => {
+      setHeritageItems((prev) => {
+        const updated = prev.filter((i) => i.id !== id);
+        saveState(newsItems, eventItems, chiefs, updated, broadcastLogs, userNotifications);
+        return updated;
+      });
+    },
+    [newsItems, eventItems, chiefs, broadcastLogs, userNotifications, saveState]
   );
 
   const updateContentStatus = useCallback(
@@ -325,24 +464,24 @@ export function CommunityProvider({ children }: { children: React.ReactNode }) {
       if (type === 'news') {
         setNewsItems((prev) => {
           const updated = prev.map((item) => (item.id === id ? { ...item, status: newStatus } : item));
-          saveState(updated, eventItems, chiefs, broadcastLogs);
+          saveState(updated, eventItems, chiefs, heritageItems, broadcastLogs, userNotifications);
           return updated;
         });
       } else if (type === 'event') {
         setEventItems((prev) => {
           const updated = prev.map((item) => (item.id === id ? { ...item, status: newStatus } : item));
-          saveState(newsItems, updated, chiefs, broadcastLogs);
+          saveState(newsItems, updated, chiefs, heritageItems, broadcastLogs, userNotifications);
           return updated;
         });
       } else if (type === 'chief') {
         setChiefs((prev) => {
           const updated = prev.map((item) => (item.id === id ? { ...item, status: newStatus } : item));
-          saveState(newsItems, eventItems, updated, broadcastLogs);
+          saveState(newsItems, eventItems, updated, heritageItems, broadcastLogs, userNotifications);
           return updated;
         });
       }
     },
-    [newsItems, eventItems, chiefs, broadcastLogs, saveState]
+    [newsItems, eventItems, chiefs, heritageItems, broadcastLogs, userNotifications, saveState]
   );
 
   const deleteContentItem = useCallback(
@@ -350,24 +489,24 @@ export function CommunityProvider({ children }: { children: React.ReactNode }) {
       if (type === 'news') {
         setNewsItems((prev) => {
           const updated = prev.filter((item) => item.id !== id);
-          saveState(updated, eventItems, chiefs, broadcastLogs);
+          saveState(updated, eventItems, chiefs, heritageItems, broadcastLogs, userNotifications);
           return updated;
         });
       } else if (type === 'event') {
         setEventItems((prev) => {
           const updated = prev.filter((item) => item.id !== id);
-          saveState(newsItems, updated, chiefs, broadcastLogs);
+          saveState(newsItems, updated, chiefs, heritageItems, broadcastLogs, userNotifications);
           return updated;
         });
       } else if (type === 'chief') {
         setChiefs((prev) => {
           const updated = prev.filter((item) => item.id !== id);
-          saveState(newsItems, eventItems, updated, broadcastLogs);
+          saveState(newsItems, eventItems, updated, heritageItems, broadcastLogs, userNotifications);
           return updated;
         });
       }
     },
-    [newsItems, eventItems, chiefs, broadcastLogs, saveState]
+    [newsItems, eventItems, chiefs, heritageItems, broadcastLogs, userNotifications, saveState]
   );
 
   return (
@@ -376,17 +515,25 @@ export function CommunityProvider({ children }: { children: React.ReactNode }) {
         newsItems,
         eventItems,
         chiefs,
+        heritageItems,
         broadcastLogs,
+        userNotifications,
         publishedNews,
         urgentNotices,
         publishedEvents,
         publishedChiefs,
+        publishedHeritage,
+        pendingHeritage,
         draftItems,
         reviewItems,
         rsvpToEvent,
         addNewsPost,
         addEventItem,
         addChiefItem,
+        addHeritageItem,
+        approveHeritageItem,
+        rejectHeritageItem,
+        deleteHeritageItem,
         updateContentStatus,
         deleteContentItem,
         dispatchEmergencyBroadcast,

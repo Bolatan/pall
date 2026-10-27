@@ -389,7 +389,7 @@ export type HeritageCategory = 'oriki' | 'proverb' | 'story' | 'festival';
 export type HeritageMediaType = 'text' | 'image' | 'audio' | 'video';
 export type HeritageConsentStatus = 'contributor_approved' | 'family_approved' | 'palace_approved';
 export type HeritageAccessLevel = 'public' | 'members' | 'restricted';
-export type HeritageStatus = 'published' | 'pending_review';
+export type HeritageStatus = 'published' | 'pending_review' | 'rejected';
 
 export type HeritageItem = {
   id: string;
@@ -402,12 +402,16 @@ export type HeritageItem = {
   audioUrl?: string;
   videoUrl?: string;
   contributor: string;
+  contributorId?: string;
   language: Bilingual;
   clan: Bilingual;
   date: string;
   image: string;
   access: HeritageAccessLevel;
   consentStatus: HeritageConsentStatus;
+  consentGiver?: string;
+  consentForm?: string;
+  rejectionReason?: string;
   tags: string[];
   status: HeritageStatus;
 };
@@ -435,6 +439,8 @@ export const heritageItems: HeritageItem[] = [
     image: 'https://images.pexels.com/photos/38223531/pexels-photo-38223531.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
     access: 'public',
     consentStatus: 'palace_approved',
+    consentGiver: 'Baba Onifade Awoyemi (High Chanting Elder)',
+    consentForm: 'Signed Oral Custodianship Agreement & Audio Recording Consent',
     tags: ['Ikorodu Oga', 'Royalty', 'Praise', 'Oral History'],
     status: 'published',
   },
@@ -459,6 +465,8 @@ export const heritageItems: HeritageItem[] = [
     image: 'https://images.pexels.com/photos/31890403/pexels-photo-31890403.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
     access: 'public',
     consentStatus: 'family_approved',
+    consentGiver: 'Olanrewaju Family Council',
+    consentForm: 'Written Elder Consent Form',
     tags: ['Proverb', 'Wisdom', 'Philosophy', 'Language'],
     status: 'published',
   },
@@ -483,6 +491,8 @@ export const heritageItems: HeritageItem[] = [
     image: 'https://images.pexels.com/photos/30253011/pexels-photo-30253011.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
     access: 'public',
     consentStatus: 'palace_approved',
+    consentGiver: 'Ayangburen Royal Court Historian Council',
+    consentForm: 'Palace Decree & Verification',
     tags: ['Founding', 'Oga', 'Ikorodu Origin', 'History'],
     status: 'published',
   },
@@ -504,6 +514,8 @@ export const heritageItems: HeritageItem[] = [
     image: 'https://images.pexels.com/photos/39638667/pexels-photo-39638667.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
     access: 'members',
     consentStatus: 'palace_approved',
+    consentGiver: 'Palace Secretary Office',
+    consentForm: 'Official Royal Clearance Certificate',
     tags: ['Odun Oga', 'Ayangburen', 'Procession', 'Festivals'],
     status: 'published',
   },
@@ -523,10 +535,40 @@ export const heritageItems: HeritageItem[] = [
     clan: { en: 'Isele Quarter', yo: 'Àdúgbò Isele' },
     date: '2024-04-05',
     image: 'https://images.pexels.com/photos/31777375/pexels-photo-31777375.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    access: 'public',
+    access: 'restricted',
     consentStatus: 'family_approved',
+    consentGiver: 'Isele Guild Elders',
+    consentForm: 'Sacred Ritual Disclosure Authorization',
     tags: ['Asa', 'Masquerade', 'Stilt Walkers', 'Culture'],
     status: 'published',
+  },
+  {
+    id: 'h6_pending',
+    type: { en: 'Oriki', yo: 'Oríkì' },
+    categoryKey: 'oriki',
+    mediaType: 'audio',
+    title: { en: 'Elder Audio Chants: Sacred Chanting of Osugbo Lineage', yo: 'Oríkì Mímọ́ Ìran Osùgbó' },
+    description: {
+      en: 'Rare oral audio recording of Pa Adebayo chanting ancient lineage incantations and history of Ejina quarter.',
+      yo: 'Àkójọ́ ohùn àwọn àgbà lórí ìtàn Osùgbó àti Àdúgbò Ejina.',
+    },
+    textContent: {
+      en: 'Sacred lineage chanting recorded in Ejina Quarter, documenting ancestral names and praises.',
+      yo: 'Oríkì ìran tí a gbà sílẹ̀ ní Àdúgbò Ejina pẹ̀lú orúkọ àwọn bàbá ńlá.',
+    },
+    audioUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3',
+    contributor: 'Oluwaseun Adebayo',
+    contributorId: 'usr_member_01',
+    language: { en: 'Yoruba', yo: 'Yorùbá' },
+    clan: { en: 'Ejina Quarter Elders', yo: 'Àgbà Àdúgbò Ejina' },
+    date: '2026-10-26',
+    image: 'https://images.pexels.com/photos/38223531/pexels-photo-38223531.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+    access: 'members',
+    consentStatus: 'family_approved',
+    consentGiver: 'Elder Pa Adebayo (Aged 88)',
+    consentForm: 'Signed Written Consent & Recorded Audio Assent',
+    tags: ['Elder Recording', 'Oral Knowledge', 'Osugbo', 'Chants'],
+    status: 'pending_review',
   },
 ];
 

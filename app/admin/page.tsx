@@ -1229,6 +1229,126 @@ export default function SingleAdminPanelPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
+              {/* Heritage Archive Submissions Moderation (US-12) */}
+              <div>
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
+                    Heritage Archive Moderation (US-12)
+                    {community.pendingHeritage.length > 0 && (
+                      <Badge className="bg-amber-500 text-white font-bold text-[10px]">
+                        {community.pendingHeritage.length} Pending Review
+                      </Badge>
+                    )}
+                  </h3>
+                </div>
+                <div className="rounded-md border overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Title</TableHead>
+                        <TableHead>Type & Format</TableHead>
+                        <TableHead>Contributor</TableHead>
+                        <TableHead>Consent Details</TableHead>
+                        <TableHead>Access Level</TableHead>
+                        <TableHead>Status</TableHead>
+                        <TableHead className="text-right">Actions</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {community.heritageItems.map((h) => (
+                        <TableRow key={h.id}>
+                          <TableCell className="font-semibold text-xs max-w-xs truncate">
+                            {h.title.en}
+                          </TableCell>
+                          <TableCell className="text-xs">
+                            <Badge variant="outline" className="text-[10px]">
+                              {h.categoryKey} • {h.mediaType}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-xs">{h.contributor}</TableCell>
+                          <TableCell className="text-[11px] text-muted-foreground max-w-[150px] truncate">
+                            {h.consentGiver ? `${h.consentGiver} (${h.consentForm || "Recorded"})` : h.consentStatus}
+                          </TableCell>
+                          <TableCell>
+                            <Badge
+                              className={
+                                h.access === "public"
+                                  ? "bg-emerald-600"
+                                  : h.access === "members"
+                                  ? "bg-blue-600"
+                                  : "bg-rose-600"
+                              }
+                            >
+                              {h.access}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <Badge
+                              className={
+                                h.status === "published"
+                                  ? "bg-emerald-600"
+                                  : h.status === "pending_review"
+                                  ? "bg-amber-600"
+                                  : "bg-red-600"
+                              }
+                            >
+                              {h.status}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-right space-x-2">
+                            {h.status === "pending_review" && (
+                              <>
+                                <Button
+                                  size="sm"
+                                  className="bg-emerald-600 text-white text-xs"
+                                  onClick={() => community.approveHeritageItem(h.id, "public")}
+                                >
+                                  Approve Public
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  className="border-primary/40 text-primary text-xs"
+                                  onClick={() => community.approveHeritageItem(h.id, "members")}
+                                >
+                                  Approve Members
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  className="border-destructive/40 text-destructive text-xs"
+                                  onClick={() => community.rejectHeritageItem(h.id, "Requires verification by Palace Admin")}
+                                >
+                                  Reject
+                                </Button>
+                              </>
+                            )}
+                            {h.status === "published" && (
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                className="text-amber-600 border-amber-300 text-xs"
+                                onClick={() => community.rejectHeritageItem(h.id, "Unpublished by Palace Admin")}
+                              >
+                                Unpublish
+                              </Button>
+                            )}
+                            <Button
+                              size="sm"
+                              variant="destructive"
+                              className="text-xs"
+                              onClick={() => community.deleteHeritageItem(h.id)}
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              </div>
+
               {/* News Items */}
               <div>
                 <h3 className="text-sm font-bold uppercase tracking-wider text-muted-foreground mb-3">
