@@ -40,8 +40,9 @@ import {
 } from '@/components/ui/dialog';
 import { useLanguage } from '@/components/language-provider';
 import { useAuth } from '@/components/auth-provider';
+import Link from 'next/link';
+import { useCommunity } from '@/components/community-provider';
 import {
-  heritageItems as initialItems,
   HeritageItem,
   HeritageCategory,
   HeritageMediaType,
@@ -52,8 +53,15 @@ import {
 export default function HeritagePage() {
   const { t, language } = useLanguage();
   const { user } = useAuth();
+  const {
+    heritageItems,
+    publishedHeritage,
+    pendingHeritage,
+    addHeritageItem,
+    approveHeritageItem,
+    rejectHeritageItem,
+  } = useCommunity();
 
-  const [items, setItems] = useState<HeritageItem[]>(initialItems);
   const [search, setSearch] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [langFilter, setLangFilter] = useState<string>('all');
@@ -62,11 +70,18 @@ export default function HeritagePage() {
 
   const [selectedItem, setSelectedItem] = useState<HeritageItem | null>(null);
   const [isSubmitOpen, setIsSubmitOpen] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitSuccessMsg, setSubmitSuccessMsg] = useState<string | null>(null);
 
-  // Form State for Submission
+  // Palace Admin Approval/Rejection State
+  const [approvalModalItem, setApprovalModalItem] = useState<HeritageItem | null>(null);
+  const [approvalVisibility, setApprovalVisibility] = useState<HeritageAccessLevel>('public');
+  const [rejectionModalItem, setRejectionModalItem] = useState<HeritageItem | null>(null);
+  const [rejectionReason, setRejectionReason] = useState('');
+
+  // Form State for Submission (US-11)
   const [formCategory, setFormCategory] = useState<HeritageCategory>('oriki');
-  const [formMediaType, setFormMediaType] = useState<HeritageMediaType>('text');
+  const [formMediaType, setFormMediaType] = useState<HeritageMediaType>('audio');
   const [formTitleEn, setFormTitleEn] = useState('');
   const [formTitleYo, setFormTitleYo] = useState('');
   const [formDescEn, setFormDescEn] = useState('');
@@ -75,28 +90,44 @@ export default function HeritagePage() {
   const [formTextContentYo, setFormTextContentYo] = useState('');
   const [formLanguage, setFormLanguage] = useState<'Yoruba' | 'English' | 'Bilingual'>('Yoruba');
   const [formClan, setFormClan] = useState('');
-  const [formConsentStatus, setFormConsentStatus] = useState<HeritageConsentStatus>('contributor_approved');
+  const [formConsentStatus, setFormConsentStatus] = useState<HeritageConsentStatus>('family_approved');
+  const [formConsentGiver, setFormConsentGiver] = useState('');
+  const [formConsentForm, setFormConsentForm] = useState('');
   const [formAccess, setFormAccess] = useState<HeritageAccessLevel>('public');
   const [formMediaUrl, setFormMediaUrl] = useState('');
   const [formImageUrl, setFormImageUrl] = useState('');
   const [formTags, setFormTags] = useState('');
 
-  // Extract unique filters
+  const isPalaceAdmin = user && (user.role === 'PALACE_ADMIN' || user.role === 'SUPER_ADMIN');
+  const isMember = user && user.role !== 'USER';
+
+  // Items to display: For public visitors, published items. For Palace Admin, published items + pending section.
+  const displayablePublishedItems = useMemo(() => {
+    return publishedHeritage;
+  }, [publishedHeritage]);
+
+  // Extract unique tags from published items
   const allTags = useMemo(() => {
     const set = new Set<string>();
-    items.forEach((h) => h.tags?.forEach((tag) => set.add(tag)));
+    publishedHeritage.forEach((h) => h.tags?.forEach((tag) => set.add(tag)));
     return Array.from(set);
-  }, [items]);
+  }, [publishedHeritage]);
 
   const filteredItems = useMemo(() => {
-    return items.filter((h) => {
+    return publishedHeritage.filter((h) => {
+      const q = search.toLowerCase().trim();
       const matchesSearch =
-        !search ||
-        h.title[language].toLowerCase().includes(search.toLowerCase()) ||
-        h.description[language].toLowerCase().includes(search.toLowerCase()) ||
-        h.clan[language].toLowerCase().includes(search.toLowerCase()) ||
-        h.contributor.toLowerCase().includes(search.toLowerCase()) ||
-        h.tags.some((tag) => tag.toLowerCase().includes(search.toLowerCase()));
+        !q ||
+        h.title.en.toLowerCase().includes(q) ||
+        h.title.yo.toLowerCase().includes(q) ||
+        h.description.en.toLowerCase().includes(q) ||
+        h.description.yo.toLowerCase().includes(q) ||
+        (h.textContent?.en && h.textContent.en.toLowerCase().includes(q)) ||
+        (h.textContent?.yo && h.textContent.yo.toLowerCase().includes(q)) ||
+        h.clan.en.toLowerCase().includes(q) ||
+        h.clan.yo.toLowerCase().includes(q) ||
+        h.contributor.toLowerCase().includes(q) ||
+        h.tags.some((tag) => tag.toLowerCase().includes(q));
 
       const matchesCat = categoryFilter === 'all' || h.categoryKey === categoryFilter;
       const matchesLang =
@@ -109,7 +140,7 @@ export default function HeritagePage() {
 
       return matchesSearch && matchesCat && matchesLang && matchesMedia && matchesTag;
     });
-  }, [items, search, categoryFilter, langFilter, mediaFilter, tagFilter, language]);
+  }, [publishedHeritage, search, categoryFilter, langFilter, mediaFilter, tagFilter]);
 
   const getMediaIcon = (mediaType: HeritageMediaType) => {
     switch (mediaType) {
@@ -179,7 +210,21 @@ export default function HeritagePage() {
 
   const handleCreateSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitError(null);
+
+    // Basic fields validation
     if (!formTitleEn || !formTitleYo || !formDescEn || !formDescYo) {
+      setSubmitError(language === 'en' ? 'Please fill in all required title and description fields.' : 'Jọwọ̀ kọ gbogbo àwọn orúkọ àti àlàyé mímọ́.');
+      return;
+    }
+
+    // US-11 Consent Validation: "Given I upload audio or video, when I complete the metadata, then I must also record who gave consent and in what form. Given I submit without consent details, when I save, then submission is blocked with a message."
+    if (!formConsentGiver.trim() || !formConsentForm.trim()) {
+      setSubmitError(
+        language === 'en'
+          ? 'Submission blocked: You must record who gave consent and in what form (e.g. written, audio recorded, or verbal agreement).'
+          : 'Ìbéèrè rẹ kò le lọ: O níláti kọ ẹni tí ó fi ìfọwọ́sí sílẹ̀ àti bi a ṣe gba ìfọwọ́sí rẹ̀.'
+      );
       return;
     }
 
@@ -196,29 +241,46 @@ export default function HeritagePage() {
       Bilingual: { en: 'Bilingual', yo: 'Èdè Méjì' },
     }[formLanguage];
 
-    const newItem: HeritageItem = {
-      id: `h_sub_${Date.now()}`,
+    // Create item via provider (sets status: 'pending_review' and saves to state)
+    addHeritageItem({
       type: newCategoryBilingual,
       categoryKey: formCategory,
       mediaType: formMediaType,
       title: { en: formTitleEn, yo: formTitleYo },
       description: { en: formDescEn, yo: formDescYo },
-      textContent: formTextContentEn || formTextContentYo ? { en: formTextContentEn || formDescEn, yo: formTextContentYo || formDescYo } : undefined,
-      audioUrl: formMediaType === 'audio' ? formMediaUrl || 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3' : undefined,
-      videoUrl: formMediaType === 'video' ? formMediaUrl || 'https://www.youtube.com/embed/dQw4w9WgXcQ' : undefined,
-      contributor: user?.name || 'Authorized Contributor',
+      textContent:
+        formTextContentEn || formTextContentYo
+          ? { en: formTextContentEn || formDescEn, yo: formTextContentYo || formDescYo }
+          : undefined,
+      audioUrl:
+        formMediaType === 'audio'
+          ? formMediaUrl || 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3'
+          : undefined,
+      videoUrl:
+        formMediaType === 'video'
+          ? formMediaUrl || 'https://www.youtube.com/embed/dQw4w9WgXcQ'
+          : undefined,
+      contributor: user?.name || 'Member Contributor',
+      contributorId: user?.id,
       language: newLangBilingual,
       clan: { en: formClan || 'Ikorodu Indigene', yo: formClan || 'Ọmọ Ikorodu' },
-      date: new Date().toISOString().split('T')[0],
-      image: formImageUrl || 'https://images.pexels.com/photos/38223531/pexels-photo-38223531.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
+      image:
+        formImageUrl ||
+        'https://images.pexels.com/photos/38223531/pexels-photo-38223531.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
       access: formAccess,
       consentStatus: formConsentStatus,
-      tags: formTags ? formTags.split(',').map((s) => s.trim()).filter(Boolean) : ['Heritage', 'UserSubmitted'],
-      status: 'published',
-    };
+      consentGiver: formConsentGiver.trim(),
+      consentForm: formConsentForm.trim(),
+      tags: formTags
+        ? formTags.split(',').map((s) => s.trim()).filter(Boolean)
+        : ['Heritage', 'UserSubmitted'],
+    });
 
-    setItems((prev) => [newItem, ...prev]);
-    setSubmitSuccessMsg(t('heritage.submit.success'));
+    setSubmitSuccessMsg(
+      language === 'en'
+        ? 'Submission saved successfully! Status is Pending Review and it will not be public until approved by Palace Admin.'
+        : 'A ti gbà ìbéèrè rẹ! Ó ń dúró de àyẹ̀wò Láṣẹ Ilé Ọba kí ó tó jáde sí gbogbo ènìyàn.'
+    );
 
     // Reset form
     setFormTitleEn('');
@@ -228,6 +290,8 @@ export default function HeritagePage() {
     setFormTextContentEn('');
     setFormTextContentYo('');
     setFormClan('');
+    setFormConsentGiver('');
+    setFormConsentForm('');
     setFormMediaUrl('');
     setFormImageUrl('');
     setFormTags('');
@@ -235,7 +299,21 @@ export default function HeritagePage() {
     setTimeout(() => {
       setIsSubmitOpen(false);
       setSubmitSuccessMsg(null);
-    }, 2000);
+    }, 2500);
+  };
+
+  const handleApproveConfirm = () => {
+    if (!approvalModalItem) return;
+    approveHeritageItem(approvalModalItem.id, approvalVisibility);
+    setApprovalModalItem(null);
+  };
+
+  const handleRejectConfirm = () => {
+    if (!rejectionModalItem) return;
+    if (!rejectionReason.trim()) return;
+    rejectHeritageItem(rejectionModalItem.id, rejectionReason.trim());
+    setRejectionModalItem(null);
+    setRejectionReason('');
   };
 
   return (
@@ -371,23 +449,104 @@ export default function HeritagePage() {
           </div>
         </div>
 
+        {/* US-12: Palace Admin Pending Approvals Desk */}
+        {isPalaceAdmin && pendingHeritage.length > 0 && (
+          <div className="mb-10 rounded-2xl border border-gold/40 bg-gold/5 p-6 shadow-md space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gold/20 pb-3">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="h-5 w-5 text-gold" />
+                <h2 className="font-display text-xl font-bold text-foreground">
+                  {language === 'en' ? 'Palace Admin Approval Desk (US-12)' : 'Ìfọwọ́sí Àkóónú Àṣà Ilé Ọba'}
+                </h2>
+              </div>
+              <Badge className="bg-amber-500 text-white font-bold">
+                {pendingHeritage.length} {language === 'en' ? 'Pending Review' : 'Ìdúró De Ìfọwọ́sí'}
+              </Badge>
+            </div>
+
+            <p className="text-xs text-muted-foreground">
+              {language === 'en'
+                ? 'Review oral knowledge audio/video submissions, verify consent records, and approve visibility (Public, Members only, or Restricted) or reject with feedback.'
+                : 'Ayẹ̀wò àwọn ohùn/fídíò àṣà, ìmúdánilójú ìfọwọ́sí, àti ìpinnu ìpín àyè láṣẹ ọba.'}
+            </p>
+
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+              {pendingHeritage.map((pItem) => (
+                <Card key={pItem.id} className="border-gold/30 bg-card p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <Badge className="bg-gold/80 text-gold-foreground text-[10px] mb-1">
+                        {pItem.type[language]} • {pItem.mediaType}
+                      </Badge>
+                      <h3 className="font-bold text-sm text-foreground">{pItem.title[language]}</h3>
+                      <p className="text-xs text-muted-foreground mt-0.5">
+                        {pItem.contributor} ({pItem.clan[language]})
+                      </p>
+                    </div>
+                    <Badge variant="outline" className="border-amber-500 text-amber-600 bg-amber-50 dark:bg-amber-950 text-[10px]">
+                      Pending Review
+                    </Badge>
+                  </div>
+
+                  <p className="text-xs text-muted-foreground line-clamp-2">{pItem.description[language]}</p>
+
+                  <div className="rounded-md bg-muted/60 p-2 text-[11px] space-y-1">
+                    <p className="font-medium text-foreground">
+                      <span className="text-muted-foreground">{language === 'en' ? 'Consent Giver:' : 'Ẹni Tí Ó Fọwọ́sí:'}</span>{' '}
+                      {pItem.consentGiver || 'Not specified'}
+                    </p>
+                    <p className="font-medium text-foreground">
+                      <span className="text-muted-foreground">{language === 'en' ? 'Consent Form:' : 'Iru Ìfọwọ́sí:'}</span>{' '}
+                      {pItem.consentForm || 'Not specified'}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center justify-end gap-2 pt-1 border-t border-border/40">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="border-destructive/40 text-destructive hover:bg-destructive/10 text-xs h-8"
+                      onClick={() => {
+                        setRejectionModalItem(pItem);
+                        setRejectionReason('');
+                      }}
+                    >
+                      Reject Submission
+                    </Button>
+                    <Button
+                      size="sm"
+                      className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs h-8"
+                      onClick={() => {
+                        setApprovalModalItem(pItem);
+                        setApprovalVisibility(pItem.access || 'public');
+                      }}
+                    >
+                      Review & Approve
+                    </Button>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Live Counters */}
         <div className="mb-8 flex flex-wrap items-center gap-3">
           <Badge variant="outline" className="border-primary/30 text-primary px-3 py-1">
             <Sparkles className="mr-1.5 h-3.5 w-3.5" />
-            {filteredItems.length} {language === 'en' ? 'items found' : 'àwọn ohun ní ìsàlẹ̀'}
+            {filteredItems.length} {language === 'en' ? 'published items' : 'àwọn ohun ní ìsàlẹ̀'}
           </Badge>
           <Badge variant="outline" className="border-success/30 text-success px-3 py-1">
             <Globe className="mr-1.5 h-3.5 w-3.5" />
-            {items.filter((h) => h.access === 'public').length} {t('heritage.access.public')}
+            {publishedHeritage.filter((h) => h.access === 'public').length} {t('heritage.access.public')}
           </Badge>
           <Badge variant="outline" className="border-primary/30 text-primary px-3 py-1">
             <Users className="mr-1.5 h-3.5 w-3.5" />
-            {items.filter((h) => h.access === 'members').length} {t('heritage.membersOnly')}
+            {publishedHeritage.filter((h) => h.access === 'members').length} {t('heritage.membersOnly')}
           </Badge>
           <Badge variant="outline" className="border-destructive/30 text-destructive px-3 py-1">
             <Lock className="mr-1.5 h-3.5 w-3.5" />
-            {items.filter((h) => h.access === 'restricted').length} {t('heritage.restricted')}
+            {publishedHeritage.filter((h) => h.access === 'restricted').length} {t('heritage.restricted')}
           </Badge>
         </div>
 
@@ -399,98 +558,127 @@ export default function HeritagePage() {
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {filteredItems.map((item) => (
-              <Card
-                key={item.id}
-                onClick={() => setSelectedItem(item)}
-                className="group cursor-pointer flex flex-col overflow-hidden border-border/60 shadow-md transition-all hover:-translate-y-1 hover:border-gold/40 hover:shadow-xl"
-              >
-                <div className="relative aspect-video overflow-hidden bg-muted">
-                  <img
-                    src={item.image}
-                    alt={item.title[language]}
-                    className={`h-full w-full object-cover transition-all duration-500 group-hover:scale-105 ${
-                      item.access !== 'public' && !user ? 'group-hover:blur-[2px]' : ''
-                    }`}
-                    loading="lazy"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
+            {filteredItems.map((item) => {
+              const isMembersOnly = item.access === 'members';
+              const isRestricted = item.access === 'restricted';
+              const isAuthorizedRestricted =
+                isRestricted && user && (user.role === 'PALACE_ADMIN' || user.role === 'CHIEF' || user.role === 'SUPER_ADMIN');
+              const canViewFull =
+                item.access === 'public' || (isMembersOnly && isMember) || isAuthorizedRestricted;
 
-                  {/* Top Left Badges */}
-                  <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
-                    <Badge className="bg-gold/90 text-gold-foreground backdrop-blur-sm flex items-center gap-1 font-semibold">
-                      {item.type[language]}
-                    </Badge>
-                    <Badge variant="secondary" className="bg-black/60 text-white backdrop-blur-sm flex items-center gap-1">
-                      {getMediaIcon(item.mediaType)}
-                      <span className="capitalize">{item.mediaType}</span>
-                    </Badge>
+              return (
+                <Card
+                  key={item.id}
+                  onClick={() => setSelectedItem(item)}
+                  className="group cursor-pointer flex flex-col overflow-hidden border-border/60 shadow-md transition-all hover:-translate-y-1 hover:border-gold/40 hover:shadow-xl relative"
+                >
+                  <div className="relative aspect-video overflow-hidden bg-muted">
+                    <img
+                      src={item.image}
+                      alt={item.title[language]}
+                      className={`h-full w-full object-cover transition-all duration-500 group-hover:scale-105 ${
+                        !canViewFull ? 'blur-[3px] grayscale brightness-75' : ''
+                      }`}
+                      loading="lazy"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+
+                    {/* Top Left Badges - TYPE SHOWN HERE (US-10) */}
+                    <div className="absolute left-3 top-3 flex flex-wrap gap-1.5 z-10">
+                      <Badge className="bg-gold text-gold-foreground backdrop-blur-sm flex items-center gap-1 font-bold shadow-md">
+                        {item.type[language]}
+                      </Badge>
+                      <Badge variant="secondary" className="bg-black/70 text-white backdrop-blur-sm flex items-center gap-1 font-medium">
+                        {getMediaIcon(item.mediaType)}
+                        <span className="capitalize">{item.mediaType}</span>
+                      </Badge>
+                    </div>
+
+                    {/* Top Right Access Badge */}
+                    <div className="absolute right-3 top-3 z-10">
+                      {getAccessBadge(item.access)}
+                    </div>
+
+                    {/* Lock / Restrict Overlay */}
+                    {!canViewFull && (
+                      <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/50 p-4 text-center text-white backdrop-blur-[2px] z-10">
+                        <Lock className="h-8 w-8 text-gold mb-1.5 animate-pulse" />
+                        <p className="text-xs font-bold uppercase tracking-wider">
+                          {isMembersOnly ? t('heritage.membersOnly') : t('heritage.restricted')}
+                        </p>
+                        <p className="text-[11px] text-slate-200 mt-1 max-w-[200px]">
+                          {isMembersOnly
+                            ? language === 'en'
+                              ? 'Log in as a Member to view'
+                              : 'Jọwọ̀ wọlé gẹ́gẹ́ bí ọmọ ẹgbẹ́'
+                            : language === 'en'
+                            ? 'Palace Authorization Required'
+                            : 'Ìfọwọ́sí Ilé Ọba Nílò'}
+                        </p>
+                      </div>
+                    )}
+
+                    {/* Play overlay for audio/video */}
+                    {canViewFull && (item.mediaType === 'audio' || item.mediaType === 'video') && (
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gold/90 text-gold-foreground shadow-lg transition-transform group-hover:scale-110">
+                          <Play className="h-5 w-5 fill-current ml-0.5" />
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Bottom overlay: Consent badge */}
+                    <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between z-10">
+                      <div>{getConsentBadge(item.consentStatus)}</div>
+                    </div>
                   </div>
 
-                  {/* Top Right Access Badge */}
-                  <div className="absolute right-3 top-3">
-                    {getAccessBadge(item.access)}
-                  </div>
+                  <div className="flex flex-1 flex-col p-5">
+                    {/* Tone marks maintained on titles and descriptions (US-10) */}
+                    <h3 className="font-display text-lg font-bold leading-snug transition-colors group-hover:text-primary">
+                      {item.title[language]}
+                    </h3>
+                    <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground line-clamp-3">
+                      {item.description[language]}
+                    </p>
 
-                  {/* Play overlay for audio/video */}
-                  {(item.mediaType === 'audio' || item.mediaType === 'video') && (
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gold/90 text-gold-foreground shadow-lg transition-transform group-hover:scale-110">
-                        <Play className="h-5 w-5 fill-current ml-0.5" />
+                    {/* Tags */}
+                    <div className="mt-3 flex flex-wrap gap-1">
+                      {item.tags.map((tag) => (
+                        <span key={tag} className="inline-flex items-center text-[10px] bg-muted px-2 py-0.5 rounded text-muted-foreground font-medium">
+                          #{tag}
+                        </span>
+                      ))}
+                    </div>
+
+                    {/* Metadata Footer */}
+                    <div className="mt-4 space-y-1.5 border-t border-border/40 pt-3 text-xs text-muted-foreground">
+                      <div className="flex items-center justify-between">
+                        <span className="font-medium flex items-center gap-1">
+                          <User className="h-3 w-3" />
+                          {t('common.contributor')}
+                        </span>
+                        <span className="truncate max-w-[150px] font-medium text-foreground">{item.contributor}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="font-medium flex items-center gap-1">
+                          <Globe className="h-3 w-3" />
+                          {t('common.language')}
+                        </span>
+                        <span>{item.language[language]}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="font-medium flex items-center gap-1">
+                          <Calendar className="h-3 w-3" />
+                          {language === 'en' ? 'Clan / Quarter' : 'Ìdílé / Àdúgbò'}
+                        </span>
+                        <span>{item.clan[language]}</span>
                       </div>
                     </div>
-                  )}
-
-                  {/* Bottom overlay: Title & Consent */}
-                  <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between">
-                    <div>{getConsentBadge(item.consentStatus)}</div>
                   </div>
-                </div>
-
-                <div className="flex flex-1 flex-col p-5">
-                  <h3 className="font-display text-lg font-bold leading-snug transition-colors group-hover:text-primary">
-                    {item.title[language]}
-                  </h3>
-                  <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground line-clamp-3">
-                    {item.description[language]}
-                  </p>
-
-                  {/* Tags */}
-                  <div className="mt-3 flex flex-wrap gap-1">
-                    {item.tags.map((tag) => (
-                      <span key={tag} className="inline-flex items-center text-[10px] bg-muted px-2 py-0.5 rounded text-muted-foreground font-medium">
-                        #{tag}
-                      </span>
-                    ))}
-                  </div>
-
-                  {/* Metadata Footer */}
-                  <div className="mt-4 space-y-1.5 border-t border-border/40 pt-3 text-xs text-muted-foreground">
-                    <div className="flex items-center justify-between">
-                      <span className="font-medium flex items-center gap-1">
-                        <User className="h-3 w-3" />
-                        {t('common.contributor')}
-                      </span>
-                      <span className="truncate max-w-[150px] font-medium text-foreground">{item.contributor}</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="font-medium flex items-center gap-1">
-                        <Globe className="h-3 w-3" />
-                        {t('common.language')}
-                      </span>
-                      <span>{item.language[language]}</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span className="font-medium flex items-center gap-1">
-                        <Calendar className="h-3 w-3" />
-                        {language === 'en' ? 'Clan / Quarter' : 'Ìdílé / Àdúgbò'}
-                      </span>
-                      <span>{item.clan[language]}</span>
-                    </div>
-                  </div>
-                </div>
-              </Card>
-            ))}
+                </Card>
+              );
+            })}
           </div>
         )}
       </section>
@@ -630,6 +818,130 @@ export default function HeritagePage() {
         )}
       </Dialog>
 
+      {/* US-12 Approval Dialog Modal */}
+      <Dialog open={!!approvalModalItem} onOpenChange={(open) => !open && setApprovalModalItem(null)}>
+        {approvalModalItem && (
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle className="font-display text-lg font-bold flex items-center gap-2 text-emerald-600">
+                <CheckCircle2 className="h-5 w-5" />
+                {language === 'en' ? 'Approve Heritage Content (US-12)' : 'Fọwọ́sí Àkóónú Àṣà'}
+              </DialogTitle>
+              <DialogDescription className="text-xs">
+                {language === 'en'
+                  ? `Choose visibility access level for "${approvalModalItem.title.en}".`
+                  : `Yàn ipò ìpín àyè fún "${approvalModalItem.title.yo}".`}
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="space-y-4 py-2">
+              <div className="rounded-lg bg-muted p-3 text-xs space-y-1">
+                <p className="font-semibold text-foreground">{approvalModalItem.title[language]}</p>
+                <p className="text-muted-foreground">{approvalModalItem.contributor} • {approvalModalItem.clan[language]}</p>
+                <p className="text-muted-foreground">Consent: {approvalModalItem.consentGiver || 'Recorded'}</p>
+              </div>
+
+              <div>
+                <Label className="text-xs font-bold mb-1.5 block">
+                  {language === 'en' ? 'Select Visibility Access Level:' : 'Yàn Ipò Ìpín Àyè:'}
+                </Label>
+                <Select
+                  value={approvalVisibility}
+                  onValueChange={(val: HeritageAccessLevel) => setApprovalVisibility(val)}
+                >
+                  <SelectTrigger className="w-full text-xs">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="public" className="text-xs">
+                      Public (Anyone can view)
+                    </SelectItem>
+                    <SelectItem value="members" className="text-xs">
+                      Members Only (Verified indigenes log in)
+                    </SelectItem>
+                    <SelectItem value="restricted" className="text-xs">
+                      Restricted (Palace Admin / Council authorization)
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            <DialogFooter>
+              <Button variant="outline" size="sm" onClick={() => setApprovalModalItem(null)}>
+                {language === 'en' ? 'Cancel' : 'Fagilee'}
+              </Button>
+              <Button
+                size="sm"
+                className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold"
+                onClick={handleApproveConfirm}
+              >
+                {language === 'en' ? 'Confirm Approval' : 'Fọwọ́sí Nísinsìnyí'}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        )}
+      </Dialog>
+
+      {/* US-12 Rejection Dialog Modal */}
+      <Dialog open={!!rejectionModalItem} onOpenChange={(open) => !open && setRejectionModalItem(null)}>
+        {rejectionModalItem && (
+          <DialogContent className="max-w-md">
+            <DialogHeader>
+              <DialogTitle className="font-display text-lg font-bold flex items-center gap-2 text-destructive">
+                <AlertCircle className="h-5 w-5" />
+                {language === 'en' ? 'Reject Heritage Submission (US-12)' : 'Kọ̀ Ìbéèrè Àkóónú Àṣà'}
+              </DialogTitle>
+              <DialogDescription className="text-xs">
+                {language === 'en'
+                  ? `Provide a reason to notify contributor ${rejectionModalItem.contributor}.`
+                  : `Kọ ìdí tí a kò fi fọwọ́sí fún ${rejectionModalItem.contributor}.`}
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="space-y-4 py-2">
+              <div className="rounded-lg bg-muted p-3 text-xs space-y-1">
+                <p className="font-semibold text-foreground">{rejectionModalItem.title[language]}</p>
+                <p className="text-muted-foreground">{rejectionModalItem.contributor}</p>
+              </div>
+
+              <div>
+                <Label htmlFor="rejReason" className="text-xs font-bold mb-1.5 block">
+                  {language === 'en' ? 'Reason for Rejection *' : 'Ìdí fún Ìkọ̀ *'}
+                </Label>
+                <Textarea
+                  id="rejReason"
+                  rows={3}
+                  required
+                  value={rejectionReason}
+                  onChange={(e) => setRejectionReason(e.target.value)}
+                  placeholder={
+                    language === 'en'
+                      ? 'e.g. Incomplete consent documentation or inaccurate lineage details.'
+                      : 'Kọ ìdí kíkún pẹ̀lú àmì ohùn...'
+                  }
+                  className="text-xs"
+                />
+              </div>
+            </div>
+
+            <DialogFooter>
+              <Button variant="outline" size="sm" onClick={() => setRejectionModalItem(null)}>
+                {language === 'en' ? 'Cancel' : 'Fagilee'}
+              </Button>
+              <Button
+                size="sm"
+                variant="destructive"
+                disabled={!rejectionReason.trim()}
+                onClick={handleRejectConfirm}
+              >
+                {language === 'en' ? 'Confirm Rejection & Notify' : 'Fi Ìkọ̀ Ránṣẹ́'}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        )}
+      </Dialog>
+
       {/* Submission Form Modal */}
       <Dialog open={isSubmitOpen} onOpenChange={setIsSubmitOpen}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
@@ -641,17 +953,29 @@ export default function HeritagePage() {
             <DialogDescription>{t('heritage.submit.subtitle')}</DialogDescription>
           </DialogHeader>
 
+          {submitError && (
+            <div className="my-2 rounded-lg bg-destructive/15 border border-destructive/30 p-3 text-xs text-destructive flex items-center gap-2">
+              <AlertCircle className="h-4 w-4 shrink-0" />
+              <span>{submitError}</span>
+            </div>
+          )}
+
           {submitSuccessMsg ? (
             <div className="my-6 rounded-lg bg-success/15 border border-success/30 p-4 text-center text-success flex flex-col items-center gap-2">
               <Check className="h-8 w-8 text-success" />
-              <p className="font-semibold">{submitSuccessMsg}</p>
+              <p className="font-semibold text-sm">{submitSuccessMsg}</p>
             </div>
           ) : (
             <form onSubmit={handleCreateSubmit} className="space-y-4 py-2">
               {!user && (
-                <div className="rounded-lg bg-amber-500/10 border border-amber-500/30 p-3 text-xs text-amber-700 dark:text-amber-300 flex items-center gap-2">
-                  <AlertCircle className="h-4 w-4 shrink-0" />
-                  <span>{t('heritage.submit.loginReq')}</span>
+                <div className="rounded-lg bg-amber-500/10 border border-amber-500/30 p-3 text-xs text-amber-700 dark:text-amber-300 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <AlertCircle className="h-4 w-4 shrink-0" />
+                    <span>{t('heritage.submit.loginReq')}</span>
+                  </div>
+                  <Link href="/login" className="font-bold underline text-primary">
+                    {language === 'en' ? 'Log In' : 'Wọlé'}
+                  </Link>
                 </div>
               )}
 
@@ -796,33 +1120,79 @@ export default function HeritagePage() {
                 </div>
               </div>
 
-              {/* Consent & Access */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <Label htmlFor="consent">{t('heritage.submit.consentStatus')}</Label>
-                  <Select value={formConsentStatus} onValueChange={(v) => setFormConsentStatus(v as HeritageConsentStatus)}>
-                    <SelectTrigger id="consent" className="mt-1">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="contributor_approved">{t('heritage.consent.contributor_approved')}</SelectItem>
-                      <SelectItem value="family_approved">{t('heritage.consent.family_approved')}</SelectItem>
-                      <SelectItem value="palace_approved">{t('heritage.consent.palace_approved')}</SelectItem>
-                    </SelectContent>
-                  </Select>
+              {/* US-11 Consent Verification Form Section */}
+              <div className="rounded-xl border border-gold/40 bg-gold/5 p-4 space-y-3">
+                <div className="flex items-center gap-2">
+                  <ShieldCheck className="h-4 w-4 text-gold" />
+                  <Label className="font-bold text-xs uppercase tracking-wider text-foreground">
+                    {language === 'en' ? 'Oral Knowledge Consent Verification (US-11)' : 'Ìfọwọ́sí Ọ̀rọ̀ Enu & Ìmọ̀ Àgbà'}
+                  </Label>
                 </div>
-                <div>
-                  <Label htmlFor="access">{language === 'en' ? 'Access Level' : 'Ìpín Àyè'}</Label>
-                  <Select value={formAccess} onValueChange={(v) => setFormAccess(v as HeritageAccessLevel)}>
-                    <SelectTrigger id="access" className="mt-1">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="public">{t('heritage.access.public')}</SelectItem>
-                      <SelectItem value="members">{t('heritage.membersOnly')}</SelectItem>
-                      <SelectItem value="restricted">{t('heritage.restricted')}</SelectItem>
-                    </SelectContent>
-                  </Select>
+
+                <p className="text-[11px] text-muted-foreground">
+                  {language === 'en'
+                    ? 'Submissions require recorded consent details explaining who granted permission to share this recording or story and in what form.'
+                    : 'A nílò àkọọ́lẹ̀ ẹni tí ó fọwọ́sí àti bí a ṣe gba ìfọwọ́sí rẹ̀.'}
+                </p>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div>
+                    <Label htmlFor="consentGiver" className="text-xs">
+                      {language === 'en' ? 'Who gave consent? *' : 'Ẹni tí ó fọwọ́sí? *'}
+                    </Label>
+                    <Input
+                      id="consentGiver"
+                      required
+                      value={formConsentGiver}
+                      onChange={(e) => setFormConsentGiver(e.target.value)}
+                      placeholder="e.g. Elder Pa Adebayo / Olanrewaju Family Council"
+                      className="mt-1 text-xs bg-background"
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="consentForm" className="text-xs">
+                      {language === 'en' ? 'In what form was consent given? *' : 'Bí a ṣe gba ìfọwọ́sí? *'}
+                    </Label>
+                    <Input
+                      id="consentForm"
+                      required
+                      value={formConsentForm}
+                      onChange={(e) => setFormConsentForm(e.target.value)}
+                      placeholder="e.g. Signed written form / Audio assent recorded"
+                      className="mt-1 text-xs bg-background"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+                  <div>
+                    <Label htmlFor="consent" className="text-xs">{t('heritage.submit.consentStatus')}</Label>
+                    <Select value={formConsentStatus} onValueChange={(v) => setFormConsentStatus(v as HeritageConsentStatus)}>
+                      <SelectTrigger id="consent" className="mt-1 text-xs bg-background">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="contributor_approved">{t('heritage.consent.contributor_approved')}</SelectItem>
+                        <SelectItem value="family_approved">{t('heritage.consent.family_approved')}</SelectItem>
+                        <SelectItem value="palace_approved">{t('heritage.consent.palace_approved')}</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div>
+                    <Label htmlFor="access" className="text-xs">{language === 'en' ? 'Requested Access Level' : 'Ìpín Àyè'}</Label>
+                    <Select value={formAccess} onValueChange={(v) => setFormAccess(v as HeritageAccessLevel)}>
+                      <SelectTrigger id="access" className="mt-1 text-xs bg-background">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="public">{t('heritage.access.public')}</SelectItem>
+                        <SelectItem value="members">{t('heritage.membersOnly')}</SelectItem>
+                        <SelectItem value="restricted">{t('heritage.restricted')}</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
               </div>
 
