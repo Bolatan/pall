@@ -88,6 +88,7 @@ export default function MarketplacePage() {
   const [buyerEmail, setBuyerEmail] = useState(user?.email || '');
   const [buyerPhone, setBuyerPhone] = useState(user?.phone || '');
   const [checkoutSuccessOrder, setCheckoutSuccessOrder] = useState<string | null>(null);
+  const [stockErrorMessage, setStockErrorMessage] = useState<string | null>(null);
 
   // Business Directory search & submit state
   const [bizSearch, setBizSearch] = useState('');
@@ -113,6 +114,7 @@ export default function MarketplacePage() {
   const [tourCustomerEmail, setTourCustomerEmail] = useState(user?.email || '');
   const [tourCustomerPhone, setTourCustomerPhone] = useState(user?.phone || '');
   const [tourBookedSuccess, setTourBookedSuccess] = useState(false);
+  const [tourCapacityError, setTourCapacityError] = useState<string | null>(null);
 
   // Add Tour Form state (Admin/Vendor)
   const [newTourTitleEn, setNewTourTitleEn] = useState('');
@@ -157,9 +159,20 @@ export default function MarketplacePage() {
 
   // Cart operations
   const addToCart = (product: Product) => {
+    setStockErrorMessage(null);
+    if (product.stock <= 0) {
+      setStockErrorMessage(`"${product.title[language]}" is out of stock.`);
+      setIsCartOpen(true);
+      return;
+    }
+
     setCartItems((prev) => {
       const existing = prev.find((item) => item.product.id === product.id);
       if (existing) {
+        if (existing.quantity >= product.stock) {
+          setStockErrorMessage(`Out of stock: Only ${product.stock} items available for "${product.title[language]}".`);
+          return prev;
+        }
         return prev.map((item) =>
           item.product.id === product.id ? { ...item, quantity: item.quantity + 1 } : item
         );
@@ -170,12 +183,19 @@ export default function MarketplacePage() {
   };
 
   const removeFromCart = (productId: string) => {
+    setStockErrorMessage(null);
     setCartItems((prev) => prev.filter((item) => item.product.id !== productId));
   };
 
   const updateCartQty = (productId: string, qty: number) => {
+    setStockErrorMessage(null);
     if (qty <= 0) {
       removeFromCart(productId);
+      return;
+    }
+    const itemToUpdate = cartItems.find((ci) => ci.product.id === productId);
+    if (itemToUpdate && qty > itemToUpdate.product.stock) {
+      setStockErrorMessage(`Out of stock: Only ${itemToUpdate.product.stock} items available for "${itemToUpdate.product.title[language]}".`);
       return;
     }
     setCartItems((prev) =>
@@ -227,7 +247,14 @@ export default function MarketplacePage() {
   // Tour booking handler
   const handleBookTourSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setTourCapacityError(null);
     if (!selectedTour) return;
+
+    const remainingSlots = Math.max(0, selectedTour.capacityPerSlot - selectedTour.bookedCount);
+    if (tourGuests > remainingSlots) {
+      setTourCapacityError(`Group size exceeds capacity! Only ${remainingSlots} places left for this tour date.`);
+      return;
+    }
 
     bookTour({
       tourId: selectedTour.id,
@@ -239,10 +266,6 @@ export default function MarketplacePage() {
     });
 
     setTourBookedSuccess(true);
-    setTimeout(() => {
-      setTourBookedSuccess(false);
-      setSelectedTour(null);
-    }, 4000);
   };
 
   // Admin / Vendor Create Tour handler
@@ -651,10 +674,12 @@ export default function MarketplacePage() {
                         onClick={() => {
                           setSelectedTour(tour);
                           setTourDate(tour.availableDates[0] || '2026-11-10');
+                          setTourGuests(1);
+                          setTourCapacityError(null);
                           setTourBookedSuccess(false);
                         }}
                       >
-                        {t('mkt.tours.bookBtn')}
+                        {tour.capacityPerSlot <= tour.bookedCount ? 'Fully Booked' : t('mkt.tours.bookBtn')}
                       </Button>
                     </div>
                   </Card>
@@ -863,8 +888,21 @@ export default function MarketplacePage() {
               </div>
             </TabsContent>
 
-            {/* TAB 5: VENDOR PORTAL & REGISTRATION (FR-MKT-01, FR-MKT-02, FR-MKT-04) */}
+            {/* TAB 5: VENDOR PORTAL & REGISTRATION (US-19, FR-MKT-01, FR-MKT-02, FR-MKT-04) */}
             <TabsContent value="vendor" className="space-y-8">
+              {/* Pending Vendor Status Alert (US-19) */}
+              {userVendorRecord && !userVendorRecord.approved && (
+                <div className="max-w-xl mx-auto p-4 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-200 text-xs space-y-1">
+                  <p className="font-bold flex items-center gap-2">
+                    <Clock className="h-4 w-4 text-amber-600" />
+                    Vendor Application Pending Approval
+                  </p>
+                  <p>
+                    Your vendor application for <strong>{userVendorRecord.businessName[language]}</strong> is currently being reviewed by Palace Admins. You cannot list items until approved.
+                  </p>
+                </div>
+              )}
+
               {/* Vendor Registration Form */}
               <Card className="max-w-xl mx-auto p-6 border-gold/30 shadow-xl">
                 <div className="flex items-center gap-3 mb-4">
@@ -874,7 +912,7 @@ export default function MarketplacePage() {
                   <div>
                     <h3 className="font-display text-xl font-bold">Register as an Approved Artisan / Vendor</h3>
                     <p className="text-xs text-muted-foreground">
-                      FR-MKT-01: Vendors register and undergo approval by Palace Admins before listing crafts or tours.
+                      US-19 / FR-MKT-01: Vendors register and undergo approval by Palace Admins before listing crafts for sale.
                     </p>
                   </div>
                 </div>
@@ -886,7 +924,7 @@ export default function MarketplacePage() {
                       Vendor Application Submitted
                     </h4>
                     <p className="text-xs text-emerald-700 dark:text-emerald-400">
-                      Your vendor registration request has been submitted for review. Once approved by a Palace Admin, you can log in to create product listings and receive order notifications.
+                      Your vendor application is pending review. Once approved, your listings go live to buyers beyond the town.
                     </p>
                   </div>
                 ) : (
@@ -1321,15 +1359,21 @@ export default function MarketplacePage() {
                 </Button>
               </div>
 
+              {stockErrorMessage && (
+                <div className="mb-4 p-3 rounded-lg border border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-300 text-xs font-semibold">
+                  {stockErrorMessage}
+                </div>
+              )}
+
               {checkoutSuccessOrder ? (
                 <div className="text-center py-8 space-y-3">
                   <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-500" />
-                  <h4 className="font-display text-lg font-bold">Order Checkout Complete</h4>
+                  <h4 className="font-display text-lg font-bold">Order Confirmed by Webhook</h4>
                   <p className="text-xs text-muted-foreground">
                     Order Reference: <strong>{checkoutSuccessOrder}</strong>
                   </p>
-                  <p className="text-xs text-emerald-600 dark:text-emerald-400">
-                    Order notification transmitted to approved vendor!
+                  <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">
+                    Payment confirmed via Paystack webhook! Both buyer and vendor have received notifications.
                   </p>
                   <Button
                     className="w-full mt-4"
@@ -1462,14 +1506,35 @@ export default function MarketplacePage() {
               Guide: <strong>{selectedTour.guideName}</strong> • {selectedTour.duration[language]}
             </p>
 
+            {tourCapacityError && (
+              <div className="mb-4 p-3 rounded-lg border border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-300 text-xs font-semibold">
+                {tourCapacityError}
+              </div>
+            )}
+
             {tourBookedSuccess ? (
               <div className="space-y-4 text-center py-6">
                 <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-500" />
                 <h4 className="font-display text-lg font-bold">Tour Booking Confirmed!</h4>
-                <p className="text-xs text-muted-foreground">
-                  Your reservation reference is <strong>TUR-2026-{Math.floor(10000 + Math.random() * 90000)}</strong>.
-                  Meeting location: {selectedTour.meetingPoint[language]}.
-                </p>
+                <div className="p-4 rounded-xl border border-border bg-muted/30 text-xs space-y-1.5 text-left">
+                  <p><strong>Tour:</strong> {selectedTour.title[language]}</p>
+                  <p><strong>Date:</strong> {tourDate}</p>
+                  <p><strong>Guests:</strong> {tourGuests} person(s)</p>
+                  <p><strong>Total Price Paid:</strong> {formatCurrency(selectedTour.pricePerPerson * tourGuests)}</p>
+                  <p><strong>Meeting Point:</strong> {selectedTour.meetingPoint[language]}</p>
+                  <p className="text-emerald-600 dark:text-emerald-400 pt-1 font-semibold">
+                    Payment confirmed! Confirmation email sent with date and meeting point.
+                  </p>
+                </div>
+                <Button
+                  className="w-full mt-2"
+                  onClick={() => {
+                    setTourBookedSuccess(false);
+                    setSelectedTour(null);
+                  }}
+                >
+                  Close
+                </Button>
               </div>
             ) : (
               <form onSubmit={handleBookTourSubmit} className="space-y-4 text-xs">
