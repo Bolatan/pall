@@ -5,4 +5,17 @@
   ▲ Next.js 13.5.1
   - Local:        http://localhost:3000
 
- ✓ Ready in 219ms
+ ✓ Ready in 1823ms
+ ○ compiling /login/page ...
+Browserslist: caniuse-lite is outdated. Please run:
+  npx update-browserslist-db@latest
+  Why you should do it regularly: https://github.com/browserslist/update-db#readme
+ ✓ Compiled /login/page in 7.9s (714 modules)
+ ✓ Compiled in 1303ms (363 modules)
+ ✓ Compiled /api/auth/login/route in 398ms (374 modules)
+ ✓ Compiled /dashboard/page in 449ms (745 modules)
+ ✓ Compiled /middleware in 248ms (54 modules)
+ ✓ Compiled /admin/page in 782ms (803 modules)
+ ✓ Compiled /api/auth/me/route in 145ms (417 modules)
+ ✓ Compiled /api/admin/memberships/route in 139ms (419 modules)
+ ✓ Compiled /api/admin/audit-logs/route in 139ms (421 modules)
