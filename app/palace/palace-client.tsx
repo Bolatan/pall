@@ -150,7 +150,6 @@ export function PalacePageClient() {
       {/* Hero Section */}
       <section className="hero-section relative min-h-[50vh] overflow-hidden">
         <HeroBackdrop src={ifeImages.palace} alt={t('palace.title')} />
-        <div className="absolute right-0 top-0 h-full w-2 bg-aso-oke opacity-60" />
 
         <div className="container relative z-10 mx-auto flex min-h-[50vh] flex-col justify-end px-4 pb-12 pt-12 lg:px-8">
           <Badge className="mb-4 w-fit border-[#d6b86e] bg-[#10382a] text-[#f7e4b3] hover:bg-[#10382a]">

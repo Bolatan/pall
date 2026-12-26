@@ -256,8 +256,7 @@ export default function CommunityPage() {
     <div className="flex flex-col min-h-screen">
       {/* Hero Section */}
       <section className="hero-section relative min-h-[40vh] overflow-hidden">
-        <HeroBackdrop src={ifeImages.palace} alt={t('community.title')} />
-        <div className="absolute right-0 top-0 h-full w-2 bg-aso-oke opacity-60" />
+        <HeroBackdrop src={ifeImages.olojo} alt="Crowd at the Olojo Festival, 2020" />
 
         <div className="container relative z-10 mx-auto flex min-h-[40vh] flex-col justify-end px-4 pb-12 pt-12 lg:px-8">
           <div className="flex flex-wrap items-center justify-between gap-4 mb-4">

@@ -1,6 +1,7 @@
 'use client';
 
 import { HeroBackdrop } from '@/components/hero-backdrop';
+import { ifeImages } from '@/lib/ife-theme';
 
 import React, { useState } from 'react';
 import {
@@ -56,8 +57,7 @@ export default function UserRolesPage() {
     <div className="flex flex-col min-h-screen">
       {/* Hero Section */}
       <section className="hero-section relative min-h-[42vh] overflow-hidden">
-        <HeroBackdrop src="https://images.pexels.com/photos/38192540/pexels-photo-38192540.jpeg?auto=compress&cs=tinysrgb&h=800&w=1600" alt={t('roles.title')} />
-        <div className="absolute right-0 top-0 h-full w-2 bg-aso-oke opacity-70" />
+        <HeroBackdrop src={ifeImages.oau} alt="OAU Motion Ground, Ile-Ife" />
 
         <div className="container relative z-10 mx-auto flex min-h-[42vh] flex-col justify-end px-4 pb-12 pt-12 lg:px-8">
           <Badge className="mb-4 w-fit border-[#d6b86e] bg-[#10382a] text-[#f7e4b3] hover:bg-[#10382a]">

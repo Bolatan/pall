@@ -89,49 +89,40 @@ export default function HomePage() {
       )}
 
       {/* Hero */}
-      <section className="hero-section relative min-h-[85vh] w-full overflow-hidden">
-        {/* Background image */}
+      <section className="hero-section ife-home-hero relative w-full overflow-hidden">
         <HeroBackdrop src={ifeImages.palace} alt="Front gate of the Ooni’s Palace in Ile-Ife" />
 
-        {/* Decorative aso-oke strip */}
-        <div className="absolute right-0 top-0 h-full w-2 bg-aso-oke opacity-60" />
-
-        <div className="container relative z-10 mx-auto flex min-h-[85vh] max-w-5xl flex-col justify-center px-4 py-20 text-center text-white lg:px-8">
-          <div className="animate-fade-up">
-            <Badge className="mb-6 border-[#d6b86e] bg-[#10382a] text-[#f7e4b3] hover:bg-[#10382a]">
-              <Sparkles className="mr-1.5 h-3.5 w-3.5" />
-              {t('home.hero.badge')}
-            </Badge>
+        <div className="container relative z-10 mx-auto grid min-h-[76vh] items-center gap-10 px-4 pb-24 pt-16 text-center text-white sm:px-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14 lg:py-20 lg:text-left">
+          <div className="min-w-0">
+            <p lang="yo" className="ife-welcome animate-fade-up mb-4 text-base font-semibold tracking-wide sm:text-lg">
+              Ẹ káàbọ̀ sí Ilé-Ifẹ̀
+            </p>
+            <h1 className="animate-fade-up font-display text-4xl font-bold leading-[1.12] tracking-tight text-balance sm:text-5xl lg:text-6xl" style={{ animationDelay: '0.1s' }}>
+              {t('home.hero.title')}
+            </h1>
+            <div className="my-6 h-1.5 w-24 rounded-full bg-aso-oke mx-auto lg:mx-0" aria-hidden="true" />
+            <p className="animate-fade-up mx-auto max-w-xl text-lg leading-relaxed text-white lg:mx-0" style={{ animationDelay: '0.2s' }}>
+              {t('home.hero.subtitle')}
+            </p>
+            <div className="animate-fade-up mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:flex-wrap lg:justify-start" style={{ animationDelay: '0.3s' }}>
+              <Button asChild size="lg" className="w-full bg-[#e0b65e] text-[#142a20] hover:bg-[#efc97b] font-semibold shadow-xl shadow-primary/30 sm:w-auto">
+                <Link href="/contact">{t('cta.audience')}<ArrowRight className="ml-2 h-4 w-4" /></Link>
+              </Button>
+              <Button asChild size="lg" variant="outline" className="w-full border-[#d6b86e] bg-[#10382a] text-white hover:bg-[#1c4b39] hover:text-white sm:w-auto">
+                <Link href="/palace">{t('cta.explore')}</Link>
+              </Button>
+            </div>
           </div>
 
-          <h1 className="animate-fade-up font-display text-4xl font-bold leading-tight tracking-tight text-balance sm:text-5xl md:text-6xl lg:text-7xl" style={{ animationDelay: '0.1s' }}>
-            {t('home.hero.title')}
-          </h1>
-
-          <p className="animate-fade-up mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-white sm:text-xl" style={{ animationDelay: '0.2s' }}>
-            {t('home.hero.subtitle')}
-          </p>
-
-          <div className="animate-fade-up mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row" style={{ animationDelay: '0.3s' }}>
-            <Button
-              asChild
-              size="lg"
-              className="w-full bg-[#e0b65e] text-[#142a20] hover:bg-[#efc97b] font-semibold shadow-xl shadow-primary/30 transition-all hover:scale-105 sm:w-auto"
-            >
-              <Link href="/contact">
-                {t('cta.audience')}
-                <ArrowRight className="ml-2 h-4 w-4" />
-              </Link>
-            </Button>
-            <Button
-              asChild
-              size="lg"
-              variant="outline"
-              className="w-full border-[#d6b86e] bg-[#10382a] text-white hover:bg-[#1c4b39] hover:text-white sm:w-auto"
-            >
-              <Link href="/palace">{t('cta.explore')}</Link>
-            </Button>
-          </div>
+          <figure className="ife-hero-figure relative mx-auto hidden w-full max-w-[26rem] lg:block">
+            <div className="ife-photo-frame p-2">
+              <img src={ifeImages.oduduwa} alt={t('home.places.oduduwa')} className="aspect-[5/6] w-full rounded-t-[8rem] object-cover object-center" loading="eager" />
+              <figcaption className="bg-[#102c23] px-5 py-4 text-left text-white">
+                <span className="block font-semibold">{t('home.places.oduduwa')}</span>
+                <span className="mt-1 block text-sm text-[#f7e4b3]">{t('home.places.oduduwa.location')}</span>
+              </figcaption>
+            </div>
+          </figure>
         </div>
       </section>
 
@@ -143,14 +134,14 @@ export default function HomePage() {
             return (
               <Link key={link.href} href={link.href}>
                 <Card
-                  className="group h-full cursor-pointer border-border/60 bg-card p-5 shadow-md transition-all hover:-translate-y-1 hover:border-gold/40 hover:shadow-lg"
+                  className="ife-quick-card group h-full cursor-pointer bg-card p-5 shadow-md transition-all hover:-translate-y-1 hover:shadow-lg"
                   style={{ animationDelay: `${i * 0.05}s` }}
                 >
-                  <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-primary/10 to-gold/10 text-primary transition-all group-hover:from-primary group-hover:to-gold group-hover:text-primary-foreground">
+                  <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-[#efe1cd] text-[#714924] transition-all group-hover:bg-primary group-hover:text-primary-foreground">
                     <Icon className="h-5 w-5" strokeWidth={2} />
                   </div>
                   <h3 className="font-display text-base font-bold">{t(link.titleKey as never)}</h3>
-                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{t(link.descKey as never)}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{t(link.descKey as never)}</p>
                 </Card>
               </Link>
             );
@@ -188,16 +179,59 @@ export default function HomePage() {
             ].map((stat, i) => (
               <div
                 key={stat.label}
-                className="group rounded-2xl border border-border/60 bg-card p-6 text-center shadow-sm transition-all hover:border-gold/40 hover:shadow-md"
+                className="ife-stat rounded-xl border border-border bg-card p-5 text-center shadow-sm"
               >
-                <div className="font-display text-3xl font-bold text-primary transition-colors group-hover:text-gold sm:text-4xl">
+                <div className="font-display text-xl font-bold text-primary sm:text-2xl">
                   {stat.value}
                 </div>
-                <div className="mt-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+                <div className="mt-1 text-sm font-medium text-muted-foreground">
                   {stat.label}
                 </div>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Local identity: historic landmarks and community traditions */}
+      <section className="ife-place-section border-y border-border py-16 sm:py-20">
+        <div className="container mx-auto px-4 lg:px-8">
+          <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <h2 className="font-display text-3xl font-bold tracking-tight text-primary sm:text-4xl">{t('home.places.title')}</h2>
+              <p className="mt-2 max-w-xl text-muted-foreground">{t('home.places.subtitle')}</p>
+            </div>
+            <Button asChild variant="outline" className="self-start border-primary/40 bg-card sm:self-auto">
+              <Link href="/heritage">{t('cta.browse')}<ArrowRight className="ml-2 h-4 w-4" /></Link>
+            </Button>
+          </div>
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { src: ifeImages.oduduwa, title: 'home.places.oduduwa', detail: 'home.places.oduduwa.location', pos: 'object-[50%_38%]' },
+              { src: ifeImages.oranmiyan, title: 'home.places.oranmiyan', detail: 'home.places.oranmiyan.detail', pos: 'object-center' },
+              { src: ifeImages.olojo, title: 'home.places.olojo', detail: 'home.places.olojo.detail', pos: 'object-center' },
+              { src: ifeImages.oau, title: 'home.places.oau', detail: 'home.places.oau.detail', pos: 'object-center' },
+            ].map((place) => (
+              <figure key={place.title} className="ife-place-card overflow-hidden rounded-xl bg-card shadow-md">
+                <img src={place.src} alt={t(place.title as never)} className={'aspect-[4/3] w-full object-cover ' + place.pos} loading="lazy" />
+                <figcaption className="border-t-4 border-gold p-4">
+                  <h3 className="font-display text-lg font-bold text-primary">{t(place.title as never)}</h3>
+                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{t(place.detail as never)}</p>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+          <div className="mt-10 rounded-xl border border-gold/40 bg-card px-5 py-5 sm:px-7">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+              <h3 className="font-semibold text-primary">{t('home.places.quarters')}</h3>
+              <div className="flex flex-wrap gap-2">
+                {quarters.map((quarter) => (
+                  <Link key={quarter.id} href="/chiefs" className="rounded-md border border-gold/40 px-3 py-1.5 text-sm font-medium text-foreground transition-colors hover:bg-primary hover:text-white">
+                    {quarter.name[language]}
+                  </Link>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -320,7 +354,7 @@ export default function HomePage() {
         <div className="container mx-auto px-4 py-20 lg:px-8">
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
             <div className="relative">
-              <div className="relative aspect-[4/5] overflow-hidden rounded-2xl shadow-2xl">
+              <div className="relative aspect-[4/3] overflow-hidden rounded-2xl shadow-2xl">
                 <img
                   src={ifeImages.ooni}
                   alt={t('palace.oni.title')}

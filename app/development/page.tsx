@@ -1,6 +1,7 @@
 'use client';
 
 import { HeroBackdrop } from '@/components/hero-backdrop';
+import { ifeImages } from '@/lib/ife-theme';
 
 import React, { useState } from 'react';
 import {
@@ -386,8 +387,7 @@ export default function DevelopmentPage() {
     <div className="flex flex-col">
       {/* Hero Banner */}
       <section className="hero-section relative min-h-[40vh] overflow-hidden">
-        <HeroBackdrop src="https://images.pexels.com/photos/34752663/pexels-photo-34752663.jpeg?auto=compress&cs=tinysrgb&h=800&w=1600" alt={t('dev.title')} />
-        <div className="absolute right-0 top-0 h-full w-2 bg-aso-oke opacity-60" />
+        <HeroBackdrop src={ifeImages.oau} alt="Obafemi Awolowo University, Ile-Ife" />
 
         <div className="container relative z-10 mx-auto flex min-h-[40vh] flex-col justify-end px-4 pb-12 pt-12 lg:px-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
