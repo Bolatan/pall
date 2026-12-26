@@ -1,5 +1,6 @@
 'use client';
 
+import { ifeImages, ifeMapUrl, officialPalaceContactUrl } from '@/lib/ife-theme';
 import React, { useState } from 'react';
 import {
   MapPin,
@@ -69,7 +70,7 @@ export function ContactPageClient() {
       icon: MapPin,
       label: t('contact.info.address'),
       value: siteConfig.address,
-      href: 'https://maps.google.com/?q=Ayangburen+Palace+Ikorodu',
+      href: ifeMapUrl,
       isExternal: true,
     },
     {
@@ -96,12 +97,12 @@ export function ContactPageClient() {
     {
       icon: MessageCircle,
       label: t('contact.info.whatsapp'),
-      value: t('contact.info.whatsappChat'),
+      value: whatsappCleaned ? t('contact.info.whatsappChat') : '',
       href: whatsappUrl,
       isExternal: true,
       highlight: true,
     },
-  ];
+  ].filter((card) => Boolean(card.value));
 
   return (
     <div className="flex flex-col">
@@ -109,19 +110,19 @@ export function ContactPageClient() {
       <section className="relative min-h-[35vh] overflow-hidden">
         <div className="absolute inset-0">
           <img
-            src="https://images.pexels.com/photos/39121199/pexels-photo-39121199.jpeg?auto=compress&cs=tinysrgb&h=800&w=1600"
+            src={ifeImages.palace}
             alt={t('contact.title')}
             className="h-full w-full object-cover"
             loading="eager"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-secondary/85 via-secondary/60 to-background" />
+          <div className="absolute inset-0 bg-gradient-to-b from-secondary/85 via-secondary/75 to-secondary/90" />
         </div>
-        <div className="absolute right-0 top-0 h-full w-2 bg-kente opacity-60" />
+        <div className="absolute right-0 top-0 h-full w-2 bg-aso-oke opacity-60" />
 
         <div className="container relative z-10 mx-auto flex min-h-[35vh] flex-col justify-end px-4 pb-12 lg:px-8">
           <Badge className="mb-4 w-fit border-gold/40 bg-gold/10 text-gold backdrop-blur-sm">
             <Send className="mr-1.5 h-3.5 w-3.5" />
-            {language === 'en' ? 'Contact Palace Secretary' : 'Ìkànnà Akọ̀wé Ọba'}
+            {language === 'en' ? 'Palace Contact & Location' : 'Ìkànnà Akọ̀wé Ọba'}
           </Badge>
           <h1 className="font-display text-4xl font-bold tracking-tight text-secondary-foreground sm:text-5xl">
             {t('contact.title')}
@@ -172,6 +173,10 @@ export function ContactPageClient() {
               })}
             </div>
 
+            <a href={officialPalaceContactUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-sm font-semibold text-primary underline underline-offset-4">
+              {language === 'en' ? 'Visit the official palace contact page' : 'Lọ sí ojú-òpó ìbánisọ̀rọ̀ ààfin'} <ExternalLink className="h-4 w-4" />
+            </a>
+
             {/* Office Hours */}
             <div className="flex items-center gap-3 rounded-xl border border-gold/20 bg-gold/5 p-4">
               <Clock className="h-5 w-5 flex-shrink-0 text-gold" />
@@ -189,7 +194,7 @@ export function ContactPageClient() {
               </h3>
               <div className="overflow-hidden rounded-xl border border-border/60 shadow-md aspect-video relative bg-muted">
                 <iframe
-                  title="Ayangburen Palace Map Location"
+                  title="Ooni of Ife Palace map location"
                   src={siteConfig.googleMapsEmbed}
                   className="w-full h-full border-0"
                   loading="lazy"

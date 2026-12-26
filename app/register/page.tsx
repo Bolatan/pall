@@ -21,7 +21,7 @@ export default function RegisterPage() {
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [name, setName] = useState('');
-  const [quarter, setQuarter] = useState('Aga');
+  const [quarter, setQuarter] = useState(quarters[0].name.en);
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -72,7 +72,7 @@ export default function RegisterPage() {
             </div>
             <CardTitle className="font-display text-2xl font-bold">Create Account</CardTitle>
             <CardDescription>
-              Register with your email or phone number to join the Igbe Laara Ikorodu community.
+              Register with your email or phone number to join the Ile-Ife community.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -169,7 +169,7 @@ export default function RegisterPage() {
                   <SelectContent>
                     {quarters.map((q) => (
                       <SelectItem key={q.name.en} value={q.name.en}>
-                        {q.name.en} ({q.chief.en})
+                        {q.name.en}
                       </SelectItem>
                     ))}
                   </SelectContent>

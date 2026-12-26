@@ -1,5 +1,6 @@
 'use client';
 
+import { ifeImages } from '@/lib/ife-theme';
 import React, { useState, useMemo } from 'react';
 import {
   Crown,
@@ -148,14 +149,14 @@ export function PalacePageClient() {
       <section className="relative min-h-[50vh] overflow-hidden">
         <div className="absolute inset-0">
           <img
-            src="https://images.pexels.com/photos/38192538/pexels-photo-38192538.jpeg?auto=compress&cs=tinysrgb&h=800&w=1600"
+            src={ifeImages.palace}
             alt={t('palace.title')}
             className="h-full w-full object-cover"
             loading="eager"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-secondary/85 via-secondary/60 to-background" />
+          <div className="absolute inset-0 bg-gradient-to-b from-secondary/85 via-secondary/75 to-secondary/90" />
         </div>
-        <div className="absolute right-0 top-0 h-full w-2 bg-kente opacity-60" />
+        <div className="absolute right-0 top-0 h-full w-2 bg-aso-oke opacity-60" />
 
         <div className="container relative z-10 mx-auto flex min-h-[50vh] flex-col justify-end px-4 pb-12 lg:px-8">
           <Badge className="mb-4 w-fit border-gold/40 bg-gold/10 text-gold backdrop-blur-sm">
@@ -232,7 +233,7 @@ export function PalacePageClient() {
 
       {/* Main Tab Content Container */}
       <div className="container mx-auto px-4 py-12 lg:px-8">
-        {/* TAB 1: AYANGBUREN PROFILE (FR-PAL-01) */}
+        {/* TAB 1: OONI PROFILE (FR-PAL-01) */}
         {activeTab === 'profile' && (
           <div className="space-y-12">
             <div className="grid grid-cols-1 gap-12 lg:grid-cols-5 items-center">
@@ -240,7 +241,7 @@ export function PalacePageClient() {
                 <div className="relative">
                   <div className="relative aspect-[4/5] overflow-hidden rounded-2xl shadow-2xl">
                     <img
-                      src="https://images.pexels.com/photos/31779717/pexels-photo-31779717.jpeg?auto=compress&cs=tinysrgb&h=800&w=640"
+                      src={ifeImages.ooni}
                       alt={t('palace.oni.title')}
                       className="h-full w-full object-cover"
                       loading="lazy"
@@ -290,7 +291,7 @@ export function PalacePageClient() {
           </div>
         )}
 
-        {/* TAB 2: ROYAL LINEAGE & PAST AYANGBURENS (FR-PAL-01) */}
+        {/* TAB 2: ROYAL LINEAGE & PAST OONIS (FR-PAL-01) */}
         {activeTab === 'lineage' && (
           <div className="space-y-8">
             <div className="text-center max-w-2xl mx-auto">
@@ -411,7 +412,7 @@ export function PalacePageClient() {
           </div>
         )}
 
-        {/* TAB 4: THE QUARTERS OF IKORODU (FR-PAL-02) */}
+        {/* TAB 4: THE QUARTERS OF ILE-IFE (FR-PAL-02) */}
         {activeTab === 'quarters' && (
           <div className="space-y-8">
             <div className="text-center max-w-2xl mx-auto">

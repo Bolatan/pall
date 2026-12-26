@@ -1,5 +1,6 @@
 'use client';
 
+import { ifeImages } from '@/lib/ife-theme';
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
 import {
@@ -114,8 +115,8 @@ export default function CommunityPage() {
   const [eventDate, setEventDate] = useState('');
   const [eventTimeEn, setEventTimeEn] = useState('10:00 AM WAT');
   const [eventTimeYo, setEventTimeYo] = useState('10:00 AM WAT');
-  const [eventLocationEn, setEventLocationEn] = useState("Ayangburen Palace, Aga");
-  const [eventLocationYo, setEventLocationYo] = useState('Ilé Ayangburen, Aga');
+  const [eventLocationEn, setEventLocationEn] = useState("Ooni’s Palace, Iremo");
+  const [eventLocationYo, setEventLocationYo] = useState('Ilé Ife, Iremo');
   const [eventCatKey, setEventCatKey] = useState<EventCategoryType>('festival');
   const [eventCapacity, setEventCapacity] = useState('500');
   const [eventRsvpEnabled, setEventRsvpEnabled] = useState(true);
@@ -255,14 +256,14 @@ export default function CommunityPage() {
       <section className="relative min-h-[40vh] overflow-hidden">
         <div className="absolute inset-0">
           <img
-            src="https://images.pexels.com/photos/31890403/pexels-photo-31890403.jpeg?auto=compress&cs=tinysrgb&h=800&w=1600"
+            src={ifeImages.palace}
             alt={t('community.title')}
             className="h-full w-full object-cover"
             loading="eager"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-secondary/85 via-secondary/60 to-background" />
+          <div className="absolute inset-0 bg-gradient-to-b from-secondary/85 via-secondary/75 to-secondary/90" />
         </div>
-        <div className="absolute right-0 top-0 h-full w-2 bg-kente opacity-60" />
+        <div className="absolute right-0 top-0 h-full w-2 bg-aso-oke opacity-60" />
 
         <div className="container relative z-10 mx-auto flex min-h-[40vh] flex-col justify-end px-4 pb-12 lg:px-8">
           <div className="flex flex-wrap items-center justify-between gap-4 mb-4">

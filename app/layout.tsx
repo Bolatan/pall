@@ -1,4 +1,5 @@
 import './globals.css';
+import { ifeImages } from '@/lib/ife-theme';
 import type { Metadata } from 'next';
 import { LanguageProvider } from '@/components/language-provider';
 import { AuthProvider } from '@/components/auth-provider';
@@ -9,18 +10,19 @@ import { SiteFooter } from '@/components/site-footer';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://ikorodu.ng'),
+  ...(process.env.NEXT_PUBLIC_SITE_URL ? { metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL) } : {}),
   title: {
-    default: 'Igbe Laara Ikorodu — Ikorodu Oga Community Platform',
-    template: '%s | Igbe Laara Ikorodu',
+    default: 'Ile-Ife Community — Cradle of Yoruba Heritage',
+    template: '%s | Ile-Ife Community',
   },
   description:
-    'The official digital home of Igbe Laara Ikorodu — home of the Ayangburen, community news, cultural heritage, development projects, and marketplace.',
+    'Explore Ile-Ife’s royal history, community news, cultural heritage, development projects and marketplace.',
   openGraph: {
-    title: 'Igbe Laara Ikorodu — Ikorodu Oga Community Platform',
+    title: 'Ile-Ife Community — Cradle of Yoruba Heritage',
     description:
-      'The official digital home of Igbe Laara Ikorodu — palace, community, heritage, development, and marketplace.',
+      'An independent community and heritage platform for Ile-Ife, Osun State.',
     type: 'website',
+    images: [{ url: ifeImages.palace, alt: 'Ooni of Ife Palace entrance' }],
   },
   twitter: {
     card: 'summary_large_image',

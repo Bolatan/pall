@@ -83,28 +83,28 @@ async function runMongoDBModelsTestSuite() {
 
   // Test User schema instantiation
   const user = new User({
-    email: 'test@ikorodu.ng',
+    email: 'test@ile-ife.example',
     phone: '+2348000001111',
     name: 'Test User',
     passwordHash: 'hash',
     passwordSalt: 'salt',
     role: 'MEMBER',
   });
-  assert(user.email === 'test@ikorodu.ng', 'User email field mismatch');
+  assert(user.email === 'test@ile-ife.example', 'User email field mismatch');
   assert(user.phone === '+2348000001111', 'User phone field mismatch');
 
   // Test Chief schema instantiation with slug
   const chief = new Chief({
-    slug: 'olisa-of-ikorodu',
+    slug: 'demo-ife-chief',
     name: { en: 'Chief Tajudeen Odofin', yo: 'Ìjòyè Tajudeen Odofin' },
-    title: { en: 'Olisa of Ikorodu', yo: 'Olisa ti Ikorodu' },
-    quarter: { en: 'Aga Quarter', yo: 'Àdúgbò Aga' },
+    title: { en: 'Traditional chief title', yo: 'Ìjòyè Ilé-Ifẹ̀' },
+    quarter: { en: 'Iremo Quarter', yo: 'Àdúgbò Iremo' },
     order: 1,
     image: 'https://example.com/chief.jpg',
     bio: { en: 'Bio en', yo: 'Bio yo' },
     responsibilities: { en: 'Resp en', yo: 'Resp yo' },
   });
-  assert(chief.slug === 'olisa-of-ikorodu', 'Chief slug field mismatch');
+  assert(chief.slug === 'demo-ife-chief', 'Chief slug field mismatch');
 
   // Test Post schema instantiation
   const post = new Post({
@@ -124,7 +124,7 @@ async function runMongoDBModelsTestSuite() {
   const payment = new Payment({
     paymentRef: 'PAYSTACK-REF-10023',
     payerName: 'Oluwaseun Adebayo',
-    payerEmail: 'member@ikorodu.ng',
+    payerEmail: 'member@ile-ife.example',
     amount: 50000,
     currency: 'NGN',
     campaignTitle: '2026 Annual Levy',
@@ -137,7 +137,7 @@ async function runMongoDBModelsTestSuite() {
   // Test Order schema instantiation with paymentRef
   const order = new Order({
     buyerName: 'Buyer Name',
-    buyerEmail: 'buyer@ikorodu.ng',
+    buyerEmail: 'buyer@ile-ife.example',
     buyerPhone: '+2348011112222',
     items: [],
     subtotal: 10000,

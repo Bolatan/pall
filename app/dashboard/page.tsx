@@ -65,7 +65,7 @@ export default function DashboardPage() {
               Welcome, {user.name}
             </h1>
             <p className="text-sm opacity-90">
-              {user.quarter ? `${user.quarter} Quarter` : 'Igbe Laara Ikorodu Registered Member'}
+              {user.quarter ? `${user.quarter} Quarter` : 'Ile-Ife Community Registered Member'}
             </p>
           </div>
 
