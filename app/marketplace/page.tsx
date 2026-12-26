@@ -395,33 +395,33 @@ export default function MarketplacePage() {
       {/* Main Tabs Container */}
       <section className="container mx-auto px-4 py-12 lg:px-8">
         <div className="flex items-center justify-between mb-8">
-          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
-              <TabsList className="grid w-full grid-cols-2 lg:grid-cols-6 h-auto p-1 bg-muted/60">
-                <TabsTrigger value="products" className="py-2.5 flex items-center gap-2">
-                  <ShoppingBag className="h-4 w-4" />
-                  <span>{t('mkt.tab.products')}</span>
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="min-w-0 w-full">
+            <div className="mb-8 flex min-w-0 flex-col gap-4">
+              <TabsList aria-label={language === 'en' ? 'Marketplace & Tourism' : 'Ọjà àti Ìrìn-àjò'} className={`grid h-auto w-full min-w-0 grid-cols-1 items-stretch gap-3 bg-muted/60 p-3 min-[360px]:grid-cols-2 lg:grid-cols-3 ${isPalaceAdmin ? '2xl:grid-cols-6' : 'xl:grid-cols-5'}`}>
+                <TabsTrigger value="products" className="flex min-h-[3.75rem] min-w-0 items-center justify-start gap-3 whitespace-normal px-3 py-3 text-left leading-snug">
+                  <ShoppingBag className="h-4 w-4 shrink-0" />
+                  <span className="min-w-0 break-words">{t('mkt.tab.products')}</span>
                 </TabsTrigger>
-                <TabsTrigger value="tours" className="py-2.5 flex items-center gap-2">
-                  <Compass className="h-4 w-4" />
-                  <span>{t('mkt.tab.tours')}</span>
+                <TabsTrigger value="tours" className="flex min-h-[3.75rem] min-w-0 items-center justify-start gap-3 whitespace-normal px-3 py-3 text-left leading-snug">
+                  <Compass className="h-4 w-4 shrink-0" />
+                  <span className="min-w-0 break-words">{t('mkt.tab.tours')}</span>
                 </TabsTrigger>
-                <TabsTrigger value="directory" className="py-2.5 flex items-center gap-2">
-                  <Store className="h-4 w-4" />
-                  <span>{t('mkt.tab.directory')}</span>
+                <TabsTrigger value="directory" className="flex min-h-[3.75rem] min-w-0 items-center justify-start gap-3 whitespace-normal px-3 py-3 text-left leading-snug">
+                  <Store className="h-4 w-4 shrink-0" />
+                  <span className="min-w-0 break-words">{t('mkt.tab.directory')}</span>
                 </TabsTrigger>
-                <TabsTrigger value="landmarks" className="py-2.5 flex items-center gap-2">
-                  <MapPin className="h-4 w-4" />
-                  <span>{t('mkt.tab.landmarks')}</span>
+                <TabsTrigger value="landmarks" className="flex min-h-[3.75rem] min-w-0 items-center justify-start gap-3 whitespace-normal px-3 py-3 text-left leading-snug">
+                  <MapPin className="h-4 w-4 shrink-0" />
+                  <span className="min-w-0 break-words">{t('mkt.tab.landmarks')}</span>
                 </TabsTrigger>
-                <TabsTrigger value="vendor" className="py-2.5 flex items-center gap-2">
-                  <Sparkles className="h-4 w-4" />
-                  <span>{t('mkt.tab.vendor')}</span>
+                <TabsTrigger value="vendor" className="flex min-h-[3.75rem] min-w-0 items-center justify-start gap-3 whitespace-normal px-3 py-3 text-left leading-snug">
+                  <Sparkles className="h-4 w-4 shrink-0" />
+                  <span className="min-w-0 break-words">{t('mkt.tab.vendor')}</span>
                 </TabsTrigger>
                 {isPalaceAdmin && (
-                  <TabsTrigger value="admin" className="py-2.5 flex items-center gap-2">
-                    <ShieldCheck className="h-4 w-4 text-rose-500" />
-                    <span>Admin & Levy</span>
+                  <TabsTrigger value="admin" className="flex min-h-[3.75rem] min-w-0 items-center justify-start gap-3 whitespace-normal px-3 py-3 text-left leading-snug">
+                    <ShieldCheck className="h-4 w-4 shrink-0 text-rose-500" />
+                    <span className="min-w-0 break-words">Admin & Levy</span>
                   </TabsTrigger>
                 )}
               </TabsList>
@@ -429,7 +429,7 @@ export default function MarketplacePage() {
               {/* Shopping Cart Button */}
               <Button
                 variant="outline"
-                className="relative border-gold/40 flex items-center gap-2"
+                className="relative flex shrink-0 items-center gap-2 self-end border-gold/40"
                 onClick={() => setIsCartOpen(true)}
               >
                 <ShoppingCart className="h-4 w-4 text-primary" />
