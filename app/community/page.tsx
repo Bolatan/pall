@@ -1,5 +1,7 @@
 'use client';
 
+import { HeroBackdrop } from '@/components/hero-backdrop';
+
 import { ifeImages } from '@/lib/ife-theme';
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
@@ -253,21 +255,13 @@ export default function CommunityPage() {
   return (
     <div className="flex flex-col min-h-screen">
       {/* Hero Section */}
-      <section className="relative min-h-[40vh] overflow-hidden">
-        <div className="absolute inset-0">
-          <img
-            src={ifeImages.palace}
-            alt={t('community.title')}
-            className="h-full w-full object-cover"
-            loading="eager"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-secondary/85 via-secondary/75 to-secondary/90" />
-        </div>
+      <section className="hero-section relative min-h-[40vh] overflow-hidden">
+        <HeroBackdrop src={ifeImages.palace} alt={t('community.title')} />
         <div className="absolute right-0 top-0 h-full w-2 bg-aso-oke opacity-60" />
 
-        <div className="container relative z-10 mx-auto flex min-h-[40vh] flex-col justify-end px-4 pb-12 lg:px-8">
+        <div className="container relative z-10 mx-auto flex min-h-[40vh] flex-col justify-end px-4 pb-12 pt-12 lg:px-8">
           <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
-            <Badge className="border-gold/40 bg-gold/10 text-gold backdrop-blur-sm">
+            <Badge className="border-[#d6b86e] bg-[#10382a] text-[#f7e4b3] hover:bg-[#10382a]">
               <Newspaper className="mr-1.5 h-3.5 w-3.5" />
               {language === 'en' ? 'Community Portal' : 'Àgbègbè Ilẹ̀ Ifẹ̀'}
             </Badge>
@@ -275,17 +269,17 @@ export default function CommunityPage() {
             <Button
               onClick={() => setShowWorkflowDialog(true)}
               size="sm"
-              className="bg-gradient-to-r from-gold to-primary font-semibold text-primary-foreground shadow-lg hover:shadow-xl"
+              className="bg-[#e0b65e] text-[#142a20] hover:bg-[#efc97b] font-semibold shadow-lg hover:shadow-xl"
             >
               <FileEdit className="mr-2 h-4 w-4" />
               {t('community.workflow.title')}
             </Button>
           </div>
 
-          <h1 className="font-display text-4xl font-bold tracking-tight text-secondary-foreground sm:text-5xl lg:text-6xl">
+          <h1 className="font-display text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl">
             {t('community.title')}
           </h1>
-          <p className="mt-4 max-w-2xl text-lg text-secondary-foreground/85">{t('community.subtitle')}</p>
+          <p className="mt-4 max-w-2xl text-lg text-white">{t('community.subtitle')}</p>
         </div>
       </section>
 

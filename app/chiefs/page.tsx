@@ -1,5 +1,7 @@
 'use client';
 
+import { HeroBackdrop } from '@/components/hero-backdrop';
+
 import { ifeImages } from '@/lib/ife-theme';
 import React, { useState, useMemo } from 'react';
 import { Users, MapPin, Crown, X, Search, PlusCircle, ShieldCheck, CheckCircle2, FileEdit } from 'lucide-react';
@@ -97,21 +99,13 @@ export default function ChiefsPage() {
   return (
     <div className="flex flex-col min-h-screen">
       {/* Hero Section */}
-      <section className="relative min-h-[40vh] overflow-hidden">
-        <div className="absolute inset-0">
-          <img
-            src={ifeImages.palace}
-            alt={t('chiefs.title')}
-            className="h-full w-full object-cover"
-            loading="eager"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-secondary/85 via-secondary/75 to-secondary/90" />
-        </div>
+      <section className="hero-section relative min-h-[40vh] overflow-hidden">
+        <HeroBackdrop src={ifeImages.palace} alt={t('chiefs.title')} />
         <div className="absolute right-0 top-0 h-full w-2 bg-aso-oke opacity-60" />
 
-        <div className="container relative z-10 mx-auto flex min-h-[40vh] flex-col justify-end px-4 pb-12 lg:px-8">
+        <div className="container relative z-10 mx-auto flex min-h-[40vh] flex-col justify-end px-4 pb-12 pt-12 lg:px-8">
           <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
-            <Badge className="border-gold/40 bg-gold/10 text-gold backdrop-blur-sm">
+            <Badge className="border-[#d6b86e] bg-[#10382a] text-[#f7e4b3] hover:bg-[#10382a]">
               <Crown className="mr-1.5 h-3.5 w-3.5" />
               {language === 'en' ? 'Traditional Council' : 'Ìgbìmọ̀ Àtijọ́'}
             </Badge>
@@ -119,17 +113,17 @@ export default function ChiefsPage() {
             <Button
               onClick={() => setShowAddChiefModal(true)}
               size="sm"
-              className="bg-gradient-to-r from-gold to-primary font-semibold text-primary-foreground shadow-lg hover:shadow-xl"
+              className="bg-[#e0b65e] text-[#142a20] hover:bg-[#efc97b] font-semibold shadow-lg hover:shadow-xl"
             >
               <PlusCircle className="mr-2 h-4 w-4" />
               {t('chiefs.management')}
             </Button>
           </div>
 
-          <h1 className="font-display text-4xl font-bold tracking-tight text-secondary-foreground sm:text-5xl lg:text-6xl">
+          <h1 className="font-display text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl">
             {t('chiefs.title')}
           </h1>
-          <p className="mt-4 max-w-2xl text-lg text-secondary-foreground/85">{t('chiefs.subtitle')}</p>
+          <p className="mt-4 max-w-2xl text-lg text-white">{t('chiefs.subtitle')}</p>
         </div>
       </section>
 

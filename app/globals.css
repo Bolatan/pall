@@ -4,6 +4,7 @@
 
 @layer base {
   :root {
+    --font-family-sans: "Poppins", "Noto Sans", Arial, sans-serif;
     --background: 40 35% 97%;
     --foreground: 150 25% 12%;
     --card: 0 0% 100%;
@@ -82,9 +83,40 @@
   * {
     @apply border-border;
   }
+  html {
+    font-family: var(--font-family-sans);
+  }
   body {
     @apply bg-background text-foreground;
     font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+
+@layer components {
+  .hero-section {
+    isolation: isolate;
+    background-color: #12372a;
+  }
+
+  .hero-backdrop {
+    position: absolute;
+    inset: 0;
+    background-color: #12372a;
+    pointer-events: none;
+  }
+
+  /* Minimum alpha is 0.68, even over the brightest possible photo.
+     The contrast is consistent horizontally and increases toward the lower copy. */
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      rgba(8, 35, 25, 0.68) 0%,
+      rgba(8, 35, 25, 0.74) 50%,
+      rgba(8, 35, 25, 0.84) 100%
+    );
   }
 }
 
