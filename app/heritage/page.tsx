@@ -323,8 +323,7 @@ export default function HeritagePage() {
     <div className="flex flex-col">
       {/* Hero */}
       <section className="hero-section relative min-h-[40vh] overflow-hidden">
-        <HeroBackdrop src={ifeImages.bronze} alt={t('heritage.title')} />
-        <div className="absolute right-0 top-0 h-full w-2 bg-aso-oke opacity-60" />
+        <HeroBackdrop src={ifeImages.oranmiyan} alt="Opa Oranmiyan at the Oranmiyan grove" />
 
         <div className="container relative z-10 mx-auto flex min-h-[40vh] flex-col justify-end px-4 pb-12 pt-12 lg:px-8">
           <div className="flex flex-wrap items-center justify-between gap-4">

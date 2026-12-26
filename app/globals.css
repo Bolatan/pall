@@ -5,7 +5,7 @@
 @layer base {
   :root {
     --font-family-sans: "Poppins", "Noto Sans", Arial, sans-serif;
-    --background: 40 35% 97%;
+    --background: 40 45% 96%;
     --foreground: 150 25% 12%;
     --card: 0 0% 100%;
     --card-foreground: 20 14% 12%;
@@ -15,13 +15,13 @@
     --primary-foreground: 40 33% 98%;
     --secondary: 155 55% 16%;
     --secondary-foreground: 40 33% 98%;
-    --muted: 38 30% 94%;
+    --muted: 36 38% 91%;
     --muted-foreground: 20 10% 40%;
     --accent: 42 63% 46%;
     --accent-foreground: 150 25% 12%;
     --destructive: 0 72% 45%;
     --destructive-foreground: 40 33% 98%;
-    --border: 38 25% 86%;
+    --border: 37 29% 83%;
     --input: 38 25% 86%;
     --ring: 155 55% 24%;
     --gold: 39 64% 56%;
@@ -85,6 +85,8 @@
   }
   html {
     font-family: var(--font-family-sans);
+    /* A modest site-wide increase, respecting the browser’s user font setting. */
+    font-size: 103.125%;
   }
   body {
     @apply bg-background text-foreground;
@@ -94,6 +96,53 @@
 
 
 @layer components {
+  .ife-wordmark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 0.65rem;
+    color: #f7e8c7;
+    background: #193a30;
+    border: 1px solid #b8833d;
+    box-shadow: inset 0 0 0 3px #193a30, inset 0 0 0 4px #b8833d;
+    font-weight: 700;
+    font-size: 0.83rem;
+    letter-spacing: -0.055em;
+  }
+
+  .ife-welcome {
+    color: #f7e4b3;
+  }
+
+  .ife-photo-frame {
+    border: 1px solid #d3ab69;
+    border-radius: 9rem 9rem 0.6rem 0.6rem;
+    background: #18392c;
+    box-shadow: 0 18px 50px rgb(0 0 0 / 0.25), 12px 12px 0 rgb(210 170 99 / 0.18);
+  }
+
+  .ife-quick-card {
+    border: 1px solid hsl(var(--border));
+    border-top: 3px solid #b8833d;
+  }
+
+  .ife-stat {
+    border-bottom: 2px solid #c49a57;
+  }
+
+  .ife-place-section {
+    background-color: #ede4d4;
+  }
+
+  .dark .ife-place-section {
+    background-color: #202821;
+  }
+
+  .ife-home-hero .hero-backdrop img {
+    object-position: 50% 58%;
+  }
+
   .hero-section {
     isolation: isolate;
     background-color: #12372a;
@@ -124,27 +173,19 @@
   .text-balance {
     text-wrap: balance;
   }
+  /* A woven-strip-inspired motif: independent artwork, not a royal emblem. */
   .bg-aso-oke {
-    background-image: repeating-linear-gradient(
-      45deg,
-      hsl(155 55% 24%) 0,
-      hsl(155 55% 24%) 8px,
-      hsl(152 45% 28%) 8px,
-      hsl(152 45% 28%) 16px,
-      hsl(40 35% 97%) 16px,
-      hsl(40 35% 97%) 24px,
-      hsl(39 64% 56%) 24px,
-      hsl(39 64% 56%) 32px
-    );
+    background-color: #143b31;
+    background-image:
+      repeating-linear-gradient(0deg, rgb(255 255 255 / .13) 0 1px, transparent 1px 3px),
+      repeating-linear-gradient(90deg, #153d32 0 18px, #bf9250 18px 21px,
+        #243d65 21px 32px, #f0e0b8 32px 35px, #a94f36 35px 44px,
+        #f0e0b8 44px 47px, #243d65 47px 58px, #bf9250 58px 61px);
   }
   .bg-aso-oke-soft {
-    background-image: repeating-linear-gradient(
-      45deg,
-      hsl(155 55% 24% / 0.06) 0,
-      hsl(155 55% 24% / 0.06) 6px,
-      hsl(152 45% 28% / 0.06) 6px,
-      hsl(152 45% 28% / 0.06) 12px
-    );
+    background-image:
+      repeating-linear-gradient(90deg, rgb(218 175 96 / 0.16) 0 2px, transparent 2px 24px),
+      repeating-linear-gradient(0deg, rgb(218 175 96 / 0.09) 0 1px, transparent 1px 4px);
   }
   .gold-border {
     border-image: linear-gradient(90deg, hsl(39 64% 56%), hsl(155 55% 24%), hsl(39 64% 56%)) 1;

@@ -2,11 +2,12 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Crown, MapPin, Phone, Mail, MessageCircle, Clock, Send } from 'lucide-react';
+import { MapPin, Phone, Mail, MessageCircle, Clock, Send } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { IfeWordmark } from '@/components/ife-wordmark';
 import { useLanguage } from '@/components/language-provider';
 import { siteConfig } from '@/lib/data';
-import { officialPalaceContactUrl } from '@/lib/ife-theme';
+import { ifeImageCredits, officialPalaceContactUrl } from '@/lib/ife-theme';
 import { translations } from '@/lib/i18n';
 
 export function SiteFooter() {
@@ -25,16 +26,14 @@ export function SiteFooter() {
 
   return (
     <footer className="relative mt-20 bg-secondary text-secondary-foreground">
-      <div className="h-1 w-full bg-aso-oke" />
+      <div className="h-2 w-full bg-aso-oke" />
 
       <div className="container mx-auto px-4 py-12 lg:px-8 lg:py-16">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
           {/* Brand */}
           <div className="lg:col-span-1">
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-gold to-primary text-primary-foreground">
-                <Crown className="h-5 w-5" strokeWidth={2.5} />
-              </div>
+              <IfeWordmark className="h-10 w-10 lg:h-12 lg:w-12" />
               <div>
                 <div className="font-display text-lg font-bold">{t('site.name')}</div>
                 <div className="text-xs text-secondary-foreground/70">{t('site.tagline')}</div>
@@ -153,11 +152,13 @@ export function SiteFooter() {
           <a className="underline" href="https://www.osunstate.gov.ng/ile-ife/" target="_blank" rel="noreferrer">Osun State</a>{' · '}
           <a className="underline" href="https://www.oonirisa.org/biography" target="_blank" rel="noreferrer">Ooni biography</a>{' · '}
           <a className="underline" href="https://unhabitat.org/sites/default/files/2020/09/ile-ife_print_final.pdf" target="_blank" rel="noreferrer">UN-Habitat</a>{' · '}
-          <a className="underline" href="https://commons.wikimedia.org/wiki/File:Front_Gate_of_the_Ooni_of_Ife_Palace,_Ile_Ife.jpg" target="_blank" rel="noreferrer">Palace gate: BigDareLibrary (CC0)</a>{' · '}
-          <a className="underline" href="https://commons.wikimedia.org/wiki/File:Ooni_Ogunwusi_Enitan_Adeyeye.jpg" target="_blank" rel="noreferrer">Ooni portrait: Leyeaa</a>{' · '}
-          <a className="underline" href="https://commons.wikimedia.org/wiki/File:Ife_bronze_head.jpg" target="_blank" rel="noreferrer">Bronze head: CloudyMyst</a>{' · '}
-          <a className="underline" href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>.
-          {' '}{language === 'en' ? 'Images may be cropped for display.' : 'A lè gé fọ́tò fún àfihàn.'}
+          {ifeImageCredits.map((credit) => (
+            <React.Fragment key={credit.image}>
+              <a className="underline" href={credit.source} target="_blank" rel="noreferrer">{credit.subject}: {credit.author}</a>{' ('}
+              <a className="underline" href={credit.licenseUrl} target="_blank" rel="noreferrer">{credit.license}</a>{') · '}
+            </React.Fragment>
+          ))}
+          {language === 'en' ? 'Images are resized, converted to WebP and may be cropped for display.' : 'A ti ṣe àtúnṣe ìwọ̀n fọ́tò àti WebP fún àfihàn.'}
         </div>
         {/* Bottom bar */}
         <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-secondary-foreground/10 pt-6 text-center sm:flex-row sm:text-left">

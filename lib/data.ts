@@ -81,7 +81,7 @@ export const newsItems: NewsItem[] = [
     },
     "author": "Community portal",
     "date": "2026-12-26",
-    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Front_Gate_of_the_Ooni_of_Ife_Palace%2C_Ile_Ife.jpg/1280px-Front_Gate_of_the_Ooni_of_Ife_Palace%2C_Ile_Ife.jpg",
+    "image": "/ife/palace.webp",
     "urgent": false
   },
   {
@@ -101,7 +101,7 @@ export const newsItems: NewsItem[] = [
     },
     "author": "Heritage guide",
     "date": "2026-12-26",
-    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Front_Gate_of_the_Ooni_of_Ife_Palace%2C_Ile_Ife.jpg/1280px-Front_Gate_of_the_Ooni_of_Ife_Palace%2C_Ile_Ife.jpg",
+    "image": "/ife/olojo.webp",
     "urgent": false
   },
   {
@@ -121,7 +121,7 @@ export const newsItems: NewsItem[] = [
     },
     "author": "Heritage guide",
     "date": "2026-12-26",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Ife_bronze_head.jpg",
+    "image": "/ife/bronze.webp",
     "urgent": false
   }
 ];
@@ -159,7 +159,7 @@ export const eventItems: EventItem[] = [
       "en": "Community",
       "yo": "Àgbègbè"
     },
-    "image": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Ife_bronze_head.jpg",
+    "image": "/ife/bronze.webp",
     "attending": 0,
     "capacity": 40,
     "free": true
@@ -183,7 +183,7 @@ export const eventItems: EventItem[] = [
       "en": "Meeting",
       "yo": "Ìpàdé"
     },
-    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Front_Gate_of_the_Ooni_of_Ife_Palace%2C_Ile_Ife.jpg/1280px-Front_Gate_of_the_Ooni_of_Ife_Palace%2C_Ile_Ife.jpg",
+    "image": "/ife/palace.webp",
     "attending": 0,
     "capacity": 50,
     "free": true
@@ -282,7 +282,7 @@ export const heritageItems: HeritageItem[] = [
       "yo": "Àṣà Ilé-Ifẹ̀"
     },
     "date": "2026-12-26",
-    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Front_Gate_of_the_Ooni_of_Ife_Palace%2C_Ile_Ife.jpg/1280px-Front_Gate_of_the_Ooni_of_Ife_Palace%2C_Ile_Ife.jpg",
+    "image": "/ife/palace.webp",
     "access": "public",
     "consentStatus": "contributor_approved",
     "tags": [
@@ -321,7 +321,7 @@ export const heritageItems: HeritageItem[] = [
       "yo": "Àṣà Ilé-Ifẹ̀"
     },
     "date": "2026-12-26",
-    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Front_Gate_of_the_Ooni_of_Ife_Palace%2C_Ile_Ife.jpg/1280px-Front_Gate_of_the_Ooni_of_Ife_Palace%2C_Ile_Ife.jpg",
+    "image": "/ife/palace.webp",
     "access": "public",
     "consentStatus": "contributor_approved",
     "tags": [
@@ -360,7 +360,7 @@ export const heritageItems: HeritageItem[] = [
       "yo": "Àṣà Ilé-Ifẹ̀"
     },
     "date": "2026-12-26",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Ife_bronze_head.jpg",
+    "image": "/ife/bronze.webp",
     "access": "public",
     "consentStatus": "contributor_approved",
     "tags": [
@@ -400,7 +400,7 @@ export const heritageItems: HeritageItem[] = [
       "yo": "Àṣà Ilé-Ifẹ̀"
     },
     "date": "2026-12-26",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Ife_bronze_head.jpg",
+    "image": "/ife/bronze.webp",
     "access": "public",
     "consentStatus": "contributor_approved",
     "tags": [
@@ -581,7 +581,7 @@ export const galleryItems: GalleryItem[] = [
       "en": "Royal heritage",
       "yo": "Àṣà ọba"
     },
-    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Front_Gate_of_the_Ooni_of_Ife_Palace%2C_Ile_Ife.jpg/1280px-Front_Gate_of_the_Ooni_of_Ife_Palace%2C_Ile_Ife.jpg",
+    "src": "/ife/palace.webp",
     "alt": "The entrance gate to the Ooni of Ife Palace",
     "date": "2025-06-21",
     "description": {
@@ -601,7 +601,7 @@ export const galleryItems: GalleryItem[] = [
       "en": "Royal heritage",
       "yo": "Àṣà ọba"
     },
-    "src": "https://upload.wikimedia.org/wikipedia/commons/4/4b/Ooni_Ogunwusi_Enitan_Adeyeye.jpg",
+    "src": "/ife/ooni.webp",
     "alt": "Ooni Adeyeye Enitan Ogunwusi Ojaja II",
     "date": "2018-03-28",
     "description": {
@@ -621,7 +621,7 @@ export const galleryItems: GalleryItem[] = [
       "en": "Cultural heritage",
       "yo": "Àṣà"
     },
-    "src": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Ife_bronze_head.jpg",
+    "src": "/ife/bronze.webp",
     "alt": "An Ife bronze head exhibited at the National Museum in Ilorin",
     "date": "2026-09-07",
     "description": {
@@ -1074,7 +1074,7 @@ export const sacredLandmarks: Landmark[] = [
       "en": "The royal seat of the Ooni of Ife in the historic centre of the city. Confirm access before visiting.",
       "yo": "Ààfin Ọọ̀ni ní àárín ìlú Ilé-Ifẹ̀. Ṣàyẹ̀wò àṣẹ ìbẹ̀wò kí o tó lọ."
     },
-    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Front_Gate_of_the_Ooni_of_Ife_Palace%2C_Ile_Ife.jpg/1280px-Front_Gate_of_the_Ooni_of_Ife_Palace%2C_Ile_Ife.jpg",
+    "image": "/ife/palace.webp",
     "coordinates": {
       "lat": 7.48246,
       "lng": 4.56053
@@ -1099,7 +1099,7 @@ export const sacredLandmarks: Landmark[] = [
       "en": "Museum near the royal palace preserving archaeological and cultural objects from Ife.",
       "yo": "Ilé ọnọ nítòsí ààfin tó ń pa àwọn ohun ìtàn àti àṣà Ifẹ̀ mọ́."
     },
-    "image": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Ife_bronze_head.jpg",
+    "image": "/ife/bronze.webp",
     "coordinates": {
       "lat": 7.482654,
       "lng": 4.559859

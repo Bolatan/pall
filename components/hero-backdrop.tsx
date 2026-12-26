@@ -14,6 +14,7 @@ export function HeroBackdrop({ src, alt = '' }: HeroBackdropProps) {
         loading="eager"
       />
       <div className="hero-overlay" aria-hidden="true" />
+      <div className="absolute inset-x-0 bottom-0 h-2 bg-aso-oke" aria-hidden="true" />
     </div>
   );
 }

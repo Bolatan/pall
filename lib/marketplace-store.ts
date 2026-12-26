@@ -188,7 +188,7 @@ export const initialSacredLandmarks: Landmark[] = [
       "en": "The royal seat of the Ooni of Ife in the historic centre of the city. Confirm access before visiting.",
       "yo": "Ààfin Ọọ̀ni ní àárín ìlú Ilé-Ifẹ̀. Ṣàyẹ̀wò àṣẹ ìbẹ̀wò kí o tó lọ."
     },
-    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Front_Gate_of_the_Ooni_of_Ife_Palace%2C_Ile_Ife.jpg/1280px-Front_Gate_of_the_Ooni_of_Ife_Palace%2C_Ile_Ife.jpg",
+    "image": "/ife/palace.webp",
     "coordinates": {
       "lat": 7.48246,
       "lng": 4.56053
@@ -213,7 +213,7 @@ export const initialSacredLandmarks: Landmark[] = [
       "en": "Museum near the royal palace preserving archaeological and cultural objects from Ife.",
       "yo": "Ilé ọnọ nítòsí ààfin tó ń pa àwọn ohun ìtàn àti àṣà Ifẹ̀ mọ́."
     },
-    "image": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Ife_bronze_head.jpg",
+    "image": "/ife/bronze.webp",
     "coordinates": {
       "lat": 7.482654,
       "lng": 4.559859

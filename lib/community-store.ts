@@ -100,7 +100,7 @@ export const initialNewsItems: NewsItemExt[] = [
     },
     "author": "Community portal",
     "date": "2026-12-26",
-    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Front_Gate_of_the_Ooni_of_Ife_Palace%2C_Ile_Ife.jpg/1280px-Front_Gate_of_the_Ooni_of_Ife_Palace%2C_Ile_Ife.jpg",
+    "image": "/ife/palace.webp",
     "urgent": false,
     "status": "published"
   },
@@ -121,7 +121,7 @@ export const initialNewsItems: NewsItemExt[] = [
     },
     "author": "Heritage guide",
     "date": "2026-12-26",
-    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Front_Gate_of_the_Ooni_of_Ife_Palace%2C_Ile_Ife.jpg/1280px-Front_Gate_of_the_Ooni_of_Ife_Palace%2C_Ile_Ife.jpg",
+    "image": "/ife/olojo.webp",
     "urgent": false,
     "status": "published"
   },
@@ -142,7 +142,7 @@ export const initialNewsItems: NewsItemExt[] = [
     },
     "author": "Heritage guide",
     "date": "2026-12-26",
-    "image": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Ife_bronze_head.jpg",
+    "image": "/ife/bronze.webp",
     "urgent": false,
     "status": "published"
   }
@@ -168,7 +168,7 @@ export const initialEventItems: EventItemExt[] = [
       "en": "Community",
       "yo": "Àgbègbè"
     },
-    "image": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Ife_bronze_head.jpg",
+    "image": "/ife/bronze.webp",
     "attending": 0,
     "capacity": 40,
     "free": true,
@@ -200,7 +200,7 @@ export const initialEventItems: EventItemExt[] = [
       "en": "Meeting",
       "yo": "Ìpàdé"
     },
-    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Front_Gate_of_the_Ooni_of_Ife_Palace%2C_Ile_Ife.jpg/1280px-Front_Gate_of_the_Ooni_of_Ife_Palace%2C_Ile_Ife.jpg",
+    "image": "/ife/palace.webp",
     "attending": 0,
     "capacity": 50,
     "free": true,

@@ -378,8 +378,7 @@ export default function MarketplacePage() {
     <div className="flex flex-col">
       {/* Hero */}
       <section className="hero-section relative min-h-[40vh] overflow-hidden">
-        <HeroBackdrop src={ifeImages.bronze} alt={t('mkt.title')} />
-        <div className="absolute right-0 top-0 h-full w-2 bg-aso-oke opacity-60" />
+        <HeroBackdrop src={ifeImages.oduduwa} alt="Oduduwa statue in Ile-Ife" />
 
         <div className="container relative z-10 mx-auto flex min-h-[40vh] flex-col justify-end px-4 pb-12 pt-12 lg:px-8">
           <Badge className="mb-4 w-fit border-[#d6b86e] bg-[#10382a] text-[#f7e4b3] hover:bg-[#10382a]">

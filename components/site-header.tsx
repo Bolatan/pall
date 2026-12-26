@@ -3,8 +3,9 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Crown, Menu, X, Languages, User, LogOut, ShieldAlert, LayoutDashboard } from 'lucide-react';
+import { Menu, X, Languages, User, LogOut, ShieldAlert, LayoutDashboard } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { IfeWordmark } from '@/components/ife-wordmark';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -55,7 +56,7 @@ export function SiteHeader() {
       )}
     >
       {/* Top aso-oke-inspired accent bar */}
-      <div className="h-1 w-full bg-aso-oke" />
+      <div className="h-2 w-full bg-aso-oke" />
       <div className="bg-secondary px-3 py-1.5 text-center text-xs text-secondary-foreground">
         {language === 'en' ? 'Independent community demo — events, payments and listings marked as samples are not official.' : 'Ojú-òpó àpẹẹrẹ aládàáni — àjọyọ̀, owó àti ọjà àpẹẹrẹ kì í ṣe ti ààfin.'}
       </div>
@@ -63,9 +64,7 @@ export function SiteHeader() {
       <div className="container mx-auto flex min-h-[4rem] items-center justify-between gap-2 px-4 py-2 lg:min-h-[5rem] lg:gap-3 lg:px-8">
         {/* Logo */}
         <Link href="/" className="group flex min-w-0 items-center gap-3 lg:shrink-0">
-          <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-gold to-primary text-primary-foreground shadow-lg shadow-primary/20 transition-transform group-hover:scale-110 lg:h-12 lg:w-12">
-            <Crown className="h-5 w-5 lg:h-6 lg:w-6" strokeWidth={2.5} />
-          </div>
+          <IfeWordmark className="h-10 w-10 lg:h-12 lg:w-12" />
           <div className="flex flex-col leading-tight">
             <span className="font-display text-lg font-bold tracking-tight lg:text-xl">
               {t('site.name')}
