@@ -35,8 +35,8 @@ export default function ResetPasswordPage() {
       return;
     }
 
-    if (newPassword.length < 8) {
-      setError('New password must be at least 8 characters long.');
+    if (newPassword.length < 12) {
+      setError('New password must be at least 12 characters long.');
       return;
     }
 
@@ -107,7 +107,7 @@ export default function ResetPasswordPage() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="newPassword">New Password (min 8 chars)</Label>
+                <Label htmlFor="newPassword">New Password (min 12 chars)</Label>
                 <Input
                   id="newPassword"
                   type="password"

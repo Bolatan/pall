@@ -61,7 +61,8 @@ export default function HomePage() {
 
   return (
     <div className="flex flex-col">
-      {/* Urgent Notice Banner (US-08) */}
+      <div className="bg-primary text-primary-foreground px-4 py-3"><div className="container mx-auto flex flex-wrap items-center justify-between gap-2 text-sm"><span>Explore the new community hub: heritage, local business, diaspora and opportunities.</span><Link className="rounded bg-gold px-4 py-2 font-semibold text-black" href="/hub">Open Community Hub</Link></div></div>
+      {/* Sample Notice Banner (US-08) */}
       {urgentNotices.length > 0 && (
         <div className="bg-destructive text-destructive-foreground py-3 px-4 shadow-lg border-b border-destructive/20 relative z-20">
           <div className="container mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-sm">
@@ -71,7 +72,7 @@ export default function HomePage() {
                 <span className="relative inline-flex rounded-full h-3 w-3 bg-white"></span>
               </span>
               <Badge variant="outline" className="border-white/40 text-white bg-white/10 uppercase tracking-wider text-[10px] shrink-0 font-bold">
-                {language === 'en' ? 'URGENT PALACE NOTICE' : 'ÌKÉDE PÀTÀKÌ ILÉ ỌBA'}
+                {language === 'en' ? 'SAMPLE COMMUNITY NOTICE' : 'ÀPẸ̀RẸ ÌKÉDE ÀGBÈGBÈ'}
               </Badge>
               <span className="line-clamp-1 font-semibold">{urgentNotices[0].title[language]}</span>
             </div>

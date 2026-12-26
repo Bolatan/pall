@@ -1,4 +1,5 @@
 'use client';
+import {LegacyPreview} from '@/components/legacy-preview';
 
 import { HeroBackdrop } from '@/components/hero-backdrop';
 import { ifeImages } from '@/lib/ife-theme';
@@ -153,54 +154,13 @@ export default function DevelopmentPage() {
   // Handle Online Checkout Simulation
   const handleSimulatePayment = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!checkoutCampaign) return;
-
-    setIsProcessingPay(true);
-
-    setTimeout(() => {
-      const receiptRef = `RCP-2026-${Math.floor(10000 + Math.random() * 90000)}`;
-      const newPay: UserPayment = {
-        id: `pay-${Date.now()}`,
-        payerName: isAnonymous ? 'Anonymous Donor' : user?.name || 'Diaspora Indigene',
-        payerEmail: user?.email || 'member@ile-ife.example',
-        amount: Number(payAmount),
-        currency: payCurrency,
-        campaignTitle: checkoutCampaign.title[language],
-        date: new Date().toISOString().split('T')[0],
-        status: 'SUCCESSFUL',
-        method: payProvider,
-        receiptRef,
-        isAnonymous,
-      };
-
-      // Update campaigns raised amount
-      setActiveCampaignList((prev) =>
-        prev.map((c) =>
-          c.id === checkoutCampaign.id
-            ? {
-                ...c,
-                raisedAmount: c.raisedAmount + Number(payAmount),
-                donorsCount: c.donorsCount + 1,
-              }
-            : c
-        )
-      );
-
-      setUserPaymentsList((prev) => [newPay, ...prev]);
-      setIsProcessingPay(false);
-      setPaymentSuccess(newPay);
-    }, 1500);
+    window.location.assign("/hub/development");
   };
 
   // Handle Offline Payment Recording (FR-MEM-08)
   const handleRecordOfflinePayment = (e: React.FormEvent) => {
     e.preventDefault();
-    setOfflineSubmittedMsg(true);
-    setTimeout(() => {
-      setOfflineSubmittedMsg(false);
-      setOfflineAmount('');
-      setOfflineProof(null);
-    }, 5000);
+    window.location.assign("/hub/development");
   };
 
   // Handle FR-PRJ-01: Create Project Submit
@@ -384,7 +344,8 @@ export default function DevelopmentPage() {
   });
 
   return (
-    <div className="flex flex-col">
+    <div data-legacy-preview className="flex flex-col">
+      <LegacyPreview module="development"/>
       {/* Hero Banner */}
       <section className="hero-section relative min-h-[40vh] overflow-hidden">
         <HeroBackdrop src={ifeImages.oau} alt="Obafemi Awolowo University, Ile-Ife" />

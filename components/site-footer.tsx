@@ -57,6 +57,7 @@ export function SiteFooter() {
                 { href: '/heritage', key: 'footer.links.heritage' },
                 { href: '/development', key: 'nav.development' },
                 { href: '/marketplace', key: 'nav.marketplace' },
+                { href: '/hub', key: 'nav.hub' },
                 { href: '/roles', key: 'footer.links.roles' },
                 { href: '/contact', key: 'footer.links.contact' },
               ].map((l) => (
@@ -127,22 +128,7 @@ export function SiteFooter() {
                 {t('footer.newsletter.title')}
               </h4>
               <p className="mb-3 text-xs text-secondary-foreground/60">{t('footer.newsletter.body')}</p>
-              <form onSubmit={handleSubscribe} className="flex gap-2">
-                <input
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder={t('footer.newsletter.placeholder')}
-                  className="flex-1 rounded-md border border-secondary-foreground/20 bg-secondary-foreground/5 px-3 py-2 text-sm text-secondary-foreground placeholder:text-secondary-foreground/40 focus:outline-none focus:ring-1 focus:ring-gold"
-                />
-                <Button type="submit" size="sm" className="bg-gold px-3 text-gold-foreground hover:bg-gold/90">
-                  <Send className="h-4 w-4" />
-                </Button>
-              </form>
-              {subscribed && (
-                <p className="mt-2 text-xs text-gold">{language === 'en' ? 'Subscribed successfully!' : 'A dárí!'}</p>
-              )}
+              <Link href="/hub/notifications" className="inline-flex rounded-md bg-gold px-4 py-2 text-sm font-semibold text-gold-foreground">Manage community updates</Link>
             </div>
           </div>
         </div>

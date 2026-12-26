@@ -1,4 +1,5 @@
 'use client';
+import {LegacyPreview} from '@/components/legacy-preview';
 
 import { HeroBackdrop } from '@/components/hero-backdrop';
 
@@ -116,20 +117,7 @@ export function PalacePageClient() {
   // Audience Form Handler
   const handleAudienceSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const errors: Record<string, string> = {};
-    if (!audienceForm.name.trim()) errors.name = t('contact.audience.error.name');
-    if (!audienceForm.contact.trim()) errors.contact = t('contact.audience.error.contact');
-    if (!audienceForm.letter.trim()) errors.letter = t('contact.audience.error.purpose');
-
-    if (Object.keys(errors).length > 0) {
-      setAudienceErrors(errors);
-      return;
-    }
-
-    const ref = `PAL-SEC-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
-    setAudienceRef(ref);
-    setAudienceSubmitted(true);
-    setAudienceErrors({});
+    window.location.assign("/hub/palace");
   };
 
   const resetAudienceForm = () => {
@@ -146,7 +134,8 @@ export function PalacePageClient() {
   };
 
   return (
-    <div className="flex flex-col">
+    <div data-legacy-preview className="flex flex-col">
+      <LegacyPreview module="palace"/>
       {/* Hero Section */}
       <section className="hero-section relative min-h-[50vh] overflow-hidden">
         <HeroBackdrop src={ifeImages.palace} alt={t('palace.title')} />

@@ -1,4 +1,5 @@
 'use client';
+import {LegacyPreview} from '@/components/legacy-preview';
 
 import { HeroBackdrop } from '@/components/hero-backdrop';
 
@@ -253,7 +254,8 @@ export default function CommunityPage() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div data-legacy-preview className="flex flex-col min-h-screen">
+      <LegacyPreview module="community"/>
       {/* Hero Section */}
       <section className="hero-section relative min-h-[40vh] overflow-hidden">
         <HeroBackdrop src={ifeImages.olojo} alt="Crowd at the Olojo Festival, 2020" />

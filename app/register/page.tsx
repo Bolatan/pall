@@ -36,8 +36,8 @@ export default function RegisterPage() {
       return;
     }
 
-    if (password.length < 8) {
-      setError('Password must be at least 8 characters long.');
+    if (password.length < 12) {
+      setError('Password must be at least 12 characters long.');
       return;
     }
 
@@ -51,10 +51,10 @@ export default function RegisterPage() {
 
     setLoading(true);
     try {
-      const { otpCode } = await register(regData);
+      await register(regData);
       const identifier = regMethod === 'email' ? email : phone;
       // Redirect to OTP verification page with prefilled query
-      router.push(`/verify-otp?identifier=${encodeURIComponent(identifier)}&code=${otpCode}`);
+      router.push(`/verify-otp?identifier=${encodeURIComponent(identifier)}`);
     } catch (err: any) {
       setError(err.message || 'Registration failed.');
     } finally {

@@ -16,6 +16,7 @@ export const translations = {
     'nav.heritage': 'Heritage',
     'nav.development': 'Development Union',
     'nav.marketplace': 'Marketplace & Tourism',
+    'nav.hub': 'Community Hub',
     'nav.roles': 'User Roles',
     'nav.contact': 'Contact',
 
@@ -435,6 +436,7 @@ export const translations = {
     'nav.heritage': 'Àṣà',
     'nav.development': 'Egbe Àgbàlàgbe',
     'nav.marketplace': 'Ọjà & Ìrìn-Àjò',
+    'nav.hub': 'Àgbègbè',
     'nav.roles': 'Ipò Oníṣe',
     'nav.contact': 'Ìkànnà',
 

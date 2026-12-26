@@ -686,6 +686,7 @@ export default function SingleAdminPanelPage() {
 
   return (
     <div className="container mx-auto max-w-7xl px-4 py-8 space-y-8">
+      <div className="rounded-lg border bg-muted/40 p-4 text-sm"><a href="/hub/review" className="font-bold text-primary underline">Open persistent moderation workspace</a> · Membership and account roles use the server. Legacy sample content and financial previews below are not live records. <a className="text-primary underline" href="/hub/payments">Verified payments</a> · <a className="text-primary underline" href="/hub/summary">Financial reporting</a></div>
       {/* Header Banner */}
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-primary/95 via-primary to-gold/90 p-8 text-primary-foreground shadow-2xl">
         <div className="relative z-10 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">

@@ -1,4 +1,5 @@
 'use client';
+import {LegacyPreview} from '@/components/legacy-preview';
 
 import { HeroBackdrop } from '@/components/hero-backdrop';
 
@@ -107,7 +108,8 @@ export function ContactPageClient() {
   ].filter((card) => Boolean(card.value));
 
   return (
-    <div className="flex flex-col">
+    <div data-legacy-preview className="flex flex-col">
+      <LegacyPreview module="palace"/>
       {/* Hero */}
       <section className="hero-section relative min-h-[35vh] overflow-hidden">
         <HeroBackdrop src={ifeImages.palace} alt={t('contact.title')} />
