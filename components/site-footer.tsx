@@ -6,6 +6,7 @@ import { Crown, MapPin, Phone, Mail, MessageCircle, Clock, Send } from 'lucide-r
 import { Button } from '@/components/ui/button';
 import { useLanguage } from '@/components/language-provider';
 import { siteConfig } from '@/lib/data';
+import { officialPalaceContactUrl } from '@/lib/ife-theme';
 import { translations } from '@/lib/i18n';
 
 export function SiteFooter() {
@@ -24,7 +25,7 @@ export function SiteFooter() {
 
   return (
     <footer className="relative mt-20 bg-secondary text-secondary-foreground">
-      <div className="h-1 w-full bg-kente" />
+      <div className="h-1 w-full bg-aso-oke" />
 
       <div className="container mx-auto px-4 py-12 lg:px-8 lg:py-16">
         <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
@@ -105,16 +106,17 @@ export function SiteFooter() {
             <ul className="space-y-3 text-sm text-secondary-foreground/70">
               <li className="flex items-start gap-2.5">
                 <MapPin className="mt-0.5 h-4 w-4 flex-shrink-0 text-gold/70" />
-                <span>{t('contact.info.address')}</span>
+                <span>{siteConfig.address}</span>
               </li>
-              <li className="flex items-center gap-2.5">
+              {siteConfig.phone && <li className="flex items-center gap-2.5">
                 <Phone className="h-4 w-4 flex-shrink-0 text-gold/70" />
                 <span>{siteConfig.phone}</span>
-              </li>
-              <li className="flex items-center gap-2.5">
+              </li>}
+              {siteConfig.email && <li className="flex items-center gap-2.5">
                 <Mail className="h-4 w-4 flex-shrink-0 text-gold/70" />
                 <span>{siteConfig.email}</span>
-              </li>
+              </li>}
+              <li><a href={officialPalaceContactUrl} target="_blank" rel="noopener noreferrer" className="underline hover:text-gold">{language === 'en' ? 'Official palace contact (external)' : 'Ìbánisọ̀rọ̀ ààfin (òde)'}</a></li>
               <li className="flex items-center gap-2.5">
                 <Clock className="h-4 w-4 flex-shrink-0 text-gold/70" />
                 <span>{t('contact.info.hoursValue')}</span>
@@ -146,6 +148,17 @@ export function SiteFooter() {
           </div>
         </div>
 
+        <div className="mt-8 border-t border-secondary-foreground/10 pt-4 text-xs leading-relaxed text-secondary-foreground/75">
+          {language === 'en' ? 'Historical references and image credits: ' : 'Orísun ìtàn àti fọ́tò: '}
+          <a className="underline" href="https://www.osunstate.gov.ng/ile-ife/" target="_blank" rel="noreferrer">Osun State</a>{' · '}
+          <a className="underline" href="https://www.oonirisa.org/biography" target="_blank" rel="noreferrer">Ooni biography</a>{' · '}
+          <a className="underline" href="https://unhabitat.org/sites/default/files/2020/09/ile-ife_print_final.pdf" target="_blank" rel="noreferrer">UN-Habitat</a>{' · '}
+          <a className="underline" href="https://commons.wikimedia.org/wiki/File:Front_Gate_of_the_Ooni_of_Ife_Palace,_Ile_Ife.jpg" target="_blank" rel="noreferrer">Palace gate: BigDareLibrary (CC0)</a>{' · '}
+          <a className="underline" href="https://commons.wikimedia.org/wiki/File:Ooni_Ogunwusi_Enitan_Adeyeye.jpg" target="_blank" rel="noreferrer">Ooni portrait: Leyeaa</a>{' · '}
+          <a className="underline" href="https://commons.wikimedia.org/wiki/File:Ife_bronze_head.jpg" target="_blank" rel="noreferrer">Bronze head: CloudyMyst</a>{' · '}
+          <a className="underline" href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noreferrer">CC BY-SA 4.0</a>.
+          {' '}{language === 'en' ? 'Images may be cropped for display.' : 'A lè gé fọ́tò fún àfihàn.'}
+        </div>
         {/* Bottom bar */}
         <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-secondary-foreground/10 pt-6 text-center sm:flex-row sm:text-left">
           <p className="text-xs text-secondary-foreground/60">

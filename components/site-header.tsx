@@ -54,8 +54,11 @@ export function SiteHeader() {
           : 'border-b border-transparent bg-background',
       )}
     >
-      {/* Top kente accent bar */}
-      <div className="h-1 w-full bg-kente" />
+      {/* Top aso-oke-inspired accent bar */}
+      <div className="h-1 w-full bg-aso-oke" />
+      <div className="bg-secondary px-3 py-1.5 text-center text-xs text-secondary-foreground">
+        {language === 'en' ? 'Independent community demo — events, payments and listings marked as samples are not official.' : 'Ojú-òpó àpẹẹrẹ aládàáni — àjọyọ̀, owó àti ọjà àpẹẹrẹ kì í ṣe ti ààfin.'}
+      </div>
 
       <div className="container mx-auto flex h-16 items-center justify-between px-4 lg:h-20 lg:px-8">
         {/* Logo */}

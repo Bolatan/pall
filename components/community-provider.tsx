@@ -63,7 +63,7 @@ interface CommunityContextType {
 
 const CommunityContext = createContext<CommunityContextType | undefined>(undefined);
 
-const LOCAL_STORAGE_KEY_COMMUNITY = 'igbe_laara_ikorodu_community_state_v1';
+const LOCAL_STORAGE_KEY_COMMUNITY = 'ile_ife_community_state_v1';
 
 export function CommunityProvider({ children }: { children: React.ReactNode }) {
   const [newsItems, setNewsItems] = useState<NewsItemExt[]>(initialNewsItems);
@@ -299,7 +299,7 @@ export function CommunityProvider({ children }: { children: React.ReactNode }) {
         description: data.description || data.title,
         date: data.date,
         time: data.time || { en: '10:00 AM WAT', yo: '10:00 AM WAT' },
-        location: data.location || { en: "Ayangburen Palace, Aga", yo: 'Ilé Ayangburen, Aga' },
+        location: data.location || { en: "Ooni’s Palace, Iremo", yo: 'Ilé Ife, Iremo' },
         categoryKey: data.categoryKey,
         category: categoryLabels[data.categoryKey] || { en: 'Event', yo: 'Àlejò' },
         image:
@@ -331,7 +331,7 @@ export function CommunityProvider({ children }: { children: React.ReactNode }) {
         id: data.id || `c_${Date.now()}`,
         name: data.name,
         title: data.title,
-        quarter: data.quarter || { en: 'Aga', yo: 'Aga' },
+        quarter: data.quarter || { en: 'Iremo', yo: 'Iremo' },
         order: data.order,
         image:
           data.image ||

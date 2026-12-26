@@ -63,7 +63,7 @@ export default function UserRolesPage() {
           />
           <div className="absolute inset-0 bg-gradient-to-b from-secondary/90 via-secondary/70 to-background" />
         </div>
-        <div className="absolute right-0 top-0 h-full w-2 bg-kente opacity-70" />
+        <div className="absolute right-0 top-0 h-full w-2 bg-aso-oke opacity-70" />
 
         <div className="container relative z-10 mx-auto flex min-h-[42vh] flex-col justify-end px-4 pb-12 lg:px-8">
           <Badge className="mb-4 w-fit border-gold/40 bg-gold/10 text-gold backdrop-blur-sm">

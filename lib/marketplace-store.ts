@@ -1,3 +1,4 @@
+import { ifeImages } from './ife-theme';
 import { Bilingual } from './data';
 
 export type VendorCategory = 'crafts' | 'textiles' | 'sculpture' | 'tours' | 'services';
@@ -119,268 +120,106 @@ export type LevyConfig = {
 };
 
 // Initial Seed Data
-export const initialVendors: Vendor[] = [
-  {
-    id: 'vnd-01',
-    businessName: { en: 'Ikorodu Royal Crafts Atelier', yo: 'Ilé Aṣọ & Ọnà ti Ikorodu' },
-    ownerName: 'Mama Olamide',
-    email: 'adire@ikorodu.ng',
-    phone: '+234 803 111 2222',
-    quarter: { en: 'Aga Quarter', yo: 'Àdúgbò Aga' },
-    category: 'textiles',
-    approved: true,
-    rating: 4.9,
-    image: 'https://images.pexels.com/photos/34752663/pexels-photo-34752663.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    createdAt: '2026-01-10T10:00:00.000Z',
-  },
-  {
-    id: 'vnd-02',
-    businessName: { en: 'Ayangburen Sacred Bronze & Bead Crafters', yo: 'Àwọn Oníṣẹ́ Idẹ & Ìlẹ̀kẹ̀ Ayangburen' },
-    ownerName: 'Master Artisan Adebayo',
-    email: 'bronze@ikorodu.ng',
-    phone: '+234 802 333 4444',
-    quarter: { en: 'Ebute Quarter', yo: 'Àdúgbò Ebute' },
-    category: 'crafts',
-    approved: true,
-    rating: 4.8,
-    image: 'https://images.pexels.com/photos/30253011/pexels-photo-30253011.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    createdAt: '2026-01-15T10:00:00.000Z',
-  },
-  {
-    id: 'vnd-03',
-    businessName: { en: 'Ikorodu Heritage Wood Carvers', yo: 'Àwọn Agbẹ́gi Ikorodu' },
-    ownerName: 'Chief Gbenga Fagbenle',
-    email: 'carvers@ikorodu.ng',
-    phone: '+234 805 555 6666',
-    quarter: { en: 'Isele Quarter', yo: 'Àdúgbò Isele' },
-    category: 'sculpture',
-    approved: false,
-    rating: 4.5,
-    image: 'https://images.pexels.com/photos/38223531/pexels-photo-38223531.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    createdAt: '2026-10-20T14:30:00.000Z',
-  },
-];
+export const initialVendors: Vendor[] = [{
+  id: 'vnd-01',
+  businessName: { en: 'Demo: Ife Crafts Studio', yo: 'Àpẹẹrẹ: Ilé Ọnà Ifẹ̀' },
+  ownerName: 'Sample vendor',
+  email: 'vendor@ile-ife.example',
+  phone: '',
+  quarter: { en: 'Iremo Quarter', yo: 'Àdúgbò Iremo' },
+  category: 'crafts',
+  approved: true,
+  rating: 0,
+  image: ifeImages.bronze,
+  createdAt: '2026-12-26T00:00:00Z',
+}];
 
-export const initialProducts: Product[] = [
-  {
-    id: 'prd-01',
-    vendorId: 'vnd-01',
-    vendorName: 'Ikorodu Royal Crafts Atelier',
-    title: { en: 'Hand-Dyed Premium Woven Adire Fabric (5 Yards)', yo: 'Aṣọ Adire Ẹlẹ́kọ̀ Mọ́ga (Yààdì 5)' },
-    description: {
-      en: 'Authentic organic indigo dye pattern handcrafted by traditional female artisans in Ikorodu using resist-wax techniques.',
-      yo: 'Aṣọ Adire àtijọ́ ti a fi aró ṣe pẹ̀lú ọgbọ́n Ikorodu.',
-    },
-    price: 35000,
-    currency: 'NGN',
-    category: 'adire',
-    image: 'https://images.pexels.com/photos/34752663/pexels-photo-34752663.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    stock: 12,
-    featured: true,
-  },
-  {
-    id: 'prd-02',
-    vendorId: 'vnd-02',
-    vendorName: 'Ayangburen Sacred Bronze & Bead Crafters',
-    title: { en: 'Royal Ceremonial Coral Bead Necklace & Crown Set', yo: 'Ìlẹ̀kẹ̀ Ìyùn Ọba & Adé' },
-    description: {
-      en: 'Hand-strung authentic royal coral beads designed after ancient Ayangburen chieftaincy regalia.',
-      yo: 'Ìlẹ̀kẹ̀ ìyùn ọba àtijọ́ ti a ṣe fún ayẹyẹ àti adé.',
-    },
-    price: 85000,
-    currency: 'NGN',
-    category: 'beadwork',
-    image: 'https://images.pexels.com/photos/38223531/pexels-photo-38223531.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    stock: 5,
-    featured: true,
-  },
-  {
-    id: 'prd-03',
-    vendorId: 'vnd-02',
-    vendorName: 'Ayangburen Sacred Bronze & Bead Crafters',
-    title: { en: 'Miniature Carved Wood Replica of Asa Stilt Masquerade', yo: 'Àwòrán Igi Asa (Mọ̀gún)' },
-    description: {
-      en: 'Hand-carved hardwood sculpture representing the iconic Asa stilt-walking masquerade of Ikorodu.',
-      yo: 'Àwòrán igi fún mọ̀gún Asa ti Ikorodu.',
-    },
-    price: 45000,
-    currency: 'NGN',
-    category: 'carving',
-    image: 'https://images.pexels.com/photos/30253011/pexels-photo-30253011.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    stock: 7,
-    featured: true,
-  },
-  {
-    id: 'prd-04',
-    vendorId: 'vnd-01',
-    vendorName: 'Ikorodu Royal Crafts Atelier',
-    title: { en: 'Carved Iroko Wood Talking Drum (Gangan) with Beaded Strap', yo: 'Ìlù Gangan ti Aṣo pẹ̀lú Ìlẹ̀kẹ̀' },
-    description: {
-      en: 'Hand-carved Iroko wood talking drum with genuine leather heads, tuned for traditional Yoruba praise poetry.',
-      yo: 'Ìlù Gangan ti a ṣe láti igi Iroko pẹ̀lú awọ ẹ̀ran fún oríkì.',
-    },
-    price: 45000,
-    currency: 'NGN',
-    category: 'carving',
-    image: 'https://images.pexels.com/photos/38223531/pexels-photo-38223531.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    stock: 8,
-    featured: false,
-  },
-];
+export const initialProducts: Product[] = [{
+  id: 'prd-01',
+  vendorId: 'vnd-01',
+  vendorName: 'Demo: Ife Crafts Studio',
+  title: { en: 'Demo: Ife-inspired bronze replica', yo: 'Àpẹẹrẹ: Àwòrán idẹ Ifẹ̀' },
+  description: { en: 'Sample product for testing checkout. The image shows historical art for inspiration, not an actual item for sale.', yo: 'Ọjà àpẹẹrẹ fún ìdánwò. Fọ́tò jẹ́ àwòrán ìtàn, kì í ṣe ọjà gidi.' },
+  price: 35000,
+  currency: 'NGN',
+  category: 'bronze',
+  image: ifeImages.bronze,
+  stock: 10,
+  featured: true,
+}];
 
-export const initialOrders: Order[] = [
-  {
-    id: 'ord-101',
-    buyerName: 'Oluwaseun Adebayo',
-    buyerEmail: 'member@ikorodu.ng',
-    buyerPhone: '+234 803 123 4567',
-    items: [
-      {
-        productId: 'prd-01',
-        productTitle: 'Hand-Dyed Premium Woven Adire Fabric (5 Yards)',
-        vendorId: 'vnd-01',
-        vendorName: 'Ikorodu Royal Crafts Atelier',
-        price: 35000,
-        quantity: 1,
-      },
-    ],
-    subtotal: 35000,
-    communityLevyAmount: 1750, // 5%
-    totalAmount: 36750,
-    status: 'PROCESSING',
-    paymentRef: 'PAYSTACK-ORD-99182',
-    createdAt: '2026-10-22T11:20:00.000Z',
-  },
-];
+export const initialOrders: Order[] = [];
 
-export const initialTours: Tour[] = [
-  {
-    id: 'tour-01',
-    title: { en: 'Ayangburen Palace Royal Heritage & Cultural Guided Walking Tour', yo: 'Ìrìn-Àjò Mímọ́ Ilé Ayangburen & Àṣà' },
-    description: {
-      en: 'Exclusive 3-hour guided pilgrimage covering Ayangburen Royal Palace, Ikorodu Town Hall, and historic council halls with an official palace historian.',
-      yo: 'Ìrìn-àjò wákàti mẹ́ta pẹ̀lú akọ̀wé ọba sí ilé Ayangburen àti Ikorodu Town Hall.',
-    },
-    guideName: 'Chief Historian Olabisi',
-    duration: { en: '3 Hours', yo: 'Wákàti 3' },
-    pricePerPerson: 15000,
-    currency: 'NGN',
-    capacityPerSlot: 15,
-    bookedCount: 6,
-    meetingPoint: { en: 'Ayangburen Palace Main Gate, Ikorodu', yo: 'Ẹ̀bá Ilé Ayangburen, Ikorodu' },
-    image: 'https://images.pexels.com/photos/38192540/pexels-photo-38192540.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    availableDates: ['2026-11-05', '2026-11-12', '2026-11-19', '2026-11-26'],
-  },
-  {
-    id: 'tour-02',
-    title: { en: 'Ebute Waterfront & Asa Cultural Masterclass Tour', yo: 'Ìrìn-Àjò Ebute Waterfront & Asa' },
-    description: {
-      en: 'Immersive workshop visiting Ebute Ipakodo waterfront and viewing Asa masquerade textile crafters.',
-      yo: 'Ìrìn-àjò kíkọ́ ọnà ní Ebute waterfront àti àṣà Asa.',
-    },
-    guideName: 'Master Artisan Adebayo',
-    duration: { en: '4 Hours', yo: 'Wákàti 4' },
-    pricePerPerson: 25000,
-    currency: 'NGN',
-    capacityPerSlot: 10,
-    bookedCount: 4,
-    meetingPoint: { en: 'Ebute Ipakodo Ferry Terminal Pavilion', yo: 'AgbègbÈ Ebute Ipakodo' },
-    image: 'https://images.pexels.com/photos/34752663/pexels-photo-34752663.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    availableDates: ['2026-11-08', '2026-11-15', '2026-11-22'],
-  },
-];
+export const initialTours: Tour[] = [{
+  id: 'tour-01',
+  title: { en: 'Demo: Enuwa heritage walking tour', yo: 'Àpẹẹrẹ: Ìrìn-àjò àṣà Enuwa' },
+  description: { en: 'Illustrative tour booking workflow; not an actual tour or access permission. Confirm access separately with the relevant institution.', yo: 'Àpẹẹrẹ ìdánwò ìforúkọsílẹ̀ ìrìn-àjò; kì í ṣe ìrìn-àjò gidi.' },
+  guideName: 'Sample guide',
+  duration: { en: '2 hours', yo: 'Wákàtí 2' },
+  pricePerPerson: 10000,
+  currency: 'NGN',
+  capacityPerSlot: 15,
+  bookedCount: 0,
+  meetingPoint: { en: 'Enuwa Square, Ile-Ife (illustrative)', yo: 'Enuwa, Ilé-Ifẹ̀ (àpẹẹrẹ)' },
+  image: ifeImages.palace,
+  availableDates: ['2027-01-16', '2027-01-23'],
+}];
 
-export const initialTourBookings: TourBooking[] = [
-  {
-    id: 'tbk-201',
-    tourId: 'tour-01',
-    tourTitle: 'Ayangburen Palace Royal Heritage & Cultural Guided Walking Tour',
-    customerName: 'Oluwaseun Adebayo',
-    customerEmail: 'member@ikorodu.ng',
-    customerPhone: '+234 803 123 4567',
-    date: '2026-11-05',
-    guestsCount: 2,
-    totalPrice: 30000,
-    status: 'CONFIRMED',
-    createdAt: '2026-10-21T09:00:00.000Z',
-  },
-];
+export const initialTourBookings: TourBooking[] = [];
 
-export const initialLocalBusinesses: LocalBusiness[] = [
-  {
-    id: 'biz-01',
-    name: 'Igbe Laara Grand Heritage Hotel & Suites',
-    category: { en: 'Hospitality & Accommodation', yo: 'Ilé Ìsora & Àlejò' },
-    quarter: { en: 'Aga Quarter', yo: 'Àdúgbò Aga' },
-    address: { en: '12 Ayangburen Road, Aga, Ikorodu', yo: '12 Ayangburen Road, Aga, Ikorodu' },
-    phone: '+234 803 123 4567',
-    hours: { en: '24/7 Daily', yo: 'Wákàti 24 Lójojúmọ́' },
-    approved: true,
-    description: {
-      en: 'Boutique accommodation featuring authentic Yoruba decor, swimming pool, and traditional restaurant near Ayangburen Palace.',
-      yo: 'Ilé ìsora pẹ̀lú aṣọ àti ọnà Yorùbá, pool omi, àti onjẹ ìbílẹ̀.',
-    },
-    image: 'https://images.pexels.com/photos/38192540/pexels-photo-38192540.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-  },
-  {
-    id: 'biz-02',
-    name: 'Ebute Waterfront Royal Kitchen & Amala Spot',
-    category: { en: 'Restaurants & Traditional Foods', yo: 'Ilé Onjẹ Ìbílẹ̀' },
-    quarter: { en: 'Ebute Quarter', yo: 'Àdúgbò Ebute' },
-    address: { en: '5 Ebute Waterfront Road, Ikorodu', yo: '5 Ebute Waterfront Road, Ikorodu' },
-    phone: '+234 802 987 6543',
-    hours: { en: '8:00 AM – 9:00 PM Daily', yo: '8:00 AM – 9:00 PM Lójojúmọ́' },
-    approved: true,
-    description: {
-      en: 'Famous culinary destination serving fresh Amala, Gbegiri, Ewedu, and fresh fish near Ebute waterfront.',
-      yo: 'Ilé onjẹ gbajúmọ̀ fún Àmàlà, Gbegiri, Ewewù, àti eja wẹ́ẹ́wẹ́.',
-    },
-    image: 'https://images.pexels.com/photos/31890403/pexels-photo-31890403.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-  },
-  {
-    id: 'biz-03',
-    name: 'Aga Agro-Tech & Farm Direct Center',
-    category: { en: 'Agriculture & Produce', yo: 'Iṣẹ́ Àgbẹ̀ & Onjẹ' },
-    quarter: { en: 'Aga Quarter', yo: 'Àdúgbò Aga' },
-    address: { en: '1 Aga Market Road, Ikorodu', yo: '1 Ọjà Aga, Ikorodu' },
-    phone: '+234 805 777 8888',
-    hours: { en: '7:00 AM – 6:00 PM Daily', yo: '7:00 AM – 6:00 PM Lójojúmọ́' },
-    approved: false,
-    description: {
-      en: 'Direct farm produce distribution center offering cocoa, cassava flour, palm oil, and organic yam tubers.',
-      yo: 'Sẹ́ńtà orísun ọjà àgbẹ̀ fún koko, gàrí, epo pupa, àti iṣu.',
-    },
-    image: 'https://images.pexels.com/photos/34752663/pexels-photo-34752663.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-  },
-];
+export const initialLocalBusinesses: LocalBusiness[] = [];
 
 export const initialSacredLandmarks: Landmark[] = [
   {
-    id: 'lmk-01',
-    name: { en: 'Ayangburen Royal Palace Complex & Royal Court', yo: 'Ilé Oba Ayangburen' },
-    quarter: { en: 'Aga Quarter', yo: 'Àdúgbò Aga' },
-    category: { en: 'Royal Palace & Traditional Government', yo: 'Ilé Ọba & Ìṣàkóso' },
-    description: {
-      en: 'The majestic seat of the Ayangburen of Ikorodu, housing ancestral council courts and royal reception halls.',
-      yo: 'Ilé Oba Ayangburen ti Ikorodu, orísun ìṣàkóso àti ọ̀rọ̀ ọba.',
+    "id": "ife-lmk-1",
+    "name": {
+      "en": "Ooni’s Palace (Ile Oduduwa)",
+      "yo": "Ààfin Ọọ̀ni (Ilé Odùduwà)"
     },
-    image: 'https://images.pexels.com/photos/38192540/pexels-photo-38192540.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    coordinates: { lat: 6.616, lng: 3.508 },
-    mapQuery: 'Ayangburen+Palace+Ikorodu',
+    "quarter": {
+      "en": "Enuwa Square",
+      "yo": "Enuwa"
+    },
+    "category": {
+      "en": "Royal Palace",
+      "yo": "Ààfin Ọba"
+    },
+    "description": {
+      "en": "The royal seat of the Ooni of Ife in the historic centre of the city. Confirm access before visiting.",
+      "yo": "Ààfin Ọọ̀ni ní àárín ìlú Ilé-Ifẹ̀. Ṣàyẹ̀wò àṣẹ ìbẹ̀wò kí o tó lọ."
+    },
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Front_Gate_of_the_Ooni_of_Ife_Palace%2C_Ile_Ife.jpg/1280px-Front_Gate_of_the_Ooni_of_Ife_Palace%2C_Ile_Ife.jpg",
+    "coordinates": {
+      "lat": 7.48246,
+      "lng": 4.56053
+    },
+    "mapQuery": "Ooni+Palace+Enuwa+Ile-Ife"
   },
   {
-    id: 'lmk-02',
-    name: { en: 'Asa Cultural Monument & Ikorodu Town Hall', yo: 'Àwòrán Asa & Town Hall' },
-    quarter: { en: 'Aga Quarter', yo: 'Àdúgbò Aga' },
-    category: { en: 'Cultural Monument & Civic Center', yo: 'Àwòrán Àṣà & Agbègbè' },
-    description: {
-      en: 'The landmark civic town hall and monument commemorating Asa cultural heritage and community gatherings in Ikorodu.',
-      yo: 'Town Hall àti àwòrán àṣà Asa fún Ikorodu.',
+    "id": "ife-lmk-2",
+    "name": {
+      "en": "Ife National Museum",
+      "yo": "Ilé Ọnọ Orílẹ̀-èdè ní Ifẹ̀"
     },
-    image: 'https://images.pexels.com/photos/31777375/pexels-photo-31777375.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    coordinates: { lat: 6.618, lng: 3.510 },
-    mapQuery: 'Ikorodu+Town+Hall',
-  },
+    "quarter": {
+      "en": "Enuwa Square",
+      "yo": "Enuwa"
+    },
+    "category": {
+      "en": "Museum",
+      "yo": "Ilé Ọnọ"
+    },
+    "description": {
+      "en": "Museum near the royal palace preserving archaeological and cultural objects from Ife.",
+      "yo": "Ilé ọnọ nítòsí ààfin tó ń pa àwọn ohun ìtàn àti àṣà Ifẹ̀ mọ́."
+    },
+    "image": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Ife_bronze_head.jpg",
+    "coordinates": {
+      "lat": 7.482654,
+      "lng": 4.559859
+    },
+    "mapQuery": "National+Museum+Ile-Ife"
+  }
 ];
 
 export const initialLevyConfig: LevyConfig = {

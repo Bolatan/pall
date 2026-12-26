@@ -51,7 +51,7 @@ export default function LoginPage() {
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
               <Lock className="h-6 w-6" />
             </div>
-            <CardTitle className="font-display text-2xl font-bold">Sign In to Igbe Laara Ikorodu</CardTitle>
+            <CardTitle className="font-display text-2xl font-bold">Sign In to Ile-Ife Community</CardTitle>
             <CardDescription>
               Enter your email or phone number and password to access your account.
             </CardDescription>
@@ -88,7 +88,7 @@ export default function LoginPage() {
                   <Input
                     id="identifier"
                     type="text"
-                    placeholder="officer@ikorodu.ng or +23480..."
+                    placeholder="officer@ile-ife.example or +23480..."
                     value={identifier}
                     onChange={(e) => setIdentifier(e.target.value)}
                     required
@@ -154,7 +154,7 @@ export default function LoginPage() {
               variant="outline"
               size="sm"
               className="border-gold/30 text-xs flex justify-between"
-              onClick={() => fillDemoAccount('officer@ikorodu.ng', 'OfficerPass123!')}
+              onClick={() => fillDemoAccount('officer@ile-ife.example', 'OfficerPass123!')}
             >
               <span>Union Officer</span>
               <ArrowRight className="h-3 w-3 opacity-60" />
@@ -164,7 +164,7 @@ export default function LoginPage() {
               variant="outline"
               size="sm"
               className="border-gold/30 text-xs flex justify-between"
-              onClick={() => fillDemoAccount('admin@ikorodu.ng', 'AdminPass123!')}
+              onClick={() => fillDemoAccount('admin@ile-ife.example', 'AdminPass123!')}
             >
               <span>Palace Admin</span>
               <ArrowRight className="h-3 w-3 opacity-60" />
@@ -174,7 +174,7 @@ export default function LoginPage() {
               variant="outline"
               size="sm"
               className="border-gold/30 text-xs flex justify-between"
-              onClick={() => fillDemoAccount('member@ikorodu.ng', 'MemberPass123!')}
+              onClick={() => fillDemoAccount('member@ile-ife.example', 'MemberPass123!')}
             >
               <span>Active Member</span>
               <ArrowRight className="h-3 w-3 opacity-60" />
@@ -184,7 +184,7 @@ export default function LoginPage() {
               variant="outline"
               size="sm"
               className="border-gold/30 text-xs flex justify-between"
-              onClick={() => fillDemoAccount('pending@ikorodu.ng', 'PendingPass123!')}
+              onClick={() => fillDemoAccount('pending@ile-ife.example', 'PendingPass123!')}
             >
               <span>Pending Member</span>
               <ArrowRight className="h-3 w-3 opacity-60" />

@@ -67,7 +67,7 @@ interface MarketplaceContextType {
 
 const MarketplaceContext = createContext<MarketplaceContextType | undefined>(undefined);
 
-const LOCAL_STORAGE_KEY_MARKETPLACE = 'igbe_laara_ikorodu_marketplace_state_v1';
+const LOCAL_STORAGE_KEY_MARKETPLACE = 'ile_ife_marketplace_state_v1';
 
 export function MarketplaceProvider({ children }: { children: React.ReactNode }) {
   const [vendors, setVendors] = useState<Vendor[]>(initialVendors);

@@ -1,5 +1,6 @@
 'use client';
 
+import { ifeImages } from '@/lib/ife-theme';
 import React, { useState } from 'react';
 import Link from 'next/link';
 import {
@@ -90,17 +91,17 @@ export default function HomePage() {
         {/* Background image */}
         <div className="absolute inset-0">
           <img
-            src="https://images.pexels.com/photos/38192540/pexels-photo-38192540.jpeg?auto=compress&cs=tinysrgb&h=900&w=1600"
-            alt="Traditional palace architecture in Nigeria"
+            src={ifeImages.palace}
+            alt="Front gate of the Ooni’s Palace in Ile-Ife"
             className="h-full w-full object-cover"
             loading="eager"
           />
-          <div className="absolute inset-0 bg-gradient-to-br from-secondary/90 via-secondary/70 to-black/60" />
-          <div className="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-br from-secondary/90 via-secondary/70 to-secondary/80" />
+          <div className="absolute inset-0 bg-gradient-to-t from-secondary/60 via-transparent to-transparent" />
         </div>
 
-        {/* Decorative kente strip */}
-        <div className="absolute right-0 top-0 h-full w-2 bg-kente opacity-60" />
+        {/* Decorative aso-oke strip */}
+        <div className="absolute right-0 top-0 h-full w-2 bg-aso-oke opacity-60" />
 
         <div className="container relative z-10 mx-auto flex min-h-[85vh] max-w-5xl flex-col justify-center px-4 py-20 text-center text-secondary-foreground lg:px-8">
           <div className="animate-fade-up">
@@ -122,7 +123,7 @@ export default function HomePage() {
             <Button
               asChild
               size="lg"
-              className="w-full bg-gradient-to-r from-primary to-gold font-semibold shadow-xl shadow-primary/30 transition-all hover:scale-105 sm:w-auto"
+              className="w-full bg-gold text-gold-foreground hover:bg-gold/90 font-semibold shadow-xl shadow-primary/30 transition-all hover:scale-105 sm:w-auto"
             >
               <Link href="/contact">
                 {t('cta.audience')}
@@ -172,7 +173,7 @@ export default function HomePage() {
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
           <div>
             <Badge variant="outline" className="mb-4 border-gold/30 text-primary">
-              {language === 'en' ? 'About Igbe Laara Ikorodu' : 'Nípa Igbe Laara Ikorodu'}
+              {language === 'en' ? 'About Ile-Ife' : 'Nípa Ilé-Ifẹ̀'}
             </Badge>
             <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
               {t('home.about.title')}
@@ -324,14 +325,14 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Ayangburen Section */}
+      {/* Ife Section */}
       <section className="relative overflow-hidden bg-secondary text-secondary-foreground">
         <div className="container mx-auto px-4 py-20 lg:px-8">
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
             <div className="relative">
               <div className="relative aspect-[4/5] overflow-hidden rounded-2xl shadow-2xl">
                 <img
-                  src="https://images.pexels.com/photos/31779717/pexels-photo-31779717.jpeg?auto=compress&cs=tinysrgb&h=800&w=640"
+                  src={ifeImages.ooni}
                   alt={t('palace.oni.title')}
                   className="h-full w-full object-cover"
                   loading="lazy"
@@ -420,7 +421,7 @@ export default function HomePage() {
       {/* CTA */}
       <section className="relative overflow-hidden py-20">
         <div className="absolute inset-0 bg-gradient-to-br from-primary via-primary to-secondary" />
-        <div className="absolute inset-0 bg-kente-soft opacity-30" />
+        <div className="absolute inset-0 bg-aso-oke-soft opacity-30" />
         <div className="container relative z-10 mx-auto max-w-3xl px-4 text-center text-secondary-foreground lg:px-8">
           <Sparkles className="mx-auto mb-6 h-12 w-12 text-gold animate-float" />
           <h2 className="font-display text-3xl font-bold tracking-tight text-balance sm:text-4xl md:text-5xl">

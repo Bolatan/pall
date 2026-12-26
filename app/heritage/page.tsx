@@ -1,5 +1,6 @@
 'use client';
 
+import { ifeImages } from '@/lib/ife-theme';
 import React, { useState, useMemo } from 'react';
 import {
   BookOpen,
@@ -263,7 +264,7 @@ export default function HeritagePage() {
       contributor: user?.name || 'Member Contributor',
       contributorId: user?.id,
       language: newLangBilingual,
-      clan: { en: formClan || 'Ikorodu Indigene', yo: formClan || 'Ọmọ Ikorodu' },
+      clan: { en: formClan || 'Ile-Ife Indigene', yo: formClan || 'Ọmọ Ile-Ife' },
       image:
         formImageUrl ||
         'https://images.pexels.com/photos/38223531/pexels-photo-38223531.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
@@ -322,14 +323,14 @@ export default function HeritagePage() {
       <section className="relative min-h-[40vh] overflow-hidden">
         <div className="absolute inset-0">
           <img
-            src="https://images.pexels.com/photos/38223531/pexels-photo-38223531.jpeg?auto=compress&cs=tinysrgb&h=800&w=1600"
+            src={ifeImages.bronze}
             alt={t('heritage.title')}
             className="h-full w-full object-cover"
             loading="eager"
           />
           <div className="absolute inset-0 bg-gradient-to-b from-secondary/90 via-secondary/70 to-background" />
         </div>
-        <div className="absolute right-0 top-0 h-full w-2 bg-kente opacity-60" />
+        <div className="absolute right-0 top-0 h-full w-2 bg-aso-oke opacity-60" />
 
         <div className="container relative z-10 mx-auto flex min-h-[40vh] flex-col justify-end px-4 pb-12 lg:px-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
@@ -1101,7 +1102,7 @@ export default function HeritagePage() {
                     id="clan"
                     value={formClan}
                     onChange={(e) => setFormClan(e.target.value)}
-                    placeholder="e.g. Aga Quarter / Royal Lineage"
+                    placeholder="e.g. Iremo Quarter / Royal Lineage"
                     className="mt-1"
                   />
                 </div>

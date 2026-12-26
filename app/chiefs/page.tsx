@@ -1,5 +1,6 @@
 'use client';
 
+import { ifeImages } from '@/lib/ife-theme';
 import React, { useState, useMemo } from 'react';
 import { Users, MapPin, Crown, X, Search, PlusCircle, ShieldCheck, CheckCircle2, FileEdit } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
@@ -30,8 +31,8 @@ export default function ChiefsPage() {
   const [chiefNameYo, setChiefNameYo] = useState('');
   const [chiefTitleEn, setChiefTitleEn] = useState('');
   const [chiefTitleYo, setChiefTitleYo] = useState('');
-  const [chiefQuarterEn, setChiefQuarterEn] = useState('Aga Quarter');
-  const [chiefQuarterYo, setChiefQuarterYo] = useState('Àdúgbò Aga');
+  const [chiefQuarterEn, setChiefQuarterEn] = useState('Iremo Quarter');
+  const [chiefQuarterYo, setChiefQuarterYo] = useState('Àdúgbò Iremo');
   const [chiefOrder, setChiefOrder] = useState('5');
   const [chiefBioEn, setChiefBioEn] = useState('');
   const [chiefBioYo, setChiefBioYo] = useState('');
@@ -99,14 +100,14 @@ export default function ChiefsPage() {
       <section className="relative min-h-[40vh] overflow-hidden">
         <div className="absolute inset-0">
           <img
-            src="https://images.pexels.com/photos/30253020/pexels-photo-30253020.jpeg?auto=compress&cs=tinysrgb&h=800&w=1600"
+            src={ifeImages.palace}
             alt={t('chiefs.title')}
             className="h-full w-full object-cover"
             loading="eager"
           />
-          <div className="absolute inset-0 bg-gradient-to-b from-secondary/85 via-secondary/60 to-background" />
+          <div className="absolute inset-0 bg-gradient-to-b from-secondary/85 via-secondary/75 to-secondary/90" />
         </div>
-        <div className="absolute right-0 top-0 h-full w-2 bg-kente opacity-60" />
+        <div className="absolute right-0 top-0 h-full w-2 bg-aso-oke opacity-60" />
 
         <div className="container relative z-10 mx-auto flex min-h-[40vh] flex-col justify-end px-4 pb-12 lg:px-8">
           <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
@@ -310,7 +311,7 @@ export default function ChiefsPage() {
               <div className="space-y-2">
                 <Label>Chieftaincy Title (English) *</Label>
                 <Input
-                  placeholder="e.g. Olisa of Ikorodu"
+                  placeholder="e.g. Traditional chief title"
                   value={chiefTitleEn}
                   onChange={(e) => setChiefTitleEn(e.target.value)}
                   required

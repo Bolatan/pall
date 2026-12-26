@@ -1,12 +1,14 @@
+import { ifeImages, ifeMapEmbed, ifeMapQuery } from './ife-theme';
+
 export const siteConfig = {
-  name: 'Igbe Laara Ikorodu',
-  url: 'https://ikorodu.ng',
-  email: 'palace@ikorodu.ng',
-  secretaryEmail: 'secretary@ikorodu.ng',
-  phone: '+234 800 000 0000',
-  whatsapp: '+234 800 000 0000',
-  address: 'Ayangburen Palace, Ayangburen Road, Ikorodu, Lagos State, Nigeria',
-  googleMapsEmbed: 'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3963.268759325902!2d3.508333!3d6.616667!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x103bec7000000001%3A0x6b093318b76c666f!2sAyangburen%20Palace%20Ikorodu!5e0!3m2!1sen!2sng!4v1700000000000!5m2!1sen!2sng',
+  name: 'Ile-Ife Community',
+  url: process.env.NEXT_PUBLIC_SITE_URL || '',
+  email: process.env.NEXT_PUBLIC_PALACE_EMAIL || '',
+  secretaryEmail: process.env.NEXT_PUBLIC_PALACE_SECRETARY_EMAIL || '',
+  phone: process.env.NEXT_PUBLIC_PALACE_PHONE || '',
+  whatsapp: process.env.NEXT_PUBLIC_PALACE_WHATSAPP || '',
+  address: ifeMapQuery,
+  googleMapsEmbed: ifeMapEmbed,
 };
 
 export type Bilingual = { en: string; yo: string };
@@ -47,77 +49,7 @@ export type PalaceStatement = {
   refNumber: string;
 };
 
-export const palaceStatements: PalaceStatement[] = [
-  {
-    id: 'ps-01',
-    category: 'decree',
-    title: {
-      en: 'Royal Proclamation on 2026 Odun Oga Festival Celebrations & Civic Guidelines',
-      yo: 'Ìkéde Ọba lórí Ọjọ́ Àjọyọ̀ Odun Oga 2026 àti Àwọn Ìlànà Àgbègbè',
-    },
-    excerpt: {
-      en: 'His Royal Majesty Oba Kabir Adewale Shotobi decrees the commencement date and community guidelines for Odun Oga 2026.',
-      yo: 'Ọba Kabir Adewale Shotobi kédè ọjọ́ ìbẹ̀rẹ̀ àti àwọn ìlànà fún àjọyọ̀ Odun Oga 2026.',
-    },
-    body: {
-      en: 'In accordance with the sacred traditions of Igbe Laara Ikorodu, His Royal Majesty, the Ayangburen of Ikorodu, hereby issues this royal proclamation announcing the commencement of the 2026 Odun Oga Festival on November 10, 2026. The week-long cultural celebration will feature royal blessings, community parades across all quarters, Asa masquerade displays, and prayers for economic prosperity across Ikorodu Division.',
-      yo: 'Gẹ́gẹ́ bí àṣà àtijọ́ Igbe Laara Ikorodu, Ọba Ayangburen ti Ikorodu pèsè ìkéde ọba yìí tí ó ń sọ pé àjọyọ̀ Odun Oga 2026 yóò bẹ̀rẹ̀ ní ọjọ́ kẹfà Oṣù Kọkànlá, 2026. Àjọyọ̀ ọ̀sẹ̀ gbooro náà yóò pẹ̀lú ìre ọba, ayẹyẹ àdúgbò, àfihàn Asa, àti àdúrà fún ìlọsíwájú ọ̀rọ̀-ajé ní Ikorodu.',
-    },
-    issuedBy: {
-      en: 'Office of His Royal Majesty, Ayangburen of Ikorodu',
-      yo: 'Ọ́fíìsì Olórí Ọba, Ayangburen ti Ikorodu',
-    },
-    date: '2026-10-20',
-    urgent: true,
-    refNumber: 'PAL/IKD/2026/089',
-  },
-  {
-    id: 'ps-02',
-    category: 'press_release',
-    title: {
-      en: 'Palace Press Statement: Partnership with Diaspora Heritage Trust for Asa Cultural Digitization',
-      yo: 'Ọ̀rọ̀ Aṣojú Ọba: Ìbáṣepọ̀ fún Ìkẹ́kọ̀ Díjí àti Àṣà Asa ní Ikorodu',
-    },
-    excerpt: {
-      en: 'The Palace Media Office announces a global digital archiving initiative to preserve oral histories, Asa masquerade traditions, and chieftaincy lineage records.',
-      yo: 'Ọ́fíìsì Mọ́díà Ọba kédè ètò ìkẹ́kọ̀ díjí fún ìdàpọ̀ àwọn oríkì, àṣà Asa, àti àkọọ́lẹ̀ ìran ìjòyè.',
-    },
-    body: {
-      en: 'The Office of the Palace Secretary is pleased to announce a strategic partnership between the Royal Court of Ayangburen and the International Ikorodu Diaspora Heritage Trust. This landmark initiative aims to digitize, record, and archive oral histories, traditional drum rhythms, and cultural artifacts. The digital vault will be made accessible to researchers and Ikorodu indigenes globally.',
-      yo: 'Ọ́fíìsì Akọ̀wé Ọba fẹ́ kédè ìbáṣepọ̀ pàtàkì láàrin Ilé Ayangburen àti Àjọ Àṣà Ikorodu Lókè Èré. Ètò náà dálé lórí ìkẹ́kọ̀ díjí àti àkójọ́ fún ìtàn ẹnu, orin ìlù, àti àwòrán àṣà fún àwọn ọmọ Ikorodu káàkiri àgbáyé.',
-    },
-    issuedBy: {
-      en: 'Palace Communications & Media Directorate',
-      yo: 'Lẹ́ka Ìbánisọ̀rọ̀ àti Mọ́díà Ọba',
-    },
-    date: '2026-10-15',
-    urgent: false,
-    refNumber: 'PAL/IKD/2026/042',
-  },
-  {
-    id: 'ps-03',
-    category: 'statement',
-    title: {
-      en: 'Official Statement on Youth Vocational Empowerment and Digital Skills Hub in Aga',
-      yo: 'Ọ̀rọ̀ Ọba lórí Ètò Ọgbọ́n Ọdọ́ àti Sẹ́ńtà Ìmọ̀ Díjí ní Aga',
-    },
-    excerpt: {
-      en: 'His Royal Majesty reaffirms commitment to youth development through the launch of the Ikorodu Tech & Innovation Hub in Aga Quarter.',
-      yo: 'Ọba Ayangburen tunsọ ìfẹ́ rẹ̀ fún ìdàgbàsókè àwọn ọdọ́ pẹ̀lú ìṣí sẹ́ńtà ìmọ̀-ẹrọ Ikorodu Tech Hub ní Aga.',
-    },
-    body: {
-      en: 'In line with His Royal Majesty\'s vision for economic revitalization and youth empowerment, the Palace hereby confirms the opening of the Ikorodu Tech & Innovation Hub in Aga Quarter. The hub will provide free technical training in modern software engineering, digital media, as well as traditional textile weaving and crafts for young indigenes.',
-      yo: 'Láti mú ìran Ayangburen ṣẹ fún ìdàgbàsókè ọ̀rọ̀-ajé àti àwọn ọdọ́, Ilé Ọba fọwọ́sí ìṣí sẹ́ńtà ìmọ̀-ẹrọ àti ọgbọ́n ọnà ní Aga. Sẹ́ńtà náà yóò pèsè ẹ̀kọ́ ìmọ̀-ẹrọ àti ọgbọ́n aṣọ fún àwọn ọdọ́ Ikorodu.',
-    },
-    issuedBy: {
-      en: 'Principal Secretary to the Ayangburen of Ikorodu',
-      yo: 'Akọ̀wé Àgbà ti Ayangburen ti Ikorodu',
-    },
-    date: '2026-10-05',
-    urgent: false,
-    refNumber: 'PAL/SEC/2026/101',
-  },
-];
+export const palaceStatements: PalaceStatement[] = [];
 
 export type NewsItem = {
   id: string;
@@ -133,85 +65,65 @@ export type NewsItem = {
 
 export const newsItems: NewsItem[] = [
   {
-    id: 'n1',
-    category: 'announcement',
-    title: {
-      en: 'Ayangburen Announces Dates for 2026 Odun Oga Festival',
-      yo: 'Ayangburen Ṣàkíyèsí Ọjọ́ Àjọyọ̀ Odun Oga 2026',
+    "id": "ife-news-1",
+    "category": "community",
+    "title": {
+      "en": "Welcome to the Ile-Ife community portal",
+      "yo": "Ẹ káàbọ̀ sí ojú-òpó àgbègbè Ilé-Ifẹ̀"
     },
-    excerpt: {
-      en: 'His Royal Majesty has officially announced that this year\'s Odun Oga festival will commence on November 10th under the banner of Igbe Laara Ikorodu.',
-      yo: 'Ọba Ayangburen ti ṣàkíyèsí pé àjọyọ̀ Odun Oga ọdún yìí yóò bẹ̀rẹ̀ ní ọjọ́ kẹfà Oṣù Kọkànlá, pẹ̀lú ọ̀rọ̀ Igbe Laara Ikorodu.',
+    "excerpt": {
+      "en": "A place to explore local heritage, community participation and development.",
+      "yo": "Ibi láti ṣàwárí àṣà, ìṣọ̀kan àti ìdàgbàsókè àgbègbè."
     },
-    body: {
-      en: 'The Odun Oga festival, one of the most celebrated cultural festivals in Lagos State, commemorates the founding ancestor Oga and the prosperity of Ikorodu kingdom. His Royal Majesty Oba Kabir Adewale Shotobi, the Ayangburen of Ikorodu, has announced that the 2026 edition will begin on November 10th with royal invocations, cultural displays, and community carnivals.',
-      yo: 'Àjọyọ̀ Odun Oga, ọ̀kan nínú àwọn àjọyọ̀ mímọ́ jùlọ ní Lagos State, ṣayẹyè Oga àti ìlọsíwájú Ikorodu. Ọba Ayangburen ti ṣàkíyèsí pé àdà 2026 yóò bẹ̀rẹ̀ ní ọjọ́ kẹfà Oṣù Kọkànlá pẹ̀lú ìre ọba àti àjọyọ̀ àgbègbè.',
+    "body": {
+      "en": "Discover the history of Ile-Ife, learn about its royal traditions and explore resources for residents and the diaspora. This is a community demonstration platform, not an official palace publication.",
+      "yo": "Ṣàwárí ìtàn Ilé-Ifẹ̀, kọ́ nípa àṣà ọba àti ohun èlò fún àwọn ará ilú nílé àti lókè òkun. Ojú-òpó àpẹẹrẹ àgbègbè ni èyí."
     },
-    author: 'Palace Media Office',
-    date: '2026-10-20',
-    image: 'https://images.pexels.com/photos/39638667/pexels-photo-39638667.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    urgent: false,
+    "author": "Community portal",
+    "date": "2026-12-26",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Front_Gate_of_the_Ooni_of_Ife_Palace%2C_Ile_Ife.jpg/1280px-Front_Gate_of_the_Ooni_of_Ife_Palace%2C_Ile_Ife.jpg",
+    "urgent": false
   },
   {
-    id: 'n2',
-    category: 'festival',
-    title: {
-      en: 'Igbe Laara Ikorodu Prepares for Annual Asa Cultural Pageant',
-      yo: 'Igbe Laara Ikorodu ń Ṣetàn fún Àjọyọ̀ Asa Ọdún',
+    "id": "ife-news-2",
+    "category": "festival",
+    "title": {
+      "en": "Discover the Olojo Festival",
+      "yo": "Ṣàwárí Àjọyọ̀ Ọlọ́jọ́"
     },
-    excerpt: {
-      en: 'The community is preparing for the Asa Cultural Festival, showcasing stilt masquerades and ancient heritage traditions.',
-      yo: 'Àgbègbè ń ṣetàn fún àjọyọ̀ Asa, ayẹyẹ ọnà àti àṣà ti a ti ń ṣe fún ọ̀pọ̀lọpọ̀ ọdún.',
+    "excerpt": {
+      "en": "An important annual celebration of Ife heritage and Yoruba tradition.",
+      "yo": "Àjọyọ̀ ọdún pàtàkì fún àṣà Ilé-Ifẹ̀ àti Yorùbá."
     },
-    body: {
-      en: 'The Asa festival is one of Ikorodu\'s most distinctive cultural celebrations, featuring iconic stilt-walkers, traditional music, and chieftaincy displays. Organized under royal approval, all indigenes and visitors are invited to participate.',
-      yo: 'Àjọyọ̀ Asa jẹ́ ọ̀kan nínú àwọn ayẹyè pàtàkì ní Ikorodu, pẹ̀lú mọ̀gún, orin ìbílẹ̀, àti àfihàn ìjòyè. Gbogbo ènìyàn ni a sì pè láti darapọ̀.',
+    "body": {
+      "en": "Olojo is a major festival in Ile-Ife, associated with Ogun and royal traditions of the Ooni. Confirm festival dates and visitor arrangements with the official organisers.",
+      "yo": "Ọlọ́jọ́ jẹ́ àjọyọ̀ pàtàkì ní Ilé-Ifẹ̀, tí ó ní ìbáṣepọ̀ pẹ̀lú Ògún àti àṣà Ọọ̀ni. Ṣàyẹ̀wò ọjọ́ àti ètò àjọyọ̀ lọ́dọ̀ àwọn olùṣètò."
     },
-    author: 'Community Office',
-    date: '2026-10-18',
-    image: 'https://images.pexels.com/photos/31777375/pexels-photo-31777375.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    urgent: false,
+    "author": "Heritage guide",
+    "date": "2026-12-26",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Front_Gate_of_the_Ooni_of_Ife_Palace%2C_Ile_Ife.jpg/1280px-Front_Gate_of_the_Ooni_of_Ife_Palace%2C_Ile_Ife.jpg",
+    "urgent": false
   },
   {
-    id: 'n3',
-    category: 'development',
-    title: {
-      en: 'Ikorodu Development Union Diaspora Fund Reaches ₦50 Million Milestone',
-      yo: 'Dídún Egbe Ikorodu Lókè Èré Dé Mílíọ̀nù Naira Marún',
+    "id": "ife-news-3",
+    "category": "community",
+    "title": {
+      "en": "The artistic legacy of ancient Ife",
+      "yo": "Ogún ọnà Ilé-Ifẹ̀ àtijọ́"
     },
-    excerpt: {
-      en: 'The development union has announced that contributions from diaspora members have surpassed fifty million naira for local infrastructure.',
-      yo: 'Egbe àgbàlàgbe ti sọ pé owó láti ọ̀dọ̀ àwọn Ikorodu lókè èré ti ju mílíọ̀nù naira marún lọ, láti ṣe ìránṣẹ́ ìmọ̀ àti ìlera.',
+    "excerpt": {
+      "en": "Ife is renowned for its bronze and terracotta sculpture traditions.",
+      "yo": "Ilé-Ifẹ̀ gbajúmọ̀ fún àwọn àwòrán idẹ àti amọ̀ rẹ̀."
     },
-    body: {
-      en: 'The Ikorodu Development Union has announced a major milestone in its diaspora fundraising campaign. Contributions have surpassed fifty million naira, directed toward school upgrades, a community health clinic, and solar borehole projects serving Aga, Ebute, and Ipakodo.',
-      yo: 'Egbe Àgbàlàgbe Ikorodu ti sọ ìlọ́po pàtàkì nínú ìpolongo owó ti àwọn lókè èré. Owó ti ju mílíọ̀nù naira marún lọ fún ìyípadà ilé-ìwé, ilé-ìlera, àti iṣẹ́ omi.',
+    "body": {
+      "en": "The naturalistic sculpture of ancient Ife is celebrated around the world. Explore the heritage archive and National Museum in Ile-Ife to learn about this history.",
+      "yo": "Àwọn àwòrán ọnà ilẹ̀ Ifẹ̀ àtijọ́ gbajúmọ̀ káàkiri àgbáyé. Ṣàwárí àkójọ àṣà àti ilé ọnọ ní Ilé-Ifẹ̀ láti kọ́ sí i."
     },
-    author: 'Development Union',
-    date: '2026-10-15',
-    image: 'https://images.pexels.com/photos/34752663/pexels-photo-34752663.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    urgent: false,
-  },
-  {
-    id: 'n5',
-    category: 'announcement',
-    title: {
-      en: 'URGENT: Water Pipeline Upgrade Notice in Ebute Quarter',
-      yo: 'PÀTÀKÌ: Ìdákúróko Omi ní Àdúgbò Ebute',
-    },
-    excerpt: {
-      en: 'Due to scheduled repairs on the solar water system, water distribution to Ebute and Ipakodo will be interrupted for 24 hours.',
-      yo: 'Nípàtàkì iṣẹ́ ìyípadà lórí omi, omi ní àdúgbò Ebute yóò dákú fún wákàti 24.',
-    },
-    body: {
-      en: 'The development union has informed us that the main solar borehole station serving Ebute quarter and adjoining areas will be shut down for routine servicing. Full water supply will resume within 24 hours.',
-      yo: 'Egbe àgbàlàgbe ti sọ pé omi solar ti Ebute yóò dákú fún ìtúnṣe. Omi yóò padà ní wákàti 24.',
-    },
-    author: 'Development Union',
-    date: '2026-10-22',
-    image: 'https://images.pexels.com/photos/30253011/pexels-photo-30253011.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    urgent: true,
-  },
+    "author": "Heritage guide",
+    "date": "2026-12-26",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Ife_bronze_head.jpg",
+    "urgent": false
+  }
 ];
 
 export type EventItem = {
@@ -229,41 +141,53 @@ export type EventItem = {
 
 export const eventItems: EventItem[] = [
   {
-    id: 'e1',
-    title: { en: 'Odun Oga Festival Grand Opening 2026', yo: 'Àjọyọ̀ Odun Oga 2026' },
-    date: '2026-11-10',
-    time: { en: '10:00 AM', yo: '10:00 AM' },
-    location: { en: 'Ayangburen Palace Grounds, Ikorodu', yo: 'Ẹ̀bá Ilé Ayangburen, Ikorodu' },
-    category: { en: 'Festival', yo: 'Àjọyọ̀' },
-    image: 'https://images.pexels.com/photos/39638667/pexels-photo-39638667.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    attending: 3200,
-    capacity: 12000,
-    free: true,
+    "id": "ife-demo-event-1",
+    "title": {
+      "en": "Demo: Heritage storytelling workshop",
+      "yo": "Àpẹẹrẹ: Ìdánilẹ́kọ̀ọ́ ìtàn àṣà"
+    },
+    "date": "2027-01-16",
+    "time": {
+      "en": "10:00 AM",
+      "yo": "10:00 AM"
+    },
+    "location": {
+      "en": "Ile-Ife (illustrative venue)",
+      "yo": "Ilé-Ifẹ̀ (ibi àpẹẹrẹ)"
+    },
+    "category": {
+      "en": "Community",
+      "yo": "Àgbègbè"
+    },
+    "image": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Ife_bronze_head.jpg",
+    "attending": 0,
+    "capacity": 40,
+    "free": true
   },
   {
-    id: 'e2',
-    title: { en: 'Ikorodu High Chiefs & Quarter Council Meeting', yo: 'Ìpàdé Osú Àwọn Ìjòyè Ikorodu' },
-    date: '2026-11-18',
-    time: { en: '2:00 PM', yo: '2:00 PM' },
-    location: { en: 'Ayangburen Palace Council Court', yo: 'Ilé Ìpàdé Ọba Ayangburen' },
-    category: { en: 'Meeting', yo: 'Ìpàdé' },
-    image: 'https://images.pexels.com/photos/30253020/pexels-photo-30253020.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    attending: 18,
-    capacity: 25,
-    free: true,
-  },
-  {
-    id: 'e3',
-    title: { en: 'Annual Asa Cultural Festival & Stilt Pageant', yo: 'Àjọyọ̀ Asa & Mọ̀gún' },
-    date: '2026-12-05',
-    time: { en: '9:00 AM', yo: '9:00 AM' },
-    location: { en: 'Ikorodu Town Hall Complex, Aga', yo: 'Ikorodu Town Hall, Aga' },
-    category: { en: 'Festival', yo: 'Àjọyọ̀' },
-    image: 'https://images.pexels.com/photos/31777375/pexels-photo-31777375.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    attending: 2500,
-    capacity: 10000,
-    free: true,
-  },
+    "id": "ife-demo-event-2",
+    "title": {
+      "en": "Demo: Diaspora community meeting",
+      "yo": "Àpẹẹrẹ: Ìpàdé àwọn ará ilú lókè òkun"
+    },
+    "date": "2027-01-30",
+    "time": {
+      "en": "2:00 PM",
+      "yo": "2:00 PM"
+    },
+    "location": {
+      "en": "Online (demo)",
+      "yo": "Orí ayélujára (àpẹẹrẹ)"
+    },
+    "category": {
+      "en": "Meeting",
+      "yo": "Ìpàdé"
+    },
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Front_Gate_of_the_Ooni_of_Ife_Palace%2C_Ile_Ife.jpg/1280px-Front_Gate_of_the_Ooni_of_Ife_Palace%2C_Ile_Ife.jpg",
+    "attending": 0,
+    "capacity": 50,
+    "free": true
+  }
 ];
 
 export type Chief = {
@@ -277,56 +201,7 @@ export type Chief = {
   responsibilities: Bilingual;
 };
 
-export const chiefs: Chief[] = [
-  {
-    id: 'c1',
-    name: { en: 'Chief Tajudeen Odofin', yo: 'Ìjòyè Tajudeen Odofin' },
-    title: { en: 'Olisa of Ikorodu', yo: 'Olisa ti Ikorodu' },
-    quarter: { en: 'Aga Quarter', yo: 'Àdúgbò Aga' },
-    order: 1,
-    image: 'https://images.pexels.com/photos/31876668/pexels-photo-31876668.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    bio: {
-      en: 'The Olisa of Ikorodu is the prime minister and head of the kingmakers (Ilu Committee), responsible for advising the Ayangburen on matters of governance and tradition.',
-      yo: 'Olisa ti Ikorodu ni olórí ìjòyè àti alámọ̀ràn àgbà fún Oba Ayangburen lórí ìṣàkóso àti àṣà.',
-    },
-    responsibilities: {
-      en: 'Prime Minister of traditional council; oversees royal succession and traditional diplomacy.',
-      yo: 'Olórí ìgbìmọ̀ ọba; ó ń ṣàkóso oyè ọba àti àṣà.',
-    },
-  },
-  {
-    id: 'c2',
-    name: { en: 'Chief Modupe Olanrewaju', yo: 'Ìjòyè Modupe Olanrewaju' },
-    title: { en: 'Aro of Ikorodu', yo: 'Aro ti Ikorodu' },
-    quarter: { en: 'Isele Quarter', yo: 'Àdúgbò Isele' },
-    order: 2,
-    image: 'https://images.pexels.com/photos/31779717/pexels-photo-31779717.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    bio: {
-      en: 'The Aro of Ikorodu is a principal kingmaker and traditional defense coordinator, holding ancestral custodianship over civic security.',
-      yo: 'Aro ti Ikorodu ni ọ̀kan nínú àwọn ìjòyè pàtàkì tí ó ń ṣàkóso ààbò àti àṣà àgbègbè.',
-    },
-    responsibilities: {
-      en: 'Civil security coordination; traditional festival rites supervisor.',
-      yo: 'Ààbò àgbègbè; ìṣàkóso ayẹyẹ àṣà.',
-    },
-  },
-  {
-    id: 'c3',
-    name: { en: 'Chief Saheed Fagbenle', yo: 'Ìjòyè Saheed Fagbenle' },
-    title: { en: 'Solomade of Ikorodu', yo: 'Solomade ti Ikorodu' },
-    quarter: { en: 'Ejina Quarter', yo: 'Àdúgbò Ejina' },
-    order: 3,
-    image: 'https://images.pexels.com/photos/38635880/pexels-photo-38635880.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    bio: {
-      en: 'The Solomade of Ikorodu is a key judicial adviser in the traditional cabinet, arbitrating land and chieftaincy disputes.',
-      yo: 'Solomade ni alámọ̀ràn lórí ẹ̀tọ̀, ilẹ̀, àti oyè nínú ìgbìmọ̀ ọba.',
-    },
-    responsibilities: {
-      en: 'Judicial arbitration; quarter representative in royal court.',
-      yo: 'Ìyọ́ ìjà àti ẹ̀tọ̀ ilẹ̀; aṣojú àdúgbò ní ilé ọba.',
-    },
-  },
-];
+export const chiefs: Chief[] = [];
 
 export type ScholarshipApplication = {
   id: string;
@@ -343,47 +218,7 @@ export type ScholarshipApplication = {
   reviewNotes?: string;
 };
 
-export const sampleScholarshipApplications: ScholarshipApplication[] = [
-  {
-    id: 'app-01',
-    scholarshipId: 'sch-01',
-    scholarshipTitle: 'Ayangburen Royal Undergraduate Engineering Grant 2026',
-    applicantName: 'Oluwaseun Adebayo',
-    applicantEmail: 'seun@ikorodu.ng',
-    institution: 'Lagos State University (LASU)',
-    gpa: '4.65 / 5.00',
-    quarter: 'Aga Quarter',
-    appliedDate: '2026-10-05',
-    status: 'awarded',
-    amountAwarded: 500000,
-    reviewNotes: 'Verified transcript and quarter chief endorsement. Awarded full grant.',
-  },
-  {
-    id: 'app-02',
-    scholarshipId: 'sch-01',
-    scholarshipTitle: 'Ayangburen Royal Undergraduate Engineering Grant 2026',
-    applicantName: 'Morenikeji Olanrewaju',
-    applicantEmail: 'morenike@unilag.edu.ng',
-    institution: 'University of Lagos (UNILAG)',
-    gpa: '4.80 / 5.00',
-    quarter: 'Isele Quarter',
-    appliedDate: '2026-10-12',
-    status: 'under_review',
-    reviewNotes: 'Academic credentials outstanding. Awaiting final interview.',
-  },
-  {
-    id: 'app-03',
-    scholarshipId: 'sch-02',
-    scholarshipTitle: 'Heritage Preservation & Asa Cultural Research Fellowship',
-    applicantName: 'Adewale Onifade',
-    applicantEmail: 'adewale@lasu.edu.ng',
-    institution: 'Lagos State University (LASU)',
-    gpa: '4.50 / 5.00',
-    quarter: 'Ebute Quarter',
-    appliedDate: '2026-10-14',
-    status: 'pending',
-  },
-];
+export const sampleScholarshipApplications: ScholarshipApplication[] = [];
 
 export type HeritageCategory = 'oriki' | 'proverb' | 'story' | 'festival';
 export type HeritageMediaType = 'text' | 'image' | 'audio' | 'video';
@@ -418,158 +253,162 @@ export type HeritageItem = {
 
 export const heritageItems: HeritageItem[] = [
   {
-    id: 'h1',
-    type: { en: 'Oriki', yo: 'Oríkì' },
-    categoryKey: 'oriki',
-    mediaType: 'audio',
-    title: { en: 'Oriki of Ikorodu Oga (Igbe Laara)', yo: 'Oríkì Ikorodu Oga' },
-    description: {
-      en: 'Famous praise poetry honoring Ikorodu Oga, celebrating prosperity, commerce, and the royal throne of Ayangburen.',
-      yo: 'Oríkì mímọ́ Ikorodu Oga, ti ó ń sọ nípa ìlọsíwájú, ọjà, àti adé Ayangburen.',
+    "id": "h1",
+    "type": {
+      "en": "Story",
+      "yo": "Ìtàn"
     },
-    textContent: {
-      en: 'Ikorodu Oga, Igbe Laara! Land of enterprise, seat of the Ayangburen, where hard work yields abundant prosperity.',
-      yo: 'Ikorodu Oga, Igbe Laara! Ìlú ọjà àti ìlọsíwájú, ilé Ayangburen, níbití iṣẹ́ líle ń mú ọrọ̀ wá.',
+    "categoryKey": "story",
+    "mediaType": "text",
+    "title": {
+      "en": "Oduduwa and the traditions of Ile-Ife",
+      "yo": "Odùduwà àti àṣà Ilé-Ifẹ̀"
     },
-    audioUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',
-    contributor: 'Baba Onifade Awoyemi',
-    language: { en: 'Yoruba', yo: 'Yorùbá' },
-    clan: { en: 'Ayangburen Royal Lineage', yo: 'Ìran Ọba Ayangburen' },
-    date: '2024-03-15',
-    image: 'https://images.pexels.com/photos/38223531/pexels-photo-38223531.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    access: 'public',
-    consentStatus: 'palace_approved',
-    consentGiver: 'Baba Onifade Awoyemi (High Chanting Elder)',
-    consentForm: 'Signed Oral Custodianship Agreement & Audio Recording Consent',
-    tags: ['Ikorodu Oga', 'Royalty', 'Praise', 'Oral History'],
-    status: 'published',
+    "description": {
+      "en": "According to Yoruba oral traditions, Ile-Ife is closely associated with the story of creation and the ancestral figure Oduduwa. Accounts vary among communities.",
+      "yo": "Gẹ́gẹ́ bí ìtàn ẹnu Yorùbá, Ilé-Ifẹ̀ ní ìbáṣepọ̀ pẹ̀lú ìtàn ìṣẹ̀dá àti Odùduwà. Ìtàn lè yàtọ̀ ní àgbègbè kọ̀ọ̀kan."
+    },
+    "textContent": {
+      "en": "According to Yoruba oral traditions, Ile-Ife is closely associated with the story of creation and the ancestral figure Oduduwa. Accounts vary among communities.",
+      "yo": "Gẹ́gẹ́ bí ìtàn ẹnu Yorùbá, Ilé-Ifẹ̀ ní ìbáṣepọ̀ pẹ̀lú ìtàn ìṣẹ̀dá àti Odùduwà. Ìtàn lè yàtọ̀ ní àgbègbè kọ̀ọ̀kan."
+    },
+    "contributor": "Community editorial guide",
+    "language": {
+      "en": "Bilingual",
+      "yo": "Èdè méjì"
+    },
+    "clan": {
+      "en": "Ile-Ife heritage",
+      "yo": "Àṣà Ilé-Ifẹ̀"
+    },
+    "date": "2026-12-26",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Front_Gate_of_the_Ooni_of_Ife_Palace%2C_Ile_Ife.jpg/1280px-Front_Gate_of_the_Ooni_of_Ife_Palace%2C_Ile_Ife.jpg",
+    "access": "public",
+    "consentStatus": "contributor_approved",
+    "tags": [
+      "Oduduwa",
+      "Oral history"
+    ],
+    "status": "published"
   },
   {
-    id: 'h2',
-    type: { en: 'Proverb', yo: 'Òwe' },
-    categoryKey: 'proverb',
-    mediaType: 'text',
-    title: { en: 'Proverb on Enterprise & Community Unity', yo: 'Òwe lórí Iṣẹ́ & Ìṣọ̀kan' },
-    description: {
-      en: 'A traditional Ikorodu proverb teaching that collective effort brings lasting wealth.',
-      yo: 'Òwe àtijọ́ Ikorodu tí ó ń sọ pé agbájọ ọwọ́ ni a fi ń sọ̀yà.',
+    "id": "h2",
+    "type": {
+      "en": "Festival",
+      "yo": "Àjọyọ̀"
     },
-    textContent: {
-      en: '"A single strand of broom cannot sweep the yard; together we build Igbe Laara." This proverb underscores community cooperation in civic progress.',
-      yo: '“Agbájọ ọwọ́ ni a fi ń sọ̀yà.” Òwe yìí ṣe alàyé bí ìṣọ̀kan ṣe ń mú ìdàgbàsókè wá ní Ikorodu.',
+    "categoryKey": "festival",
+    "mediaType": "text",
+    "title": {
+      "en": "Olojo Festival",
+      "yo": "Àjọyọ̀ Ọlọ́jọ́"
     },
-    contributor: 'Chief Modupe Olanrewaju',
-    language: { en: 'Yoruba', yo: 'Yorùbá' },
-    clan: { en: 'Aga Quarter', yo: 'Àdúgbò Aga' },
-    date: '2024-02-20',
-    image: 'https://images.pexels.com/photos/31890403/pexels-photo-31890403.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    access: 'public',
-    consentStatus: 'family_approved',
-    consentGiver: 'Olanrewaju Family Council',
-    consentForm: 'Written Elder Consent Form',
-    tags: ['Proverb', 'Wisdom', 'Philosophy', 'Language'],
-    status: 'published',
+    "description": {
+      "en": "Olojo honours Ogun and celebrates royal traditions of Ile-Ife. The Aare crown is associated with the Ooni’s ceremonial appearance.",
+      "yo": "Ọlọ́jọ́ ń bọlá fún Ògún, ó sì ń ṣayẹyẹ àṣà ọba ní Ilé-Ifẹ̀. Adé Ààrẹ ní ìbáṣepọ̀ pẹ̀lú ayẹyẹ Ọọ̀ni."
+    },
+    "textContent": {
+      "en": "Olojo honours Ogun and celebrates royal traditions of Ile-Ife. The Aare crown is associated with the Ooni’s ceremonial appearance.",
+      "yo": "Ọlọ́jọ́ ń bọlá fún Ògún, ó sì ń ṣayẹyẹ àṣà ọba ní Ilé-Ifẹ̀. Adé Ààrẹ ní ìbáṣepọ̀ pẹ̀lú ayẹyẹ Ọọ̀ni."
+    },
+    "contributor": "Community editorial guide",
+    "language": {
+      "en": "Bilingual",
+      "yo": "Èdè méjì"
+    },
+    "clan": {
+      "en": "Ile-Ife heritage",
+      "yo": "Àṣà Ilé-Ifẹ̀"
+    },
+    "date": "2026-12-26",
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Front_Gate_of_the_Ooni_of_Ife_Palace%2C_Ile_Ife.jpg/1280px-Front_Gate_of_the_Ooni_of_Ife_Palace%2C_Ile_Ife.jpg",
+    "access": "public",
+    "consentStatus": "contributor_approved",
+    "tags": [
+      "Olojo",
+      "Festival"
+    ],
+    "status": "published"
   },
   {
-    id: 'h3',
-    type: { en: 'Story', yo: 'Ìtàn' },
-    categoryKey: 'story',
-    mediaType: 'image',
-    title: { en: 'The Founding Story of Ikorodu & Prince Oga', yo: 'Ìtàn Ìdásílẹ̀ Ikorodu & Oga' },
-    description: {
-      en: 'The historical account of how Prince Oga settled in the Odu farm settlement, laying the foundation of Ikorodu.',
-      yo: 'Ìtàn bí Ọmọ Ọba Oga ṣe tẹ̀ Ikorodu dó sí oko Odu.',
+    "id": "h3",
+    "type": {
+      "en": "Story",
+      "yo": "Ìtàn"
     },
-    textContent: {
-      en: 'Oga, a brave prince and hunter from Sagamu, established his farm in the Odu-rich bush ("Oko-Odu"). As the settlement grew, traders called it Ikorodu, giving rise to the motto "Ikorodu Oga, Igbe Laara!"',
-      yo: 'Oga, ọmọ ọba àti ọdẹ, tẹ̀ oko rẹ̀ dó sí ibi tí ewe Odu pọ̀ sí. Bẹ́ẹ̀ ni ó di Ikorodu Oga, Igbe Laara!',
+    "categoryKey": "story",
+    "mediaType": "text",
+    "title": {
+      "en": "Bronze and terracotta art of Ife",
+      "yo": "Ọnà idẹ àti amọ̀ Ilé-Ifẹ̀"
     },
-    contributor: 'Baba Ifa Aribidesi',
-    language: { en: 'Yoruba', yo: 'Yorùbá' },
-    clan: { en: 'Ayangburen Royal Lineage', yo: 'Ìran Ọba Ayangburen' },
-    date: '2024-01-10',
-    image: 'https://images.pexels.com/photos/30253011/pexels-photo-30253011.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    access: 'public',
-    consentStatus: 'palace_approved',
-    consentGiver: 'Ayangburen Royal Court Historian Council',
-    consentForm: 'Palace Decree & Verification',
-    tags: ['Founding', 'Oga', 'Ikorodu Origin', 'History'],
-    status: 'published',
+    "description": {
+      "en": "The ancient sculpture traditions of Ife are admired for their naturalistic portraits and fine craftsmanship. This photograph shows an Ife bronze head exhibited in Ilorin.",
+      "yo": "Àwọn iṣẹ́ ọnà Ifẹ̀ àtijọ́ gbajúmọ̀ fún bí wọ́n ṣe dà bí ènìyàn gidi àti iṣẹ́ ọwọ́ tó dára. Fọ́tò yìí fi orí idẹ Ifẹ̀ hàn."
+    },
+    "textContent": {
+      "en": "The ancient sculpture traditions of Ife are admired for their naturalistic portraits and fine craftsmanship. This photograph shows an Ife bronze head exhibited in Ilorin.",
+      "yo": "Àwọn iṣẹ́ ọnà Ifẹ̀ àtijọ́ gbajúmọ̀ fún bí wọ́n ṣe dà bí ènìyàn gidi àti iṣẹ́ ọwọ́ tó dára. Fọ́tò yìí fi orí idẹ Ifẹ̀ hàn."
+    },
+    "contributor": "Community editorial guide",
+    "language": {
+      "en": "Bilingual",
+      "yo": "Èdè méjì"
+    },
+    "clan": {
+      "en": "Ile-Ife heritage",
+      "yo": "Àṣà Ilé-Ifẹ̀"
+    },
+    "date": "2026-12-26",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Ife_bronze_head.jpg",
+    "access": "public",
+    "consentStatus": "contributor_approved",
+    "tags": [
+      "Bronze",
+      "Terracotta",
+      "Art"
+    ],
+    "status": "published"
   },
   {
-    id: 'h4',
-    type: { en: 'Festival', yo: 'Àjọyọ̀' },
-    categoryKey: 'festival',
-    mediaType: 'video',
-    title: { en: 'Odun Oga Festival Ceremonies & Royal Procession', yo: 'Àjọyọ̀ Odun Oga àti Ìre Ọba' },
-    description: {
-      en: 'Documentary footage detailing the annual Odun Oga festival, royal blessings by Oba Ayangburen, and cultural displays.',
-      yo: 'Fídíò àkójọ́ fún àjọyọ̀ Odun Oga, ìre Oba Ayangburen, àti àfihàn àṣà.',
+    "id": "h4",
+    "type": {
+      "en": "Proverb",
+      "yo": "Òwe"
     },
-    videoUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
-    contributor: 'Palace Cultural Directorate',
-    language: { en: 'Bilingual', yo: 'Èdè Méjì' },
-    clan: { en: 'Ayangburen Palace', yo: 'Aàfin Ayangburen' },
-    date: '2025-11-12',
-    image: 'https://images.pexels.com/photos/39638667/pexels-photo-39638667.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    access: 'members',
-    consentStatus: 'palace_approved',
-    consentGiver: 'Palace Secretary Office',
-    consentForm: 'Official Royal Clearance Certificate',
-    tags: ['Odun Oga', 'Ayangburen', 'Procession', 'Festivals'],
-    status: 'published',
-  },
-  {
-    id: 'h5',
-    type: { en: 'Story', yo: 'Ìtàn' },
-    categoryKey: 'story',
-    mediaType: 'video',
-    title: { en: 'The Legendary Asa Stilt-Walker Traditions', yo: 'Ìtàn Asa àti Mọ̀gún ní Ikorodu' },
-    description: {
-      en: 'The dramatic narration of Asa stilt masquerades and their historical role in community celebrations across Ikorodu.',
-      yo: 'Ìtàn mọ̀gún Asa àti ipò wọn nínú àṣà Ikorodu.',
+    "categoryKey": "proverb",
+    "mediaType": "text",
+    "title": {
+      "en": "Unity and mutual support",
+      "yo": "Ìṣọ̀kan àti ìrànlọ́wọ́"
     },
-    videoUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
-    contributor: 'Ikorodu Heritage Society',
-    language: { en: 'Yoruba', yo: 'Yorùbá' },
-    clan: { en: 'Isele Quarter', yo: 'Àdúgbò Isele' },
-    date: '2024-04-05',
-    image: 'https://images.pexels.com/photos/31777375/pexels-photo-31777375.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    access: 'restricted',
-    consentStatus: 'family_approved',
-    consentGiver: 'Isele Guild Elders',
-    consentForm: 'Sacred Ritual Disclosure Authorization',
-    tags: ['Asa', 'Masquerade', 'Stilt Walkers', 'Culture'],
-    status: 'published',
-  },
-  {
-    id: 'h6_pending',
-    type: { en: 'Oriki', yo: 'Oríkì' },
-    categoryKey: 'oriki',
-    mediaType: 'audio',
-    title: { en: 'Elder Audio Chants: Sacred Chanting of Osugbo Lineage', yo: 'Oríkì Mímọ́ Ìran Osùgbó' },
-    description: {
-      en: 'Rare oral audio recording of Pa Adebayo chanting ancient lineage incantations and history of Ejina quarter.',
-      yo: 'Àkójọ́ ohùn àwọn àgbà lórí ìtàn Osùgbó àti Àdúgbò Ejina.',
+    "description": {
+      "en": "Agbájọ ọwọ́ la fi ń sọ̀yà: collective effort is a source of strength.",
+      "yo": "Agbájọ ọwọ́ la fi ń sọ̀yà: ìṣọ̀kan ni agbára."
     },
-    textContent: {
-      en: 'Sacred lineage chanting recorded in Ejina Quarter, documenting ancestral names and praises.',
-      yo: 'Oríkì ìran tí a gbà sílẹ̀ ní Àdúgbò Ejina pẹ̀lú orúkọ àwọn bàbá ńlá.',
+    "textContent": {
+      "en": "Agbájọ ọwọ́ la fi ń sọ̀yà: collective effort is a source of strength.",
+      "yo": "Agbájọ ọwọ́ la fi ń sọ̀yà: ìṣọ̀kan ni agbára."
     },
-    audioUrl: 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3',
-    contributor: 'Oluwaseun Adebayo',
-    contributorId: 'usr_member_01',
-    language: { en: 'Yoruba', yo: 'Yorùbá' },
-    clan: { en: 'Ejina Quarter Elders', yo: 'Àgbà Àdúgbò Ejina' },
-    date: '2026-10-26',
-    image: 'https://images.pexels.com/photos/38223531/pexels-photo-38223531.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    access: 'members',
-    consentStatus: 'family_approved',
-    consentGiver: 'Elder Pa Adebayo (Aged 88)',
-    consentForm: 'Signed Written Consent & Recorded Audio Assent',
-    tags: ['Elder Recording', 'Oral Knowledge', 'Osugbo', 'Chants'],
-    status: 'pending_review',
-  },
+    "contributor": "Community editorial guide",
+    "language": {
+      "en": "Bilingual",
+      "yo": "Èdè méjì"
+    },
+    "clan": {
+      "en": "Ile-Ife heritage",
+      "yo": "Àṣà Ilé-Ifẹ̀"
+    },
+    "date": "2026-12-26",
+    "image": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Ife_bronze_head.jpg",
+    "access": "public",
+    "consentStatus": "contributor_approved",
+    "tags": [
+      "Proverb",
+      "Yoruba"
+    ],
+    "status": "published"
+  }
 ];
 
 export type LineageEntry = {
@@ -582,12 +421,32 @@ export type LineageEntry = {
 };
 
 export const royalLineage: LineageEntry[] = [
-  { order: 1, name: 'Prince Oga', reign: 'c. 1650 CE', dynasty: 'Founding Ancestor', note: 'Founder of the original settlement in Odu bush that became Ikorodu Oga.' },
-  { order: 2, name: 'Oba Lasunwon', reign: 'c. 1700 CE', dynasty: 'Lasunwon Royal Family', note: 'Early paramount monarch who consolidated the quarters of Ikorodu.' },
-  { order: 3, name: 'Oba Rademo', reign: 'c. 1750 CE', dynasty: 'Rademo Royal Family', note: 'Renowned ruler who expanded commercial trade along the Lagos Lagoon.' },
-  { order: 4, name: 'Oba Ladega', reign: '1929–1952', dynasty: 'Ayangburen Royal Dynasty', note: 'Promoted education and modern civic infrastructure during early 20th century.' },
-  { order: 5, name: 'Oba Samuel Aikeleke Oyefusi (Oguntuntun II)', reign: '1971–2014', dynasty: 'Ayangburen Royal Dynasty', note: 'Reigned for over 40 years; spearheaded rapid economic transformation of Ikorodu Division.' },
-  { order: 6, name: 'Oba Kabir Adewale Shotobi', reign: '2015–present', dynasty: 'Ayangburen Royal Dynasty', note: 'The current Ayangburen of Ikorodu; champion of peace, industrial growth, and cultural preservation.', isCurrent: true },
+  {
+    "order": 1,
+    "name": "Oduduwa",
+    "reign": "Traditional founding era",
+    "note": "Central ancestral figure in Yoruba oral traditions associated with Ile-Ife."
+  },
+  {
+    "order": 2,
+    "name": "Oba Adesoji Aderemi",
+    "reign": "1930–1980",
+    "note": "Remembered for his support of education and civic development."
+  },
+  {
+    "order": 3,
+    "name": "Oba Okunade Sijuwade (Olubuse II)",
+    "reign": "1980–2015",
+    "note": "Predecessor of the current Ooni."
+  },
+  {
+    "order": 4,
+    "name": "Oba Adeyeye Enitan Ogunwusi (Ojaja II)",
+    "reign": "2015–present",
+    "dynasty": "Giesi Ruling House",
+    "note": "Current Ooni of Ife, installed in December 2015.",
+    "isCurrent": true
+  }
 ];
 
 export type Quarter = {
@@ -600,65 +459,100 @@ export type Quarter = {
 
 export const quarters: Quarter[] = [
   {
-    id: 'aga',
-    name: { en: 'Aga Quarter', yo: 'Àdúgbò Aga' },
-    chief: { en: 'Olisa of Ikorodu', yo: 'Olisa ti Ikorodu' },
-    landmark: { en: 'Ikorodu Town Hall & Aga Square', yo: 'Ikorodu Town Hall & Àgọ́nlẹ̀ Aga' },
-    description: {
-      en: 'Major central quarter in Ikorodu, home to civic administrative headquarters, Town Hall, and the seat of the Olisa.',
-      yo: 'Àdúgbò gbangba ní Ikorodu, ilé fún Town Hall àti Olisa ti Ikorodu.',
+    "id": "iremo",
+    "name": {
+      "en": "Iremo Quarter",
+      "yo": "Àdúgbò Iremo"
     },
+    "chief": {
+      "en": "Directory pending confirmation",
+      "yo": "Àtòjọ ìjòyè ń dúró de ìmúdájú"
+    },
+    "landmark": {
+      "en": "Local heritage sites",
+      "yo": "Àwọn ibi àṣà àdúgbò"
+    },
+    "description": {
+      "en": "Iremo is one of the five historic traditional quarters of Ile-Ife.",
+      "yo": "Ọ̀kan nínú àdúgbò ìbílẹ̀ márùn-ún ti Ilé-Ifẹ̀ ni Iremo."
+    }
   },
   {
-    id: 'isele',
-    name: { en: 'Isele Quarter', yo: 'Àdúgbò Isele' },
-    chief: { en: 'Aro of Ikorodu', yo: 'Aro ti Ikorodu' },
-    landmark: { en: 'Isele Sacred Cultural Ground', yo: 'Agbègbè Àṣà Isele' },
-    description: {
-      en: 'Historic quarter renowned for traditional masquerade crafts, cultural festivals, and chieftaincy heritage.',
-      yo: 'Àdúgbò ìtàn tí ó gbajúmọ̀ fún mọ̀gún, àṣà, àti ìjòyè.',
+    "id": "okerewe",
+    "name": {
+      "en": "Okerewe Quarter",
+      "yo": "Àdúgbò Okerewe"
     },
+    "chief": {
+      "en": "Directory pending confirmation",
+      "yo": "Àtòjọ ìjòyè ń dúró de ìmúdájú"
+    },
+    "landmark": {
+      "en": "Local heritage sites",
+      "yo": "Àwọn ibi àṣà àdúgbò"
+    },
+    "description": {
+      "en": "Okerewe is one of the five historic traditional quarters of Ile-Ife.",
+      "yo": "Ọ̀kan nínú àdúgbò ìbílẹ̀ márùn-ún ti Ilé-Ifẹ̀ ni Okerewe."
+    }
   },
   {
-    id: 'ejina',
-    name: { en: 'Ejina Quarter', yo: 'Àdúgbò Ejina' },
-    chief: { en: 'Solomade of Ikorodu', yo: 'Solomade ti Ikorodu' },
-    landmark: { en: 'Ejina Central Market & Court', yo: 'Ọjà Ejina àti Ilé Ìpàdé' },
-    description: {
-      en: 'Commercial quarter bustling with traditional markets, artisan guilds, and community councils.',
-      yo: 'Àdúgbò ọjà pẹ̀lú oníṣẹ́-ọnà àti ìgbìmọ̀ àgbègbè.',
+    "id": "moore",
+    "name": {
+      "en": "Moore Quarter",
+      "yo": "Àdúgbò Moore"
     },
+    "chief": {
+      "en": "Directory pending confirmation",
+      "yo": "Àtòjọ ìjòyè ń dúró de ìmúdájú"
+    },
+    "landmark": {
+      "en": "Local heritage sites",
+      "yo": "Àwọn ibi àṣà àdúgbò"
+    },
+    "description": {
+      "en": "Moore is one of the five historic traditional quarters of Ile-Ife.",
+      "yo": "Ọ̀kan nínú àdúgbò ìbílẹ̀ márùn-ún ti Ilé-Ifẹ̀ ni Moore."
+    }
   },
   {
-    id: 'ebute',
-    name: { en: 'Ebute Quarter', yo: 'Àdúgbò Ebute' },
-    chief: { en: 'Sekoni of Ikorodu', yo: 'Sekoni ti Ikorodu' },
-    landmark: { en: 'Ebute Ipakodo Ferry Terminal & Waterfront', yo: 'Èbúté Ipakodo àti Omi' },
-    description: {
-      en: 'Waterfront quarter serving as the historical and modern maritime gateway connecting Ikorodu to Lagos metropolis.',
-      yo: 'Àdúgbò èbúté tí ó so Ikorodu pọ̀ mọ́ Lagos lórí omi.',
+    "id": "ilode",
+    "name": {
+      "en": "Ilode Quarter",
+      "yo": "Àdúgbò Ilode"
     },
+    "chief": {
+      "en": "Directory pending confirmation",
+      "yo": "Àtòjọ ìjòyè ń dúró de ìmúdájú"
+    },
+    "landmark": {
+      "en": "Local heritage sites",
+      "yo": "Àwọn ibi àṣà àdúgbò"
+    },
+    "description": {
+      "en": "Ilode is one of the five historic traditional quarters of Ile-Ife.",
+      "yo": "Ọ̀kan nínú àdúgbò ìbílẹ̀ márùn-ún ti Ilé-Ifẹ̀ ni Ilode."
+    }
   },
   {
-    id: 'odogunyan',
-    name: { en: 'Odogunyan Quarter', yo: 'Àdúgbò Odogunyan' },
-    chief: { en: 'Otunba of Ikorodu', yo: 'Otunba ti Ikorodu' },
-    landmark: { en: 'Odogunyan Industrial Hub & Park', yo: 'Sẹ́ńtà Oníṣẹ́ Odogunyan' },
-    description: {
-      en: 'Rapidly growing quarter housing major industrial manufacturing, tertiary institutions, and commercial parks.',
-      yo: 'Àdúgbò iṣẹ́ ẹ̀rọ àti ilé-ìwé gíga.',
+    "id": "ilare",
+    "name": {
+      "en": "Ilare Quarter",
+      "yo": "Àdúgbò Ilare"
     },
-  },
-  {
-    id: 'igbe',
-    name: { en: 'Igbe Quarter', yo: 'Àdúgbò Igbe' },
-    chief: { en: 'Odofin of Ikorodu', yo: 'Odofin ti Ikorodu' },
-    landmark: { en: 'Igbe Laara Civic Center', yo: 'Agbègbè Igbe Laara' },
-    description: {
-      en: 'Revered residential quarter epitomizing the "Igbe Laara" spirit of prosperity, peaceful living, and community welfare.',
-      yo: 'Àdúgbò àlàáfíà àti ìlọsíwájú "Igbe Laara".',
+    "chief": {
+      "en": "Directory pending confirmation",
+      "yo": "Àtòjọ ìjòyè ń dúró de ìmúdájú"
     },
-  },
+    "landmark": {
+      "en": "Local heritage sites",
+      "yo": "Àwọn ibi àṣà àdúgbò"
+    },
+    "description": {
+      "en": "Ilare is one of the five historic traditional quarters of Ile-Ife.",
+      "yo": "Ọ̀kan nínú àdúgbò ìbílẹ̀ márùn-ún ti Ilé-Ifẹ̀ ni Ilare."
+    }
+  }
 ];
 
 export type GalleryItem = {
@@ -676,62 +570,65 @@ export type GalleryItem = {
 
 export const galleryItems: GalleryItem[] = [
   {
-    id: 'g1',
-    type: 'photo',
-    title: { en: 'Sacred Entrance to Ayangburen Palace', yo: 'Ẹ̀bá Mímọ́ Ilé Ayangburen' },
-    event: 'coronation',
-    eventName: { en: 'Royal Palace Architecture', yo: 'Ìkọ́ Ilé Ọba' },
-    src: 'https://images.pexels.com/photos/38192540/pexels-photo-38192540.jpeg?auto=compress&cs=tinysrgb&h=800&w=1200',
-    alt: 'Traditional palace entrance in Ikorodu',
-    date: '2026-09-10',
-    description: { en: 'The grand ornamental gates of Ayangburen Palace, Ikorodu.', yo: 'Abo ilé ọba Ayangburen ní Ikorodu.' },
+    "id": "g1",
+    "type": "photo",
+    "title": {
+      "en": "Entrance to the Ooni’s Palace",
+      "yo": "Ẹnu-ọ̀nà ààfin Ọọ̀ni"
+    },
+    "event": "heritage",
+    "eventName": {
+      "en": "Royal heritage",
+      "yo": "Àṣà ọba"
+    },
+    "src": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Front_Gate_of_the_Ooni_of_Ife_Palace%2C_Ile_Ife.jpg/1280px-Front_Gate_of_the_Ooni_of_Ife_Palace%2C_Ile_Ife.jpg",
+    "alt": "The entrance gate to the Ooni of Ife Palace",
+    "date": "2025-06-21",
+    "description": {
+      "en": "Ile Oduduwa, Enuwa Square, Ile-Ife.",
+      "yo": "Ilé Odùduwà, Enuwa, Ilé-Ifẹ̀."
+    }
   },
   {
-    id: 'g2',
-    type: 'photo',
-    title: { en: 'Odun Oga Festival Royal Procession', yo: 'Ìmọ́jú Àjọyọ̀ Odun Oga' },
-    event: 'olojo',
-    eventName: { en: 'Odun Oga Festival 2025', yo: 'Àjọyọ̀ Odun Oga 2025' },
-    src: 'https://images.pexels.com/photos/39638667/pexels-photo-39638667.jpeg?auto=compress&cs=tinysrgb&h=800&w=1200',
-    alt: 'Cultural festival celebration in Ikorodu',
-    date: '2025-11-12',
-    description: { en: 'His Royal Majesty Oba Ayangburen emerging with royal entourage during Odun Oga.', yo: 'Ọba Ayangburen ní àjọyọ̀ Odun Oga.' },
+    "id": "g2",
+    "type": "photo",
+    "title": {
+      "en": "Ooni Adeyeye Enitan Ogunwusi",
+      "yo": "Ọọ̀ni Adéyẹyè Enitan Ògúnwùsì"
+    },
+    "event": "heritage",
+    "eventName": {
+      "en": "Royal heritage",
+      "yo": "Àṣà ọba"
+    },
+    "src": "https://upload.wikimedia.org/wikipedia/commons/4/4b/Ooni_Ogunwusi_Enitan_Adeyeye.jpg",
+    "alt": "Ooni Adeyeye Enitan Ogunwusi Ojaja II",
+    "date": "2018-03-28",
+    "description": {
+      "en": "Portrait of the Ooni of Ife.",
+      "yo": "Àwòrán Ọọ̀ni Ilé-Ifẹ̀."
+    }
   },
   {
-    id: 'g3',
-    type: 'video',
-    title: { en: 'Documentary: The Heritage of Asa Festival', yo: 'Fídíò Àkójọ́: Ìtàn Àṣà Asa' },
-    event: 'edi',
-    eventName: { en: 'Asa Cultural Documentary', yo: 'Fídíò Ìtàn Asa' },
-    src: 'https://images.pexels.com/photos/38223531/pexels-photo-38223531.jpeg?auto=compress&cs=tinysrgb&h=800&w=1200',
-    videoUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
-    alt: 'Traditional stilt walkers and drummers in Ikorodu',
-    date: '2025-12-01',
-    description: { en: 'High-definition video recording of Asa stilt masquerades in Ikorodu.', yo: 'Fídíò mọ̀gún Asa ní Ikorodu.' },
-  },
-  {
-    id: 'g5',
-    type: 'video',
-    title: { en: 'Royal Audience & Civic Reception at Ayangburen Palace', yo: 'Fídíò Ìpàdé Ọba pẹ̀lú Àwọn Aṣojú' },
-    event: 'audience',
-    eventName: { en: 'Palace Audience', yo: 'Ìpàdé Aṣojú Ọba' },
-    src: 'https://images.pexels.com/photos/30253020/pexels-photo-30253020.jpeg?auto=compress&cs=tinysrgb&h=800&w=1200',
-    videoUrl: 'https://www.youtube.com/embed/dQw4w9WgXcQ',
-    alt: 'Diplomats and traditional chiefs in Ayangburen court',
-    date: '2026-08-14',
-    description: { en: 'Video coverage of official dignitaries visiting His Royal Majesty at the Palace.', yo: 'Fídíò ìpàdé aṣojú pẹ̀lú Oba Ayangburen.' },
-  },
-  {
-    id: 'g6',
-    type: 'photo',
-    title: { en: 'Ikorodu High Chiefs in Traditional Council Attire', yo: 'Àwọn Ìjòyè Àgbà ní Aṣọ Ìpàdé' },
-    event: 'heritage',
-    eventName: { en: 'Traditional Council Assembly', yo: 'Ìpàdé Àwọn Ìjòyè' },
-    src: 'https://images.pexels.com/photos/31890403/pexels-photo-31890403.jpeg?auto=compress&cs=tinysrgb&h=800&w=1200',
-    alt: 'High chiefs of Ikorodu in ceremonial attire',
-    date: '2026-06-22',
-    description: { en: 'Members of the traditional council assembled for official palace rites.', yo: 'Àwọn ìjòyè àgbà Ikorodu ní ayẹyẹ ọba.' },
-  },
+    "id": "g3",
+    "type": "photo",
+    "title": {
+      "en": "Ife bronze head",
+      "yo": "Orí idẹ Ifẹ̀"
+    },
+    "event": "heritage",
+    "eventName": {
+      "en": "Cultural heritage",
+      "yo": "Àṣà"
+    },
+    "src": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Ife_bronze_head.jpg",
+    "alt": "An Ife bronze head exhibited at the National Museum in Ilorin",
+    "date": "2026-09-07",
+    "description": {
+      "en": "An example of the sculpture tradition associated with ancient Ife.",
+      "yo": "Àpẹẹrẹ iṣẹ́ ọnà Ifẹ̀ àtijọ́."
+    }
+  }
 ];
 
 export type UserRoleData = {
@@ -777,10 +674,10 @@ export const userRoles: UserRoleData[] = [
     permissions: [
       { en: 'Access members-only heritage archives, oral history audio, and video vaults', yo: 'Wo àwọn àkọọ́lẹ̀ àṣà, oríkì fídíò àti ahọ́n fún ọmọ ẹgbẹ́ nìkan' },
       { en: 'Pay annual dues, development levies, and receive instant verified digital receipts', yo: 'San owó ọdún, owó àgbègbè, àti gba risiti díjí' },
-      { en: 'Apply for Ayangburen royal undergraduate and research scholarships', yo: 'Ṣe ìbéèrè fún àpò ẹ̀kọ́ ọba Ayangburen' },
+      { en: 'Apply for Ife royal undergraduate and research scholarships', yo: 'Ṣe ìbéèrè fún àpò ẹ̀kọ́ ọba Ife' },
       { en: 'RSVP for palace ceremonies and community town halls', yo: 'Forúkọ sílẹ̀ fún àjọyọ̀ ọba àti ìpàdé town hall' },
     ],
-    targetAudience: { en: 'Verified indigenes of Ikorodu living locally or abroad', yo: 'Àwọn ọmọ ìbílẹ̀ Ikorodu nílé àti lókè èré' },
+    targetAudience: { en: 'Verified indigenes of Ile-Ife living locally or abroad', yo: 'Àwọn ọmọ ìbílẹ̀ Ile-Ife nílé àti lókè èré' },
   },
   {
     id: 'chief',
@@ -853,7 +750,7 @@ export const userRoles: UserRoleData[] = [
       { en: 'Authorize restricted or sensitive cultural heritage archive publications', yo: 'Fọwọ́sí ìgbéjáde àwọn àṣà mímọ́ tí ó ní àdénẹ́nu' },
       { en: 'Issue emergency proclamations and urgent alerts to the platform', yo: 'Tẹ ìkéde pàtàkì àti ìdákúróko jade sí gbogbo ènìyàn' },
     ],
-    targetAudience: { en: 'Principal Secretary to the Ayangburen, Palace Chiefs of Staff', yo: 'Akọ̀wé Àgbà ti Ayangburen, Àwọn Olùṣàkóso Ilé Ọba' },
+    targetAudience: { en: 'Principal Secretary to the Ife, Palace Chiefs of Staff', yo: 'Akọ̀wé Àgbà ti Ife, Àwọn Olùṣàkóso Ilé Ọba' },
   },
   {
     id: 'vendor',
@@ -864,14 +761,14 @@ export const userRoles: UserRoleData[] = [
     },
     iconName: 'Store',
     badgeColor: 'bg-orange-500/10 text-orange-700 border-orange-300 dark:text-orange-400',
-    scope: { en: 'Ikorodu Artisan Marketplace & Local Commerce Hub', yo: 'Ọjà Oníṣẹ́-Ọnà & Ìṣòwò Ìbílẹ̀' },
+    scope: { en: 'Ile-Ife Artisan Marketplace & Local Commerce Hub', yo: 'Ọjà Oníṣẹ́-Ọnà & Ìṣòwò Ìbílẹ̀' },
     permissions: [
       { en: 'List traditional crafts, adire textiles, beadwork, and bronze sculptures', yo: 'Fi ọjà ọnà, aṣọ adire, ìlẹ̀kẹ̀, àti idẹ sílẹ̀ fún títà' },
       { en: 'Offer guided cultural walking tours and local heritage experiences', yo: 'Pèsè ìrìn-àjò àṣà àti kíkọ́ ọnà fún àwọn àlejò' },
       { en: 'Manage business directory profile, operating hours, and location contact', yo: 'Ṣàkóso orúkọ iṣòwò, wákàti iṣẹ́, àti àdírẹ́sì' },
       { en: 'Process marketplace orders with automatic community development levy routing', yo: 'Ṣàkóso ìbéèrè ọjà pẹ̀lú owó àgbègbè' },
     ],
-    targetAudience: { en: 'Local artisans, guild masters, tour guides, and business owners', yo: 'Àwọn oníṣẹ́-ọnà, olùtọ́sọ́nà, àti oníṣòwò Ikorodu' },
+    targetAudience: { en: 'Local artisans, guild masters, tour guides, and business owners', yo: 'Àwọn oníṣẹ́-ọnà, olùtọ́sọ́nà, àti oníṣòwò Ile-Ife' },
   },
   {
     id: 'super_admin',
@@ -911,58 +808,58 @@ export const campaigns: Campaign[] = [
   {
     id: 'cmp-01',
     title: {
-      en: '2026 Annual Indigene & Diaspora Membership Levy',
-      yo: 'Owó Ọdún Egbe Ọmọ Ìbílẹ̀ & Àjọ Lókè Èré 2026',
+      en: 'Demo: Annual Indigene & Diaspora Membership Levy',
+      yo: 'Àpẹẹrẹ: Owó Ọdún Ẹgbẹ́ Ọmọ Ìbílẹ̀',
     },
     description: {
-      en: 'Standard annual civic development levy for all registered Ikorodu indigenes at home and abroad to fund civic infrastructure.',
-      yo: 'Owó ọdún fún gbogbo ọmọ Ikorodu nílé àti lókè-èré láti ṣe ìtìlẹ́yìn fún iṣẹ́ àgbègbè.',
+      en: 'Illustrative campaign for demonstrating contributions and project reporting; no actual levy is asserted.',
+      yo: 'Owó ọdún fún gbogbo ọmọ Ile-Ife nílé àti lókè-èré láti ṣe ìtìlẹ́yìn fún iṣẹ́ àgbègbè.',
     },
     targetAmount: 30000000,
-    raisedAmount: 22500000,
+    raisedAmount: 0,
     currency: 'NGN',
     deadline: '2026-12-31',
     category: 'annual_dues',
     status: 'active',
-    donorsCount: 450,
+    donorsCount: 0,
     linkedProjectId: 'prj-01',
   },
   {
     id: 'cmp-02',
     title: {
-      en: 'Aga & Ebute Clean Water Solar Borehole Initiative',
-      yo: 'Iṣẹ́ Omi Mímọ́ ti Solar ní Aga & Ebute',
+      en: 'Demo: Iremo & Moore Clean Water Initiative',
+      yo: 'Àpẹẹrẹ: Iṣẹ́ Omi Mímọ́ ní Iremo àti Moore',
     },
     description: {
-      en: 'Fundraising campaign to construct 4 high-capacity solar-powered borehole stations across Aga and Ebute quarters.',
-      yo: 'Ìpolongo owó fún ìkọ́kọ́ sẹ́ńtà omi mímọ́ solar mẹ́rin ní Aga àti Ebute.',
+      en: 'Illustrative water access campaign for demonstrating project funding.',
+      yo: 'Ìpolongo owó fún ìkọ́kọ́ sẹ́ńtà omi mímọ́ solar mẹ́rin ní Iremo àti Moore.',
     },
     targetAmount: 15000000,
-    raisedAmount: 11200000,
+    raisedAmount: 0,
     currency: 'NGN',
     deadline: '2026-11-30',
     category: 'infrastructure',
     status: 'active',
-    donorsCount: 182,
+    donorsCount: 0,
     linkedProjectId: 'prj-01',
   },
   {
     id: 'cmp-03',
     title: {
-      en: 'Ayangburen Education & Digital Tech Scholarship Fund',
-      yo: 'Àpò Ẹ̀kọ́ & Ìmọ̀-Ẹrọ ti Ayangburen',
+      en: 'Demo: Education & Digital Tech Scholarship Fund',
+      yo: 'Àpẹẹrẹ: Àpò Ẹ̀kọ́ àti Ìmọ̀-Ẹrọ',
     },
     description: {
-      en: 'Providing full university scholarships and tech bootcamp stipends for talented youth across Ikorodu quarters.',
-      yo: 'Pèsè ìfẹ́-ìnọ́wó ẹ̀kọ́ fáfitì àti sẹ́ńtà ìmọ̀-ẹrọ fún àwọn ọdọ́ ní àdúgbò Ikorodu.',
+      en: 'Illustrative education campaign for testing the contribution workflow.',
+      yo: 'Pèsè ìfẹ́-ìnọ́wó ẹ̀kọ́ fáfitì àti sẹ́ńtà ìmọ̀-ẹrọ fún àwọn ọdọ́ ní àdúgbò Ile-Ife.',
     },
     targetAmount: 25000000,
-    raisedAmount: 19800000,
+    raisedAmount: 0,
     currency: 'NGN',
     deadline: '2026-10-31',
     category: 'education',
     status: 'active',
-    donorsCount: 210,
+    donorsCount: 0,
     linkedProjectId: 'prj-02',
   },
 ];
@@ -981,34 +878,7 @@ export type UserPayment = {
   isAnonymous?: boolean;
 };
 
-export const sampleUserPayments: UserPayment[] = [
-  {
-    id: 'pay-101',
-    payerName: 'Oluwaseun Adebayo',
-    payerEmail: 'member@ikorodu.ng',
-    amount: 50000,
-    currency: 'NGN',
-    campaignTitle: '2026 Annual Indigene & Diaspora Membership Levy',
-    date: '2026-10-12',
-    status: 'SUCCESSFUL',
-    method: 'PAYSTACK',
-    receiptRef: 'RCP-2026-88912',
-    isAnonymous: false,
-  },
-  {
-    id: 'pay-102',
-    payerName: 'Oluwaseun Adebayo',
-    payerEmail: 'member@ikorodu.ng',
-    amount: 100000,
-    currency: 'NGN',
-    campaignTitle: 'Aga & Ebute Clean Water Solar Borehole Initiative',
-    date: '2026-09-28',
-    status: 'SUCCESSFUL',
-    method: 'FLUTTERWAVE',
-    receiptRef: 'RCP-2026-74510',
-    isAnonymous: false,
-  },
-];
+export const sampleUserPayments: UserPayment[] = [];
 
 export type ProjectUpdate = {
   id: string;
@@ -1039,82 +909,40 @@ export const developmentProjects: DevelopmentProject[] = [
   {
     id: 'prj-01',
     title: {
-      en: 'Aga Water Infrastructure & Solar Pumping Station',
-      yo: 'Iṣẹ́ Omi & Sẹ́ńtà Solar ní Aga',
+      en: 'Demo: Iremo Water Infrastructure Project',
+      yo: 'Àpẹẹrẹ: Iṣẹ́ Omi ní Iremo',
     },
     description: {
-      en: 'Construction of deep industrial boreholes, solar generator arrays, and 50,000L elevated water tanks supplying Aga and adjoining compounds.',
-      yo: 'Ìkọ́kọ́ sẹ́ńtà omi gígùn, solar, àti tángì omi láti fún àdúgbò Aga ní omi mímọ́.',
+      en: 'Illustrative water infrastructure project. No work has been represented as completed.',
+      yo: 'Ìkọ́kọ́ sẹ́ńtà omi gígùn, solar, àti tángì omi láti fún àdúgbò Iremo ní omi mímọ́.',
     },
     budget: 15000000,
-    spentToDate: 10200000,
-    location: { en: 'Aga Quarter, Ikorodu', yo: 'Àdúgbò Aga, Ikorodu' },
+    spentToDate: 0,
+    location: { en: 'Iremo Quarter, Ile-Ife', yo: 'Àdúgbò Iremo, Ile-Ife' },
     startDate: '2026-06-01',
-    status: 'in_progress',
+    status: 'planned',
     image: 'https://images.pexels.com/photos/30253011/pexels-photo-30253011.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
     linkedCampaignId: 'cmp-02',
-    updates: [
-      {
-        id: 'up-101',
-        date: '2026-10-01',
-        title: { en: 'Geophysical Survey & Drilling Completed', yo: 'Ìwádìí Ilẹ̀ & Ìgégùn Omi Parí' },
-        description: {
-          en: 'Hydro-geological testing confirmed water table at 180 meters. Heavy drilling equipment successfully completed aquifer perforation.',
-          yo: 'Ìwádìí fi hàn pé omi wà ní 180m. Iṣẹ́ ìgégùn ilẹ̀ ti parí pẹ̀lú àṣeyọrí.',
-        },
-        amountSpent: 6000000,
-        milestone: { en: 'Phase 1: Drilling', yo: 'Ìgbésẹ̀ Kinní: Ìgégùn' },
-        image: 'https://images.pexels.com/photos/34752663/pexels-photo-34752663.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-      },
-      {
-        id: 'up-102',
-        date: '2026-10-18',
-        title: { en: 'Solar Panel Array & Tank Tower Erection', yo: 'Ìgbésẹ̀ Solar & Ìkọ́ Tángì Omi' },
-        description: {
-          en: 'Steel scaffolding and 50,000L tank mounted. 12kW solar inverter array installed.',
-          yo: 'A ti kọ́ tángì 50,000L àti apẹrẹ solar 12kW.',
-        },
-        amountSpent: 4200000,
-        milestone: { en: 'Phase 2: Solar & Overhead Tank', yo: 'Ìgbésẹ̀ Kejì: Solar & Tángì' },
-        image: 'https://images.pexels.com/photos/30253011/pexels-photo-30253011.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-      },
-    ],
+    updates: [],
   },
   {
     id: 'prj-02',
     title: {
-      en: 'Ikorodu Digital Innovation Hub & Vocational Crafts Center',
-      yo: 'Sẹ́ńtà Ìmọ̀-Ẹrọ & Ọgbọ́n Ọnà ní Aga',
+      en: 'Demo: Digital Innovation & Vocational Skills Hub',
+      yo: 'Àpẹẹrẹ: Sẹ́ńtà Ìmọ̀-Ẹrọ àti Ọgbọ́n Ọnà',
     },
     description: {
-      en: 'Renovation of historic union hall into a modern 50-seat computer center with fiber internet, media recording booth, and textile workshop.',
+      en: 'Illustrative vocational skills and digital training project.',
       yo: 'Ìtúnṣe ilé àgbègbè sí sẹ́ńtà ìmọ̀-ẹrọ kọ̀mpútà 50, mọ́díà, àti workshop aṣọ.',
     },
     budget: 25000000,
-    spentToDate: 18500000,
-    location: { en: 'Aga / Ebute Axis', yo: 'Aga / Ebute' },
+    spentToDate: 0,
+    location: { en: 'Iremo / Moore Axis', yo: 'Iremo / Moore' },
     startDate: '2026-03-15',
-    status: 'in_progress',
+    status: 'planned',
     image: 'https://images.pexels.com/photos/34752663/pexels-photo-34752663.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
     linkedCampaignId: 'cmp-03',
-    updates: [
-      {
-        id: 'up-201',
-        date: '2026-08-10',
-        title: { en: 'Facility Structural Refurbishment & Roof Replacement', yo: 'Ìtúnṣe Ilé & Ìpààrọ̀ Òrùlé' },
-        description: { en: 'Complete roofing, ceiling insulation, and interior tiling completed.', yo: 'Ìgbésẹ̀ òrùlé, fìlọ́ọ̀, àti tẹ́ẹ̀lì parí.' },
-        amountSpent: 9500000,
-        milestone: { en: 'Civil Works', yo: 'Iṣẹ́ Ìkọ́lé' },
-      },
-      {
-        id: 'up-202',
-        date: '2026-09-25',
-        title: { en: 'Delivery of 50 Workstations & High-Speed Broadband Setup', yo: 'Ìgbégá Kọ̀mpútà 50 & Intanẹ́ẹ̀ti' },
-        description: { en: 'Installed 50 desktop units, backup inverter batteries, and satellite broadband.', yo: 'A ti fi kọ̀mpútà 50, iná inverter, àti intanẹ́ẹ̀ti sọ́pọ̀.' },
-        amountSpent: 9000000,
-        milestone: { en: 'IT Equipment Deployment', yo: 'Ìpèsè Kọ̀mpútà' },
-      },
-    ],
+    updates: [],
   },
 ];
 
@@ -1131,25 +959,25 @@ export type ScholarshipRecord = {
 export const scholarshipRecords: ScholarshipRecord[] = [
   {
     id: 'sch-01',
-    title: { en: 'Ayangburen Royal Undergraduate Engineering Grant 2026', yo: 'Àpò Ẹ̀kọ́ Injinníà ti Ayangburen 2026' },
+    title: { en: 'Demo: Undergraduate Engineering Grant', yo: 'Àpẹẹrẹ: Àpò Ẹ̀kọ́ Injinníà' },
     fieldOfStudy: { en: 'STEM / Software Engineering / Renewable Energy', yo: 'Injinníà / Ìmọ̀-Ẹrọ / Iná Solar' },
     amountPerAward: 500000,
     deadline: '2026-11-15',
     status: 'open',
     description: {
-      en: 'Merit-based financial aid for 20 undergraduate Ikorodu students enrolled in accredited Nigerian universities.',
+      en: 'Merit-based financial aid for 20 undergraduate Ile-Ife students enrolled in accredited Nigerian universities.',
       yo: 'Ìfẹ́-ìnọ́wó fún àwọn ọmọ ilé-ìwé fáfitì ogún tí ó ń kẹ́kọ̀ọ́ injinníà.',
     },
   },
   {
     id: 'sch-02',
-    title: { en: 'Heritage Preservation & Asa Cultural Research Fellowship', yo: 'Àpò Ìwádìí Àṣà & Asa Cultural Research' },
+    title: { en: 'Demo: Heritage Research Fellowship', yo: 'Àpẹẹrẹ: Àpò Ìwádìí Àṣà' },
     fieldOfStudy: { en: 'African History / Cultural Studies / Archaeology', yo: 'Ìtàn Áfríkà / Àṣà / Ìwádìí' },
     amountPerAward: 750000,
     deadline: '2026-12-01',
     status: 'open',
     description: {
-      en: 'Postgraduate research fellowship supporting documentation of oral traditions, Asa masquerades, and local heritage.',
+      en: 'Postgraduate research fellowship supporting documentation of oral traditions, Ife art, and local heritage.',
       yo: 'Ìfefẹ́-ìnọ́wó fún àwọn oníṣẹ́-ìwádìí tí ó ń ṣe àkójọ́ oríkì àti ìtàn àṣà.',
     },
   },
@@ -1166,28 +994,7 @@ export type Vendor = {
   image: string;
 };
 
-export const sampleVendors: Vendor[] = [
-  {
-    id: 'vnd-01',
-    businessName: { en: 'Ikorodu Royal Crafts Atelier', yo: 'Ilé Aṣọ & Ọnà ti Ikorodu' },
-    ownerName: 'Mama Olamide',
-    quarter: { en: 'Aga Quarter', yo: 'Àdúgbò Aga' },
-    category: 'textiles',
-    approved: true,
-    rating: 4.9,
-    image: 'https://images.pexels.com/photos/34752663/pexels-photo-34752663.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-  },
-  {
-    id: 'vnd-02',
-    businessName: { en: 'Ayangburen Sacred Bronze & Bead Crafters', yo: 'Àwọn Oníṣẹ́ Idẹ & Ìlẹ̀kẹ̀ Ayangburen' },
-    ownerName: 'Master Artisan Adebayo',
-    quarter: { en: 'Ebute Quarter', yo: 'Àdúgbò Ebute' },
-    category: 'crafts',
-    approved: true,
-    rating: 4.8,
-    image: 'https://images.pexels.com/photos/30253011/pexels-photo-30253011.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-  },
-];
+export const sampleVendors: Vendor[] = [];
 
 export type Product = {
   id: string;
@@ -1203,72 +1010,7 @@ export type Product = {
   featured?: boolean;
 };
 
-export const marketplaceProducts: Product[] = [
-  {
-    id: 'prd-01',
-    vendorId: 'vnd-01',
-    vendorName: 'Ikorodu Royal Crafts Atelier',
-    title: { en: 'Hand-Dyed Premium Woven Adire Fabric (5 Yards)', yo: 'Aṣọ Adire Ẹlẹ́kọ̀ Mọ́ga (Yààdì 5)' },
-    description: {
-      en: 'Authentic organic indigo dye pattern handcrafted by traditional female artisans in Ikorodu using resist-wax techniques.',
-      yo: 'Aṣọ Adire àtijọ́ ti a fi aró ṣe pẹ̀lú ọgbọ́n Ikorodu.',
-    },
-    price: 35000,
-    currency: 'NGN',
-    category: 'adire',
-    image: 'https://images.pexels.com/photos/34752663/pexels-photo-34752663.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    stock: 12,
-    featured: true,
-  },
-  {
-    id: 'prd-02',
-    vendorId: 'vnd-02',
-    vendorName: 'Ayangburen Sacred Bronze & Bead Crafters',
-    title: { en: 'Royal Ceremonial Coral Bead Necklace & Crown Set', yo: 'Ìlẹ̀kẹ̀ Ìyùn Ọba & Adé' },
-    description: {
-      en: 'Hand-strung authentic royal coral beads designed after ancient Ayangburen chieftaincy regalia.',
-      yo: 'Ìlẹ̀kẹ̀ ìyùn ọba àtijọ́ ti a ṣe fún ayẹyẹ àti adé.',
-    },
-    price: 85000,
-    currency: 'NGN',
-    category: 'beadwork',
-    image: 'https://images.pexels.com/photos/38223531/pexels-photo-38223531.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    stock: 5,
-    featured: true,
-  },
-  {
-    id: 'prd-03',
-    vendorId: 'vnd-02',
-    vendorName: 'Ayangburen Sacred Bronze & Bead Crafters',
-    title: { en: 'Miniature Carved Wood Replica of Asa Stilt Masquerade', yo: 'Àwòrán Igi Asa (Mọ̀gún)' },
-    description: {
-      en: 'Hand-carved hardwood sculpture representing the iconic Asa stilt-walking masquerade of Ikorodu.',
-      yo: 'Àwòrán igi fún mọ̀gún Asa ti Ikorodu.',
-    },
-    price: 45000,
-    currency: 'NGN',
-    category: 'carving',
-    image: 'https://images.pexels.com/photos/30253011/pexels-photo-30253011.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    stock: 7,
-    featured: true,
-  },
-  {
-    id: 'prd-04',
-    vendorId: 'vnd-01',
-    vendorName: 'Ikorodu Royal Crafts Atelier',
-    title: { en: 'Carved Iroko Wood Talking Drum (Gangan) with Beaded Strap', yo: 'Ìlù Gangan ti Aṣo pẹ̀lú Ìlẹ̀kẹ̀' },
-    description: {
-      en: 'Hand-carved Iroko wood talking drum with genuine leather heads, tuned for traditional Yoruba praise poetry.',
-      yo: 'Ìlù Gangan ti a ṣe láti igi Iroko pẹ̀lú awọ ẹ̀ran fún oríkì.',
-    },
-    price: 45000,
-    currency: 'NGN',
-    category: 'carving',
-    image: 'https://images.pexels.com/photos/38223531/pexels-photo-38223531.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    stock: 8,
-    featured: false,
-  },
-];
+export const marketplaceProducts: Product[] = [];
 
 export type Tour = {
   id: string;
@@ -1285,42 +1027,7 @@ export type Tour = {
   availableDates: string[];
 };
 
-export const guidedTours: Tour[] = [
-  {
-    id: 'tour-01',
-    title: { en: 'Ayangburen Palace Royal Heritage & Cultural Guided Walking Tour', yo: 'Ìrìn-Àjò Mímọ́ Ilé Ayangburen & Àṣà' },
-    description: {
-      en: 'Exclusive 3-hour guided pilgrimage covering Ayangburen Royal Palace, Ikorodu Town Hall, and historic council halls with an official palace historian.',
-      yo: 'Ìrìn-àjò wákàti mẹ́ta pẹ̀lú akọ̀wé ọba sí ilé Ayangburen àti Ikorodu Town Hall.',
-    },
-    guideName: 'Chief Historian Olabisi',
-    duration: { en: '3 Hours', yo: 'Wákàti 3' },
-    pricePerPerson: 15000,
-    currency: 'NGN',
-    capacityPerSlot: 15,
-    bookedCount: 6,
-    meetingPoint: { en: 'Ayangburen Palace Main Gate, Ikorodu', yo: 'Ẹ̀bá Ilé Ayangburen, Ikorodu' },
-    image: 'https://images.pexels.com/photos/38192540/pexels-photo-38192540.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    availableDates: ['2026-11-05', '2026-11-12', '2026-11-19', '2026-11-26'],
-  },
-  {
-    id: 'tour-02',
-    title: { en: 'Ebute Waterfront & Asa Cultural Masterclass Tour', yo: 'Ìrìn-Àjò Ebute Waterfront & Asa' },
-    description: {
-      en: 'Immersive workshop visiting Ebute Ipakodo waterfront and viewing Asa masquerade textile crafters.',
-      yo: 'Ìrìn-àjò kíkọ́ ọnà ní Ebute waterfront àti àṣà Asa.',
-    },
-    guideName: 'Master Artisan Adebayo',
-    duration: { en: '4 Hours', yo: 'Wákàti 4' },
-    pricePerPerson: 25000,
-    currency: 'NGN',
-    capacityPerSlot: 10,
-    bookedCount: 4,
-    meetingPoint: { en: 'Ebute Ipakodo Ferry Terminal Pavilion', yo: 'AgbègbÈ Ebute Ipakodo' },
-    image: 'https://images.pexels.com/photos/34752663/pexels-photo-34752663.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    availableDates: ['2026-11-08', '2026-11-15', '2026-11-22'],
-  },
-];
+export const guidedTours: Tour[] = [];
 
 export type LocalBusiness = {
   id: string;
@@ -1335,38 +1042,7 @@ export type LocalBusiness = {
   image: string;
 };
 
-export const localBusinesses: LocalBusiness[] = [
-  {
-    id: 'biz-01',
-    name: 'Igbe Laara Grand Heritage Hotel & Suites',
-    category: { en: 'Hospitality & Accommodation', yo: 'Ilé Ìsora & Àlejò' },
-    quarter: { en: 'Aga Quarter', yo: 'Àdúgbò Aga' },
-    address: { en: '12 Ayangburen Road, Aga, Ikorodu', yo: '12 Ayangburen Road, Aga, Ikorodu' },
-    phone: '+234 803 123 4567',
-    hours: { en: '24/7 Daily', yo: 'Wákàti 24 Lójojúmọ́' },
-    approved: true,
-    description: {
-      en: 'Boutique accommodation featuring authentic Yoruba decor, swimming pool, and traditional restaurant near Ayangburen Palace.',
-      yo: 'Ilé ìsora pẹ̀lú aṣọ àti ọnà Yorùbá, pool omi, àti onjẹ ìbílẹ̀.',
-    },
-    image: 'https://images.pexels.com/photos/38192540/pexels-photo-38192540.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-  },
-  {
-    id: 'biz-02',
-    name: 'Ebute Waterfront Royal Kitchen & Amala Spot',
-    category: { en: 'Restaurants & Traditional Foods', yo: 'Ilé Onjẹ Ìbílẹ̀' },
-    quarter: { en: 'Ebute Quarter', yo: 'Àdúgbò Ebute' },
-    address: { en: '5 Ebute Waterfront Road, Ikorodu', yo: '5 Ebute Waterfront Road, Ikorodu' },
-    phone: '+234 802 987 6543',
-    hours: { en: '8:00 AM – 9:00 PM Daily', yo: '8:00 AM – 9:00 PM Lójojúmọ́' },
-    approved: true,
-    description: {
-      en: 'Famous culinary destination serving fresh Amala, Gbegiri, Ewedu, and fresh fish near Ebute waterfront.',
-      yo: 'Ilé onjẹ gbajúmọ̀ fún Àmàlà, Gbegiri, Ewewù, àti eja wẹ́ẹ́wẹ́.',
-    },
-    image: 'https://images.pexels.com/photos/31890403/pexels-photo-31890403.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-  },
-];
+export const localBusinesses: LocalBusiness[] = [];
 
 export type Landmark = {
   id: string;
@@ -1381,42 +1057,53 @@ export type Landmark = {
 
 export const sacredLandmarks: Landmark[] = [
   {
-    id: 'lmk-01',
-    name: { en: 'Ayangburen Royal Palace Complex & Royal Court', yo: 'Ilé Oba Ayangburen' },
-    quarter: { en: 'Aga Quarter', yo: 'Àdúgbò Aga' },
-    category: { en: 'Royal Palace & Traditional Government', yo: 'Ilé Ọba & Ìṣàkóso' },
-    description: {
-      en: 'The majestic seat of the Ayangburen of Ikorodu, housing ancestral council courts and royal reception halls.',
-      yo: 'Ilé Oba Ayangburen ti Ikorodu, orísun ìṣàkóso àti ọ̀rọ̀ ọba.',
+    "id": "ife-lmk-1",
+    "name": {
+      "en": "Ooni’s Palace (Ile Oduduwa)",
+      "yo": "Ààfin Ọọ̀ni (Ilé Odùduwà)"
     },
-    image: 'https://images.pexels.com/photos/38192540/pexels-photo-38192540.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    coordinates: { lat: 6.616, lng: 3.508 },
-    mapQuery: 'Ayangburen+Palace+Ikorodu',
+    "quarter": {
+      "en": "Enuwa Square",
+      "yo": "Enuwa"
+    },
+    "category": {
+      "en": "Royal Palace",
+      "yo": "Ààfin Ọba"
+    },
+    "description": {
+      "en": "The royal seat of the Ooni of Ife in the historic centre of the city. Confirm access before visiting.",
+      "yo": "Ààfin Ọọ̀ni ní àárín ìlú Ilé-Ifẹ̀. Ṣàyẹ̀wò àṣẹ ìbẹ̀wò kí o tó lọ."
+    },
+    "image": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Front_Gate_of_the_Ooni_of_Ife_Palace%2C_Ile_Ife.jpg/1280px-Front_Gate_of_the_Ooni_of_Ife_Palace%2C_Ile_Ife.jpg",
+    "coordinates": {
+      "lat": 7.48246,
+      "lng": 4.56053
+    },
+    "mapQuery": "Ooni+Palace+Enuwa+Ile-Ife"
   },
   {
-    id: 'lmk-02',
-    name: { en: 'Asa Cultural Monument & Ikorodu Town Hall', yo: 'Àwòrán Asa & Town Hall' },
-    quarter: { en: 'Aga Quarter', yo: 'Àdúgbò Aga' },
-    category: { en: 'Cultural Monument & Civic Center', yo: 'Àwòrán Àṣà & Agbègbè' },
-    description: {
-      en: 'The landmark civic town hall and monument commemorating Asa cultural heritage and community gatherings in Ikorodu.',
-      yo: 'Town Hall àti àwòrán àṣà Asa fún Ikorodu.',
+    "id": "ife-lmk-2",
+    "name": {
+      "en": "Ife National Museum",
+      "yo": "Ilé Ọnọ Orílẹ̀-èdè ní Ifẹ̀"
     },
-    image: 'https://images.pexels.com/photos/31777375/pexels-photo-31777375.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    coordinates: { lat: 6.618, lng: 3.510 },
-    mapQuery: 'Ikorodu+Town+Hall',
-  },
-  {
-    id: 'lmk-03',
-    name: { en: 'Ebute Ipakodo Waterfront & Heritage Ferry Wharf', yo: 'Ebute Ipakodo Waterfront' },
-    quarter: { en: 'Ebute Quarter', yo: 'Àdúgbò Ebute' },
-    category: { en: 'Waterfront & Maritime Gateway', yo: 'Èbúté & Omi' },
-    description: {
-      en: 'Historic maritime wharf on the Lagos Lagoon connecting Ikorodu trade routes to Lagos and beyond.',
-      yo: 'Èbúté Ipakodo ti ó so Ikorodu pọ̀ mọ́ Lagos lórí omi.',
+    "quarter": {
+      "en": "Enuwa Square",
+      "yo": "Enuwa"
     },
-    image: 'https://images.pexels.com/photos/30253011/pexels-photo-30253011.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    coordinates: { lat: 6.595, lng: 3.498 },
-    mapQuery: 'Ebute+Ipakodo+Ferry+Terminal',
-  },
+    "category": {
+      "en": "Museum",
+      "yo": "Ilé Ọnọ"
+    },
+    "description": {
+      "en": "Museum near the royal palace preserving archaeological and cultural objects from Ife.",
+      "yo": "Ilé ọnọ nítòsí ààfin tó ń pa àwọn ohun ìtàn àti àṣà Ifẹ̀ mọ́."
+    },
+    "image": "https://upload.wikimedia.org/wikipedia/commons/c/cb/Ife_bronze_head.jpg",
+    "coordinates": {
+      "lat": 7.482654,
+      "lng": 4.559859
+    },
+    "mapQuery": "National+Museum+Ile-Ife"
+  }
 ];

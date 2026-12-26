@@ -4,26 +4,26 @@
 
 @layer base {
   :root {
-    --background: 40 33% 98%;
-    --foreground: 20 14% 12%;
+    --background: 40 35% 97%;
+    --foreground: 150 25% 12%;
     --card: 0 0% 100%;
     --card-foreground: 20 14% 12%;
     --popover: 0 0% 100%;
     --popover-foreground: 20 14% 12%;
-    --primary: 38 78% 38%;
+    --primary: 155 55% 24%;
     --primary-foreground: 40 33% 98%;
-    --secondary: 150 30% 20%;
+    --secondary: 155 55% 16%;
     --secondary-foreground: 40 33% 98%;
     --muted: 38 30% 94%;
     --muted-foreground: 20 10% 40%;
-    --accent: 12 72% 45%;
-    --accent-foreground: 40 33% 98%;
+    --accent: 42 63% 46%;
+    --accent-foreground: 150 25% 12%;
     --destructive: 0 72% 45%;
     --destructive-foreground: 40 33% 98%;
     --border: 38 25% 86%;
     --input: 38 25% 86%;
-    --ring: 38 78% 38%;
-    --gold: 43 90% 56%;
+    --ring: 155 55% 24%;
+    --gold: 39 64% 56%;
     --gold-foreground: 20 14% 12%;
     --emerald: 152 45% 28%;
     --emerald-foreground: 40 33% 98%;
@@ -60,7 +60,7 @@
     --border: 20 14% 22%;
     --input: 20 14% 22%;
     --ring: 43 85% 55%;
-    --gold: 43 90% 56%;
+    --gold: 39 64% 56%;
     --gold-foreground: 20 14% 8%;
     --emerald: 152 45% 38%;
     --emerald-foreground: 40 30% 92%;
@@ -92,30 +92,30 @@
   .text-balance {
     text-wrap: balance;
   }
-  .bg-kente {
+  .bg-aso-oke {
     background-image: repeating-linear-gradient(
       45deg,
-      hsl(38 78% 38%) 0,
-      hsl(38 78% 38%) 8px,
+      hsl(155 55% 24%) 0,
+      hsl(155 55% 24%) 8px,
       hsl(152 45% 28%) 8px,
       hsl(152 45% 28%) 16px,
-      hsl(16 60% 48%) 16px,
-      hsl(16 60% 48%) 24px,
-      hsl(43 90% 56%) 24px,
-      hsl(43 90% 56%) 32px
+      hsl(40 35% 97%) 16px,
+      hsl(40 35% 97%) 24px,
+      hsl(39 64% 56%) 24px,
+      hsl(39 64% 56%) 32px
     );
   }
-  .bg-kente-soft {
+  .bg-aso-oke-soft {
     background-image: repeating-linear-gradient(
       45deg,
-      hsl(38 78% 38% / 0.06) 0,
-      hsl(38 78% 38% / 0.06) 6px,
+      hsl(155 55% 24% / 0.06) 0,
+      hsl(155 55% 24% / 0.06) 6px,
       hsl(152 45% 28% / 0.06) 6px,
       hsl(152 45% 28% / 0.06) 12px
     );
   }
   .gold-border {
-    border-image: linear-gradient(90deg, hsl(43 90% 56%), hsl(38 78% 38%), hsl(43 90% 56%)) 1;
+    border-image: linear-gradient(90deg, hsl(39 64% 56%), hsl(155 55% 24%), hsl(39 64% 56%)) 1;
   }
   .animate-fade-up {
     animation: fade-up 0.6s ease-out both;
@@ -188,5 +188,5 @@
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: hsl(38 78% 38%);
+  background: hsl(155 55% 24%);
 }

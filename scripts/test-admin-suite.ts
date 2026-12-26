@@ -50,7 +50,7 @@ async function runAdminTestSuite() {
   console.log('\n2. Testing US-24: Audit Log Filtering & Immutability...');
 
   // Fetch officer credentials
-  const adminUser = authService.getUserByEmailOrPhone('admin@ikorodu.ng')!;
+  const adminUser = authService.getUserByEmailOrPhone('admin@ile-ife.example')!;
   const adminPublic = {
     id: adminUser.id,
     name: adminUser.name,
@@ -62,7 +62,7 @@ async function runAdminTestSuite() {
   };
 
   // Perform administrative action to generate audit log
-  const memberUser = authService.getUserByEmailOrPhone('member@ikorodu.ng')!;
+  const memberUser = authService.getUserByEmailOrPhone('member@ile-ife.example')!;
   authService.updateUserRole(adminPublic, memberUser.id, 'UNION_OFFICER');
 
   const logs = authService.getAuditLogs(adminPublic);
