@@ -1,5 +1,7 @@
 'use client';
 
+import { HeroBackdrop } from '@/components/hero-backdrop';
+
 import React, { useState } from 'react';
 import {
   HandHeart,
@@ -383,33 +385,25 @@ export default function DevelopmentPage() {
   return (
     <div className="flex flex-col">
       {/* Hero Banner */}
-      <section className="relative min-h-[40vh] overflow-hidden">
-        <div className="absolute inset-0">
-          <img
-            src="https://images.pexels.com/photos/34752663/pexels-photo-34752663.jpeg?auto=compress&cs=tinysrgb&h=800&w=1600"
-            alt={t('dev.title')}
-            className="h-full w-full object-cover"
-            loading="eager"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-secondary/85 via-secondary/70 to-secondary/90" />
-        </div>
+      <section className="hero-section relative min-h-[40vh] overflow-hidden">
+        <HeroBackdrop src="https://images.pexels.com/photos/34752663/pexels-photo-34752663.jpeg?auto=compress&cs=tinysrgb&h=800&w=1600" alt={t('dev.title')} />
         <div className="absolute right-0 top-0 h-full w-2 bg-aso-oke opacity-60" />
 
-        <div className="container relative z-10 mx-auto flex min-h-[40vh] flex-col justify-end px-4 pb-12 lg:px-8">
+        <div className="container relative z-10 mx-auto flex min-h-[40vh] flex-col justify-end px-4 pb-12 pt-12 lg:px-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <Badge className="mb-4 w-fit border-gold/40 bg-gold/10 text-gold backdrop-blur-sm">
+              <Badge className="mb-4 w-fit border-[#d6b86e] bg-[#10382a] text-[#f7e4b3] hover:bg-[#10382a]">
                 <HandHeart className="mr-1.5 h-3.5 w-3.5" />
                 {language === 'en' ? 'Development Union & Transparency Hub' : 'Egbe Àgbàlàgbe & Pẹpẹ Aṣojú'}
               </Badge>
-              <h1 className="font-display text-4xl font-bold tracking-tight text-secondary-foreground sm:text-5xl lg:text-6xl">
+              <h1 className="font-display text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl">
                 {t('dev.title')}
               </h1>
-              <p className="mt-4 max-w-2xl text-lg text-secondary-foreground/85">{t('dev.subtitle')}</p>
+              <p className="mt-4 max-w-2xl text-lg text-white">{t('dev.subtitle')}</p>
             </div>
 
             {/* Officer Mode Banner Toggle */}
-            <div className="rounded-xl border border-gold/40 bg-background/80 p-4 backdrop-blur-md shadow-lg max-w-xs">
+            <div className="rounded-xl border border-gold/40 bg-background p-4 backdrop-blur-md shadow-lg max-w-xs">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2">
                   <ShieldCheck className="h-5 w-5 text-gold" />

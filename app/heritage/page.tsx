@@ -1,5 +1,7 @@
 'use client';
 
+import { HeroBackdrop } from '@/components/hero-backdrop';
+
 import { ifeImages } from '@/lib/ife-theme';
 import React, { useState, useMemo } from 'react';
 import {
@@ -320,34 +322,26 @@ export default function HeritagePage() {
   return (
     <div className="flex flex-col">
       {/* Hero */}
-      <section className="relative min-h-[40vh] overflow-hidden">
-        <div className="absolute inset-0">
-          <img
-            src={ifeImages.bronze}
-            alt={t('heritage.title')}
-            className="h-full w-full object-cover"
-            loading="eager"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-secondary/90 via-secondary/70 to-background" />
-        </div>
+      <section className="hero-section relative min-h-[40vh] overflow-hidden">
+        <HeroBackdrop src={ifeImages.bronze} alt={t('heritage.title')} />
         <div className="absolute right-0 top-0 h-full w-2 bg-aso-oke opacity-60" />
 
-        <div className="container relative z-10 mx-auto flex min-h-[40vh] flex-col justify-end px-4 pb-12 lg:px-8">
+        <div className="container relative z-10 mx-auto flex min-h-[40vh] flex-col justify-end px-4 pb-12 pt-12 lg:px-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <Badge className="mb-4 w-fit border-gold/40 bg-gold/10 text-gold backdrop-blur-sm">
+              <Badge className="mb-4 w-fit border-[#d6b86e] bg-[#10382a] text-[#f7e4b3] hover:bg-[#10382a]">
                 <BookOpen className="mr-1.5 h-3.5 w-3.5" />
                 {language === 'en' ? 'Heritage Archive' : 'Àkójọ́ Àṣà'}
               </Badge>
-              <h1 className="font-display text-4xl font-bold tracking-tight text-secondary-foreground sm:text-5xl lg:text-6xl">
+              <h1 className="font-display text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl">
                 {t('heritage.title')}
               </h1>
-              <p className="mt-4 max-w-2xl text-lg text-secondary-foreground/85">{t('heritage.subtitle')}</p>
+              <p className="mt-4 max-w-2xl text-lg text-white">{t('heritage.subtitle')}</p>
             </div>
 
             <Button
               onClick={() => setIsSubmitOpen(true)}
-              className="bg-gradient-to-r from-primary to-gold font-semibold text-primary-foreground shadow-lg hover:scale-105 transition-all"
+              className="bg-[#e0b65e] text-[#142a20] hover:bg-[#efc97b] font-semibold shadow-lg hover:scale-105 transition-all"
             >
               <Plus className="mr-2 h-4 w-4" />
               {t('heritage.submit.title')}
@@ -768,7 +762,7 @@ export default function HeritagePage() {
                     <FileText className="h-4 w-4" />
                     {language === 'en' ? 'Sacred Verse / Full Text' : 'Ọ̀rọ̀ / Oríkì Kíkún'}
                   </h4>
-                  <p className="mt-2 font-serif text-lg leading-relaxed text-foreground italic">
+                  <p className="mt-2 font-body text-lg leading-relaxed text-foreground italic">
                     {selectedItem.textContent[language]}
                   </p>
                 </div>

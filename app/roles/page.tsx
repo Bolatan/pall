@@ -1,5 +1,7 @@
 'use client';
 
+import { HeroBackdrop } from '@/components/hero-backdrop';
+
 import React, { useState } from 'react';
 import {
   Globe,
@@ -53,27 +55,19 @@ export default function UserRolesPage() {
   return (
     <div className="flex flex-col min-h-screen">
       {/* Hero Section */}
-      <section className="relative min-h-[42vh] overflow-hidden">
-        <div className="absolute inset-0">
-          <img
-            src="https://images.pexels.com/photos/38192540/pexels-photo-38192540.jpeg?auto=compress&cs=tinysrgb&h=800&w=1600"
-            alt={t('roles.title')}
-            className="h-full w-full object-cover"
-            loading="eager"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-secondary/90 via-secondary/70 to-background" />
-        </div>
+      <section className="hero-section relative min-h-[42vh] overflow-hidden">
+        <HeroBackdrop src="https://images.pexels.com/photos/38192540/pexels-photo-38192540.jpeg?auto=compress&cs=tinysrgb&h=800&w=1600" alt={t('roles.title')} />
         <div className="absolute right-0 top-0 h-full w-2 bg-aso-oke opacity-70" />
 
-        <div className="container relative z-10 mx-auto flex min-h-[42vh] flex-col justify-end px-4 pb-12 lg:px-8">
-          <Badge className="mb-4 w-fit border-gold/40 bg-gold/10 text-gold backdrop-blur-sm">
+        <div className="container relative z-10 mx-auto flex min-h-[42vh] flex-col justify-end px-4 pb-12 pt-12 lg:px-8">
+          <Badge className="mb-4 w-fit border-[#d6b86e] bg-[#10382a] text-[#f7e4b3] hover:bg-[#10382a]">
             <ShieldCheck className="mr-1.5 h-3.5 w-3.5" />
             {language === 'en' ? 'Governance & Security' : 'Ìṣàkóso & Ààbò'}
           </Badge>
-          <h1 className="font-display text-4xl font-bold tracking-tight text-secondary-foreground sm:text-5xl lg:text-6xl">
+          <h1 className="font-display text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl">
             {t('roles.title')}
           </h1>
-          <p className="mt-4 max-w-2xl text-lg text-secondary-foreground/85">
+          <p className="mt-4 max-w-2xl text-lg text-white">
             {t('roles.subtitle')}
           </p>
         </div>

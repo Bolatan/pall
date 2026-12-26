@@ -1,5 +1,7 @@
 'use client';
 
+import { HeroBackdrop } from '@/components/hero-backdrop';
+
 import { ifeImages } from '@/lib/ife-theme';
 import React, { useState } from 'react';
 import Link from 'next/link';
@@ -87,25 +89,16 @@ export default function HomePage() {
       )}
 
       {/* Hero */}
-      <section className="relative min-h-[85vh] w-full overflow-hidden">
+      <section className="hero-section relative min-h-[85vh] w-full overflow-hidden">
         {/* Background image */}
-        <div className="absolute inset-0">
-          <img
-            src={ifeImages.palace}
-            alt="Front gate of the Ooni’s Palace in Ile-Ife"
-            className="h-full w-full object-cover"
-            loading="eager"
-          />
-          <div className="absolute inset-0 bg-gradient-to-br from-secondary/90 via-secondary/70 to-secondary/80" />
-          <div className="absolute inset-0 bg-gradient-to-t from-secondary/60 via-transparent to-transparent" />
-        </div>
+        <HeroBackdrop src={ifeImages.palace} alt="Front gate of the Ooni’s Palace in Ile-Ife" />
 
         {/* Decorative aso-oke strip */}
         <div className="absolute right-0 top-0 h-full w-2 bg-aso-oke opacity-60" />
 
-        <div className="container relative z-10 mx-auto flex min-h-[85vh] max-w-5xl flex-col justify-center px-4 py-20 text-center text-secondary-foreground lg:px-8">
+        <div className="container relative z-10 mx-auto flex min-h-[85vh] max-w-5xl flex-col justify-center px-4 py-20 text-center text-white lg:px-8">
           <div className="animate-fade-up">
-            <Badge className="mb-6 border-gold/40 bg-gold/10 text-gold backdrop-blur-sm">
+            <Badge className="mb-6 border-[#d6b86e] bg-[#10382a] text-[#f7e4b3] hover:bg-[#10382a]">
               <Sparkles className="mr-1.5 h-3.5 w-3.5" />
               {t('home.hero.badge')}
             </Badge>
@@ -115,7 +108,7 @@ export default function HomePage() {
             {t('home.hero.title')}
           </h1>
 
-          <p className="animate-fade-up mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-secondary-foreground/85 sm:text-xl" style={{ animationDelay: '0.2s' }}>
+          <p className="animate-fade-up mx-auto mt-6 max-w-2xl text-lg leading-relaxed text-white sm:text-xl" style={{ animationDelay: '0.2s' }}>
             {t('home.hero.subtitle')}
           </p>
 
@@ -123,7 +116,7 @@ export default function HomePage() {
             <Button
               asChild
               size="lg"
-              className="w-full bg-gold text-gold-foreground hover:bg-gold/90 font-semibold shadow-xl shadow-primary/30 transition-all hover:scale-105 sm:w-auto"
+              className="w-full bg-[#e0b65e] text-[#142a20] hover:bg-[#efc97b] font-semibold shadow-xl shadow-primary/30 transition-all hover:scale-105 sm:w-auto"
             >
               <Link href="/contact">
                 {t('cta.audience')}
@@ -134,19 +127,16 @@ export default function HomePage() {
               asChild
               size="lg"
               variant="outline"
-              className="w-full border-gold/40 bg-secondary-foreground/5 text-secondary-foreground backdrop-blur-sm hover:bg-secondary-foreground/10 sm:w-auto"
+              className="w-full border-[#d6b86e] bg-[#10382a] text-white hover:bg-[#1c4b39] hover:text-white sm:w-auto"
             >
               <Link href="/palace">{t('cta.explore')}</Link>
             </Button>
           </div>
         </div>
-
-        {/* Bottom fade */}
-        <div className="absolute bottom-0 left-0 z-10 h-20 w-full bg-gradient-to-t from-background to-transparent" />
       </section>
 
       {/* Quick Links */}
-      <section className="container mx-auto -mt-8 px-4 lg:px-8">
+      <section className="container relative z-10 mx-auto -mt-8 px-4 lg:px-8">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
           {quickLinks.map((link, i) => {
             const Icon = iconMap[link.icon as keyof typeof iconMap];

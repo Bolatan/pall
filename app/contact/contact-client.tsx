@@ -1,5 +1,7 @@
 'use client';
 
+import { HeroBackdrop } from '@/components/hero-backdrop';
+
 import { ifeImages, ifeMapUrl, officialPalaceContactUrl } from '@/lib/ife-theme';
 import React, { useState } from 'react';
 import {
@@ -107,27 +109,19 @@ export function ContactPageClient() {
   return (
     <div className="flex flex-col">
       {/* Hero */}
-      <section className="relative min-h-[35vh] overflow-hidden">
-        <div className="absolute inset-0">
-          <img
-            src={ifeImages.palace}
-            alt={t('contact.title')}
-            className="h-full w-full object-cover"
-            loading="eager"
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-secondary/85 via-secondary/75 to-secondary/90" />
-        </div>
+      <section className="hero-section relative min-h-[35vh] overflow-hidden">
+        <HeroBackdrop src={ifeImages.palace} alt={t('contact.title')} />
         <div className="absolute right-0 top-0 h-full w-2 bg-aso-oke opacity-60" />
 
-        <div className="container relative z-10 mx-auto flex min-h-[35vh] flex-col justify-end px-4 pb-12 lg:px-8">
-          <Badge className="mb-4 w-fit border-gold/40 bg-gold/10 text-gold backdrop-blur-sm">
+        <div className="container relative z-10 mx-auto flex min-h-[35vh] flex-col justify-end px-4 pb-12 pt-12 lg:px-8">
+          <Badge className="mb-4 w-fit border-[#d6b86e] bg-[#10382a] text-[#f7e4b3] hover:bg-[#10382a]">
             <Send className="mr-1.5 h-3.5 w-3.5" />
             {language === 'en' ? 'Palace Contact & Location' : 'Ìkànnà Akọ̀wé Ọba'}
           </Badge>
-          <h1 className="font-display text-4xl font-bold tracking-tight text-secondary-foreground sm:text-5xl">
+          <h1 className="font-display text-4xl font-bold tracking-tight text-white sm:text-5xl">
             {t('contact.title')}
           </h1>
-          <p className="mt-4 max-w-2xl text-lg text-secondary-foreground/85">{t('contact.subtitle')}</p>
+          <p className="mt-4 max-w-2xl text-lg text-white">{t('contact.subtitle')}</p>
         </div>
       </section>
 

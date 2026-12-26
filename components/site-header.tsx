@@ -60,10 +60,10 @@ export function SiteHeader() {
         {language === 'en' ? 'Independent community demo — events, payments and listings marked as samples are not official.' : 'Ojú-òpó àpẹẹrẹ aládàáni — àjọyọ̀, owó àti ọjà àpẹẹrẹ kì í ṣe ti ààfin.'}
       </div>
 
-      <div className="container mx-auto flex h-16 items-center justify-between px-4 lg:h-20 lg:px-8">
+      <div className="container mx-auto flex min-h-[4rem] items-center justify-between gap-2 px-4 py-2 lg:min-h-[5rem] lg:gap-3 lg:px-8">
         {/* Logo */}
-        <Link href="/" className="group flex items-center gap-3">
-          <div className="relative flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-gold to-primary text-primary-foreground shadow-lg shadow-primary/20 transition-transform group-hover:scale-110 lg:h-12 lg:w-12">
+        <Link href="/" className="group flex min-w-0 items-center gap-3 lg:shrink-0">
+          <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-gold to-primary text-primary-foreground shadow-lg shadow-primary/20 transition-transform group-hover:scale-110 lg:h-12 lg:w-12">
             <Crown className="h-5 w-5 lg:h-6 lg:w-6" strokeWidth={2.5} />
           </div>
           <div className="flex flex-col leading-tight">
@@ -77,13 +77,13 @@ export function SiteHeader() {
         </Link>
 
         {/* Desktop nav */}
-        <nav className="hidden items-center gap-1 lg:flex">
+        <nav className="hidden min-w-0 flex-1 flex-wrap items-center justify-center gap-1 lg:flex">
           {navLinks.map((link) => (
             <Link
               key={link.href}
               href={link.href}
               className={cn(
-                'relative rounded-md px-4 py-2 text-sm font-medium transition-colors',
+                'relative whitespace-nowrap rounded-md px-2 py-2 text-xs font-medium transition-colors 2xl:px-3 2xl:text-sm',
                 isActive(link.href)
                   ? 'text-primary'
                   : 'text-foreground/70 hover:text-primary',
@@ -110,7 +110,7 @@ export function SiteHeader() {
         </nav>
 
         {/* Actions */}
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <Button
             variant="outline"
             size="sm"
