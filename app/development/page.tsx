@@ -1,4 +1,5 @@
 'use client';
+import {SignedIn} from '@/components/signed-in';
 import {HubWorkspace} from '@/components/hub-workspace';
 import {LegacyPreview} from '@/components/legacy-preview';
 
@@ -102,7 +103,7 @@ export default function DevelopmentPage() {
   // Offline Payment Recording state
   const [offlinePayerName, setOfflinePayerName] = useState(user?.name || '');
   const [offlineAmount, setOfflineAmount] = useState('');
-  const [offlineCampaignId, setOfflineCampaignId] = useState(campaigns[0].id);
+  const [offlineCampaignId, setOfflineCampaignId] = useState(campaigns[0]?.id ?? '');
   const [offlineProof, setOfflineProof] = useState<File | null>(null);
   const [offlineSubmittedMsg, setOfflineSubmittedMsg] = useState(false);
 
@@ -345,7 +346,7 @@ export default function DevelopmentPage() {
   });
 
   return (
-    <div><HubWorkspace moduleId="development"/><details className="container mx-auto px-4 py-6"><summary className="cursor-pointer rounded-lg border bg-muted/30 p-4 font-semibold text-primary">Explore previous cultural reference content and sample layouts</summary>
+    <div>
       <div data-legacy-preview className="flex flex-col">
       <LegacyPreview module="development"/>
       {/* Hero Banner */}
@@ -1866,6 +1867,6 @@ export default function DevelopmentPage() {
           </Card>
         </div>
       )}
-    </div></details></div>
+    </div><SignedIn><HubWorkspace moduleId="development"/></SignedIn></div>
   );
 }

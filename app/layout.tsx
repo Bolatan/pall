@@ -31,6 +31,7 @@ import { LanguageProvider } from '@/components/language-provider';
 import { AuthProvider } from '@/components/auth-provider';
 import { CommunityProvider } from '@/components/community-provider';
 import { MarketplaceProvider } from '@/components/marketplace-provider';
+import { ContentGate } from '@/components/content-gate';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
 import { Toaster } from '@/components/ui/toaster';
@@ -65,6 +66,7 @@ export default function RootLayout({
       <body className="font-body">
         <AuthProvider>
           <LanguageProvider>
+            <ContentGate>
             <CommunityProvider>
               <MarketplaceProvider>
                 <div className="relative flex min-h-screen flex-col">
@@ -75,6 +77,7 @@ export default function RootLayout({
                 <Toaster />
               </MarketplaceProvider>
             </CommunityProvider>
+            </ContentGate>
           </LanguageProvider>
         </AuthProvider>
       </body>
