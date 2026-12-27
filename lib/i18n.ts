@@ -138,13 +138,13 @@ export const translations = {
     'palace.history.body2':
       "Historic quarters including Iremo, Okerewe, Moore, Ilode and Ilare form part of the traditional urban structure. Contemporary Ile-Ife is home to Obafemi Awolowo University and a vibrant cultural community.",
 
-    'palace.lineage.title': "Selected Royal Lineage and Past Oonis",
+    'palace.lineage.title': "Royal Lineage and Past Oonis",
     'palace.lineage.subtitle':
-      "Explore selected figures in the history of the Ooni of Ife.",
+      "Explore the 51-name succession tradition, from the current Ooni to Oduduwa.",
     'palace.lineage.searchPlaceholder': 'Search past Obas by name, reign date, or royal house...',
     'palace.lineage.filterAll': 'All Monarchs',
     'palace.lineage.note':
-      "This is a selected historical overview, not a complete official succession register.",
+      "This order follows a published 51-name succession list. Early names, reign dates and some positions vary across historical traditions; it is not a palace-certified register.",
 
     'palace.quarters.title': 'The Quarters of Ile-Ife',
     'palace.quarters.subtitle':
@@ -566,11 +566,11 @@ export const translations = {
 
     'palace.lineage.title': "Àwọn Ọọ̀ni Àtijọ́ àti Ìran Ọba",
     'palace.lineage.subtitle':
-      "Ṣàwárí díẹ̀ lára àwọn ọba nínú ìtàn Ilé-Ifẹ̀.",
+      "Ṣàwárí àtòjọ àwọn Ọọ̀ni mọ́kànléláàádọ́ta, láti Ọọ̀ni òde òní dé Odùduwà.",
     'palace.lineage.searchPlaceholder': 'Wá Oba nípa orúkọ, ọdún, tàbí ilé ọba...',
     'palace.lineage.filterAll': 'Gbogbo Ọba',
     'palace.lineage.note':
-      "Àkójọ ìtàn díẹ̀ ni, kì í ṣe àtòjọ ọba pípé.",
+      "Àtòjọ yìí tẹ̀ lé àkọsílẹ̀ àwọn Ọọ̀ni mọ́kànléláàádọ́ta. Orúkọ àti ọdún ìjọba àwọn Ọọ̀ni àtijọ́ lè yàtọ̀ láàárín àwọn àṣà ìtàn; kì í ṣe àtòjọ tí ààfin ti fọwọ́ sí.",
 
     'palace.quarters.title': 'Àwọn Àdúgbò Ilé-Ifẹ̀',
     'palace.quarters.subtitle':

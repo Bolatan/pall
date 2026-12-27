@@ -80,8 +80,9 @@ export function PalacePageClient() {
     const query = lineageSearch.toLowerCase();
     return royalLineage.filter(
       (entry) =>
-        entry.name.toLowerCase().includes(query) ||
-        entry.reign.toLowerCase().includes(query) ||
+        String(entry.name||'').toLowerCase().includes(query) ||
+        String(entry.reign||'').toLowerCase().includes(query) ||
+        String((entry as any).successionNumber||'')===query ||
         (entry.dynasty && entry.dynasty.toLowerCase().includes(query)) ||
         (entry.note && entry.note.toLowerCase().includes(query))
     );
