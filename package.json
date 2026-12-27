@@ -13,7 +13,8 @@
     "test:integration": "node scripts/test/hub-integration.cjs",
     "test:ui": "node scripts/test/ui-enhancements-unit.cjs",
     "test:events": "node scripts/test/event-discovery-unit.cjs",
-    "test:users": "node scripts/test/admin-users-unit.cjs"
+    "test:users": "node scripts/test/admin-users-unit.cjs",
+    "test:notifications": "node scripts/test/request-notifications-unit.cjs"
   },
   "dependencies": {
     "@fontsource/noto-sans": "6.0.0",

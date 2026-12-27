@@ -1,5 +1,6 @@
 import {accountEnabled} from '@/lib/auth/account-state';
 import nodemailer from 'nodemailer';
+import {renderEmailHtml,type EmailPresentation} from '@/lib/hub/email-template';
 import { database, HttpError, validEmail, validPhone } from './db';
 import { randomUUID } from 'node:crypto';
 
@@ -9,7 +10,7 @@ export function emailConfigured() {
 export function smsConfigured() {
   return !!(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN && process.env.TWILIO_FROM);
 }
-export async function sendEmail(to: string, subject: string, text: string) {
+export async function sendEmail(to: string, subject: string, text: string, presentation:EmailPresentation='standard') {
   if (!emailConfigured()) throw new HttpError(503, 'Email delivery is not configured.');
   if (!validEmail(to)) throw new HttpError(400, 'Valid email address required.');
   const port = Number(process.env.SMTP_PORT || 587);
@@ -18,7 +19,8 @@ export async function sendEmail(to: string, subject: string, text: string) {
     auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASSWORD },
     connectionTimeout: 8000, greetingTimeout: 8000, socketTimeout: 15000,
   });
-  const result = await transport.sendMail({ from: process.env.SMTP_FROM, to, subject, text });
+  const html=renderEmailHtml(subject,text,{site:process.env.APP_BASE_URL||process.env.NEXT_PUBLIC_SITE_URL,presentation});
+  const result = await transport.sendMail({ from: process.env.SMTP_FROM, to, subject, text, html });
   if (!result.accepted.length) throw new HttpError(502, 'Email provider did not accept delivery.');
   return result.messageId;
 }
@@ -33,8 +35,8 @@ export async function sendSms(to: string, body: string) {
   if (!response.ok) throw new HttpError(502, 'SMS provider rejected delivery.');
   return String((await response.json()).sid);
 }
-export async function notifyContact(contact: {email?: string; phone?: string}, subject: string, body: string) {
-  if (contact.email) return sendEmail(contact.email, subject, body);
+export async function notifyContact(contact: {email?: string; phone?: string}, subject: string, body: string, presentation:EmailPresentation='standard') {
+  if (contact.email) return sendEmail(contact.email, subject, body,presentation);
   if (contact.phone) return sendSms(contact.phone, body);
   throw new HttpError(400, 'A verified contact is required.');
 }

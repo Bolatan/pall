@@ -74,7 +74,7 @@ export async function settlePayment(p:Payment,data:any){
    if(settled&&!late){await extendPromotion(current,session);await issueEventTickets({...current,...changes} as Payment,session);}
  });}finally{await session.endSession();}
  if(settled){await db.collection('hub_audit_logs').insertOne({id:randomUUID(),timestamp:paidAt,actorId:p.actorId,actorName:'Payment provider',actorRole:'SYSTEM',action:'PAYMENT_VERIFIED',category:'FINANCIAL',targetId:p.reference,details:{amountMinor:p.amountMinor,provider:p.provider}});
-  await trackedNotification({email:p.email},'Ile-Ife payment receipt',`Payment verified: NGN ${(p.amountMinor/100).toFixed(2)}. Reference: ${p.reference}. Item: ${p.recordTitle}. Receipt: ${process.env.APP_BASE_URL||''}/revenue/invoice?ref=${p.reference}${p.kind==='festival-event'?'\nTickets: '+(process.env.APP_BASE_URL||'')+'/hub/ticketing?tab=my&reference='+encodeURIComponent(p.reference):''}`,p.actorId,p.reference);}
+  await trackedNotification({email:p.email},'Ile-Ife payment receipt',`Your payment has been verified.\n\nStatus: Paid\nAmount paid: NGN ${(p.amountMinor/100).toFixed(2)}\nReference: ${p.reference}\nItem: ${p.recordTitle.replace(/[\r\n]+/g,' ')}\n\nReceipt: ${(process.env.APP_BASE_URL||process.env.NEXT_PUBLIC_SITE_URL||'').replace(/\/$/,'')}/revenue/invoice?ref=${encodeURIComponent(p.reference)}${p.kind==='festival-event'?'\nTickets: '+(process.env.APP_BASE_URL||process.env.NEXT_PUBLIC_SITE_URL||'').replace(/\/$/,'')+'/hub/ticketing?tab=my&reference='+encodeURIComponent(p.reference):''}`,p.actorId,p.reference);}
  return {reference:p.reference,state:'paid'};
 }
 export async function verifyPayment(reference:string,provider?:Provider){

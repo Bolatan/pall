@@ -41,7 +41,7 @@ async function completeRefund(r:Refund,p:Payment,status:string,providerId?:strin
   }
   if(full&&paid.targetRecordId){const other=await db.collection('hub_payments').findOne({reference:{$ne:paid.reference},targetRecordId:paid.targetRecordId,state:'paid',$expr:{$lt:[{$ifNull:['$refundedMinor',0]},'$amountMinor']}},{session});if(!other)await db.collection('hub_records').updateOne({id:paid.targetRecordId},{$unset:{featuredUntil:''}},{session});}
  });}finally{await session.endSession();}
- if(changed)await trackedNotification({email:p.email},'Ile-Ife refund confirmed',`Provider confirmed NGN ${(r.amountMinor/100).toFixed(2)} refunded. Refund reference: ${r.id}.`,p.actorId,r.id);
+ if(changed)await trackedNotification({email:p.email},'Ile-Ife refund confirmed',`Your refund has been confirmed by the payment provider.\n\nStatus: Confirmed\nAmount: NGN ${(r.amountMinor/100).toFixed(2)}\nRefund reference: ${r.id}\nReference: ${p.reference}`,p.actorId,r.id);
  return {state:'processed'};
 }
 async function releaseRefund(r:Refund,state:'rejected'|'failed',note:string,reviewedBy?:string){

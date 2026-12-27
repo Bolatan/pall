@@ -60,9 +60,9 @@ export async function issueEventTickets(p:Payment,session:any){
   const tickets:EventTicket[]=Array.from({length:p.quantity},(_,i)=>({...event!,id:randomUUID(),code:'IFE-TK-'+randomBytes(12).toString('hex'),paymentRef:p.reference,listingId:p.recordId,buyerId:p.actorId,buyerName,sequence:i+1,issuedAt,state:'valid'}));
   await db.collection<EventTicket>('hub_event_tickets').insertMany(tickets,{session});
   // Durable notification in the same transaction; existing maintenance processes the queue.
-  const url=(process.env.APP_BASE_URL||'').replace(/\/$/,'')+'/hub/ticketing?tab=my&reference='+encodeURIComponent(p.reference);
+  const url=(process.env.APP_BASE_URL||process.env.NEXT_PUBLIC_SITE_URL||'').replace(/\/$/,'')+'/hub/ticketing?tab=my&reference='+encodeURIComponent(p.reference);
   const id=randomUUID(),key='tickets:'+p.reference;
-  await db.collection('hub_notifications').updateOne({key},{$setOnInsert:{id,key,actorId:p.actorId,recipientId:p.actorId,ref:p.reference,channel:'email',to:p.email,subject:'Your Ile-Ife event tickets',body:`Your ${p.quantity} ${event.category} ticket(s) for ${event.title} are ready. Sign in to view or download individual PDF tickets: ${url}\nKeep ticket QR codes private. Each is valid for one admission.`,state:'queued',createdAt:new Date(),nextAttemptAt:new Date()}},{upsert:true,session});
+  await db.collection('hub_notifications').updateOne({key},{$setOnInsert:{id,key,actorId:p.actorId,recipientId:p.actorId,ref:p.reference,channel:'email',to:p.email,subject:'Your Ile-Ife event tickets',body:`Your event tickets are ready. Sign in to view or download individual PDF tickets.\n\nEvent: ${event.title.replace(/[\r\n]+/g,' ')}\nTicket category: ${event.category}\nQuantity: ${p.quantity}\nReference: ${p.reference}\n\n${url}\n\nKeep ticket QR codes private. Each is valid for one admission.`,state:'queued',createdAt:new Date(),nextAttemptAt:new Date()}},{upsert:true,session});
 }
 
 export async function ensureLegacyTickets(p:Payment){
