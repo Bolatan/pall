@@ -12,7 +12,7 @@ export const itemDescription=(d:Record<string,any>,language='en')=>asText(d.exce
 export const slugify=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,100)||'content';
 export const cmsUrl=(slug:string)=>'/content/'+encodeURIComponent(slug);
 export function accessLevel(data:Record<string,any>){const values=[data.access,data.accessLevel];return values.some(v=>v!==undefined&&v!==null&&v!==''&&!['public','members'].includes(v))?'restricted':values.includes('members')?'members':'public';}
-export function cmsVisible(item:Pick<CmsItem,'status'|'data'|'deleted'>,member=false){return !item.deleted&&item.status==='published'&&(accessLevel(item.data)==='public'||member&&accessLevel(item.data)==='members');}
+export function cmsVisible(item:Pick<CmsItem,'status'|'data'|'deleted'>&Partial<Pick<CmsItem,'sample'>>,member=false){return !item.deleted&&item.sample!==true&&item.status==='published'&&(accessLevel(item.data)==='public'||member&&accessLevel(item.data)==='members');}
 const tags=new Set(['p','br','b','strong','i','em','u','ul','ol','li','h2','h3','blockquote','div']);
 const esc=(s:string)=>s.replace(/&(?!(?:amp|lt|gt|quot|#39|nbsp);)/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 // Only formatting tags, never attributes, links, scripts or embedded third-party content.
@@ -59,11 +59,12 @@ export const enumFields:Record<string,string[]>={
 export const publicationStatusSections=['newsItems','eventItems','chiefs','heritageItems'];
 export function legacyStatus(section:string,data:Record<string,any>):CmsStatus{
  const s=String(data.status||'');
- if(publicationStatusSections.includes(section)||['draft','review','pending_review','rejected','archived'].includes(s)){
-  if(s==='review'||s==='pending_review')return 'pending_review';
+ if(publicationStatusSections.includes(section)||['draft','review','pending','pending_review','scheduled','rejected','archived'].includes(s)){
+  if(['review','pending','pending_review','scheduled'].includes(s))return 'pending_review';
   if(s==='rejected'||s==='archived')return 'archived';
   if(s==='draft')return 'draft';
   if(publicationStatusSections.includes(section)&&s&&s!=='published'&&s!=='approved')return 'draft';
  }
+ if(['vendors','businesses'].includes(section)&&data.approved===false)return 'pending_review';
  return 'published';
 }

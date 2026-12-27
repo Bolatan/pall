@@ -47,6 +47,10 @@ async function run(){
  const deniedPage=await fetch(base+'/admin/content',{headers:{Cookie:buyer.cookie},redirect:'manual'});assert([307,308].includes(deniedPage.status));
  const imported=await request('/api/admin/content?section=royalLineage','GET',undefined,admin.cookie);assert(imported.data.total>0);
  assert(await db.collection('site_cms_items').countDocuments({sample:true})>0);
+ assert.equal(await db.collection('site_cms_items').countDocuments({sample:true,status:'published'}),0);
+ const flagged=await db.collection('site_cms_items').findOne({sample:true,status:'pending_review'});
+ assert(flagged);await request('/content/'+flagged.slug,'GET',undefined,'',404);
+
  const cmsData={operation:'create',section:'newsItems',status:'draft',slug:'integration-cms-article',data:{title:{en:'Integration CMS article',yo:'Àpilẹ̀kọ'},body:{en:'Draft text',yo:''},category:'community'},richText:{'body.en':'<b>Article body</b><script>bad()</script>'},mediaIds:[]};
  const draft=(await request('/api/admin/content','POST',cmsData,admin.cookie)).data.item;assert.equal(draft.status,'draft');
  assert(!(await request('/api/content')).data.content.newsItems.some(r=>r.id===draft.data.id));
@@ -70,7 +74,10 @@ async function run(){
  await request('/api/hub/records?module=museum','GET',undefined,other.cookie).then(r=>assert(!r.data.records.some(x=>x.id===art.id)));
  check('MongoDB file storage, range reads, member access and private-field filtering');
  const poll=await record('poll',{options:'Yes\nNo'});await approve(poll);await request('/api/hub/actions','POST',{recordId:poll.id,action:'vote',selection:'Yes'},buyer.cookie,201);await request('/api/hub/actions','POST',{recordId:poll.id,action:'vote',selection:'No'},buyer.cookie,409);
- const discussion=await record('discussion',{category:'General'});await approve(discussion);const comment=await request('/api/hub/actions','POST',{recordId:discussion.id,action:'comment',message:'Test comment'},other.cookie,201);await request('/api/hub/actions','PATCH',{id:comment.data.id,status:'approved'},admin.cookie);await request('/api/hub/actions','PATCH',{id:comment.data.id,status:'approved'},admin.cookie);await request('/api/hub/records?record='+discussion.id).then(r=>assert.equal(r.data.records[0].comments.length,1));
+ const discussion=await record('discussion',{category:'General'});
+ for(const cookie of ['',buyer.cookie,admin.cookie])await request('/api/hub/records?record='+discussion.id,'GET',undefined,cookie).then(r=>assert.equal(r.data.records.length,0));
+ await request('/api/hub/records?scope=mine&record='+discussion.id,'GET',undefined,buyer.cookie).then(r=>assert.equal(r.data.records[0].status,'pending'));
+ await approve(discussion);const comment=await request('/api/hub/actions','POST',{recordId:discussion.id,action:'comment',message:'Test comment'},other.cookie,201);await request('/api/hub/actions','PATCH',{id:comment.data.id,status:'approved'},admin.cookie);await request('/api/hub/actions','PATCH',{id:comment.data.id,status:'approved'},admin.cookie);await request('/api/hub/records?record='+discussion.id).then(r=>assert.equal(r.data.records[0].comments.length,1));
  check('poll uniqueness and comment approval idempotency');
  const slot=new Date(Date.now()+86400000);slot.setUTCMinutes(0,0,0);
  const aud=await record('audience',{contact:'buyer@pall.test',purpose:'Test appointment'});await approve(aud,admin,{appointmentAt:slot.toISOString()});

@@ -14,6 +14,10 @@ assert.equal(policy.cmsVisible({status:'published',data:{access:'members'}},fals
 assert.equal(policy.cmsVisible({status:'published',data:{access:'members'}},true),true);
 assert.equal(policy.cmsVisible({status:'published',data:{access:'restricted'}},true),false);
 assert.equal(policy.cmsVisible({status:'published',data:{},deleted:true}),false);
+assert.equal(policy.cmsVisible({status:'published',data:{},sample:true}),false);
+assert.equal(policy.legacyStatus('vendors',{approved:false}),'pending_review');
+assert.equal(policy.legacyStatus('businesses',{approved:false,status:'archived'}),'archived');
+assert.equal(policy.legacyStatus('newsItems',{status:'scheduled'}),'pending_review');
 assert.equal(policy.legacyStatus('campaigns',{status:'active'}),'published');
 assert.equal(policy.legacyStatus('heritageItems',{status:'pending_review'}),'pending_review');
 const sanitized=policy.sanitizeRichText('<h2 onclick="evil()">Title</h2><img src=x onerror=evil()><script>evil()</script><ul><li><em>Yorùbá</em></li></ul>');
@@ -22,10 +26,11 @@ const theme=load('lib/ife-theme.ts'),data=load('lib/data.ts',{'./ife-theme':them
 const cfg=load('lib/content.ts',{'@/lib/data':data,'@/lib/community-store':community,'@/lib/marketplace-store':market});
 assert.equal(Object.keys(cfg.contentSeeds).length,16);assert(cfg.contentSeeds.royalLineage.every(x=>x.id));assert(cfg.isContentAdmin('SUPER_ADMIN'));assert(!cfg.isContentAdmin('CONTENT_EDITOR'));assert(!cfg.isContentAdmin('CHIEF'));
 const clone=x=>structuredClone(x),tables={site_content:[{key:'newsItems',items:[{id:'real-editorial',title:{en:'Existing saved article',yo:''},body:{en:'Existing body',yo:''},status:'published'}],updatedBy:'legacy-admin',updatedAt:new Date()}],hub_preferences:[{userId:'member',email:true}],hub_media:[],hub_notifications:[]};
-function match(row,q){return Object.entries(q).every(([k,v])=>{if(k==='$or')return v.some(x=>match(row,x));const a=row[k];if(v&&typeof v==='object'&&!Array.isArray(v)){return Object.entries(v).every(([op,b])=>op==='$ne'?a!==b:op==='$lte'?a!==undefined&&a<=b:op==='$gt'?a>b:op==='$exists'?(a!==undefined)===b:op==='$regex'?new RegExp(b,v.$options||'').test(a):op==='$options'?true:false);}return a===v;});}
+function match(row,q){return Object.entries(q).every(([k,v])=>{if(k==='$or')return v.some(x=>match(row,x));const a=row[k];if(v&&typeof v==='object'&&!Array.isArray(v)){return Object.entries(v).every(([op,b])=>op==='$ne'?a!==b:op==='$in'?b.includes(a):op==='$lte'?a!==undefined&&a<=b:op==='$gt'?a>b:op==='$exists'?(a!==undefined)===b:op==='$regex'?new RegExp(b,v.$options||'').test(a):op==='$options'?true:false);}return a===v;});}
 function apply(row,u){if(u.$set)Object.assign(row,clone(u.$set));if(u.$unset)for(const k of Object.keys(u.$unset))delete row[k];if(u.$inc)for(const [k,v] of Object.entries(u.$inc))row[k]=(row[k]||0)+v;if(u.$push)for(const [k,v] of Object.entries(u.$push))row[k]=[...(row[k]||[]),...v.$each].slice(v.$slice);}
 const db={collection(name){const table=tables[name]||=([]);const api={
  find(q={}){let list=table.filter(r=>match(r,q)).map(clone);return {sort(){return this;},limit(n){list=list.slice(0,n);return this;},skip(n){list=list.slice(n);return this;},async toArray(){return list;}};},
+ aggregate(){return {async toArray(){return [];}};},
  async findOne(q){return clone(table.find(r=>match(r,q))||null);},
  async updateOne(q,u,opts={}){const row=table.find(r=>match(r,q));if(row){apply(row,u);return {modifiedCount:1,matchedCount:1,upsertedCount:0};}if(opts.upsert){const next={...q,...clone(u.$setOnInsert||{}),...clone(u.$set||{})};table.push(next);return {modifiedCount:0,matchedCount:0,upsertedCount:1};}return {modifiedCount:0,matchedCount:0,upsertedCount:0};},
  async bulkWrite(ops){for(const {updateOne:o} of ops)await api.updateOne(o.filter,o.update,{upsert:o.upsert});},
@@ -33,7 +38,8 @@ const db={collection(name){const table=tables[name]||=([]);const api={
  async replaceOne(q,row){const idx=table.findIndex(r=>match(r,q));if(idx<0)return {modifiedCount:0};table[idx]=clone(row);return {modifiedCount:1};}
 };return api;}};
 class HttpError extends Error{constructor(status,msg){super(msg);this.status=status;}}
-const cms=load('lib/server/cms.ts',{'./db':{database:async()=>db,HttpError},'@/lib/content':cfg,'@/lib/cms':policy});
+const cmsMocks={'./db':{database:async()=>db,HttpError},'@/lib/content':cfg,'@/lib/cms':policy};
+let cms=load('lib/server/cms.ts',cmsMocks);
 const actor={id:'admin',name:'Admin Test',role:'SUPER_ADMIN'};
 (async()=>{
  await cms.syncCms(db);const n=tables.site_cms_items.length;
@@ -41,6 +47,46 @@ const actor={id:'admin',name:'Admin Test',role:'SUPER_ADMIN'};
  assert(tables.site_cms_items.filter(x=>x.section==='newsItems'&&x.sample).every(x=>x.status==='archived'));
  assert(tables.site_cms_items.filter(x=>x.section==='royalLineage').length===data.royalLineage.length);
  await cms.syncCms(db);assert.equal(tables.site_cms_items.length,n);
+ // Every bundled content item is persisted under its deterministic ID, without public exposure.
+ for(const [section,rows] of Object.entries(cfg.contentSeeds))for(const raw of rows)assert(tables.site_cms_items.some(x=>x.id===section+':'+raw.id),section+':'+raw.id);
+ assert(tables.site_cms_items.filter(x=>x.sample).every(x=>x.status!=='published'));
+ const pendingSeed=tables.site_cms_items.find(x=>x.section==='eventItems'&&x.sample);
+ assert.equal(pendingSeed.status,'pending_review');assert.equal(await cms.publicCmsArticle(pendingSeed.slug),null);
+ assert(!(await cms.publicCmsContent()).eventItems.some(x=>x.id===pendingSeed.data.id));
+ const sampleBody={operation:'update',section:'eventItems',id:pendingSeed.id,revision:pendingSeed.revision,data:{...pendingSeed.data,title:{en:'Reviewed community event',yo:'Àjọyọ̀'}},status:'published',slug:pendingSeed.slug,mediaIds:[]};
+ await assert.rejects(()=>cms.saveCms(actor,sampleBody),e=>e.status===400);
+ const reviewed=(await cms.saveCms(actor,{...sampleBody,confirmReviewed:true})).item;
+ assert.equal(reviewed.sample,false);assert.equal(reviewed.status,'published');assert(await cms.publicCmsArticle(reviewed.slug));
+ // Simulate upgrade from completed v1: missing seed, previously published sample and tombstone.
+ const prior=tables.site_cms_items.find(x=>x.section==='heritageItems'&&x.sample);
+ prior.status='published';prior.publishedAt=new Date().toISOString();
+ assert.equal(await cms.publicCmsArticle(prior.slug),null);
+ const removed=tables.site_cms_items.find(x=>x.section==='galleryItems'&&x.sample);
+ tables.site_cms_items.splice(tables.site_cms_items.indexOf(removed),1);
+ const tombstone=tables.site_cms_items.find(x=>x.section==='landmarks'&&x.sample);tombstone.deleted=true;tombstone.status='archived';
+ tables.site_cms_control=[{key:'initial-content-v1',complete:true}];
+ cms=load('lib/server/cms.ts',cmsMocks);await cms.syncCms(db);
+ assert.equal(tables.site_cms_items.length,n);
+ assert.equal(tables.site_cms_items.find(x=>x.id===prior.id).status,'pending_review');
+ assert(tables.site_cms_items.find(x=>x.id===removed.id));
+ assert(tables.site_cms_items.find(x=>x.id===tombstone.id).deleted);
+ assert.equal((await cms.publicCmsArticle(reviewed.slug)).data.title.en,'Reviewed community event');
+ assert(tables.site_cms_control.some(x=>x.key==='initial-content-v2'&&x.complete));
+ assert.equal((await cms.publicCmsContent()).newsItems.length,1);
+ // Verify the public Hub API cannot return review/in-progress/archived records even for an admin.
+ const catalog=load('lib/hub/catalog.ts');
+ const makeRecord=(id,status,kind='discussion',fields={})=>({id,title:id,description:'Test',kind,status,fields,ownerId:actor.id});
+ tables.hub_records=[makeRecord('published','approved'),makeRecord('pending','pending'),makeRecord('rejected','rejected'),makeRecord('archived','archived'),makeRecord('in-progress','in_progress'),makeRecord('resolved','resolved'),makeRecord('restricted','approved','artefact',{visibility:'restricted'}),makeRecord('member','approved','artefact',{visibility:'members'}),makeRecord('private','approved','audience')];
+ let hubActor=null;
+ const hub=load('lib/server/hub.ts',{'./db':{database:async()=>db,HttpError,cleanText:v=>typeof v==='string'?v:''},'./auth':{actorFor:async()=>hubActor},'./media':{},'@/lib/hub/catalog':catalog,'@/lib/models':{},'./notifications':{},'./ticketing':{}});
+ const list=scope=>hub.getRecords(new Request('https://test.local/api/hub/records?scope='+scope));
+ assert.deepEqual((await list('public')).map(x=>x.id),['published']);
+ hubActor=actor;assert.deepEqual((await list('public')).map(x=>x.id),['published']);
+ assert((await list('mine')).some(x=>x.id==='pending'));assert((await list('review')).some(x=>x.id==='pending'));
+ hubActor={...actor,membershipStatus:'APPROVED'};
+ assert.deepEqual((await list('public')).map(x=>x.id),['published','member']);
+ assert(!(await hub.getRecords(new Request('https://test.local/api/hub/records?record=pending'))).length);
+
  const base={operation:'create',section:'newsItems',data:{...policy.contentTemplates.newsItems,title:{en:'Verified test announcement',yo:''}},status:'draft',slug:'verified-test',richText:{'body.en':'<strong>News</strong><script>evil()</script>'},mediaIds:[],notify:true};
  const draft=(await cms.saveCms(actor,base)).item;assert.equal(draft.status,'draft');assert.equal(draft.data.body.en,'News');
  assert(!(await cms.publicCmsContent()).newsItems.some(x=>x.id===draft.data.id));
@@ -61,5 +107,5 @@ const actor={id:'admin',name:'Admin Test',role:'SUPER_ADMIN'};
  const models=load('lib/models/index.ts');for(const model of Object.values(models)){if(!model?.schema?.indexes)continue;const indexes=model.schema.indexes(),keys=indexes.map(([key])=>JSON.stringify(key));assert.equal(new Set(keys).size,keys.length,model.modelName+' has duplicate indexes');}
  const biz=models.Business.schema.indexes();assert.equal(biz.filter(([k])=>k.phone===1).length,1);assert.equal(biz.find(([k])=>k.phone===1)[1].sparse,true);
  assert.equal(models.User.schema.indexes().find(([k])=>k.email===1)[1].unique,true);
- console.log('PASS: sample migration, all 16 sections, non-destructive sync, access roles, rich-text sanitization, editorial CRUD, scheduling, revision conflicts, email queue dedupe and Mongoose index invariants.');
+ console.log('PASS: sample migration and v1 repair, all 16 sections, private review flags and published-only Hub API, non-destructive sync, access roles, rich-text sanitization, editorial CRUD, scheduling, revision conflicts, email queue dedupe and Mongoose index invariants.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

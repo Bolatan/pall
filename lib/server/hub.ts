@@ -50,6 +50,12 @@ export function recordVisible(r:HubRecord,a:UserPublic|null,kind:Kind){
   if(kind.restricted&&r.fields.visibility==='members')return a?.membershipStatus==='APPROVED';
   return true;
 }
+// Public browsing is always a publication-only view, even for owners and moderators.
+export function publishedHubRecord(r:HubRecord,a:UserPublic|null,kind:Kind){
+  if(kind.private||r.status!=='approved')return false;
+  if(kind.restricted)return r.fields.visibility==='public'||r.fields.visibility==='members'&&a?.membershipStatus==='APPROVED';
+  return true;
+}
 export function publicRecord(r:HubRecord,a:UserPublic|null,kind:Kind):HubRecord{
   const privileged=!!a&&(r.ownerId===a.id||canModerate(kind,a));const fields={...r.fields};
   if(!privileged)for(const f of kind.fields)if(f.private)delete fields[f.key];
@@ -65,11 +71,11 @@ export async function getRecords(request:Request){
   if(mode==='review'){if(!a)throw new HttpError(401,'Please sign in.');valid=valid.filter(k=>canModerate(k,a));}
   const filter:any={kind:{$in:valid.map(k=>k.id)}};const recordId=cleanText(url.searchParams.get('record'),64);if(recordId)filter.id=recordId;
   if(mode==='mine')filter.ownerId=a!.id;
-  else if(mode==='public')filter.status={$in:['approved','in_progress','resolved']};
+  else if(mode==='public')filter.status='approved';
   else if(mode!=='review')throw new HttpError(400,'Invalid scope.');
   if(mode==='public')filter.kind={$in:valid.filter(k=>!k.private).map(k=>k.id)};
   const result=await db.collection<HubRecord>('hub_records').find(filter).sort({createdAt:-1}).limit(300).toArray();
-  const list=result.filter(r=>{const k=getKind(r.kind);return k&&recordVisible(r,a,k);}).map(r=>publicRecord(r,a,getKind(r.kind)!)).filter(r=>!q||(r.title+' '+r.description+' '+JSON.stringify(r.fields)).toLowerCase().includes(q));
+  const list=result.filter(r=>{const k=getKind(r.kind);return k&&(mode==='public'?publishedHubRecord(r,a,k):recordVisible(r,a,k));}).map(r=>publicRecord(r,a,getKind(r.kind)!)).filter(r=>!q||(r.title+' '+r.description+' '+JSON.stringify(r.fields)).toLowerCase().includes(q));
   // Totals derive from verified settled payments only, not from visitor submitted data.
   const refs=list.map(r=>r.id);
   if(refs.length){
