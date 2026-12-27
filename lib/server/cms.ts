@@ -3,6 +3,8 @@ import type {UserPublic} from '@/lib/auth/types';
 import {database,HttpError} from './db';
 import {contentSeeds} from '@/lib/content';
 import {type CmsItem,type CmsStatus,type CmsMedia,cmsStatuses,contentTemplates,sectionLabels,itemTitle,itemDescription,slugify,legacyStatus,publicationStatusSections,accessLevel,cmsVisible,sanitizeRichText,plainText,safeMediaUrl,cmsUrl} from '@/lib/cms';
+import {listBusinessCategories} from "./business-categories";
+import {featuredNewsMedia} from "@/lib/cms";
 type DB=Awaited<ReturnType<typeof database>>;
 type Stored=CmsItem&{searchText:string};
 const collection=(db:DB)=>db.collection<Stored>('site_cms_items');
@@ -62,6 +64,7 @@ export async function publishDue(db:DB){
 export function canReadCms(row:CmsItem,actor?:UserPublic|null){return (row.section!=='heritageItems'||['public','members','restricted'].includes(row.data.access))&&cmsVisible(row,actor?.membershipStatus==='APPROVED');}
 export function cmsPublicData(row:CmsItem):Record<string,any>{
  const data={...row.data};
+ if(row.section==='newsItems')data.featuredMediaId=featuredNewsMedia(data,row.media)?.id||'';
  for(const k of ['consentGiver','consentForm','contributorId','rejectionReason','rsvps','broadcastLogs','createdBy','ownerName','email'])delete data[k];
  if(publicationStatusSections.includes(row.section))data.status='published';
  if(row.section==='vendors')delete data.phone;
@@ -70,11 +73,14 @@ export function cmsPublicData(row:CmsItem):Record<string,any>{
 export async function publicCmsContent(actor?:UserPublic|null){
  const db=await cmsDatabase();await publishDue(db);
  const rows=await collection(db).find({status:'published',sample:{$ne:true},deleted:{$ne:true}}).sort({publishedAt:-1}).toArray();
+ const categories=rows.some(r=>r.section==='businesses'&&r.data.categoryId)?await listBusinessCategories():[];
+ for(const row of rows)if(row.section==='businesses'){const c=categories.find(c=>c.id===row.data.categoryId);if(c)row.data.category=c.name;}
  return Object.fromEntries(Object.keys(contentTemplates).map(section=>[section,rows.filter(x=>x.section===section&&canReadCms(x,actor)).sort((a,b)=>section==='royalLineage'||section==='chiefs'?Number(a.data.order||0)-Number(b.data.order||0):0).map(cmsPublicData)]));
 }
 export async function publicCmsArticle(slug:string,actor?:UserPublic|null){
  const db=await cmsDatabase();await publishDue(db);
  const row=await collection(db).findOne({slug,status:'published',sample:{$ne:true},deleted:{$ne:true}});
+ if(row?.section==='businesses'&&row.data.categoryId){const c=(await listBusinessCategories()).find(c=>c.id===row.data.categoryId);if(c)row.data.category=c.name;}
  return row&&canReadCms(row,actor)?row:null;
 }
 export async function listCms(params:URLSearchParams){
@@ -136,7 +142,7 @@ export async function saveCms(actor:UserPublic,body:any){
  }
  const status=body.status as CmsStatus;
  if(!cmsStatuses.includes(status))throw new HttpError(400,'Invalid publication status.');
- const id=old?.id||randomUUID(),template={...contentTemplates[section],...old?.data};
+ const id=old?.id||randomUUID(),template={...old?.data,...contentTemplates[section]};
  if(!body.data||typeof body.data!=='object'||Array.isArray(body.data))throw new HttpError(400,'Complete the content fields.');
  const data:Record<string,any>={};
  for(const key of Object.keys(template)){
@@ -145,6 +151,7 @@ export async function saveCms(actor:UserPublic,body:any){
   data[key]=shape(template[key],body.data[key],key);
  }
  data.id=old?.data.id||id;
+ if(section==='businesses'){const c=(await listBusinessCategories()).find(c=>c.id===data.categoryId);if(c)data.category=c.name;else if(!old||data.categoryId||!old.data.category?.en)throw new HttpError(400,'Select a local business category.');else data.category=old.data.category;if(status==='published'||status==='scheduled')data.approved=true;}
  const richText:Record<string,string>={};
  for(const [path,value] of Object.entries(body.richText||{})){
   const [field,lang,...extra]=path.split('.');
@@ -164,7 +171,9 @@ export async function saveCms(actor:UserPublic,body:any){
  if(status==='scheduled'){
   const value=new Date(body.scheduledAt);if(!Number.isFinite(+value)||+value<=Date.now())throw new HttpError(400,'Select a future publication time.');scheduledAt=value.toISOString();
  }
+ if(section==='newsItems'&&data.featuredMediaId&&(!Array.isArray(body.mediaIds)||!body.mediaIds.includes(data.featuredMediaId)))throw new HttpError(400,'Featured media must be an attached image or video.');
  const media=await getMedia(db,actor,id,body.mediaIds||[],old||undefined);
+ if(section==='newsItems'){const main=featuredNewsMedia(data,media);data.featuredMediaId=main?.id||'';if(main?.mime.startsWith('image/'))data.image=main.url;else if(main&&media.some(m=>m.url===data.image))data.image='';}
  // Unlinked or non-CMS media routes cannot be introduced through a string field.
  const serialized=JSON.stringify(data);
  for(const match of Array.from(serialized.matchAll(/\/api\/hub\/media\/([a-z0-9-]+)/gi)))if(!media.some(m=>m.id===match[1]))throw new HttpError(400,'Upload or attach referenced media to this item.');

@@ -2,7 +2,8 @@
 import {SignedIn} from '@/components/signed-in';
 import {HubWorkspace} from '@/components/hub-workspace';
 import {LegacyPreview} from '@/components/legacy-preview';
-import {CmsRichText,CmsMediaGallery} from '@/components/cms-content-view';
+import {featuredNewsMedia} from "@/lib/cms";
+import {CmsRichText,CmsMediaGallery,FeaturedNewsMedia} from '@/components/cms-content-view';
 import {cmsUrl} from '@/lib/cms';
 
 import { HeroBackdrop } from '@/components/hero-backdrop';
@@ -436,7 +437,7 @@ export default function CommunityPage() {
         {/* News Grid */}
         {filteredNews.length === 0 ? (
           <div className="rounded-xl border border-dashed border-border py-20 text-center bg-card">
-            <p className="text-muted-foreground">{t('community.news.noResults')}</p>
+            <p className="text-muted-foreground">{publishedNews.length?t('community.news.noResults'):'No news has been published yet.'}</p><Link href="/palace" className="mt-3 inline-block text-primary underline">Explore the palace</Link>
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -447,12 +448,7 @@ export default function CommunityPage() {
                 onClick={() => setSelectedNews(news)}
               >
                 <div className="relative aspect-video overflow-hidden">
-                  <img
-                    src={news.image}
-                    alt={news.title[language]}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    loading="lazy"
-                  />
+                  <FeaturedNewsMedia data={news} media={(news as any).cmsMedia} className="h-full w-full object-cover"/>
                   <div className="absolute left-3 top-3">
                     <Badge className="bg-secondary/90 text-secondary-foreground backdrop-blur-sm uppercase tracking-wider text-[10px]">
                       {t(`community.news.category.${news.category}` as never) || news.category}
@@ -698,7 +694,7 @@ export default function CommunityPage() {
 
             <div className="space-y-4 my-2">
               <div className="aspect-video w-full overflow-hidden rounded-lg">
-                <img src={selectedNews.image} alt={selectedNews.title[language]} className="h-full w-full object-cover" loading="lazy" />
+                <FeaturedNewsMedia data={selectedNews} media={(selectedNews as any).cmsMedia} controls className="h-full w-full object-contain"/>
               </div>
 
               <div className="rounded-lg bg-muted/40 p-4 border border-border/60">
@@ -706,7 +702,7 @@ export default function CommunityPage() {
               </div>
 
               <div className="text-sm leading-relaxed space-y-3 text-foreground/90 whitespace-pre-line">
-                <CmsRichText html={(selectedNews as any).cmsRichText?.['body.'+language]} fallback={selectedNews.body[language]}/><CmsMediaGallery media={(selectedNews as any).cmsMedia}/>{(selectedNews as any).cmsSlug&&<Link className="text-primary underline" href={cmsUrl((selectedNews as any).cmsSlug)}>Open full article</Link>}
+                <CmsRichText html={(selectedNews as any).cmsRichText?.['body.'+language]} fallback={selectedNews.body[language]}/><CmsMediaGallery media={((selectedNews as any).cmsMedia||[]).filter((m:any)=>m.id!==featuredNewsMedia(selectedNews,(selectedNews as any).cmsMedia)?.id)}/>{(selectedNews as any).cmsSlug&&<Link className="text-primary underline" href={cmsUrl((selectedNews as any).cmsSlug)}>Open full article</Link>}
               </div>
 
               {/* Broadcast Dispatch History */}

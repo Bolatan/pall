@@ -1,4 +1,5 @@
 'use client';
+import {CmsRichText,CmsMediaGallery} from '@/components/cms-content-view';
 import {SignedIn} from '@/components/signed-in';
 import {HubWorkspace} from '@/components/hub-workspace';
 import {LegacyPreview} from '@/components/legacy-preview';
@@ -104,8 +105,8 @@ export default function HeritagePage() {
   const [formImageUrl, setFormImageUrl] = useState('');
   const [formTags, setFormTags] = useState('');
 
-  const isPalaceAdmin = user && (user.role === 'PALACE_ADMIN' || user.role === 'SUPER_ADMIN');
-  const isMember = user && user.role !== 'USER';
+  const isPalaceAdmin = user && ['PALACE_ADMIN','SUPER_ADMIN','UNION_OFFICER'].includes(user.role);
+  const isMember = user?.membershipStatus === 'APPROVED';
 
   // Items to display: For public visitors, published items. For Palace Admin, published items + pending section.
   const displayablePublishedItems = useMemo(() => {
@@ -344,11 +345,10 @@ export default function HeritagePage() {
             </div>
 
             <Button
-              onClick={() => setIsSubmitOpen(true)}
+              asChild
               className="bg-[#e0b65e] text-[#142a20] hover:bg-[#efc97b] font-semibold shadow-lg hover:scale-105 transition-all"
             >
-              <Plus className="mr-2 h-4 w-4" />
-              {t('heritage.submit.title')}
+              <Link href={isPalaceAdmin?'/admin/content?section=heritageItems':'/hub/museum'}><Plus className="mr-2 h-4 w-4"/>{isPalaceAdmin?'Manage heritage content':t('heritage.submit.title')}</Link>
             </Button>
           </div>
         </div>
@@ -553,7 +553,7 @@ export default function HeritagePage() {
         {filteredItems.length === 0 ? (
           <div className="rounded-xl border border-dashed border-border py-20 text-center bg-card/50">
             <BookOpen className="mx-auto h-12 w-12 text-muted-foreground/40" />
-            <p className="mt-4 text-base font-medium text-muted-foreground">{t('heritage.noResults')}</p>
+            <p className="mt-4 text-base font-medium text-muted-foreground">{publishedHeritage.length?t('heritage.noResults'):'No published heritage items yet.'}</p><Link href={isPalaceAdmin?'/admin/content?section=heritageItems':'/palace'} className="mt-3 inline-block text-primary underline">{isPalaceAdmin?'Add heritage content':'Explore the palace'}</Link>
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
@@ -754,9 +754,7 @@ export default function HeritagePage() {
                 <h4 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
                   {language === 'en' ? 'Description' : 'Àlàyé'}
                 </h4>
-                <p className="mt-1 text-base leading-relaxed text-foreground">
-                  {selectedItem.description[language]}
-                </p>
+                <CmsRichText html={(selectedItem as any).cmsRichText?.["description."+language]} fallback={selectedItem.description[language]}/>
               </div>
 
               {/* Text Content (if available) */}
@@ -766,12 +764,12 @@ export default function HeritagePage() {
                     <FileText className="h-4 w-4" />
                     {language === 'en' ? 'Sacred Verse / Full Text' : 'Ọ̀rọ̀ / Oríkì Kíkún'}
                   </h4>
-                  <p className="mt-2 font-body text-lg leading-relaxed text-foreground italic">
-                    {selectedItem.textContent[language]}
-                  </p>
+                  <CmsRichText html={(selectedItem as any).cmsRichText?.["textContent."+language]} fallback={selectedItem.textContent[language]}/>
                 </div>
               )}
 
+              <CmsMediaGallery media={(selectedItem as any).cmsMedia}/>
+              {(selectedItem as any).cmsSlug&&<Link className="text-primary underline" href={"/content/"+encodeURIComponent((selectedItem as any).cmsSlug)}>Open full heritage record</Link>}
               {/* Metadata details */}
               <div className="grid grid-cols-2 gap-3 rounded-lg bg-muted/50 p-3 text-xs">
                 <div>
