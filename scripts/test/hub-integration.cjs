@@ -49,6 +49,20 @@ async function run(){
  await request('/api/admin/content?section=quarters','GET',undefined,admin.cookie);
  check('expired access recovery retains administrator identity and original return page');
 
+ const testEmailPath='/api/admin/notifications/test-email';
+ await request(testEmailPath,'GET',undefined,'',401);
+ await request(testEmailPath,'POST',{recipient:'smtp-recipient@pall.test'},staff.cookie,403);
+ await request(testEmailPath,'POST',{recipient:'smtp-recipient@pall.test,another@pall.test'},admin.cookie,400);
+ const testEmail=(await request(testEmailPath,'POST',{recipient:'smtp-recipient@pall.test'},admin.cookie)).data;
+ assert.equal(testEmail.state,'accepted');
+ assert.equal(testEmail.historySaved,true);
+ const smtpTest=allMail.find(m=>m.to.includes('smtp-recipient@pall.test'));
+ assert(smtpTest&&/Content-Type: text\/html/.test(smtpTest.text)&&/Content-Type: text\/plain/.test(smtpTest.text));
+ const testHistory=(await request(testEmailPath,'GET',undefined,admin.cookie)).data;
+ assert(testHistory.configured&&testHistory.history.some(r=>r.id===testEmail.id&&r.state==='accepted'));
+ assert(await db.collection('hub_email_tests').findOne({id:testEmail.id,actorId:admin.user.id,state:'accepted'}));
+ check('Super Admin branded test email, local TLS SMTP and MongoDB history');
+
  await request('/api/admin/content','GET',undefined,'',401);
  await request('/api/admin/content','GET',undefined,buyer.cookie,403);
  await request('/api/admin/content','GET',undefined,editor.cookie,403);
