@@ -22,7 +22,7 @@ export default function AiAssistant(){
   finally{setBusy(false);}
  }
  return <section className="rounded-xl border bg-card p-4 shadow-sm sm:p-6" aria-label="Ife community guide">
-  <div className="flex flex-wrap items-start justify-between gap-3"><div className="max-w-3xl"><h2 className="text-xl font-semibold">Ask the Ilé-Ifẹ̀ guide</h2><p className="mt-2 text-muted-foreground">Explore approved community information, Yoruba heritage and general knowledge. Answers from Groq that are not verified against community records are clearly labelled. This guide does not speak for the palace.</p></div><Button variant="outline" disabled={busy||!turns.length} onClick={()=>{setTurns([]);setQuestion('');setError('');}}>New conversation</Button></div>
+  <div className="flex flex-wrap items-start justify-between gap-3"><div className="max-w-3xl"><h2 className="text-xl font-semibold">Ask the Ilé-Ifẹ̀ guide</h2><p className="mt-2 text-muted-foreground">Explore approved community information, Yoruba heritage and general knowledge. When approved records cannot answer your question, the guide asks Groq and clearly labels its unverified response. This guide does not speak for the palace.</p></div><Button variant="outline" disabled={busy||!turns.length} onClick={()=>{setTurns([]);setQuestion('');setError('');}}>New conversation</Button></div>
   {!turns.length&&<div className="mt-5 grid gap-2 sm:grid-cols-2">{examples.map(q=><button type="button" className="rounded-lg border px-4 py-3 text-left text-sm hover:border-primary hover:bg-muted" key={q} disabled={busy} onClick={()=>setQuestion(q)}>{q}</button>)}</div>}
   <div className="mt-5 space-y-5" aria-live="polite">
    {turns.map(({question:asked,result},i)=><article className="space-y-3" key={i}>

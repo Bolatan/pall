@@ -32,7 +32,7 @@ const rows=[
  {id:'6',kind:'festival-event',status:'approved',title:'Olojo festival',description:'Traditional celebration',fields:{date:'2027-09-01',price:5000,ticketCategory:'Regular'}},
  {id:'7',kind:'oral-history',status:'approved',title:'Undeclared access history',description:'Bronze',fields:{}}
 ];
-let calls=[],metrics=[],requests=[],providerMode='ok',targetedFailure=false;
+let calls=[],metrics=[],requests=[],providerMode='ok',targetedFailure=false,allSearchFailure=false;
 const matches=(row,filter)=>{
  return Object.entries(filter).every(([key,value])=>{
   if(key==='$and')return value.every(f=>matches(row,f));
@@ -44,7 +44,7 @@ const matches=(row,filter)=>{
  });
 };
 const db={collection(name){
- if(name==='hub_records')return {find(filter){let list=rows.filter(r=>matches(r,filter));return {sort(){return this;},limit(n){list=list.slice(0,n);return this;},toArray:async()=>{if(targetedFailure&&filter.$and)throw new Error('MongoDB rejected targeted regex');return list;}};}};
+ if(name==='hub_records')return {find(filter){let list=rows.filter(r=>matches(r,filter));return {sort(){return this;},limit(n){list=list.slice(0,n);return this;},toArray:async()=>{if(allSearchFailure||targetedFailure&&filter.$and)throw new Error('MongoDB rejected targeted regex');return list;}};}};
  if(name==='hub_ai_usage')return {insertOne:async v=>metrics.push(v)};
  if(name==='hub_ai_requests')return {insertOne:async v=>requests.push(v)};
  throw new Error(name);
@@ -63,8 +63,8 @@ global.fetch=async(url,init)=>{
  let answer;
  if(body.messages[0].content.includes('Expand a community'))answer={terms:context.question.includes('crafts')?['bronze','sculptures']:[]};
  else if(context.diagnostic)answer={connected:true};
- else if(context.sources)answer={answer:providerMode==='fabricated'?'The source says 12345.':'The records describe ancient sculptures.',citations:providerMode==='bad-citation'?['not-approved']:[context.sources[0].id],insufficient:false};
- else answer={answer:'General historical knowledge from Groq.',citations:[],insufficient:false};
+ else if(context.sources)answer=providerMode==='insufficient'?{answer:'Records do not establish the requested detail.',citations:[],insufficient:true}:{answer:providerMode==='fabricated'?'The source says 12345.':'The records describe ancient sculptures.',citations:providerMode==='bad-citation'?['not-approved']:[context.sources[0].id],insufficient:false};
+ else answer={answer:providerMode==='insufficient'?'Groq could not confirm the exact detail, but offers general background.':'General historical knowledge from Groq.',citations:providerMode==='general-bad-citation'?['fabricated']:[],insufficient:providerMode==='insufficient'};
  return Response.json({choices:[{message:{content:JSON.stringify(answer)}}],usage:{prompt_tokens:42,completion_tokens:18}});
 };
 const groq=load('lib/server/groq-assistant.ts');
@@ -82,21 +82,31 @@ assert(assistant.tokenRegex('olojo').test('O\u0323lo\u0301jo\u0301'));
  result=await ask('Tell me more about it',[{question:'Olojo Museum',answer:'previous unverified answer'}]);assert.equal(result.mode,'ai');
  targetedFailure=true;result=await ask('Olojo Museum');assert.equal(result.mode,'ai');targetedFailure=false;
  result=await ask('What is Yoruba language?');assert.equal(result.mode,'general');assert.deepEqual(result.sources,[]);
- result=await ask('When is Olojo festival?');assert.equal(result.mode,'unverified');assert(result.sources.some(s=>s.id==='6'&&s.details.date==='2027-09-01'));
- result=await ask('What is the latest palace announcement?');assert.equal(result.mode,'unverified');assert.equal(result.sources.length,0);
+ result=await ask('When is Olojo festival?');assert.equal(result.mode,'ai');assert(result.sources.some(s=>s.id==='6'&&s.details.date==='2027-09-01'));assert(result.answer.includes('confirm current details'));
+ let start=calls.length;result=await ask('What is the latest palace announcement?');assert.equal(result.mode,'general');assert.deepEqual(result.sources,[]);
+ assert(calls.slice(start).some(c=>c.official===true&&!c.sources&&c.question==='What is the latest palace announcement?'));assert(result.answer.includes('Groq'));
+ // Also fall back when matching approved records do not actually answer the official question.
+ providerMode='insufficient';start=calls.length;result=await ask('When is Olojo festival?');assert.equal(result.mode,'general');assert.deepEqual(result.sources,[]);assert(result.answer.includes('Groq could not confirm'));
+ assert(calls.slice(start).some(c=>c.official&&c.sources?.length));assert(calls.slice(start).some(c=>c.official&&!c.sources));
+ providerMode='fabricated';result=await ask('When is Olojo festival?');assert.equal(result.mode,'general');assert(!result.answer.includes('12345'));
+ providerMode='general-bad-citation';result=await ask('Who is the Ooni?');assert.equal(result.mode,'unverified');assert.deepEqual(result.sources,[]);
+ providerMode='ok';allSearchFailure=true;result=await ask('Who is the Ooni?');assert.equal(result.mode,'general');assert.deepEqual(result.sources,[]);allSearchFailure=false;
+ result=await assistant.answerCommunityQuestion(db,'Nigbawo ni Olojo?',[],'yo');assert.equal(result.mode,'ai');assert(calls.some(c=>c.language==='Yoruba'&&c.official));
  result=await ask('Secret member artefact');assert(!result.sources.some(s=>s.id==='2'));
  for(const mode of ['error','network','invalid']){
   providerMode=mode;result=await ask('Olojo Museum');assert.equal(result.mode,'search');
   result=await ask('unmatchedknowledge');assert.equal(result.mode,'unavailable');
+  result=await ask('What is the latest palace announcement?');assert.equal(result.mode,'unavailable');
  }
  providerMode='fabricated';result=await ask('Olojo Museum');assert.equal(result.mode,'search');
  providerMode='bad-citation';result=await ask('Olojo Museum');assert.equal(result.mode,'general');assert.equal(result.sources.length,0);
  delete process.env.GROQ_API_KEY;result=await ask('Olojo Museum');assert.equal(result.mode,'search');
  result=await ask('unmatchedknowledge');assert.equal(result.mode,'unavailable');
+ result=await ask('Who is the Ooni?');assert.equal(result.mode,'unavailable');
  process.env.GROQ_API_KEY='TEST_ONLY';providerMode='ok';
  assert.equal((await groq.callGroq(db,'diagnostic','test',{diagnostic:true},v=>v.connected===true)).ok,true);
  await groq.recordAssistantMode(db,'general');
  assert(metrics.some(m=>m.reason==='rate_limited'));assert(metrics.some(m=>m.reason==='not_configured'));assert(metrics.some(m=>m.promptTokens===42&&m.completionTokens===18));assert(metrics.every(m=>m.expiresAt instanceof Date&&!('question' in m)&&!('answer' in m)));
  assert.equal(requests[0].mode,'general');assert(!JSON.stringify(metrics).includes('secret provider detail'));assert(!JSON.stringify(metrics).includes('TEST_ONLY'));
- console.log('PASS: Yoruba normalization, typo/semantic search, follow-up context, public-only retrieval, grounded/general/official modes, Groq error fallbacks, citations, usage privacy and diagnostics.');
+ console.log('PASS: Yoruba normalization, typo/semantic search, follow-up context, public-only retrieval, grounded/general/official fallback modes, Groq error fallbacks, citations, usage privacy and diagnostics.');
 })().catch(e=>{console.error(e);process.exitCode=1;}).finally(()=>{global.fetch=originalFetch;delete process.env.GROQ_API_KEY;});
