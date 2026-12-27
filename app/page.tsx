@@ -125,10 +125,10 @@ export default function HomePage() {
 
           <figure className="ife-hero-figure relative mx-auto hidden w-full max-w-[26rem] lg:block">
             <div className="ife-photo-frame p-2">
-              <img src={ifeImages.oduduwa} alt={t('home.places.oduduwa')} className="aspect-[5/6] w-full rounded-t-[8rem] object-cover object-center" loading="eager" />
+              <img src={ifeImages.bronze} alt={t('home.places.bronze')} className="aspect-[5/6] w-full rounded-t-[8rem] object-cover object-center" loading="eager" />
               <figcaption className="bg-[#102c23] px-5 py-4 text-left text-white">
-                <span className="block font-semibold">{t('home.places.oduduwa')}</span>
-                <span className="mt-1 block text-sm text-[#f7e4b3]">{t('home.places.oduduwa.location')}</span>
+                <span className="block font-semibold">{t('home.places.bronze')}</span>
+                <span className="mt-1 block text-sm text-[#f7e4b3]">{t('home.places.bronze.location')}</span>
               </figcaption>
             </div>
           </figure>
