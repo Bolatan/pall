@@ -158,16 +158,55 @@ export async function syncRoyalLineage(db:DB){
 let landmarkSync:Promise<void>|undefined;
 export async function syncSacredLandmarks(db:DB){
  if(!landmarkSync)landmarkSync=(async()=>{
-  const col=collection(db),marker=db.collection('site_cms_control'),key='sourced-sacred-landmarks-v1';
+  const col=collection(db),marker=db.collection('site_cms_control'),key='sourced-sacred-landmarks-v2';
   if(await marker.findOne({key,complete:true}))return;
   const existing=await col.find({section:'landmarks'}).toArray();
   for(const ref of landmarkReferences){
    const matches=existing.filter(row=>landmarkReferenceMatches(ref,row));
    const seed=contentSeeds.landmarks.find(d=>d.id===ref.id);
    const pending=matches.filter(row=>untouchedLandmarkSeed(row,seed));
-   // An administrator's existing entry (including drafts and deleted records) takes precedence.
-   if(matches.some(row=>!pending.includes(row)))continue;
    const data=landmarkReferenceData(ref),now=new Date().toISOString(),name='Sourced landmark reference';
+   // Upgrade already-published v1 references in place. Never revive drafts,
+   // tombstones or restricted records, or replace editorial media/map details.
+   if(matches.some(row=>!pending.includes(row))){
+    for(const row of matches.filter(r=>!pending.includes(r))){
+     if(row.deleted||row.sample||row.status!=='published'||accessLevel(row.data)!=='public')continue;
+     const old=row.data,next={...old};
+     const untouched=row.authorId==='system'&&row.authorName===name&&row.history?.length>0&&row.history.every(h=>h.by==='system');
+     if(untouched){
+      if(!text(old.image,4096)&&!row.media?.length&&!old.imageSourceUrl&&data.image){
+       for(const field of ['image','imageCaption','imageCredit','imageSourceUrl','imageLicenseUrl'] as const)next[field]=data[field];
+      }
+      if(!validCoordinates(old.coordinates?.lat,old.coordinates?.lng)&&!old.mapReferenceSource){
+       if(validCoordinates(data.coordinates.lat,data.coordinates.lng)){
+        next.coordinates=data.coordinates;next.mapReferenceSource=data.mapReferenceSource;next.referenceNote=data.referenceNote;
+        // v1 supplied a generic city address for landmarks without a known location.
+        const address=typeof old.address==='string'?{en:old.address,yo:''}:old.address||{};
+        next.address={...address};
+        for(const lang of ['en','yo'] as const)if(!text(address[lang],1000)||address[lang]=== (lang==='en'?'Ilé-Ifẹ̀, Osun State, Nigeria':'Ilé-Ifẹ̀, Ìpínlẹ̀ Ọ̀ṣun, Nàìjíríà'))next.address[lang]=data.address[lang];
+        if(!text(old.mapQuery,1000))next.mapQuery=data.mapQuery;
+       }else if(!old.referenceNote||old.referenceNote==='Exact map pin not yet confirmed.')next.referenceNote=data.referenceNote;
+      }
+     }
+     // Explicit spelling correction: only replace the old default title(s),
+     // never a custom title, rich text, slug or publication state.
+     if(ref.id==='ife-lmk-1'){
+      const oldEnglish=['Ooni’s Palace (Ilé Odùduwà)','Ooni’s Palace (Ile Oduduwa)'];
+      const oldYoruba='Ààfin Ọọ̀ni (Ilé Odùduwà)';
+      if(typeof old.name==='string'&&oldEnglish.includes(old.name)&&!row.richText?.name)next.name=data.name.en;
+      else if(old.name&&typeof old.name==='object'){
+       next.name={...old.name};
+       if(oldEnglish.includes(old.name.en)&&!row.richText?.['name.en'])next.name.en=data.name.en;
+       if(old.name.yo===oldYoruba&&!row.richText?.['name.yo'])next.name.yo=data.name.yo;
+      }
+      if(oldEnglish.some(title=>old.mapQuery===title+', Ilé-Ifẹ̀, Osun State, Nigeria'))next.mapQuery=data.mapQuery;
+     }
+     if(JSON.stringify(next)===JSON.stringify(old))continue;
+     const result=await col.updateOne({id:row.id,revision:row.revision,status:row.status,deleted:{$ne:true}},{$set:{data:next,updatedAt:now,searchText:searchText(next,row.seoTitle,row.seoDescription)},$inc:{revision:1},$push:{history:{$each:[{at:now,by:'system',name,action:'updated landmark spelling and missing sourced photographs or map reference',status:row.status}],$slice:-50}}});
+     if(!result.modifiedCount)throw new Error('Landmark changed during migration; retry on next CMS request.');
+    }
+    continue;
+   }
    if(pending.length){
     const row=pending[0];
     const result=await col.updateOne({id:row.id,revision:row.revision,status:'pending_review',sample:true,deleted:{$ne:true}},{$set:{data:{...data,id:row.data.id},status:'published',sample:false,authorName:name,updatedAt:now,publishedAt:now,notify:false,searchText:searchText(data,row.seoTitle,row.seoDescription)},$unset:{scheduledAt:'',notifyState:'',notifyCursor:'',publication:''},$inc:{revision:1},$push:{history:{$each:[{at:now,by:'system',name,action:'published sourced landmark profile',status:'published'}],$slice:-50}}});

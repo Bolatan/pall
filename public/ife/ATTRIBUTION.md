@@ -1,6 +1,6 @@
 # Ile-Ife photographs
 
-All images are photographs from Wikimedia Commons, resized as needed and converted to WebP (metadata stripped); the site may crop them in its layout. The CC BY-SA 4.0 derivatives retain that license. This independent community demo does not imply endorsement by the creators, the palace, or the university.
+The photographs are from Wikimedia Commons, resized as needed (the original assets above were converted to WebP); the site may crop them in its layout. The CC BY-SA 4.0 derivatives retain that license. This independent community demo does not imply endorsement by the creators, the palace, or the university.
 
 | File | Original photograph and creator | License |
 |---|---|---|
@@ -23,4 +23,16 @@ The following public Wikimedia file URLs are referenced with credit and source l
 - [National Museum Ile Ife](https://commons.wikimedia.org/wiki/File:National_Museum_Ile_Ife.jpg) — Olyinksgraphy, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), entrance photograph.
 - [Moremi Ajasoro statue, Ile ife3](https://commons.wikimedia.org/wiki/File:Moremi_Ajasoro_statue,_Ile_ife3.jpg) — Eukoha, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 - [Oke Itase](https://commons.wikimedia.org/wiki/File:Oke_Itase.jpg) — Oni Isese, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), temple photograph.
-- Existing local palace, Oranmiyan and Oduduwa images use the licenses listed above. The Oduduwa monument is contextual, not a photograph of the shrine or grove. The new images are remotely hosted, and missing images use a neutral placeholder.
+- Existing local palace, Oranmiyan and Oduduwa images use the licenses listed above. The Oduduwa monument is contextual, not a photograph of the shrine or grove. The earlier museum, Moremi and Oke Itase file URLs are remotely hosted. Missing images use a neutral placeholder.
+
+
+### Additional bundled landmark photographs
+These resized copies are delivered from the application itself; the CMS stores the source, photographer, license and descriptive caption.
+
+| File | Source and photographer | License |
+|---|---|---|
+| oke-mogun.jpg | [Oke Mokun entrance](https://commons.wikimedia.org/wiki/File:Oke_Mokun_entrance.jpg) — Suzanne Joshua | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| obatala-temple.png | [Obatala Temple Ile Ife](https://commons.wikimedia.org/wiki/File:Obatala_Temple_Ile_Ife.jpg) — Theguycalledrae | [CC0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| obalufon-palace.jpg | [Obalofun](https://commons.wikimedia.org/wiki/File:Obalofun.jpg) — Darreg; contextual photograph of the sculpture at the ancient palace entrance, not a verified shrine photograph | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+| leventis-museum.jpg | [A.G Leventis Museum OAU](https://commons.wikimedia.org/wiki/File:A.G_Leventis_Museum_OAU.jpg) — Pink Edit | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| ori-olokun.png | [Ori Olokun at Ile-Ife in Osun State 01](https://commons.wikimedia.org/wiki/File:Ori_Olokun_at_Ile-Ife_in_Osun_State_01.jpg) — Abby's Lens; contextual monument photograph, not the shrine | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |

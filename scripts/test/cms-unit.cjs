@@ -103,27 +103,51 @@ const actor={id:'admin',name:'Admin Test',role:'SUPER_ADMIN'};
  await cms.syncQuarterLocations(db);assert.equal(okerewe.revision,revision);
  assert(tables.site_cms_control.some(x=>x.key==='quarter-location-descriptions-v1'&&x.complete));
  const oldPalace=tables.site_cms_items.find(x=>x.id==='landmarks:ife-lmk-1'),palaceSlug=oldPalace.slug;
+ // Old bundled seed spelling is also eligible for a safe sourced-profile upgrade.
+ oldPalace.data.name={en:'Ooni’s Palace (Ile Oduduwa)',yo:'Ààfin Ọọ̀ni (Ilé Odùduwà)'};
  await cms.syncSacredLandmarks(db);n=tables.site_cms_items.length;
  const sacred=tables.site_cms_items.filter(x=>x.section==='landmarks');
  assert.equal(sacred.length,13);assert(sacred.every(x=>policy.cmsVisible(x)&&x.data.descriptionSource.startsWith('https://')&&x.data.visitNote.en));
  assert.equal(oldPalace.slug,palaceSlug);assert.equal(oldPalace.revision,2);
  assert(sacred.find(x=>x.id==='landmarks:ife-lmk-2').data.image.includes('National_Museum_Ile_Ife'));
- assert.equal(sacred.filter(x=>x.data.image&&x.data.imageSourceUrl&&x.data.imageLicenseUrl).length,6);
- assert.equal(sacred.filter(x=>map.validCoordinates(x.data.coordinates.lat,x.data.coordinates.lng)).length,6);
+ assert.equal(sacred.filter(x=>x.data.image&&x.data.imageSourceUrl&&x.data.imageCredit&&x.data.imageLicenseUrl).length,11);
+ assert.equal(oldPalace.data.name.en,'Ooni’s Palace (Ilé Odùà)');assert.equal(oldPalace.data.name.yo,'Ààfin Ọọ̀ni (Ilé Odùà)');
+ for(const x of sacred.filter(x=>x.data.image.startsWith('/ife/')))assert(fs.statSync(path.join(root,'public',x.data.image)).size>0,x.data.image);
+ assert.equal(sacred.filter(x=>map.validCoordinates(x.data.coordinates.lat,x.data.coordinates.lng)).length,11);
  assert(sacred.every(x=>!x.data.virtualTourUrl&&!x.data.panoramaUrl&&!x.data.panoramaIs360));
  assert(sacred.every(x=>landmarks.landmarkReferences.filter(r=>landmarks.landmarkReferenceMatches(r,x)).length===1));
  assert.equal(map.cmsMapLocation('landmarks',oldPalace.data).referenceSource,oldPalace.data.mapReferenceSource);
- assert.equal(map.cmsMapLocation('landmarks',sacred.find(x=>x.data.id==='ife-lmk-moremi').data).latitude,null);
+ assert.equal(map.cmsMapLocation('landmarks',sacred.find(x=>x.data.id==='ife-lmk-moremi').data).latitude,7.481238);
+ for(const id of ['ife-lmk-olokun','ife-lmk-oranfe'])assert.equal(map.cmsMapLocation('landmarks',sacred.find(x=>x.data.id===id).data).latitude,null);
  await cms.syncSacredLandmarks(db);assert.equal(oldPalace.revision,2);
  assert.equal((await cms.publicCmsContent()).landmarks.length,13);
+ // Simulate v1 with six photo profiles and six valid pins; preserve v1 IDs, slugs and publication timestamps.
+ const photoIds=['oke-mogun','obatala','olokun','obalufon','leventis'],pinIds=['moremi','obatala','oke-itase','obalufon','leventis'];
+ const snapshot=sacred.map(r=>({id:r.id,slug:r.slug,publishedAt:r.publishedAt,revision:r.revision}));
+ const oldName={en:'Ooni’s Palace (Ilé Odùduwà)',yo:'Ààfin Ọọ̀ni (Ilé Odùduwà)'};
+ oldPalace.data.name=oldName;oldPalace.data.mapQuery=oldName.en+', Ilé-Ifẹ̀, Osun State, Nigeria';
+ for(const id of photoIds){const row=sacred.find(x=>x.data.id==='ife-lmk-'+id);for(const field of ['image','imageCaption','imageCredit','imageSourceUrl','imageLicenseUrl'])row.data[field]='';}
+ for(const id of pinIds){const row=sacred.find(x=>x.data.id==='ife-lmk-'+id);row.data.coordinates={lat:0,lng:0};row.data.mapReferenceSource='';row.data.referenceNote='Exact map pin not yet confirmed.';if(['moremi','obatala','obalufon'].includes(id))row.data.address={en:'Ilé-Ifẹ̀, Osun State, Nigeria',yo:'Ilé-Ifẹ̀, Ìpínlẹ̀ Ọ̀ṣun, Nàìjíríà'};}
+ const custom=sacred.find(x=>x.data.id==='ife-lmk-obalufon');custom.data.image='/private-upload';custom.data.coordinates={lat:7.48,lng:4.56};custom.data.address={en:'Editor address',yo:'Editor address'};custom.history.push({by:'admin',action:'edited'});
+ tables.site_cms_control=tables.site_cms_control.filter(x=>x.key!=='sourced-sacred-landmarks-v2');tables.site_cms_control.push({key:'sourced-sacred-landmarks-v1',complete:true});
+ cms=load('lib/server/cms.ts',cmsMocks);await cms.syncSacredLandmarks(db);
+ assert.equal(oldPalace.data.name.en,'Ooni’s Palace (Ilé Odùà)');assert.equal(oldPalace.data.mapQuery,'Ooni’s Palace (Ilé Odùà), Ilé-Ifẹ̀, Osun State, Nigeria');
+ for(const id of photoIds.filter(id=>id!=='obalufon')){const row=sacred.find(x=>x.data.id==='ife-lmk-'+id);assert(row.data.image&&row.data.imageCredit&&row.data.imageLicenseUrl);}
+ for(const id of pinIds.filter(id=>id!=='obalufon')){const row=sacred.find(x=>x.data.id==='ife-lmk-'+id);assert(map.validCoordinates(row.data.coordinates.lat,row.data.coordinates.lng));assert(row.data.mapReferenceSource);}
+ assert(sacred.find(x=>x.data.id==='ife-lmk-moremi').data.address.en.includes('FHJ5+F7R'));
+ assert.equal(custom.data.image,'/private-upload');assert.deepEqual(custom.data.coordinates,{lat:7.48,lng:4.56});assert.equal(custom.data.address.en,'Editor address');
+ for(const row of sacred){const orig=snapshot.find(s=>s.id===row.id);assert.equal(row.slug,orig.slug);assert.equal(row.publishedAt,orig.publishedAt);if(row===oldPalace||[...photoIds,...pinIds].some(id=>row.data.id==='ife-lmk-'+id)&&row!==custom)assert.equal(row.revision,orig.revision+1);}
+ assert.equal(tables.site_cms_items.filter(x=>x.section==='landmarks').length,13);
+ assert(tables.site_cms_control.some(x=>x.key==='sourced-sacred-landmarks-v2'&&x.complete));
+ const palaceRevision=oldPalace.revision;await cms.syncSacredLandmarks(db);assert.equal(oldPalace.revision,palaceRevision);
  // Existing custom editor profiles, archives and tombstones remain unchanged, including on retry.
  const edited=sacred.find(x=>x.data.id==='ife-lmk-olokun');edited.id='custom-olokun';edited.data.id='custom-olokun';edited.data.description.en='Editorial account';edited.status='draft';edited.authorId='admin';
  const deleted=sacred.find(x=>x.data.id==='ife-lmk-obalufon');deleted.deleted=true;deleted.status='archived';
  const archived=sacred.find(x=>x.data.id==='ife-lmk-oranfe');archived.status='archived';
- tables.site_cms_control=tables.site_cms_control.filter(x=>x.key!=='sourced-sacred-landmarks-v1');cms=load('lib/server/cms.ts',cmsMocks);await cms.syncSacredLandmarks(db);
+ tables.site_cms_control=tables.site_cms_control.filter(x=>x.key!=='sourced-sacred-landmarks-v2');cms=load('lib/server/cms.ts',cmsMocks);await cms.syncSacredLandmarks(db);
  assert.equal(edited.data.description.en,'Editorial account');assert.equal(edited.status,'draft');assert(deleted.deleted);assert.equal(archived.status,'archived');
  assert.equal(tables.site_cms_items.filter(x=>x.section==='landmarks').length,13);assert.equal((await cms.publicCmsContent()).landmarks.length,10);
- console.log('PASS: 13 sourced landmarks, licensed photo metadata, map references, stable slug, no fabricated 360 tours, public-only display and editorial preservation.');
+ console.log('PASS: 13 sourced landmarks, licensed local photo metadata, v1 photo and map backfill, stable slug, no fabricated 360 tours, public-only display and editorial preservation.');
  assert.equal((await cms.publicCmsContent()).quarters.length,1);
  assert.equal((await cms.publicCmsContent()).royalLineage.length,48);assert.equal((await cms.publicCmsContent()).royalLineage.at(-1).name,'Oduduwa');
  assert((await cms.publicCmsContent()).royalLineage.every(r=>r.sourceUrl&&r.cmsSlug));
