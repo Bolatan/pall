@@ -1,7 +1,7 @@
 'use client';
 import {ExploreMap} from '@/components/explore-map';
-import {validCoordinates,type MapPoint} from '@/lib/explore-map';
-import {asText,itemTitle,itemDescription,cmsUrl} from '@/lib/cms';
+import {cmsMapLocation,type MapPoint} from '@/lib/explore-map';
+import {itemTitle,itemDescription,cmsUrl} from '@/lib/cms';
 import type {Storefront} from '@/lib/server/storefronts';
 import {CultureHeading,CultureEmpty,EditorialCard} from '@/components/culture-section';
 import {FeaturedNewsMedia} from '@/components/cms-content-view';
@@ -59,7 +59,7 @@ export default function HomePage() {
   useEffect(()=>{let active=true;fetch('/api/hub/records?scope=public',{cache:'no-store'}).then(async r=>{if(!r.ok)throw new Error('Unavailable');return r.json()}).then(r=>{if(active)setPublished(r.records.filter((x:HubRecord)=>x.status==='approved'));}).catch(()=>{if(active)setUpdatesUnavailable(true);});return()=>{active=false;};},[]);
   const [stores,setStores]=useState<Storefront[]>([]);
   useEffect(()=>{let active=true;fetch('/api/storefronts',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(r=>{if(active)setStores((r.stores||[]).slice(0,3));}).catch(()=>{});return()=>{active=false;};},[]);
-  const mapPoints:MapPoint[]=(['landmarks','businesses','quarters'] as const).flatMap(section=>sections[section].map(r=>({id:section+':'+r.id,name:itemTitle(r,language),category:section==='businesses'?'business' as const:'landmark' as const,description:itemDescription(r,language),address:asText(r.address||r.quarter,language),href:cmsUrl(r.cmsSlug),...(validCoordinates(r.coordinates?.lat,r.coordinates?.lng)||{latitude:null,longitude:null})})));
+  const mapPoints:MapPoint[]=(['landmarks','businesses','quarters'] as const).flatMap(section=>sections[section].map(r=>({id:section+':'+r.id,name:itemTitle(r,language),category:section==='businesses'?'business' as const:'landmark' as const,description:itemDescription(r,language),href:cmsUrl(r.cmsSlug),...cmsMapLocation(section,r,language)})));
   const localized=(en:string,yo?:string)=>({en,yo:yo||en});
   const photo=(r:HubRecord,fallback:string)=>{const a=r.attachments?.find(x=>!x.private&&x.mime.startsWith('image/'));return a?attachmentUrl(a.id):typeof r.fields.image==='string'?r.fields.image:fallback;};
   const notices=published.filter(x=>['notice','palace-notice'].includes(x.kind)).map(r=>({id:r.id,title:localized(r.title,r.titleYo),excerpt:localized(r.description,r.descriptionYo),image:photo(r,ifeImages.palace),date:String(r.fields.date||r.createdAt),category:'announcement',urgent:['Urgent','Emergency'].includes(String(r.fields.severity)),author:'Reviewed community notice'}));

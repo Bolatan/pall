@@ -3,8 +3,8 @@ import {publicCmsContent} from '@/lib/server/cms';
 import {database} from '@/lib/server/db';
 import {getKind,type HubRecord} from '@/lib/hub/catalog';
 import {publishedHubRecord} from '@/lib/server/hub';
-import {asText,itemTitle,itemDescription,cmsUrl} from '@/lib/cms';
-import {validCoordinates,type MapPoint} from '@/lib/explore-map';
+import {itemTitle,itemDescription,cmsUrl} from '@/lib/cms';
+import {validCoordinates,cmsMapLocation,type MapPoint} from '@/lib/explore-map';
 import {ExploreMap} from '@/components/explore-map';
 export const dynamic='force-dynamic';
 export const metadata={title:'Explore Ilé-Ifẹ̀ | Interactive map'};
@@ -12,7 +12,7 @@ export default async function ExplorePage(){
  let points:MapPoint[]=[],error=false;
  try{
  const db=await database(),[content,records]=await Promise.all([publicCmsContent(),db.collection<HubRecord>('hub_records').find({kind:{$in:['landmark','service']},status:'approved'}).limit(1000).toArray()]);
- const editorial=(['landmarks','businesses','quarters'] as const).flatMap(section=>(content[section]||[]).map(r=>({id:'cms:'+r.id,name:itemTitle(r),category:section==='businesses'?'business' as const:'landmark' as const,description:itemDescription(r),address:[asText(r.address),asText(r.quarter)].filter(Boolean).join(', '),href:cmsUrl(r.cmsSlug),...(validCoordinates(r.coordinates?.lat,r.coordinates?.lng)||{latitude:null,longitude:null})})));
+ const editorial=(['landmarks','businesses','quarters'] as const).flatMap(section=>(content[section]||[]).map(r=>({id:'cms:'+r.id,name:itemTitle(r),category:section==='businesses'?'business' as const:'landmark' as const,description:itemDescription(r),href:cmsUrl(r.cmsSlug),...cmsMapLocation(section,r)})));
  const live=records.flatMap(r=>{const k=getKind(r.kind);if(!k||!publishedHubRecord(r,null,k))return [];return [{id:'hub:'+r.id,name:r.title,category:r.kind==='landmark'?'landmark' as const:'business' as const,description:r.description,address:String(r.fields.location||''),href:'/hub/'+k.module+'?record='+encodeURIComponent(r.id),...(validCoordinates(r.fields.latitude,r.fields.longitude)||{latitude:null,longitude:null})}];});
  points=[...editorial,...live];
  }catch{error=true;}
