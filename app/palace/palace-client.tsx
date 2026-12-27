@@ -113,7 +113,7 @@ export function PalacePageClient() {
             <h1 className="font-display text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl">
               {t('palace.title')}
             </h1>
-            <Badge className="ife-hero-badge mt-3 w-fit border-[#d6b86e] bg-[#10382a] text-[#f7e4b3] hover:bg-[#10382a]">
+            <Badge className="ife-hero-badge mt-1 w-fit border-[#d6b86e] bg-[#10382a] text-[#f7e4b3] hover:bg-[#10382a]">
               <Crown className="mr-1.5 h-3.5 w-3.5" />
               {t('palace.hero.badge')}
             </Badge>
