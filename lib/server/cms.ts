@@ -165,6 +165,12 @@ export async function saveCms(actor:UserPublic,body:any){
   const value=new Date(body.scheduledAt);if(!Number.isFinite(+value)||+value<=Date.now())throw new HttpError(400,'Select a future publication time.');scheduledAt=value.toISOString();
  }
  const media=await getMedia(db,actor,id,body.mediaIds||[],old||undefined);
+ if(section==='newsItems'){
+  if(data.featuredMediaId&&!media.some(m=>m.id===data.featuredMediaId))throw new HttpError(400,'Choose featured media from the attached files.');
+  const featured=media.find(m=>m.id===data.featuredMediaId)||media.find(m=>m.url===data.image)||media[0];
+  data.featuredMediaId=featured?.id||'';
+  if(featured?.mime.startsWith('image/'))data.image=featured.url;
+ }
  // Unlinked or non-CMS media routes cannot be introduced through a string field.
  const serialized=JSON.stringify(data);
  for(const match of Array.from(serialized.matchAll(/\/api\/hub\/media\/([a-z0-9-]+)/gi)))if(!media.some(m=>m.id===match[1]))throw new HttpError(400,'Upload or attach referenced media to this item.');
