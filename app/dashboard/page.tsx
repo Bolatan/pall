@@ -52,7 +52,7 @@ export default function DashboardPage() {
     <div className="container mx-auto max-w-5xl px-4 py-8 space-y-8">
       {/* Header Banner */}
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-primary/90 via-primary to-gold/90 p-8 text-primary-foreground shadow-xl">
-        <div className="relative z-10 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+        <div className="ife-metric relative z-10 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
               <Sparkles className="h-5 w-5 text-gold-300" />

@@ -26,3 +26,9 @@ The project retains the existing Next.js application and module routes.
 - The home page welcomes visitors in Yoruba and highlights the Oduduwa statue, Opa Oranmiyan, Olojo Festival (2020 photograph), OAU, and five historic quarters; the gallery captions are bilingual.
 - Poppins remains the primary typeface with Noto Sans fallback; the root font size increases modestly to 103.125% of the user’s preferred default.
 - Existing persisted records are not modified or reset; bundled default photographs are local for fresh seed data and static heroes.
+
+## Royal Heritage Motion
+
+The site uses CSS keyframes, Tailwind styling and a single viewport observer scoped to the public content container. Hero photographs drift only once (up to 3.5% zoom in 4.6 seconds), while the stationary scrims preserve contrast. Woven accents move briefly, cards and lineage nodes reveal once as they enter view, and new/filter-replaced CMS DOM nodes are observed without polling. The underlying content remains visible without JavaScript or Intersection Observer. Public controls, tab panels, gallery images and selected ticket categories have short transitions. True countdown values and verified dashboard metrics fade or move briefly on change; chart bars represent the original data and do not invent numbers. Loading placeholders contain no sample records; AI waiting indicators retain their accessible status text.
+
+Administrative screens use no general viewport reveal; only targeted readable metric/chart transitions and standard control feedback remain. Motion respects the OS/browser reduced-motion setting, including programmatic scrolling. No animation package, new environment variable, theme change, font change, icon change or storage change is required.

@@ -25,7 +25,7 @@ export default function AiAssistant(){
   <div className="flex flex-wrap items-start justify-between gap-3"><div className="max-w-3xl"><h2 className="text-xl font-semibold">Ask the Ilé-Ifẹ̀ guide</h2><p className="mt-2 text-muted-foreground">Ask about Ilé-Ifẹ̀ and the platform. The guide checks approved community records and published website content first, then Groq knowledge and, if needed, Google Search. Source labels distinguish internal information from external results.</p></div><Button variant="outline" disabled={busy||!turns.length} onClick={()=>{setTurns([]);setQuestion('');setError('');}}>New conversation</Button></div>
   {!turns.length&&<div className="mt-5 grid gap-2 sm:grid-cols-2">{examples.map(q=><button type="button" className="rounded-lg border border-gold/40 bg-muted/30 px-4 py-3 text-left text-sm hover:border-primary hover:bg-muted" key={q} disabled={busy} onClick={()=>setQuestion(q)}>{q}</button>)}</div>}
   <div className="mt-5 space-y-5" aria-live="polite">
-   {turns.map(({question:asked,result},i)=><article className="space-y-3" key={i}>
+   {turns.map(({question:asked,result},i)=><article className="ife-chat-turn space-y-3" key={i}>
     <p className="ml-auto w-fit max-w-full rounded-xl bg-primary px-4 py-3 text-primary-foreground sm:max-w-[85%]"><span className="sr-only">Your question: </span>{asked}</p>
     <div className="rounded-xl border bg-muted/30 p-4 sm:p-5">
      <p className={'mb-3 inline-block rounded-md px-3 py-1 text-sm font-semibold '+(result.mode==='ai'||result.mode==='application'?'bg-primary/10 text-primary':result.mode==='general'||result.mode==='web'||result.mode==='web_search'||result.mode==='unverified'?'bg-amber-100 text-amber-900':'bg-muted text-foreground')}>{modeLabel[result.mode]}</p>
@@ -38,7 +38,7 @@ export default function AiAssistant(){
      {result.mode==='unverified'&&!result.sources.length&&<Link href="/hub" className="mt-3 inline-block text-primary underline">Browse the community hub</Link>}
     </div>
    </article>)}
-   {busy&&<p role="status" className="rounded-lg bg-muted p-3">Checking published information and available fallback sources…</p>}
+   {busy&&<p role="status" className="flex items-center gap-3 rounded-lg bg-muted p-3"><span className="inline-flex gap-1 shrink-0" aria-hidden="true">{[0,1,2].map(i=><span key={i} className="ife-typing-dot h-2 w-2 rounded-full bg-primary"/>)}</span><span>Checking published information and available fallback sources…</span></p>}
   </div>
   {error&&<p role="alert" className="mt-4 rounded-lg border border-destructive p-3 text-destructive">{error}</p>}
   <form onSubmit={ask} className="mt-5 grid gap-3"><label className="font-medium" htmlFor="ife-guide-question">{turns.length?'Ask a follow-up question':'Your question'}</label><textarea id="ife-guide-question" required maxLength={500} rows={3} disabled={busy} className="w-full rounded-lg border bg-background p-3" value={question} onChange={e=>setQuestion(e.target.value)} placeholder={turns.length?'Tell me more about that…':'Ask about Ilé-Ifẹ̀ history, culture or community services'}/><div className="flex flex-wrap items-center justify-between gap-3"><p className="text-xs text-muted-foreground">Questions may be processed by Groq and, if needed, the Google Search provider. Avoid entering personal or confidential details.</p><Button type="submit" disabled={busy||!question.trim()}>{busy?'Preparing answer…':'Ask guide'}</Button></div></form>

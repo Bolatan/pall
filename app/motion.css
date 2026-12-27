@@ -1,0 +1,85 @@
+/* Royal Heritage Motion — short, one-shot effects using the existing green/gold
+   palette. No layout shifts, no scroll interception, no hidden pre-JS content. */
+:root { --ife-motion-ease: cubic-bezier(.2,.65,.3,1); }
+@keyframes ife-arrive {
+ from { opacity:.82; translate:0 7px; }
+ to { opacity:1; translate:0 0; }
+}
+@keyframes ife-soft-fade { from {opacity:.78} to {opacity:1} }
+@keyframes ife-hero-drift { from {transform:scale(1)} to {transform:scale(1.035)} }
+@keyframes ife-weave-shift { from {background-position:0 0,0 0} to {background-position:0 2px,8px 0} }
+@keyframes ife-menu-in { from {opacity:.65;translate:0 -4px} to {opacity:1;translate:0 0} }
+@keyframes ife-menu-out { from {opacity:1} to {opacity:0} }
+@keyframes ife-image-arrive { from {opacity:.78} to {opacity:1} }
+@keyframes ife-digit-arrive { from {opacity:.75;translate:0 3px} to {opacity:1;translate:0 0} }
+@keyframes ife-chart-grow { from {scale:.12 1} to {scale:1 1} }
+@keyframes ife-skeleton-pulse { 0%,100% {opacity:.95} 50% {opacity:.55} }
+@keyframes ife-typing-dot { 0%,60%,100% {opacity:.45;translate:0 0} 30% {opacity:1;translate:0 -2px} }
+
+@media (prefers-reduced-motion:no-preference) {
+ /* Each content item is observed once, then unobserved. The short stagger is capped. */
+ [data-ife-motion="public"] .ife-in-view {
+  animation: ife-arrive 440ms var(--ife-motion-ease) backwards;
+  animation-delay: var(--ife-motion-delay,0ms);
+ }
+ /* Background layer only; keep the existing high-contrast scrim stationary. */
+ [data-ife-motion="public"] .hero-backdrop > img {animation:ife-hero-drift 4.6s ease-out both;}
+ [data-ife-motion="public"] .hero-section:not(.ife-home-hero) > .container,
+ [data-ife-motion="public"] section.relative.overflow-hidden.bg-primary > .container.relative {
+  animation:ife-arrive 520ms var(--ife-motion-ease) backwards;
+ }
+ [data-ife-motion="public"] .ife-home-hero .ife-hero-figure {animation:ife-arrive 650ms var(--ife-motion-ease) 120ms backwards;}
+ [data-ife-motion="public"] .ife-hero-badge {animation:ife-soft-fade 550ms ease-out 150ms backwards;}
+ /* One pass, not an endless moving pattern. Existing textile artwork is unchanged. */
+ header > .bg-aso-oke, [data-ife-motion="public"] .hero-section .bg-aso-oke {
+  animation:ife-weave-shift 3.8s ease-out both;
+ }
+ .ife-mobile-menu {animation:ife-menu-in 180ms var(--ife-motion-ease) both;}
+ .ife-menu-motion[data-state="open"] {animation:ife-menu-in 170ms var(--ife-motion-ease) both;}
+ .ife-menu-motion[data-state="closed"] {animation:ife-menu-out 100ms ease-in both;}
+ header a[aria-current="page"] > span:last-child {animation:ife-soft-fade 180ms ease-out both;}
+ [data-ife-motion="public"] .ife-tab-panel[data-state="active"],[data-ife-motion="public"] .ife-section-enter {animation:ife-soft-fade 210ms ease-out backwards;}
+ [data-ife-motion="public"] .culture-lineage-node details[open] > div {animation:ife-soft-fade 260ms ease-out backwards;}
+ .ife-gallery-image {animation:ife-image-arrive 260ms ease-out both;}
+ .ife-countdown-value {animation:ife-digit-arrive 230ms var(--ife-motion-ease) both;}
+ .ife-ticket-option {transition:background-color 180ms,border-color 180ms,box-shadow 180ms;}
+ .ife-ticket-option[data-selected="true"] {box-shadow:inset 3px 0 0 var(--ife-antique);}
+ .ife-chart-fill {transform-origin:left center;animation:ife-chart-grow 550ms var(--ife-motion-ease) backwards;transition:width 350ms var(--ife-motion-ease);}
+ .ife-metric {animation:ife-soft-fade 320ms ease-out backwards;}
+ .ife-skeleton {animation:ife-skeleton-pulse 1.3s ease-in-out 3;}
+ .ife-typing-dot {animation:ife-typing-dot 1.2s ease-in-out 4;}
+ .ife-typing-dot:nth-child(2) {animation-delay:100ms;}
+ .ife-typing-dot:nth-child(3) {animation-delay:200ms;}
+ .ife-chat-turn {animation:ife-arrive 300ms var(--ife-motion-ease) backwards;}
+ /* Keep tabs, controls and card hover interactions subtle, only on motion-enabled devices. */
+ [data-ife-motion="public"] .ife-action, header .ife-action {
+  transition:background-color 170ms,border-color 170ms,color 170ms,box-shadow 170ms,translate 170ms;
+ }
+ [data-ife-motion="public"] .ife-action > svg:not(.animate-spin), header .ife-action > svg:not(.animate-spin),
+ [data-ife-motion="public"] .culture-link > svg {transition:translate 170ms var(--ife-motion-ease);}
+ [data-ife-motion="public"] .culture-editorial-card,
+ [data-ife-motion="public"] .ife-quick-card,
+ [data-ife-motion="public"] .ife-gallery-thumb,
+ [data-ife-motion="public"] .ife-card,
+ [data-ife-motion="public"] .ife-lift-card {
+  transition:box-shadow 220ms,border-color 220ms,translate 220ms var(--ife-motion-ease),transform 220ms var(--ife-motion-ease);
+ }
+ @media (hover:hover) and (pointer:fine) {
+  [data-ife-motion="public"] .ife-action:not(:disabled):not([aria-disabled="true"]):hover,header .ife-action:not(:disabled):not([aria-disabled="true"]):hover {translate:0 -1px;}
+  [data-ife-motion="public"] .ife-action:hover > svg:not(.animate-spin),header .ife-action:hover > svg:not(.animate-spin),
+  [data-ife-motion="public"] .culture-link:hover > svg {translate:2px 0;}
+  [data-ife-motion="public"] :is(.culture-editorial-card,.ife-gallery-thumb,.ife-lift-card):hover,
+  [data-ife-motion="public"] .ife-card.group:hover {translate:0 -3px;border-color:var(--ife-antique);box-shadow:0 8px 20px rgb(16 56 42 / .10);}
+ }
+ [data-ife-motion="public"] :is(.culture-editorial-card,.ife-gallery-thumb,.ife-lift-card):focus-within {border-color:var(--ife-antique);}
+ [data-ife-motion="public"] .ife-action:active,header .ife-action:active {translate:0 0;}
+}
+@media (prefers-reduced-motion:reduce) {
+ /* Existing Tailwind animations also stop; avoid infinite near-zero-duration loops. */
+ *,*::before,*::after {animation-delay:0ms!important;animation-iteration-count:1!important;}
+ .ife-in-view,.ife-hero-badge,.ife-gallery-image,.ife-countdown-value,.ife-metric,.ife-chart-fill,.ife-skeleton,.ife-typing-dot,.ife-chat-turn,.ife-mobile-menu,.ife-menu-motion {animation:none!important;}
+ .hero-backdrop > img {animation:none!important;transform:none!important;}
+ .culture-editorial-card:hover img,.culture-hero-tile:hover img,.ife-gallery-thumb:hover img {transform:none!important;}
+}
+/* Notice icons remain readable in their static state after the brief attention cue. */
+.ife-notice-ping {animation-iteration-count:3;}

@@ -1,4 +1,4 @@
-export type CalendarEvent={id:string;title:string;date:string;venue?:string;href:string;kind:'ticketed'|'community'};
+export type CalendarEvent={id:string;title:string;date:string;venue?:string;time?:string;href:string;kind:'ticketed'|'community'};
 export const dateKey=(d:Date)=>d.toISOString().slice(0,10);
 export function monthCells(year:number,month:number,events:CalendarEvent[]){
  const first=new Date(Date.UTC(year,month,1)),start=new Date(Date.UTC(year,month,1-first.getUTCDay()));

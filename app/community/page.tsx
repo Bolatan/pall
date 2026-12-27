@@ -4,7 +4,8 @@ import {HubWorkspace} from '@/components/hub-workspace';
 import {LegacyPreview} from '@/components/legacy-preview';
 import {featuredNewsMedia} from "@/lib/cms";
 import {CmsRichText,CmsMediaGallery,FeaturedNewsMedia} from '@/components/cms-content-view';
-import {cmsUrl} from '@/lib/cms';
+import {cmsUrl,accessLevel} from '@/lib/cms';
+import {EventShare} from '@/components/event-share';
 
 import { HeroBackdrop } from '@/components/hero-backdrop';
 
@@ -296,7 +297,7 @@ export default function CommunityPage() {
           <div className="mb-4 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <div className="relative flex h-3 w-3">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-destructive opacity-75"></span>
+                <span className="ife-notice-ping animate-ping absolute inline-flex h-full w-full rounded-full bg-destructive opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-3 w-3 bg-destructive"></span>
               </div>
               <h2 className="font-display text-xl font-bold text-destructive flex items-center gap-2">
@@ -595,6 +596,7 @@ export default function CommunityPage() {
                       </div>
                     </div>
 
+                    {(event as any).cmsSlug&&accessLevel(event)==='public'&&<div className="mt-4"><EventShare event={{title:event.title[language],date:event.date,venue:event.location[language],time:event.time[language],href:cmsUrl((event as any).cmsSlug)}}/></div>}
                     {/* Capacity Progress Bar */}
                     {event.capacity && (
                       <div className="mt-3 max-w-md">

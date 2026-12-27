@@ -27,7 +27,7 @@ const record=(id,ownerId,status='approved')=>({id,ownerId,kind:'product',title:'
 const products=[record('p1','private-owner-1'),record('p2','private-owner-1'),record('p3','private-owner-2'),record('p4','private-owner-2','pending')];
 const profiles=[{kind:'vendor',status:'approved',ownerId:'private-owner-1',title:'Secret legal name',description:'Secret application',fields:{contact:'PRIVATE CONTACT',verification:'PRIVATE EVIDENCE',storefrontPublic:true,storefrontName:'Ifẹ̀ Crafts',storefrontCategory:'Crafts'}},{kind:'vendor',status:'approved',ownerId:'private-owner-2',fields:{storefrontPublic:false,storefrontName:'PRIVATE STORE NAME'}}];
 const stores=storefront.buildStorefronts(products,profiles),json=JSON.stringify(stores);assert.equal(stores.length,2);assert.equal(stores.find(s=>s.name==='Ifẹ̀ Crafts').products.length,2);assert(!json.includes('private-owner'));assert(!json.includes('PRIVATE'));assert(!json.includes('Secret'));assert(!json.includes('private-photo'));assert(!json.includes('p4'));assert(json.includes('public-photo'));assert.equal(stores.find(s=>s.name==='Ifẹ̀ Crafts').products[0].available,3);
-const catalog=load('lib/hub/catalog.ts');
+const catalog=load('lib/hub/catalog.ts',{'./countries':load('lib/hub/countries.ts')});
 const published=(r,a,k)=>!k.private&&r.status==='approved'&&(!k.restricted||r.fields.visibility==='public');
 let queried=false;
 const hubRows=[{id:'public',kind:'notice',title:'Ife festival',description:'Community update',status:'approved',fields:{}},{id:'private',kind:'audience',title:'Ife private',description:'secret',status:'approved',fields:{}},{id:'restricted',kind:'artefact',title:'Ife restricted',description:'secret',status:'approved',fields:{visibility:'restricted'}},{id:'pending',kind:'notice',title:'Ife pending',description:'secret',status:'pending',fields:{}}];
@@ -65,3 +65,58 @@ for(const r of quarters.quarterReferences){
 assert.equal(map.cmsMapLocation('quarters',{name:{en:'Iraye Quarter'}}).latitude,7.46249);
 assert.equal(map.cmsMapLocation('quarters',{name:{en:'More Quarter'}}).latitude,7.49404);
 console.log('PASS: six sourced quarter reference locations, CMS coordinate precedence, map query fallbacks, no guessed pins for other records.');
+
+// Motion is an enhancement only: no pre-observer hidden state, capped stagger,
+// private admin routes quiet, dynamic CMS content observed and removed nodes released.
+const motion=load('lib/site-motion.ts');
+for(const route of ['/','/palace','/community','/marketplace/vendors/abc','/hub/ticketing','/discover','/content/story'])assert(motion.publicMotionPath(route),route);
+for(const route of ['/admin','/admin/content','/dashboard','/revenue/invoice','/login','/register','/forgot-password','/reset-password','/verify-otp'])assert(!motion.publicMotionPath(route),route);
+assert.equal(motion.motionDelay(0),0);assert.equal(motion.motionDelay(99),180);assert.equal(motion.motionDelay(-1),0);
+assert.equal(motion.preferredScrollBehavior(),'auto');assert.doesNotThrow(()=>motion.observeEditorialMotion({})());
+let io,mo;
+const oldIO=global.IntersectionObserver,oldMO=global.MutationObserver,oldWindow=global.window;
+class Target{
+ constructor(match=true){this.nodeType=1;this.match=match;this.children=[];this.classes=new Set();this.classList={contains:c=>this.classes.has(c),add:c=>this.classes.add(c)};this.style={setProperty:(k,v)=>{this[k]=v;}};}
+ matches(){return this.match;}
+ closest(){return this.off?this:null;}
+ querySelectorAll(){return this.children.flatMap(n=>[...(n.match?[n]:[]),...n.querySelectorAll()]);}
+ contains(el){return this===el||this.children.some(n=>n.contains(el));}
+}
+global.IntersectionObserver=class{constructor(cb){this.cb=cb;this.watched=new Set();io=this;}observe(el){this.watched.add(el);}unobserve(el){this.watched.delete(el);}disconnect(){this.closed=true;this.watched.clear();}};
+global.MutationObserver=class{constructor(cb){this.cb=cb;mo=this;}observe(){}disconnect(){this.closed=true;}};
+try{
+ const container=new Target(false),a=new Target(),b=new Target(),off=new Target();off.off=true;b.previousElementSibling=a;container.children=[a,b,off];
+ const stop=motion.observeEditorialMotion(container);
+ assert(io.watched.has(a)&&io.watched.has(b)&&!io.watched.has(off));assert(!a.classes.size&&!b.classes.size);
+ io.cb([{target:a,isIntersecting:false}]);assert(!a.classes.size);
+ io.cb([{target:a,isIntersecting:true},{target:b,isIntersecting:true}]);assert(a.classes.has('ife-in-view')&&b.classes.has('ife-in-view'));assert.equal(b['--ife-motion-delay'],'45ms');assert.equal(io.watched.size,0);
+ const c=new Target();container.children.push(c);mo.cb([{addedNodes:[c],removedNodes:[]}]);assert(io.watched.has(c));
+ container.children=container.children.filter(el=>el!==c);mo.cb([{addedNodes:[],removedNodes:[c]}]);assert(!io.watched.has(c));
+ container.children.push(c);mo.cb([{addedNodes:[c],removedNodes:[]}]);assert(io.watched.has(c));stop();assert(io.closed&&mo.closed);
+ global.window={matchMedia:()=>({matches:true})};assert.equal(motion.preferredScrollBehavior(),'smooth');global.window={matchMedia:()=>({matches:false})};assert.equal(motion.preferredScrollBehavior(),'auto');
+}finally{if(oldIO===undefined)delete global.IntersectionObserver;else global.IntersectionObserver=oldIO;if(oldMO===undefined)delete global.MutationObserver;else global.MutationObserver=oldMO;if(oldWindow===undefined)delete global.window;else global.window=oldWindow;}
+const motionCss=fs.readFileSync(path.join(root,'app/motion.css'),'utf8');
+assert(motionCss.includes('prefers-reduced-motion:reduce'));assert(motionCss.includes('prefers-reduced-motion:no-preference'));assert(!/\binfinite\b/.test(motionCss.replace(/\/\*[\s\S]*?\*\//g,'')));
+assert(!/opacity:\s*0[;}]/.test(motionCss.match(/@keyframes ife-arrive\s*\{[\s\S]*?\n\}/)[0]));
+console.log('PASS: progressive one-shot motion, bounded stagger, live CMS mutations, observer cleanup, private-route restraint and reduced-motion scroll behavior.');
+const sharing=load('lib/event-sharing.ts',{'./event-calendar':calendar});
+const event={title:'Ọlọ́jọ́ Festival, Ilé-Ifẹ̀',date:'2028-02-29',venue:'Palace; courtyard',time:'10 am',href:'/hub/ticketing?event=abc'};
+const origin='https://ife.example',links=sharing.buildEventShare(event,origin);
+assert.equal(links.link,origin+event.href);
+assert.equal(new URL(links.calendar.google).searchParams.get('dates'),'20280229/20280301');
+assert.equal(new URL(links.calendar.microsoft).searchParams.get('allday'),'true');
+assert.equal(new URL(links.calendar.microsoft).searchParams.get('enddt'),'2028-03-01T00:00:00');
+assert(new URL(links.whatsapp).searchParams.get('text').includes(links.link));
+assert.equal(new URL(links.calendar.outlook).hostname,'outlook.live.com');
+assert.equal(sharing.buildEventShare({...event,href:'//evil.test'},origin),null);
+assert.equal(sharing.buildEventShare({...event,date:'2027-02-29'},origin).calendar,null);
+assert.equal(sharing.eventCalendarFile({...event,date:''},origin),null);
+const ics=sharing.eventCalendarFile(event,origin,new Date('2026-12-27T00:00:00Z'));
+assert(ics.includes('DTSTART;VALUE=DATE:20280229\r\n'));assert(ics.includes('DTEND;VALUE=DATE:20280301\r\n'));assert(ics.includes('LOCATION:Palace\\; courtyard'));
+assert(ics.includes('SUMMARY:Ọlọ́jọ́ Festival\\, Ilé-Ifẹ̀'));
+assert(ics.split('\r\n').every(x=>Buffer.byteLength(x)<=75));
+assert.deepEqual(catalog.traditionalQuarters,['Iremo','Okerewe','Moore','Ilode','Ilare','Iraye']);
+for(const id of ['vacancy','scholarship','grant','classified','lost-found']){
+ const fields=catalog.getKind(id).fields;assert.deepEqual(fields.find(f=>f.key==='quarter').options,catalog.traditionalQuarters);assert.equal(fields.find(f=>f.key==='location').label,'Location');assert.equal(fields.find(f=>f.key==='location').type,'text');
+}
+console.log('PASS: event calendar and WhatsApp links, public link safety, iCalendar export, six-quarter dropdowns and separate locations.');

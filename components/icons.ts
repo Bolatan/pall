@@ -99,3 +99,7 @@ export { VideoCameraIcon as Video } from '@phosphor-icons/react/dist/ssr/VideoCa
 export { WrenchIcon as Wrench } from '@phosphor-icons/react/dist/ssr/Wrench';
 export { XIcon as X } from '@phosphor-icons/react/dist/ssr/X';
 export { XCircleIcon as XCircle } from '@phosphor-icons/react/dist/ssr/XCircle';
+export { ShareNetworkIcon as Share2 } from '@phosphor-icons/react/dist/ssr/ShareNetwork';
+export { LinkIcon as Link2 } from '@phosphor-icons/react/dist/ssr/Link';
+export { WhatsappLogoIcon as WhatsApp } from '@phosphor-icons/react/dist/ssr/WhatsappLogo';
+export { DownloadSimpleIcon as Download } from '@phosphor-icons/react/dist/ssr/DownloadSimple';

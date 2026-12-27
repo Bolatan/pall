@@ -204,7 +204,7 @@ export function SiteHeader() {
 
       {/* Mobile menu */}
       {mobileOpen && (
-        <div id="site-mobile-menu" className="border-t border-gold/10 bg-background xl:hidden">
+        <div id="site-mobile-menu" className="ife-mobile-menu border-t border-gold/10 bg-background xl:hidden">
           <nav className="container mx-auto flex flex-col gap-1 px-4 py-4">
             {navLinks.map((link) => (
               <Link

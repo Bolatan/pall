@@ -30,5 +30,5 @@ export function EventCountdown({date}:{date?:string}){
  useEffect(()=>{setNow(Date.now());const timer=setInterval(()=>setNow(Date.now()),30000);return()=>clearInterval(timer);},[]);
  const remaining=now===null?null:countdownParts(date||'',now);
  if(!remaining)return null;
- return <div className="flex gap-2 flex-wrap" aria-label="Time until event date in Lagos">{Object.entries(remaining).map(([label,value])=><span key={label} className="culture-countdown"><strong>{String(value).padStart(2,'0')}</strong><small>{label}</small></span>)}</div>;
+ return <div className="flex gap-2 flex-wrap" aria-label="Time until event date in Lagos">{Object.entries(remaining).map(([label,value])=><span key={label} className="culture-countdown"><strong className="ife-countdown-value" key={label+":"+value}>{String(value).padStart(2,'0')}</strong><small>{label}</small></span>)}</div>;
 }
