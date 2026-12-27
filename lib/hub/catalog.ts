@@ -1,3 +1,4 @@
+import {countries} from './countries';
 import type {Attachment} from "./media";
 // A shared, typed catalogue powers forms, filtering and server-side validation.
 export type Field = {key:string;label:string;type:'text'|'textarea'|'number'|'date'|'url'|'select'|'checkbox';required?:boolean;options?:string[];private?:boolean;hint?:string};
@@ -50,8 +51,8 @@ export const kinds:Kind[]=[
  {id:'guide',module:'tourism',label:'Local tour guide',yo:'Amọ̀nà ìrìn-àjò',description:'Verified guide profile and booking enquiries.',fields:[location,contact,f('languages','Languages'),source,photo,consent],actions:['enquire']},
  {id:'tour',module:'tourism',label:'Tour / sightseeing booking',yo:'Ìrìn-àjò',description:'Book an approved tour with available places and the published price.',fields:[...eventFields,amount,f('itinerary','Itinerary','textarea',true)],actions:['enquire'],payment:'quantity'},
  {id:'itinerary',module:'tourism',label:'Personal itinerary',yo:'Ètò ìrìn-àjò',description:'Save your own day-by-day visit plan.',fields:[date,location,f('itinerary','Places and schedule','textarea',true)],private:true},
- {id:'chapter',module:'diaspora',label:'Diaspora chapter',yo:'Ẹgbẹ́ òkè òkun',description:'Create or join a verified country-based chapter.',fields:[f('country','Country','text',true),f('city','City'),contact,source],actions:['join']},
- {id:'professional',module:'diaspora',label:'Professional profile',yo:'Àkọsílẹ̀ iṣẹ́',description:'Opt-in networking profile; do not include private contact details in public fields.',fields:[f('country','Country','text',true),f('profession','Profession','text',true),f('skills','Skills'),source,consent],actions:['enquire']},
+ {id:'chapter',module:'diaspora',label:'Diaspora chapter',yo:'Ẹgbẹ́ òkè òkun',description:'Create or join a verified country-based chapter.',fields:[f('country','Country','select',true,countries),f('city','City'),contact,source],actions:['join']},
+ {id:'professional',module:'diaspora',label:'Professional profile',yo:'Àkọsílẹ̀ iṣẹ́',description:'Opt-in networking profile; do not include private contact details in public fields.',fields:[f('country','Country','select',true,countries),f('profession','Profession','text',true),f('skills','Skills'),source,consent],actions:['enquire']},
  {id:'investment',module:'diaspora',label:'Investment opportunity',yo:'Àǹfààní ìdókòwò',description:'Review credible projects; listings are information, not endorsements or financial advice.',fields:[location,source,f('dueDiligence','Verification / documentation','textarea',true)],actions:['enquire']},
  {id:'mentorship',module:'diaspora',label:'Mentorship opportunity',yo:'Ìtọ́nisọ́nà',description:'Register interest in a mentor or volunteer programme.',fields:[f('skills','Skills / subject','text',true),date,location],actions:['apply','volunteer']},
  {id:'volunteer',module:'diaspora',label:'Volunteer programme',yo:'Ìfẹ́yìn iṣẹ́',description:'Sign up for a reviewed community initiative.',fields:eventFields,actions:['volunteer']},
