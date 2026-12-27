@@ -14,7 +14,8 @@
     "test:ui": "node scripts/test/ui-enhancements-unit.cjs",
     "test:events": "node scripts/test/event-discovery-unit.cjs",
     "test:users": "node scripts/test/admin-users-unit.cjs",
-    "test:notifications": "node scripts/test/request-notifications-unit.cjs"
+    "test:notifications": "node scripts/test/request-notifications-unit.cjs",
+    "test:email": "node scripts/test/test-email-unit.cjs"
   },
   "dependencies": {
     "@fontsource/noto-sans": "6.0.0",
