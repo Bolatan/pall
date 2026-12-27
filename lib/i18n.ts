@@ -104,6 +104,7 @@ export const translations = {
 
     /* Palace section translations */
     'palace.title': "The Palace of the Ooni of Ife",
+    'palace.hero.badge': 'Ile Odua',
     'palace.subtitle':
       "Discover the royal seat of Ile-Ife, its history, traditional institutions and cultural heritage.",
 
@@ -529,6 +530,7 @@ export const translations = {
 
     /* Palace section translations */
     'palace.title': "Ààfin Ọọ̀ni Ilé-Ifẹ̀",
+    'palace.hero.badge': 'Ilé Odùà',
     'palace.subtitle':
       "Ṣàwárí ààfin, ìtàn, ìran ọba àti àṣà Ilé-Ifẹ̀.",
 
