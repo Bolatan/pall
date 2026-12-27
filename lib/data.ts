@@ -1,7 +1,7 @@
 import { ifeImages, ifeMapEmbed, ifeMapQuery } from './ife-theme';
 
 export const siteConfig = {
-  name: 'Ile-Ife Community',
+  name: 'Ile-Ife',
   url: process.env.NEXT_PUBLIC_SITE_URL || '',
   email: process.env.NEXT_PUBLIC_PALACE_EMAIL || '',
   secretaryEmail: process.env.NEXT_PUBLIC_PALACE_SECRETARY_EMAIL || '',

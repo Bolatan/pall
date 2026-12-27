@@ -4,7 +4,7 @@ export type TranslationKey = keyof typeof translations.en;
 
 export const translations = {
   en: {
-    'site.name': "Ile-Ife Community",
+    'site.name': "Ile-Ife",
     'site.tagline': "Cradle of Yoruba Heritage",
     'site.description':
       "Explore the history, culture, community and development of Ile-Ife, Osun State.",
@@ -427,7 +427,7 @@ export const translations = {
     'mkt.admin.levyDesc': 'FR-MKT-06: Configure platform commission or community levy percentage deducted per sale.',
   },
   yo: {
-    'site.name': "Àgbègbè Ilé-Ifẹ̀",
+    'site.name': "Ilé-Ifẹ̀",
     'site.tagline': "Orísun Àṣà Yorùbá",
     'site.description':
       "Ṣàwárí ìtàn, àṣà, àgbègbè àti ìdàgbàsókè Ilé-Ifẹ̀ ní Ìpínlẹ̀ Ọ̀ṣun.",

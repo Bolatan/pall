@@ -39,13 +39,13 @@ import { Toaster } from '@/components/ui/toaster';
 export const metadata: Metadata = {
   ...((process.env.NEXT_PUBLIC_SITE_URL||process.env.APP_BASE_URL) ? { metadataBase: new URL((process.env.NEXT_PUBLIC_SITE_URL||process.env.APP_BASE_URL)!) } : {}),
   title: {
-    default: 'Ile-Ife Community — Cradle of Yoruba Heritage',
-    template: '%s | Ile-Ife Community',
+    default: 'Ile-Ife — Cradle of Yoruba Heritage',
+    template: '%s | Ile-Ife',
   },
   description:
     'Explore Ile-Ife’s royal history, community news, cultural heritage, development projects and marketplace.',
   openGraph: {
-    title: 'Ile-Ife Community — Cradle of Yoruba Heritage',
+    title: 'Ile-Ife — Cradle of Yoruba Heritage',
     description:
       'An independent community and heritage platform for Ile-Ife, Osun State.',
     type: 'website',
