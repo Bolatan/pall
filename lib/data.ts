@@ -25,6 +25,7 @@ export const navLinks: NavLink[] = [
   { href: '/heritage', key: 'nav.heritage' },
   { href: '/development', key: 'nav.development' },
   { href: '/marketplace', key: 'nav.marketplace' },
+  { href: '/hub', key: 'nav.hub' },
   { href: '/roles', key: 'nav.roles' },
   { href: '/contact', key: 'nav.contact' },
 ];

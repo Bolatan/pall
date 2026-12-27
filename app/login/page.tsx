@@ -14,7 +14,8 @@ import { Lock, Mail, Phone, ShieldAlert, KeyRound, ArrowRight } from 'lucide-rea
 export default function LoginPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectedFrom = searchParams.get('from') || '/dashboard';
+  const from = searchParams.get('from') || '/dashboard';
+  const redirectedFrom = from.startsWith('/') && !from.startsWith('//') ? from : '/dashboard';
 
   const { login } = useAuth();
   const [identifier, setIdentifier] = useState('');
@@ -28,19 +29,13 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
-      await login(identifier, password);
-      router.push(redirectedFrom);
+      const result = await login(identifier, password);
+      router.push(result.requiresVerification ? '/verify-otp?identifier='+encodeURIComponent(identifier) : redirectedFrom);
     } catch (err: any) {
       setError(err.message || 'Login failed. Please check your credentials.');
     } finally {
       setLoading(false);
     }
-  };
-
-  const fillDemoAccount = (demoEmail: string, demoPass: string) => {
-    setIdentifier(demoEmail);
-    setPassword(demoPass);
-    setError(null);
   };
 
   return (
@@ -88,7 +83,7 @@ export default function LoginPage() {
                   <Input
                     id="identifier"
                     type="text"
-                    placeholder="officer@ile-ife.example or +23480..."
+                    placeholder="you@example.com or +23480..."
                     value={identifier}
                     onChange={(e) => setIdentifier(e.target.value)}
                     required
@@ -141,56 +136,6 @@ export default function LoginPage() {
           </CardFooter>
         </Card>
 
-        {/* Demo Quick Accounts */}
-        <Card className="border-dashed border-gold/30 bg-muted/40">
-          <CardHeader className="py-3 text-center">
-            <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-              Demo Accounts Quick-Fill
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="grid grid-cols-2 gap-2 pb-4 pt-0 text-xs">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="border-gold/30 text-xs flex justify-between"
-              onClick={() => fillDemoAccount('officer@ile-ife.example', 'OfficerPass123!')}
-            >
-              <span>Union Officer</span>
-              <ArrowRight className="h-3 w-3 opacity-60" />
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="border-gold/30 text-xs flex justify-between"
-              onClick={() => fillDemoAccount('admin@ile-ife.example', 'AdminPass123!')}
-            >
-              <span>Palace Admin</span>
-              <ArrowRight className="h-3 w-3 opacity-60" />
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="border-gold/30 text-xs flex justify-between"
-              onClick={() => fillDemoAccount('member@ile-ife.example', 'MemberPass123!')}
-            >
-              <span>Active Member</span>
-              <ArrowRight className="h-3 w-3 opacity-60" />
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="border-gold/30 text-xs flex justify-between"
-              onClick={() => fillDemoAccount('pending@ile-ife.example', 'PendingPass123!')}
-            >
-              <span>Pending Member</span>
-              <ArrowRight className="h-3 w-3 opacity-60" />
-            </Button>
-          </CardContent>
-        </Card>
       </div>
     </div>
   );

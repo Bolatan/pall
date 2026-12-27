@@ -1,4 +1,5 @@
 'use client';
+import {LegacyPreview} from '@/components/legacy-preview';
 
 import { HeroBackdrop } from '@/components/hero-backdrop';
 
@@ -213,26 +214,7 @@ export default function MarketplacePage() {
 
   const handleCheckoutCart = (e: React.FormEvent) => {
     e.preventDefault();
-    if (cartItems.length === 0) return;
-
-    const formattedItems = cartItems.map((ci) => ({
-      productId: ci.product.id,
-      productTitle: ci.product.title.en,
-      vendorId: ci.product.vendorId,
-      vendorName: ci.product.vendorName,
-      price: ci.product.price,
-      quantity: ci.quantity,
-    }));
-
-    const newOrder = createOrder({
-      buyerName: buyerName || 'Ile-Ife Buyer',
-      buyerEmail: buyerEmail || 'buyer@ile-ife.example',
-      buyerPhone: buyerPhone || '+234 800 000 0000',
-      items: formattedItems,
-    });
-
-    setCheckoutSuccessOrder(newOrder.id);
-    setCartItems([]);
+    window.location.assign("/hub/marketplace");
   };
 
   // Filtered products
@@ -251,25 +233,7 @@ export default function MarketplacePage() {
   // Tour booking handler
   const handleBookTourSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setTourCapacityError(null);
-    if (!selectedTour) return;
-
-    const remainingSlots = Math.max(0, selectedTour.capacityPerSlot - selectedTour.bookedCount);
-    if (tourGuests > remainingSlots) {
-      setTourCapacityError(`Group size exceeds capacity! Only ${remainingSlots} places left for this tour date.`);
-      return;
-    }
-
-    bookTour({
-      tourId: selectedTour.id,
-      customerName: tourCustomerName || 'Guest Tourist',
-      customerEmail: tourCustomerEmail || 'tourist@ile-ife.example',
-      customerPhone: tourCustomerPhone || '+234 800 000 0000',
-      date: tourDate,
-      guestsCount: tourGuests,
-    });
-
-    setTourBookedSuccess(true);
+    window.location.assign("/hub/tourism");
   };
 
   // Admin / Vendor Create Tour handler
@@ -375,7 +339,8 @@ export default function MarketplacePage() {
   };
 
   return (
-    <div className="flex flex-col">
+    <div data-legacy-preview className="flex flex-col">
+      <LegacyPreview module="marketplace" links={[{href:"/hub/tourism",label:"Tourism"},{href:"/hub/directories",label:"Business directory"}]}/>
       {/* Hero */}
       <section className="hero-section relative min-h-[40vh] overflow-hidden">
         <HeroBackdrop src={ifeImages.oduduwa} alt="Oduduwa statue in Ile-Ife" />

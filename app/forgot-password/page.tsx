@@ -14,7 +14,7 @@ export default function ForgotPasswordPage() {
   const router = useRouter();
   const [identifier, setIdentifier] = useState('');
   const [error, setError] = useState<string | null>(null);
-  const [resetToken, setResetToken] = useState<string | null>(null);
+  const [sent, setSent] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -31,9 +31,7 @@ export default function ForgotPasswordPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to process request');
 
-      if (data.resetToken) {
-        setResetToken(data.resetToken);
-      }
+      setSent(true);
     } catch (err: any) {
       setError(err.message || 'Request failed.');
     } finally {
@@ -63,25 +61,15 @@ export default function ForgotPasswordPage() {
               </Alert>
             )}
 
-            {resetToken ? (
+            {sent ? (
               <div className="space-y-4">
                 <Alert className="border-emerald-500/50 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
                   <CheckCircle2 className="h-4 w-4 text-emerald-600" />
                   <AlertTitle>Reset Link Issued</AlertTitle>
                   <AlertDescription className="text-xs">
-                    Password reset instructions generated for <strong>{identifier}</strong>.
+                    If your account exists, instructions have been sent to your registered contact.
                   </AlertDescription>
                 </Alert>
-                <div className="rounded-lg bg-muted p-3 text-xs font-mono break-all">
-                  Token: <span>{resetToken}</span>
-                </div>
-                <Button
-                  className="w-full bg-gradient-to-r from-primary to-gold font-semibold"
-                  onClick={() => router.push(`/reset-password?token=${encodeURIComponent(resetToken)}`)}
-                >
-                  Proceed to Set New Password
-                  <ArrowRight className="ml-2 h-4 w-4" />
-                </Button>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-4">

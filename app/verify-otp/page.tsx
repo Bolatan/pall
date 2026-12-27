@@ -15,19 +15,19 @@ export default function VerifyOtpPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const initialIdentifier = searchParams.get('identifier') || '';
-  const prefilledCode = searchParams.get('code') || '';
+
 
   const { verifyOtp } = useAuth();
   const [identifier, setIdentifier] = useState(initialIdentifier);
-  const [code, setCode] = useState(prefilledCode);
+  const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (initialIdentifier) setIdentifier(initialIdentifier);
-    if (prefilledCode) setCode(prefilledCode);
-  }, [initialIdentifier, prefilledCode]);
+
+  }, [initialIdentifier]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -56,9 +56,9 @@ export default function VerifyOtpPage() {
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
               <ShieldCheck className="h-6 w-6" />
             </div>
-            <CardTitle className="font-display text-2xl font-bold">Email OTP Verification</CardTitle>
+            <CardTitle className="font-display text-2xl font-bold">Account Verification</CardTitle>
             <CardDescription>
-              Email (OTP) verification is required before your account is activated.
+              Enter the code sent to your registered email or phone.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -75,15 +75,6 @@ export default function VerifyOtpPage() {
                 <CheckCircle2 className="h-4 w-4 text-emerald-600" />
                 <AlertTitle>Verification Successful</AlertTitle>
                 <AlertDescription className="text-sm">{successMsg}</AlertDescription>
-              </Alert>
-            )}
-
-            {prefilledCode && (
-              <Alert className="mb-4 border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-200">
-                <AlertTitle className="text-xs font-bold uppercase tracking-wide">Demo OTP Auto-Provided</AlertTitle>
-                <AlertDescription className="text-xs">
-                  Your verification code is: <strong className="font-mono text-sm underline">{prefilledCode}</strong>
-                </AlertDescription>
               </Alert>
             )}
 

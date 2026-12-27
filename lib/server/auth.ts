@@ -1,0 +1,160 @@
+import { createHash, createHmac, randomBytes, randomInt, scryptSync, timingSafeEqual } from 'node:crypto';
+import { NextResponse } from 'next/server';
+import { Types } from 'mongoose';
+import { User } from '@/lib/models';
+import type { UserPublic, UserRole } from '@/lib/auth/types';
+import { database, HttpError, cleanText, validEmail, validPhone } from './db';
+import { notifyContact, emailConfigured, smsConfigured } from './notifications';
+const ACCESS_MS=15*60*1000, REFRESH_MS=7*24*60*60*1000, OTP_MS=10*60*1000;
+export const staffRoles: UserRole[]=['PALACE_ADMIN','SUPER_ADMIN','UNION_OFFICER','CONTENT_EDITOR','CHIEF'];
+export const adminRoles: UserRole[]=['PALACE_ADMIN','SUPER_ADMIN','UNION_OFFICER'];
+const ROLES: UserRole[]=['USER','MEMBER','CHIEF','CONTENT_EDITOR','UNION_OFFICER','PALACE_ADMIN','VENDOR','SUPER_ADMIN'];
+export const sha=(x:string)=>createHash('sha256').update(x).digest('hex');
+function otpDigest(code:string) {
+  if (!process.env.AUTH_CODE_SECRET || process.env.AUTH_CODE_SECRET.length < 32) throw new HttpError(503,'Account verification is not configured.');
+  return createHmac('sha256',process.env.AUTH_CODE_SECRET).update(code).digest('hex');
+}
+export const passwordHash=(password:string,salt:string)=>scryptSync(password,salt,64).toString('hex');
+function equal(a:string,b:string){const x=Buffer.from(a),y=Buffer.from(b);return x.length===y.length&&timingSafeEqual(x,y);}
+function normalizeIdentifier(raw:unknown){return cleanText(raw,254).toLowerCase();}
+function userFilter(identifier:string){return identifier.includes('@')?{email:identifier}:{phone:identifier};}
+export function publicUser(u:any):UserPublic {
+  return {id:String(u._id),name:u.name,email:u.email,phone:u.phone,quarter:u.quarter,role:u.role,isActive:u.isActive,membershipStatus:u.membershipStatus,
+    membershipApprovedBy:u.membershipApprovedBy,membershipApprovedAt:u.membershipApprovedAt?.toISOString?.(),createdAt:u.createdAt?.toISOString?.()||new Date().toISOString()};
+}
+export async function rateLimit(key:string, max=8, minutes=15) {
+  const db=await database(), bucket=Math.floor(Date.now()/(minutes*60000));
+  const id=sha(key+':'+bucket);
+  const doc=await db.collection('hub_rate_limits').findOneAndUpdate({ _id:id as any },{$inc:{count:1},$setOnInsert:{expiresAt:new Date((bucket+2)*minutes*60000)}},{upsert:true,returnDocument:'after'});
+  if((doc?.count||0)>max)throw new HttpError(429,'Too many attempts. Please try again later.');
+}
+export async function audit(actor:UserPublic,action:string,category='ADMIN',targetId?:string,details:Record<string,unknown>={}) {
+  const db=await database();
+  await db.collection('hub_audit_logs').insertOne({id:randomBytes(16).toString('hex'),timestamp:new Date().toISOString(),actorId:actor.id,actorName:actor.name,actorRole:actor.role,action,category,targetId,details});
+}
+function validatePassword(p:unknown){if(typeof p!=='string'||p.length<12||p.length>128)throw new HttpError(400,'Use a password with 12–128 characters.');return p;}
+function cookie(request:Request,name:string){return request.headers.get('cookie')?.split(';').map(s=>s.trim()).find(s=>s.startsWith(name+'='))?.slice(name.length+1)||'';}
+const ACCESS='pall_access', REFRESH='pall_refresh';
+function setCookies(res:NextResponse,access:string,refresh:string) {
+  const opts={httpOnly:true,secure:process.env.NODE_ENV==='production',sameSite:'strict' as const,path:'/'};
+  res.cookies.set(ACCESS,access,{...opts,maxAge:access?ACCESS_MS/1000:0});
+  res.cookies.set(REFRESH,refresh,{...opts,maxAge:refresh?REFRESH_MS/1000:0});
+}
+export async function makeSession(u:any){
+  const db=await database(),access=randomBytes(32).toString('hex'),refresh=randomBytes(32).toString('hex');
+  const accessUntil=new Date(Date.now()+ACCESS_MS),refreshUntil=new Date(Date.now()+REFRESH_MS);
+  await db.collection('hub_sessions').insertOne({accessHash:sha(access),refreshHash:sha(refresh),userId:String(u._id),accessUntil,refreshUntil,createdAt:new Date()});
+  const session={accessToken:'',refreshToken:'',accessTokenExpiresAt:+accessUntil,refreshTokenExpiresAt:+refreshUntil,user:publicUser(u)};
+  const res=NextResponse.json({user:session.user,session});setCookies(res,access,refresh);return res;
+}
+export async function actorFor(request:Request, required=true):Promise<UserPublic|null> {
+  const token=cookie(request,ACCESS);if(!token){if(required)throw new HttpError(401,'Please sign in.');return null;}
+  const db=await database();const session=await db.collection('hub_sessions').findOne({accessHash:sha(token),accessUntil:{$gt:new Date()}});
+  if(session&&Types.ObjectId.isValid(session.userId)){
+    const u=await User.findById(session.userId).lean();
+    if(u?.isActive)return publicUser(u);
+  }
+  if(required)throw new HttpError(401,'Session expired. Sign in again.');
+  return null;
+}
+export async function refresh(request:Request){
+  const token=cookie(request,REFRESH);if(!token)throw new HttpError(401,'Session expired.');
+  const db=await database();const s=await db.collection('hub_sessions').findOneAndDelete({refreshHash:sha(token),refreshUntil:{$gt:new Date()}});
+  if(!s||!Types.ObjectId.isValid(s.userId))throw new HttpError(401,'Session expired.');
+  const u=await User.findById(s.userId).lean();if(!u?.isActive)throw new HttpError(401,'Session expired.');
+  return makeSession(u);
+}
+export async function logout(request:Request){
+  const token=cookie(request,REFRESH);const access=cookie(request,ACCESS);
+  if(token||access){const db=await database();await db.collection('hub_sessions').deleteMany({$or:[{refreshHash:sha(token)},{accessHash:sha(access)}]});}
+  const res=NextResponse.json({message:'Signed out.'});setCookies(res,'','');return res;
+}
+async function issueOtp(u:any,purpose:'activation'|'mfa'){
+  const code=String(randomInt(100000,1000000)),db=await database(),digest=otpDigest(code);
+  // Separate challenge records are consumed atomically; no OTP is returned to the browser.
+  await db.collection('hub_otp').updateOne({userId:String(u._id)},{$set:{digest,purpose,expiresAt:new Date(Date.now()+OTP_MS)}},{upsert:true});
+  try {await notifyContact({email:u.email,phone:u.phone},'Ile-Ife community verification',`Your verification code is ${code}. It expires in 10 minutes. Do not share this code.`);}
+  catch (e){await db.collection('hub_otp').deleteOne({userId:String(u._id),digest});throw e;}
+}
+export async function register(body:any){
+  const email=cleanText(body.email,254).toLowerCase(),phone=cleanText(body.phone,20),name=cleanText(body.name,120),quarter=cleanText(body.quarter,120),password=validatePassword(body.password);
+  if(!name||(!validEmail(email)&&!validPhone(phone)))throw new HttpError(400,'Enter a valid name and email address or international phone number.');
+  if((email&&!validEmail(email))||(phone&&!validPhone(phone)))throw new HttpError(400,'Invalid contact.');
+  if(email?!emailConfigured():!smsConfigured())throw new HttpError(503,'Verification delivery is not configured.');
+  await database();await rateLimit('register:'+ (email||phone),3,60);
+  if(await User.exists(userFilter(email||phone)))throw new HttpError(409,'Account already registered. Sign in or request verification again.');
+  const salt=randomBytes(24).toString('hex');
+  const u=await User.create({...(email?{email}:{}),...(!email&&phone?{phone}:{}),name,quarter,passwordSalt:salt,passwordHash:passwordHash(password,salt),role:'USER',isActive:false,membershipStatus:'PENDING'});
+  await issueOtp(u,'activation');
+  return NextResponse.json({message:'Verification code sent.',requiresVerification:true},{status:201});
+}
+export async function login(body:any){
+  const identifier=normalizeIdentifier(body.identifier),password=typeof body.password==='string'?body.password:'';
+  if(!identifier||!password||password.length>128)throw new HttpError(400,'Enter valid credentials.');
+  await database();await rateLimit('login:'+identifier,8);
+  const u=await User.findOne(userFilter(identifier));
+  // Existing PBKDF2 legacy hashes cannot be used as scrypt hashes; use password recovery for legacy accounts.
+  if(!u||!equal(passwordHash(password,u.passwordSalt),u.passwordHash))throw new HttpError(401,'Invalid credentials. Use password recovery if your account predates this upgrade.');
+  if(!u.isActive){await issueOtp(u,'activation');return NextResponse.json({requiresVerification:true,message:'Verification code sent.'});}
+  if(staffRoles.includes(u.role)){await issueOtp(u,'mfa');return NextResponse.json({requiresVerification:true,message:'Administrative sign-in requires a second verification code.'});}
+  await audit(publicUser(u),'LOGIN','AUTH');
+  return makeSession(u);
+}
+export async function resend(body:any){
+  const identifier=normalizeIdentifier(body.identifier);await database();await rateLimit('resend:'+identifier,3,30);
+  const u=await User.findOne(userFilter(identifier));
+  // Do not issue an MFA challenge without the password-authenticated login step.
+  if(u&&!u.isActive)await issueOtp(u,'activation');
+  return NextResponse.json({message:'If the account is awaiting activation, a new code will be sent.'});
+}
+export async function verify(body:any){
+  const identifier=normalizeIdentifier(body.identifier),code=cleanText(body.code,6);
+  if(!/^\d{6}$/.test(code))throw new HttpError(400,'Enter a six-digit code.');
+  const db=await database();await rateLimit('verify:'+identifier,6,15);
+  const u=await User.findOne(userFilter(identifier));if(!u)throw new HttpError(400,'Invalid or expired code.');
+  const challenge=await db.collection('hub_otp').findOneAndDelete({userId:String(u._id),digest:otpDigest(code),expiresAt:{$gt:new Date()},purpose:u.isActive?'mfa':'activation'});
+  if(!challenge)throw new HttpError(400,'Invalid or expired code.');
+  if(!u.isActive){u.isActive=true;await u.save();}
+  await audit(publicUser(u),'VERIFIED_SIGN_IN','AUTH');
+  return makeSession(u);
+}
+export async function forgot(body:any){
+  const identifier=normalizeIdentifier(body.identifier);const db=await database();await rateLimit('reset:'+identifier,3,60);
+  const u=await User.findOne(userFilter(identifier));
+  if(u){
+    const token=randomBytes(32).toString('hex');await db.collection('hub_resets').updateOne({userId:String(u._id)},{$set:{digest:sha(token),expiresAt:new Date(Date.now()+30*60000)}},{upsert:true});
+    const site=process.env.APP_BASE_URL||process.env.NEXT_PUBLIC_SITE_URL;
+    if(!site||!site.startsWith('https://'))throw new HttpError(503,'Password recovery URL is not configured.');
+    await notifyContact({email:u.email,phone:u.phone},'Ile-Ife password recovery',`Reset your password: ${site.replace(/\/$/,'')}/reset-password?token=${token}. Link expires in 30 minutes.`);
+  }
+  return NextResponse.json({message:'If an account exists, password reset instructions will be sent to its verified contact.'});
+}
+export async function reset(body:any){
+  const password=validatePassword(body.newPassword),token=cleanText(body.token,128);
+  if(!/^[a-f0-9]{64}$/.test(token))throw new HttpError(400,'Invalid reset token.');
+  const db=await database();const record=await db.collection('hub_resets').findOneAndDelete({digest:sha(token),expiresAt:{$gt:new Date()}});
+  if(!record)throw new HttpError(400,'Invalid or expired reset token.');
+  const salt=randomBytes(24).toString('hex');
+  await User.findByIdAndUpdate(record.userId,{$set:{passwordHash:passwordHash(password,salt),passwordSalt:salt}});
+  await db.collection('hub_sessions').deleteMany({userId:record.userId});
+  return NextResponse.json({message:'Password updated. Please sign in.'});
+}
+export async function requireRole(request:Request,roles:UserRole[]){const a=await actorFor(request);if(!a||!roles.includes(a.role))throw new HttpError(403,'You do not have permission.');return a;}
+export async function listMembers(request:Request){await requireRole(request,adminRoles);await database();const users=(await User.find().sort({createdAt:-1}).limit(1000).lean()).map(publicUser);return {allUsers:users,pending:users.filter(u=>u.membershipStatus==='PENDING')};}
+export async function changeMember(request:Request,body:any){
+  const a=await requireRole(request,adminRoles);const id=cleanText(body.targetUserId,32);
+  if(!Types.ObjectId.isValid(id)||!['APPROVED','REJECTED'].includes(body.action)||id===a.id)throw new HttpError(400,'Invalid membership change.');
+  const u=await User.findById(id);if(!u||staffRoles.includes(u.role))throw new HttpError(403,'Cannot change administrative membership.');
+  u.membershipStatus=body.action;u.membershipApprovedBy=a.id;u.membershipApprovedAt=new Date();
+  if(u.role==='USER'&&body.action==='APPROVED')u.role='MEMBER';
+  if(u.role==='MEMBER'&&body.action==='REJECTED')u.role='USER';
+  await u.save();await audit(a,'MEMBERSHIP_'+body.action,'MEMBERSHIP',id);
+  return publicUser(u);
+}
+export async function changeRole(request:Request,body:any){
+  const a=await requireRole(request,['SUPER_ADMIN']);const id=cleanText(body.targetUserId,32),role=body.role as UserRole;
+  if(!Types.ObjectId.isValid(id)||id===a.id||!ROLES.includes(role)||role==='SUPER_ADMIN')throw new HttpError(400,'Invalid role change.');
+  const u=await User.findById(id);if(!u||u.role==='SUPER_ADMIN')throw new HttpError(403,'Cannot change a super administrator.');
+  u.role=role;await u.save();const db=await database();await db.collection('hub_sessions').deleteMany({userId:id});await audit(a,'ROLE_CHANGED','ADMIN',id,{role});
+  return publicUser(u);
+}

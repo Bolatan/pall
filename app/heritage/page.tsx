@@ -1,4 +1,5 @@
 'use client';
+import {LegacyPreview} from '@/components/legacy-preview';
 
 import { HeroBackdrop } from '@/components/hero-backdrop';
 
@@ -320,7 +321,8 @@ export default function HeritagePage() {
   };
 
   return (
-    <div className="flex flex-col">
+    <div data-legacy-preview className="flex flex-col">
+      <LegacyPreview module="museum"/>
       {/* Hero */}
       <section className="hero-section relative min-h-[40vh] overflow-hidden">
         <HeroBackdrop src={ifeImages.oranmiyan} alt="Opa Oranmiyan at the Oranmiyan grove" />

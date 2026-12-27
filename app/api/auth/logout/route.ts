@@ -1,20 +1,6 @@
-import { NextResponse } from 'next/server';
-import { authService } from '@/lib/auth/service';
-
+import { logout } from '@/lib/server/auth';
+import { failure, sameOrigin } from '@/lib/server/db';
+export const dynamic = 'force-dynamic';
 export async function POST(request: Request) {
-  try {
-    const authHeader = request.headers.get('Authorization');
-    const token = authHeader?.replace('Bearer ', '').trim();
-
-    if (token) {
-      authService.logout(token);
-    }
-
-    return NextResponse.json({ message: 'Logged out successfully.' });
-  } catch (error: any) {
-    return NextResponse.json(
-      { error: error.message || 'Logout failed.' },
-      { status: 400 }
-    );
-  }
+  try { sameOrigin(request); return await logout(request); } catch (error) { return failure(error); }
 }
