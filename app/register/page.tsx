@@ -21,7 +21,7 @@ export default function RegisterPage() {
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [name, setName] = useState('');
-  const [quarter, setQuarter] = useState(quarters[0].name.en);
+  const [quarter, setQuarter] = useState(quarters[0]?.name.en||'');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -162,7 +162,7 @@ export default function RegisterPage() {
 
               <div className="space-y-2">
                 <Label htmlFor="quarter">Quarter / Ancestral District</Label>
-                <Select value={quarter} onValueChange={setQuarter}>
+                {quarters.length?<Select value={quarter} onValueChange={setQuarter}>
                   <SelectTrigger className="w-full">
                     <SelectValue placeholder="Select quarter" />
                   </SelectTrigger>
@@ -173,7 +173,7 @@ export default function RegisterPage() {
                       </SelectItem>
                     ))}
                   </SelectContent>
-                </Select>
+                </Select>:<Input id="quarter" value={quarter} onChange={e=>setQuarter(e.target.value)} placeholder="Enter your quarter or ancestral district" required/>}
               </div>
 
               <div className="space-y-2">

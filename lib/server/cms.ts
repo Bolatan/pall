@@ -12,15 +12,18 @@ const text=(v:unknown,n:number)=>typeof v==='string'?v.trim().slice(0,n):'';
 const escapeRegex=(s:string)=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 function normalSeed(section:string,raw:any,archived:boolean,origin:string,authorId:string,originalDate:string):Stored{
  const data={...raw,id:String(raw.id||'lineage-'+raw.order)},id=section+':'+data.id;
- const status=archived?'archived':legacyStatus(section,data),now=new Date().toISOString();
- return {id,section,data,status,slug:slugify(itemTitle(data)).slice(0,64)+'-'+slugify(id).slice(-35),seoTitle:'',seoDescription:'',featured:false,sample:origin==='Bundled sample'||contentSeeds[section].some(x=>String(x.id)===data.id)||/demo:|sample |illustrative|àpẹẹrẹ/i.test(itemTitle(data)),media:[],richText:{},createdAt:originalDate||now,updatedAt:originalDate||now,authorId:authorId||'system',authorName:origin,revision:1,history:[{at:now,by:authorId||'system',name:origin,action:archived?'imported archived sample':'imported',status}],publishedAt:status==='published'?originalDate||now:undefined,notify:false,searchText:searchText(data)};
+ const sample=origin==='Bundled sample'||contentSeeds[section].some(x=>String(x.id)===data.id)||/demo:|sample |illustrative|àpẹẹrẹ/i.test(itemTitle(data));
+ let status=archived?'archived':legacyStatus(section,data);
+ if(status==='published'&&sample)status='pending_review';
+ const now=new Date().toISOString();
+ return {id,section,data,status,slug:slugify(itemTitle(data)).slice(0,64)+'-'+slugify(id).slice(-35),seoTitle:'',seoDescription:'',featured:false,sample,media:[],richText:{},createdAt:originalDate||now,updatedAt:originalDate||now,authorId:authorId||'system',authorName:origin,revision:1,history:[{at:now,by:authorId||'system',name:origin,action:archived?'imported archived sample':'imported',status}],publishedAt:status==='published'?originalDate||now:undefined,notify:false,searchText:searchText(data)};
 }
 let synced:Promise<void>|undefined;
 export async function syncCms(db:DB){
  // Repeated starts and concurrent invocations are safe; old site_content is preserved as a backup.
  if(!synced)synced=(async()=>{
   const marker=db.collection('site_cms_control');
-  if(await marker.findOne({key:'initial-content-v1',complete:true}))return;
+  if(await marker.findOne({key:'initial-content-v2',complete:true}))return;
   const legacy=await db.collection('site_content').find({}).toArray(),byKey=new Map(legacy.map(d=>[d.key,d]));
   for(const [section,seeds] of Object.entries(contentSeeds)){
    const doc=byKey.get(section);
@@ -31,14 +34,25 @@ export async function syncCms(db:DB){
    for(const raw of seeds){const item=normalSeed(section,raw,!!doc?.updatedBy,'Bundled sample','','');if(!rows.has(item.id))rows.set(item.id,item);}
    if(rows.size)await collection(db).bulkWrite(Array.from(rows.values()).map(item=>({updateOne:{filter:{id:item.id},update:{$setOnInsert:item},upsert:true}})),{ordered:false});
   }
-  await marker.updateOne({key:'initial-content-v1'},{$set:{complete:true,completedAt:new Date()}},{upsert:true});
+  // Existing v1 installations may have published unreviewed dummy records.
+  // Use revision-based updates and preserve every administrator edit/deletion.
+  const unreviewed=await collection(db).find({sample:true,deleted:{$ne:true},status:{$in:['published','scheduled']}}).toArray();
+  for(const row of unreviewed){
+   await moveSampleToReview(db,row);
+  }
+  await marker.updateOne({key:'initial-content-v2'},{$set:{complete:true,completedAt:new Date()}},{upsert:true});
  })().catch(e=>{synced=undefined;throw e;});
  await synced;
+}
+async function moveSampleToReview(db:DB,row:Stored){
+ const now=new Date().toISOString();
+ await collection(db).updateOne({id:row.id,revision:row.revision,status:row.status,sample:true,deleted:{$ne:true}},{$set:{status:'pending_review',updatedAt:now,notify:false},$unset:{scheduledAt:'',notifyState:'',notifyCursor:'',publishedAt:'',publication:''},$inc:{revision:1},$push:{history:{$each:[{at:now,by:'system',name:'Content migration',action:'sample requires review before publication',status:'pending_review'}],$slice:-50}}});
 }
 export async function cmsDatabase(){const db=await database();await syncCms(db);return db;}
 export async function publishDue(db:DB){
  const now=new Date().toISOString(),due=await collection(db).find({status:'scheduled',deleted:{$ne:true},scheduledAt:{$lte:now}}).sort({scheduledAt:1}).limit(100).toArray();let published=0;
  for(const row of due){
+  if(row.sample){await moveSampleToReview(db,row);continue;}
   const canNotify=row.notify&&!row.sample&&accessLevel(row.data)==='public'&&['newsItems','palaceStatements'].includes(row.section);
   const result=await collection(db).updateOne({id:row.id,revision:row.revision,status:'scheduled'},{$set:{status:'published',publishedAt:now,updatedAt:now,publication:randomUUID(),notifyState:canNotify?'pending':undefined,notifyCursor:''},$inc:{revision:1},$push:{history:{$each:[{at:now,by:'system',name:'Scheduler',action:'scheduled publication',status:'published'}],$slice:-50}},$unset:{scheduledAt:''}});
   published+=result.modifiedCount;
@@ -51,16 +65,16 @@ export function cmsPublicData(row:CmsItem):Record<string,any>{
  for(const k of ['consentGiver','consentForm','contributorId','rejectionReason','rsvps','broadcastLogs','createdBy','ownerName','email'])delete data[k];
  if(publicationStatusSections.includes(row.section))data.status='published';
  if(row.section==='vendors')delete data.phone;
- return {...data,cmsSlug:row.slug,cmsFeatured:row.featured,cmsSample:row.sample,cmsMedia:row.media||[],cmsRichText:row.richText||{},cmsAuthor:row.authorName,cmsPublishedAt:row.publishedAt};
+ return {...data,cmsSlug:row.slug,cmsFeatured:row.featured,cmsMedia:row.media||[],cmsRichText:row.richText||{},cmsAuthor:row.authorId==='system'?(typeof data.author==='string'&&data.author?data.author:'Community archive'):row.authorName,cmsPublishedAt:row.publishedAt};
 }
 export async function publicCmsContent(actor?:UserPublic|null){
  const db=await cmsDatabase();await publishDue(db);
- const rows=await collection(db).find({status:'published',deleted:{$ne:true}}).sort({publishedAt:-1}).toArray();
+ const rows=await collection(db).find({status:'published',sample:{$ne:true},deleted:{$ne:true}}).sort({publishedAt:-1}).toArray();
  return Object.fromEntries(Object.keys(contentTemplates).map(section=>[section,rows.filter(x=>x.section===section&&canReadCms(x,actor)).sort((a,b)=>section==='royalLineage'||section==='chiefs'?Number(a.data.order||0)-Number(b.data.order||0):0).map(cmsPublicData)]));
 }
 export async function publicCmsArticle(slug:string,actor?:UserPublic|null){
  const db=await cmsDatabase();await publishDue(db);
- const row=await collection(db).findOne({slug,status:'published',deleted:{$ne:true}});
+ const row=await collection(db).findOne({slug,status:'published',sample:{$ne:true},deleted:{$ne:true}});
  return row&&canReadCms(row,actor)?row:null;
 }
 export async function listCms(params:URLSearchParams){
@@ -139,6 +153,7 @@ export async function saveCms(actor:UserPublic,body:any){
  }
  if(JSON.stringify({data,richText}).length>300000)throw new HttpError(400,'Content exceeds the size limit.');
  if(status==='published'||status==='scheduled'){
+  if(old?.sample&&body.confirmReviewed!==true)throw new HttpError(400,'Review and correct the imported content, then confirm review before publishing.');
   if(section==='heritageItems'&&!['public','members','restricted'].includes(data.access))throw new HttpError(400,'Choose an access level for heritage content.');
   if(itemTitle({...data,id:''})==='Untitled'||!itemTitle({...data,id:''}).trim())throw new HttpError(400,'Enter a title or name before publication.');
   if(section==='heritageItems'&&['audio','video'].includes(data.mediaType)&&(!data.consentGiver||!data.consentForm))throw new HttpError(400,'Record contributor consent before publishing recordings.');

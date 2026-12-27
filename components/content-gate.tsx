@@ -10,18 +10,19 @@ export function ContentGate({children}:{children:React.ReactNode}){
  const identity=user?.id+':'+user?.membershipStatus;
  const [loaded,setLoaded]=useState(''),[version,setVersion]=useState(0),[epoch,setEpoch]=useState(0),[error,setError]=useState(false);
  const refresh=()=>setVersion(v=>v+1);
+ const requestKey=identity+':'+pathname+':'+version;
  useEffect(()=>{
-  if(isLoading||bypass)return;
+  if(isLoading||bypass){setLoaded('');return;}
   let active=true;setError(false);
   fetch('/api/content',{cache:'no-store'}).then(async res=>{if(!res.ok)throw new Error('Content unavailable');return res.json();}).then(r=>{
    if(!active)return;
    for(const [key,items] of Object.entries(sections))items.splice(0,items.length,...(r.content[key]||[]));
-   setLoaded(identity);setEpoch(v=>v+1);
-  }).catch(()=>{if(!active)return;for(const items of Object.values(sections))items.splice(0,items.length);setError(true);setLoaded(identity);setEpoch(v=>v+1);});
+   setLoaded(requestKey);setEpoch(v=>v+1);
+  }).catch(()=>{if(!active)return;for(const items of Object.values(sections))items.splice(0,items.length);setError(true);setLoaded(requestKey);setEpoch(v=>v+1);});
   return()=>{active=false;};
- },[identity,isLoading,version,bypass]);
+ },[requestKey,isLoading,bypass]);
  useEffect(()=>{window.addEventListener('cms-updated',refresh);return()=>window.removeEventListener('cms-updated',refresh);},[]);
  if(bypass)return <>{children}</>;
- if(isLoading||loaded!==identity)return <div className="min-h-screen grid place-items-center text-primary" role="status">Loading Ilé-Ifẹ̀ community…</div>;
+ if(isLoading||loaded!==requestKey)return <div className="min-h-screen grid place-items-center text-primary" role="status">Loading Ilé-Ifẹ̀ community…</div>;
  return <Fragment key={identity+':'+epoch}>{error&&<div className="p-3 text-center bg-amber-100 text-amber-900" role="alert">Website content is temporarily unavailable. <button onClick={refresh} className="underline font-medium">Retry</button></div>}{children}</Fragment>;
 }
