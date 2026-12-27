@@ -4,6 +4,7 @@ import {database,HttpError,cleanText,validEmail} from './db';
 import {actorFor,audit,rateLimit} from './auth';
 import {getKind,type HubRecord} from '@/lib/hub/catalog';
 import {canModerate} from './hub';
+import {commissionFor} from './revenue';
 import {trackedNotification} from './notifications';
 import {providerCall,providerSecret,ProviderError,verifiedCharge,type Provider} from './payment-provider';
 import {reconcileRefundEvent} from './refunds';
@@ -26,9 +27,10 @@ export async function initialize(request:Request,body:any){
  if(!Number.isInteger(quantity)||quantity<1||quantity>10||!Number.isSafeInteger(amountMinor)||amountMinor<100||amountMinor>10000000000)throw new HttpError(400,'Invalid amount or quantity.');
  const base=process.env.APP_BASE_URL;if(!base||!/^https:\/\//.test(base))throw new HttpError(503,'Configure HTTPS APP_BASE_URL before accepting payments.');
  const reference='IFE-'+randomUUID(),callback=new URL('/hub/payments',base);callback.searchParams.set('reference',reference);
- const payment:Payment={reference,provider,recordId:id,recordTitle:record.title,kind:record.kind,actorId:actor.id,ownerId:record.ownerId,email,amountMinor,currency:'NGN',quantity,state:'pending',createdAt:new Date().toISOString(),reservationExpiresAt:new Date(Date.now()+expireMs),nextCheckAt:new Date(Date.now()+15*60000)};
+ const payment:Payment&{commissionBps:number}={commissionBps:await commissionFor(record.kind),reference,provider,recordId:id,recordTitle:record.title,kind:record.kind,actorId:actor.id,ownerId:record.ownerId,email,amountMinor,currency:'NGN',quantity,state:'pending',createdAt:new Date().toISOString(),reservationExpiresAt:new Date(Date.now()+expireMs),nextCheckAt:new Date(Date.now()+15*60000)};
  if(k.id==='promotion'){const target=await db.collection<HubRecord>('hub_records').findOne({id:cleanText(body.targetRecordId,64),ownerId:actor.id,status:'approved',kind:{$in:['product','classified','service','guide']}});if(!target)throw new HttpError(400,'Provide the reference of your approved eligible listing.');payment.targetRecordId=target.id;payment.durationDays=Number(record.fields.durationDays);}
  if(body.recurring===true){
+  if(process.env.ENABLE_SUBSCRIPTIONS!=='true')throw new HttpError(400,'Subscriptions are not offered. Please make a one-time payment.');
   if(provider!=='paystack'||!['promotion','due'].includes(k.id)||!record.fields.paystackPlan)throw new HttpError(400,'Recurring billing is available only for a configured Paystack plan.');
   if(body.recurringConsent!==true)throw new HttpError(400,'Explicit recurring-payment consent is required.');
   const plan=String(record.fields.paystackPlan);const info=(await providerCall('paystack','/plan/'+encodeURIComponent(plan))).data;
@@ -68,7 +70,7 @@ export async function settlePayment(p:Payment,data:any){
    if(settled&&!late)await extendPromotion(current,session);
  });}finally{await session.endSession();}
  if(settled){await db.collection('hub_audit_logs').insertOne({id:randomUUID(),timestamp:paidAt,actorId:p.actorId,actorName:'Payment provider',actorRole:'SYSTEM',action:'PAYMENT_VERIFIED',category:'FINANCIAL',targetId:p.reference,details:{amountMinor:p.amountMinor,provider:p.provider}});
-  await trackedNotification({email:p.email},'Ile-Ife payment receipt',`Payment verified: NGN ${(p.amountMinor/100).toFixed(2)}. Reference: ${p.reference}. Item: ${p.recordTitle}. Check your payment history for fulfilment status.`,p.actorId,p.reference);}
+  await trackedNotification({email:p.email},'Ile-Ife payment receipt',`Payment verified: NGN ${(p.amountMinor/100).toFixed(2)}. Reference: ${p.reference}. Item: ${p.recordTitle}. Receipt: ${process.env.APP_BASE_URL||''}/revenue/invoice?ref=${p.reference}`,p.actorId,p.reference);}
  return {reference:p.reference,state:'paid'};
 }
 export async function verifyPayment(reference:string,provider?:Provider){

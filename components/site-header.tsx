@@ -96,18 +96,16 @@ export function SiteHeader() {
               )}
             </Link>
           ))}
-          {isOfficerOrAdmin && (
-            <Link
-              href="/admin"
-              className={cn(
-                'relative rounded-md px-3 py-2 text-sm font-semibold transition-colors text-amber-700 dark:text-amber-400 hover:text-primary flex items-center gap-1.5',
-                isActive('/admin') ? 'text-primary' : ''
-              )}
-            >
-              <ShieldAlert className="h-4 w-4" />
-              Admin
-            </Link>
-          )}
+          <Link
+            href="/admin"
+            className={cn(
+              'relative rounded-md px-3 py-2 text-sm font-semibold transition-colors text-amber-700 dark:text-amber-400 hover:text-primary flex items-center gap-1.5',
+              isActive('/admin') ? 'text-primary' : ''
+            )}
+          >
+            <ShieldAlert className="h-4 w-4" />
+            Admin
+          </Link>
         </nav>
 
         {/* Actions */}
@@ -142,6 +140,7 @@ export function SiteHeader() {
                     </div>
                   </div>
                 </DropdownMenuLabel>
+                <DropdownMenuItem asChild><Link href="/revenue" className="cursor-pointer">Adverts and earnings</Link></DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
                   <Link href="/dashboard" className="cursor-pointer flex items-center gap-2">
@@ -216,15 +215,13 @@ export function SiteHeader() {
                 {t(link.key as never)}
               </Link>
             ))}
-            {isOfficerOrAdmin && (
-              <Link
-                href="/admin"
-                className="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-semibold text-amber-700 hover:bg-muted"
-              >
-                <ShieldAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
-                Admin Panel & Governance
-              </Link>
-            )}
+            <Link
+              href="/admin"
+              className="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-semibold text-amber-700 hover:bg-muted"
+            >
+              <ShieldAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
+              Admin Panel & Governance
+            </Link>
             <div className="mt-2 flex flex-col gap-2 border-t border-border pt-3">
               <Button
                 variant="outline"
