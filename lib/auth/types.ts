@@ -8,6 +8,8 @@ export type UserRole =
   | 'VENDOR'
   | 'SUPER_ADMIN';
 
+export type AccountStatus = 'enabled' | 'disabled' | 'deleted';
+
 export type MembershipStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
 
 export type AuditCategory = 'ADMIN' | 'FINANCIAL' | 'AUTH' | 'MEMBERSHIP';
@@ -21,6 +23,7 @@ export interface User {
   passwordHash: string;
   passwordSalt: string;
   role: UserRole;
+  accountStatus?: AccountStatus;
   isActive: boolean; // Must be true after OTP verification
   membershipStatus: MembershipStatus;
   membershipApprovedBy?: string;
@@ -40,6 +43,8 @@ export interface UserPublic {
   name: string;
   quarter?: string;
   role: UserRole;
+  accountStatus?: AccountStatus;
+  updatedAt?: string;
   isActive: boolean;
   membershipStatus: MembershipStatus;
   membershipApprovedBy?: string;

@@ -229,7 +229,7 @@ const actor={id:'admin',name:'Admin Test',role:'SUPER_ADMIN'};
  const makeRecord=(id,status,kind='discussion',fields={})=>({id,title:id,description:'Test',kind,status,fields,ownerId:actor.id});
  tables.hub_records=[makeRecord('published','approved'),makeRecord('pending','pending'),makeRecord('rejected','rejected'),makeRecord('archived','archived'),makeRecord('in-progress','in_progress'),makeRecord('resolved','resolved'),makeRecord('restricted','approved','artefact',{visibility:'restricted'}),makeRecord('member','approved','artefact',{visibility:'members'}),makeRecord('private','approved','audience')];
  let hubActor=null;
- const hub=load('lib/server/hub.ts',{'./db':{database:async()=>db,HttpError,cleanText:v=>typeof v==='string'?v:''},'./auth':{actorFor:async()=>hubActor},'./media':{},'@/lib/hub/catalog':catalog,'@/lib/models':{},'./notifications':{},'./ticketing':{}});
+ const hub=load('lib/server/hub.ts',{'./db':{database:async()=>db,HttpError,cleanText:v=>typeof v==='string'?v:''},'./auth':{actorFor:async()=>hubActor},'./media':{},'@/lib/hub/catalog':catalog,'@/lib/auth/account-state':load('lib/auth/account-state.ts'),'@/lib/models':{},'./notifications':{},'./ticketing':{}});
  const list=scope=>hub.getRecords(new Request('https://test.local/api/hub/records?scope='+scope));
  assert.deepEqual((await list('public')).map(x=>x.id),['published']);
  hubActor=actor;assert.deepEqual((await list('public')).map(x=>x.id),['published']);

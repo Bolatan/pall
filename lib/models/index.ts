@@ -24,6 +24,8 @@ export interface IUser extends Document {
   passwordSalt: string;
   role: 'USER' | 'MEMBER' | 'CHIEF' | 'CONTENT_EDITOR' | 'UNION_OFFICER' | 'PALACE_ADMIN' | 'VENDOR' | 'SUPER_ADMIN';
   isActive: boolean;
+  accountStatus?: 'enabled' | 'disabled' | 'deleted';
+  authVersion?: number;
   membershipStatus: 'PENDING' | 'APPROVED' | 'REJECTED';
   membershipApprovedBy?: string;
   membershipApprovedAt?: Date;
@@ -49,6 +51,8 @@ const UserSchema = new Schema<IUser>(
       default: 'USER',
     },
     isActive: { type: Boolean, default: false },
+    accountStatus: { type: String, enum: ['enabled','disabled','deleted'], default: 'enabled' },
+    authVersion: { type: Number, default: 0, min: 0 },
     membershipStatus: {
       type: String,
       enum: ['PENDING', 'APPROVED', 'REJECTED'],

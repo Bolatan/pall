@@ -12,7 +12,8 @@
     "test:ai": "node scripts/test/ai-assistant-unit.cjs",
     "test:integration": "node scripts/test/hub-integration.cjs",
     "test:ui": "node scripts/test/ui-enhancements-unit.cjs",
-    "test:events": "node scripts/test/event-discovery-unit.cjs"
+    "test:events": "node scripts/test/event-discovery-unit.cjs",
+    "test:users": "node scripts/test/admin-users-unit.cjs"
   },
   "dependencies": {
     "@fontsource/noto-sans": "6.0.0",
