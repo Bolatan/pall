@@ -79,55 +79,9 @@ export function MarketplaceProvider({ children }: { children: React.ReactNode })
   const [landmarks] = useState<Landmark[]>(initialSacredLandmarks);
   const [levyConfig, setLevyConfig] = useState<LevyConfig>(initialLevyConfig);
 
-  // Load state from localStorage on mount
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem(LOCAL_STORAGE_KEY_MARKETPLACE);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (parsed.vendors) setVendors(parsed.vendors);
-        if (parsed.products) setProducts(parsed.products);
-        if (parsed.orders) setOrders(parsed.orders);
-        if (parsed.tours) setTours(parsed.tours);
-        if (parsed.tourBookings) setTourBookings(parsed.tourBookings);
-        if (parsed.businesses) setBusinesses(parsed.businesses);
-        if (parsed.levyConfig) setLevyConfig(parsed.levyConfig);
-      }
-    } catch (e) {
-      console.error('Failed to load marketplace state from storage:', e);
-    }
-  }, []);
-
-  // Save state helper
-  const saveState = useCallback(
-    (
-      newVendors: Vendor[],
-      newProducts: Product[],
-      newOrders: Order[],
-      newTours: Tour[],
-      newBookings: TourBooking[],
-      newBusinesses: LocalBusiness[],
-      newLevy: LevyConfig
-    ) => {
-      try {
-        localStorage.setItem(
-          LOCAL_STORAGE_KEY_MARKETPLACE,
-          JSON.stringify({
-            vendors: newVendors,
-            products: newProducts,
-            orders: newOrders,
-            tours: newTours,
-            tourBookings: newBookings,
-            businesses: newBusinesses,
-            levyConfig: newLevy,
-          })
-        );
-      } catch (e) {
-        console.error('Failed to save marketplace state to storage:', e);
-      }
-    },
-    []
-  );
+  // The historic preview is read-only with respect to persistent/local storage.
+  // Existing browser data is preserved for the explicit administrator migration screen.
+  const saveState = useCallback((..._preview:unknown[]) => {}, []);
 
   // Filtered views
   const approvedVendors = useMemo(() => vendors.filter((v) => v.approved), [vendors]);

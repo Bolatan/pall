@@ -3,7 +3,7 @@
 import { HeroBackdrop } from '@/components/hero-backdrop';
 
 import { ifeImages } from '@/lib/ife-theme';
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
   Crown,
@@ -22,7 +22,8 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useLanguage } from '@/components/language-provider';
-import { useCommunity } from '@/components/community-provider';
+import type {HubRecord} from '@/lib/hub/catalog';
+import {attachmentUrl} from '@/lib/hub/media';
 import { heritageItems, quarters } from '@/lib/data';
 
 const iconMap = {
@@ -44,7 +45,14 @@ function formatDate(dateStr: string, lang: string) {
 
 export default function HomePage() {
   const { t, language } = useLanguage();
-  const { urgentNotices, publishedNews, publishedEvents } = useCommunity();
+  const [published,setPublished]=useState<HubRecord[]>([]);
+  const [updatesUnavailable,setUpdatesUnavailable]=useState(false);
+  useEffect(()=>{let active=true;fetch('/api/hub/records?scope=public',{cache:'no-store'}).then(async r=>{if(!r.ok)throw new Error('Unavailable');return r.json()}).then(r=>{if(active)setPublished(r.records.filter((x:HubRecord)=>x.status==='approved'));}).catch(()=>{if(active)setUpdatesUnavailable(true);});return()=>{active=false;};},[]);
+  const localized=(en:string,yo?:string)=>({en,yo:yo||en});
+  const photo=(r:HubRecord,fallback:string)=>{const a=r.attachments?.find(x=>!x.private&&x.mime.startsWith('image/'));return a?attachmentUrl(a.id):typeof r.fields.image==='string'?r.fields.image:fallback;};
+  const notices=published.filter(x=>['notice','palace-notice'].includes(x.kind)).map(r=>({id:r.id,title:localized(r.title,r.titleYo),excerpt:localized(r.description,r.descriptionYo),image:photo(r,ifeImages.palace),date:String(r.fields.date||r.createdAt),category:'announcement',urgent:['Urgent','Emergency'].includes(String(r.fields.severity)),author:'Reviewed community notice'}));
+  const urgentNotices=notices.filter(r=>r.urgent),publishedNews=notices.filter(r=>!r.urgent);
+  const publishedEvents=published.filter(x=>['community-event','festival-event','townhall'].includes(x.kind)&&(!x.fields.date||Date.parse(String(x.fields.date)+'T23:59:59Z')>=Date.now())).map(r=>({id:r.id,title:localized(r.title,r.titleYo),category:localized(r.kind==='festival-event'?'Festival':'Community event'),location:localized(String(r.fields.location||'Ilé-Ifẹ̀')),date:String(r.fields.date||r.createdAt),image:photo(r,ifeImages.olojo),attending:Number(r.counts?.rsvp||0)}));
   const [eventFilter] = useState('upcoming');
 
   const quickLinks = [
@@ -72,7 +80,7 @@ export default function HomePage() {
                 <span className="relative inline-flex rounded-full h-3 w-3 bg-white"></span>
               </span>
               <Badge variant="outline" className="border-white/40 text-white bg-white/10 uppercase tracking-wider text-[10px] shrink-0 font-bold">
-                {language === 'en' ? 'SAMPLE COMMUNITY NOTICE' : 'ÀPẸ̀RẸ ÌKÉDE ÀGBÈGBÈ'}
+                {language === 'en' ? 'REVIEWED COMMUNITY NOTICE' : 'ÌKÉDE ÀGBÈGBÈ'}
               </Badge>
               <span className="line-clamp-1 font-semibold">{urgentNotices[0].title[language]}</span>
             </div>
@@ -258,7 +266,7 @@ export default function HomePage() {
           </div>
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            {latestNews.map((news) => (
+            {!latestNews.length&&<p className="text-sm text-muted-foreground">{updatesUnavailable?'Community updates are temporarily unavailable.':'No approved community notices yet.'}</p>}{latestNews.map((news) => (
               <Link key={news.id} href="/community">
                 <Card className="group h-full overflow-hidden border-border/60 shadow-md transition-all hover:-translate-y-1 hover:border-gold/40 hover:shadow-xl">
                   <div className="relative aspect-video overflow-hidden">
@@ -310,7 +318,7 @@ export default function HomePage() {
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {upcomingEvents.map((event) => (
+          {!upcomingEvents.length&&<p className="text-sm text-muted-foreground">{updatesUnavailable?'Events are temporarily unavailable.':'No approved upcoming events yet.'}</p>}{upcomingEvents.map((event) => (
             <Card key={event.id} className="group overflow-hidden border-border/60 shadow-md transition-all hover:-translate-y-1 hover:border-gold/40 hover:shadow-lg">
               <div className="relative aspect-[4/3] overflow-hidden">
                 <img

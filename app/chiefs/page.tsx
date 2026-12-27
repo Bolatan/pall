@@ -1,4 +1,5 @@
 'use client';
+import {HubWorkspace} from '@/components/hub-workspace';
 import {LegacyPreview} from '@/components/legacy-preview';
 
 import { HeroBackdrop } from '@/components/hero-backdrop';
@@ -98,7 +99,8 @@ export default function ChiefsPage() {
   };
 
   return (
-    <div data-legacy-preview className="flex flex-col min-h-screen">
+    <div><HubWorkspace moduleId="chiefs"/><details className="container mx-auto px-4 py-6"><summary className="cursor-pointer rounded-lg border bg-muted/30 p-4 font-semibold text-primary">Explore previous cultural reference content and sample layouts</summary>
+      <div data-legacy-preview className="flex flex-col min-h-screen">
       <LegacyPreview module="chiefs"/>
       {/* Hero Section */}
       <section className="hero-section relative min-h-[40vh] overflow-hidden">
@@ -377,6 +379,6 @@ export default function ChiefsPage() {
           </form>
         </DialogContent>
       </Dialog>
-    </div>
+    </div></details></div>
   );
 }

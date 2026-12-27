@@ -73,52 +73,9 @@ export function CommunityProvider({ children }: { children: React.ReactNode }) {
   const [broadcastLogs, setBroadcastLogs] = useState<BroadcastLog[]>([]);
   const [userNotifications, setUserNotifications] = useState<UserNotification[]>([]);
 
-  // Load state from localStorage if available
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem(LOCAL_STORAGE_KEY_COMMUNITY);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (parsed.newsItems) setNewsItems(parsed.newsItems);
-        if (parsed.eventItems) setEventItems(parsed.eventItems);
-        if (parsed.chiefs) setChiefs(parsed.chiefs);
-        if (parsed.heritageItems) setHeritageItems(parsed.heritageItems);
-        if (parsed.broadcastLogs) setBroadcastLogs(parsed.broadcastLogs);
-        if (parsed.userNotifications) setUserNotifications(parsed.userNotifications);
-      }
-    } catch (e) {
-      console.error('Failed to load community state from storage:', e);
-    }
-  }, []);
-
-  // Save state to localStorage on changes
-  const saveState = useCallback(
-    (
-      newNews: NewsItemExt[],
-      newEvents: EventItemExt[],
-      newChiefs: ChiefExt[],
-      newHeritage: HeritageItem[],
-      newLogs: BroadcastLog[],
-      newNotifs: UserNotification[]
-    ) => {
-      try {
-        localStorage.setItem(
-          LOCAL_STORAGE_KEY_COMMUNITY,
-          JSON.stringify({
-            newsItems: newNews,
-            eventItems: newEvents,
-            chiefs: newChiefs,
-            heritageItems: newHeritage,
-            broadcastLogs: newLogs,
-            userNotifications: newNotifs,
-          })
-        );
-      } catch (e) {
-        console.error('Failed to save community state to storage:', e);
-      }
-    },
-    []
-  );
+  // The historic preview is read-only with respect to persistent/local storage.
+  // Existing browser data is preserved for the explicit administrator migration screen.
+  const saveState = useCallback((..._preview:unknown[]) => {}, []);
 
   // Derived filtered views
   const publishedNews = useMemo(() => {

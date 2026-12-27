@@ -36,7 +36,7 @@ import { SiteFooter } from '@/components/site-footer';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  ...(process.env.NEXT_PUBLIC_SITE_URL ? { metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL) } : {}),
+  ...((process.env.NEXT_PUBLIC_SITE_URL||process.env.APP_BASE_URL) ? { metadataBase: new URL((process.env.NEXT_PUBLIC_SITE_URL||process.env.APP_BASE_URL)!) } : {}),
   title: {
     default: 'Ile-Ife Community — Cradle of Yoruba Heritage',
     template: '%s | Ile-Ife Community',
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
     description:
       'An independent community and heritage platform for Ile-Ife, Osun State.',
     type: 'website',
-    images: [{ url: process.env.NEXT_PUBLIC_SITE_URL ? ifeImages.palace : 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Front_Gate_of_the_Ooni_of_Ife_Palace%2C_Ile_Ife.jpg/1280px-Front_Gate_of_the_Ooni_of_Ife_Palace%2C_Ile_Ife.jpg', alt: 'Ooni of Ife Palace entrance' }],
+    images: [{ url: (process.env.NEXT_PUBLIC_SITE_URL||process.env.APP_BASE_URL) ? ifeImages.palace : 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Front_Gate_of_the_Ooni_of_Ife_Palace%2C_Ile_Ife.jpg/1280px-Front_Gate_of_the_Ooni_of_Ife_Palace%2C_Ile_Ife.jpg', alt: 'Ooni of Ife Palace entrance' }],
   },
   twitter: {
     card: 'summary_large_image',
