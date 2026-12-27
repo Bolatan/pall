@@ -99,7 +99,7 @@ export default function HomePage() {
 
       {/* Hero */}
       <section className="hero-section ife-home-hero relative w-full overflow-hidden">
-        <HeroBackdrop src={ifeImages.olojo} alt="The 2020 Ọlọ́jọ́ Festival celebration in Ilé-Ifẹ̀" />
+        <HeroBackdrop src={ifeImages.oranmiyan} alt="Ọ̀pá Ọ̀rànmíyàn at the historic Òrànmíyàn grove in Ilé-Ifẹ̀" />
 
         <div className="container relative z-10 mx-auto grid min-h-[76vh] items-center gap-10 px-4 pb-24 pt-16 text-center text-white sm:px-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14 lg:py-20 lg:text-left">
           <div className="min-w-0">
