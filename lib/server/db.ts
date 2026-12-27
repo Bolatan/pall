@@ -18,6 +18,8 @@ export async function database() {
     db.collection('hub_rate_limits').createIndex({expiresAt:1},{expireAfterSeconds:0}),
     db.collection('hub_records').createIndexes([{key:{id:1},unique:true},{key:{kind:1,status:1,createdAt:-1}},{key:{ownerId:1}},{key:{migrationKey:1},unique:true,sparse:true}]),
     db.collection('hub_actions').createIndexes([{key:{id:1},unique:true},{key:{dedupeKey:1},unique:true},{key:{recordId:1,status:1}},{key:{actorId:1}}]),
+    db.collection('hub_records').createIndex({kind:1,'fields.eventRef':1,'fields.ticketCategory':1},{unique:true,partialFilterExpression:{kind:'festival-event','fields.eventRef':{$exists:true}},name:'unique_event_ticket_category'}),
+    db.collection('hub_event_tickets').createIndexes([{key:{id:1},unique:true},{key:{code:1},unique:true},{key:{paymentRef:1,sequence:1},unique:true},{key:{buyerId:1,issuedAt:-1}},{key:{eventId:1,state:1,issuedAt:-1}}]),
     db.collection('hub_payments').createIndexes([{key:{reference:1},unique:true},{key:{actorId:1}},{key:{recordId:1,state:1}},{key:{state:1,nextCheckAt:1}}]),
     db.collection('hub_membership_cards').createIndexes([{key:{userId:1},unique:true},{key:{code:1},unique:true}]),
     db.collection('hub_refunds').createIndexes([{key:{id:1},unique:true},{key:{paymentRef:1,state:1}},{key:{state:1,nextCheckAt:1}}]),

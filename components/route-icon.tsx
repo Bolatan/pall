@@ -29,6 +29,8 @@ const routeIcons: Record<string, AppIcon> = {
   '/hub/infrastructure': Construction,
   '/hub/opportunities': Briefcase,
   '/hub/festival': Calendar,
+  '/hub/ticketing': Calendar,
+  '/admin/ticketing': Calendar,
   '/hub/directories': Building,
   '/hub/classifieds': Tag,
   '/hub/membership': Award,

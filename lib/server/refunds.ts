@@ -15,10 +15,12 @@ export async function requestRefund(req:Request,body:any){
  if(!pay||pay.actorId!==a.id&&!financeRoles.includes(a.role))throw new HttpError(403,'Refund request unavailable.');
  const amountMinor=Math.round(Number(body.amount)*100),reason=cleanText(body.reason,1000);
  if(!reason||!Number.isSafeInteger(amountMinor)||amountMinor<100||amountMinor>pay.amountMinor)throw new HttpError(400,'Enter a valid refund amount and reason.');
+ if(pay.kind==='festival-event'&&amountMinor+(pay.refundedMinor||0)!==pay.amountMinor)throw new HttpError(400,'Event tickets require a full remaining-order refund.');
  const id='REF-'+randomUUID(),session=await mongoose.startSession();
  try{await session.withTransaction(async()=>{
   const modified=await db.collection<Payment>('hub_payments').updateOne({reference:pay.reference,state:'paid',$expr:{$lte:[{$add:[{$ifNull:['$refundedMinor',0]},{$ifNull:['$refundReservedMinor',0]},amountMinor]},'$amountMinor']}},{$inc:{refundReservedMinor:amountMinor}},{session});
   if(!modified.matchedCount)throw new HttpError(409,'Refund amount exceeds the refundable balance.');
+  if(pay.kind==='festival-event'&&await db.collection('hub_event_tickets').findOne({paymentRef:pay.reference,state:'checked_in'},{session}))throw new HttpError(409,'A checked-in ticket cannot be refunded through the automatic workflow. Contact the event administrator.');
   await db.collection<Refund>('hub_refunds').insertOne({id,paymentRef:pay.reference,actorId:pay.actorId,requestedBy:a.id,amountMinor,reason,provider:pay.provider,state:'requested',createdAt:new Date()},{session});
  });}finally{await session.endSession();}
  await audit(a,'REFUND_REQUESTED','FINANCIAL',id,{paymentRef:pay.reference,amountMinor});return {id,state:'requested'};
@@ -31,6 +33,7 @@ async function completeRefund(r:Refund,p:Payment,status:string,providerId?:strin
   const result=await db.collection<Refund>('hub_refunds').updateOne({id:r.id,state:now.state},{$set:{state:'processed',providerStatus:status,providerId:providerId||now.providerId||'',processedAt:new Date()},$unset:{nextCheckAt:''}},{session});if(!result.modifiedCount)return;changed=true;
   const total=(paid.refundedMinor||0)+r.amountMinor,full=total===paid.amountMinor;
   await db.collection<Payment>('hub_payments').updateOne({reference:r.paymentRef},{$inc:{refundedMinor:r.amountMinor,refundReservedMinor:-r.amountMinor},...(full?{$set:{fulfilment:'refunded'}}:{})},{session});
+  if(full&&paid.kind==='festival-event')await db.collection('hub_event_tickets').updateMany({paymentRef:paid.reference,state:'valid'},{$set:{state:'void',voidAt:new Date().toISOString()}},{session});
   // Only return stock when a full refund precedes fulfilment and the original quantity is reserved.
   if(full&&!paid.reservationReleased&&getKind(paid.kind)?.payment==='quantity'&&['pending','needs_review'].includes(paid.fulfilment||'')){
     await db.collection('hub_records').updateOne({id:paid.recordId},[{$set:{unitsCommitted:{$max:[0,{$subtract:[{$ifNull:['$unitsCommitted',0]},paid.quantity]}]}}}],{session});
