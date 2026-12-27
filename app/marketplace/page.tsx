@@ -1,4 +1,5 @@
 'use client';
+import {LandmarkCard,LandmarkGuide} from '@/components/landmark-guide';
 import {LiveMarketplace} from '@/components/live-marketplace';
 import Link from 'next/link';
 import {SignedIn} from '@/components/signed-in';
@@ -646,43 +647,10 @@ export default function MarketplacePage() {
                 </p>
               </div>
 
+              <LandmarkGuide rows={landmarks} language={language}/>
               <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-                {!landmarks.length&&<div className="col-span-full rounded-xl border border-dashed p-6">No published landmarks yet. <Link href="/heritage" className="text-primary underline">Explore heritage</Link></div>}{landmarks.map((lmk) => (
-                  <Card key={lmk.id} className="overflow-hidden border-border/60 shadow-md flex flex-col justify-between">
-                    <div>
-                      <div className="relative aspect-[4/3] overflow-hidden">
-                        <img src={lmk.image} alt={lmk.name[language]} className="h-full w-full object-cover" loading="lazy" />
-                        <div className="absolute top-3 left-3">
-                          <Badge className="bg-gold text-gold-foreground">{lmk.category[language]}</Badge>
-                        </div>
-                      </div>
-
-                      <div className="p-5">
-                        <h3 className="font-display text-lg font-bold">{lmk.name[language]}</h3>
-                        <p className="text-xs text-gold font-medium mt-1">{lmk.quarter[language]}</p>
-                        <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{lmk.description[language]}</p>
-                      </div>
-                    </div>
-
-                    <div className="p-4 border-t border-border/40">
-                      <Button
-                        asChild
-                        variant="outline"
-                        size="sm"
-                        className="w-full border-gold/40 text-xs flex items-center justify-center gap-2"
-                      >
-                        <a
-                          href={`https://www.google.com/maps/search/?api=1&query=${lmk.mapQuery}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          <MapPin className="h-3.5 w-3.5 text-primary" />
-                          View Map Location
-                        </a>
-                      </Button>
-                    </div>
-                  </Card>
-                ))}
+                {!landmarks.length&&<div className="col-span-full rounded-xl border border-dashed p-6">No published landmarks yet. <Link href="/heritage" className="text-primary underline">Explore heritage</Link></div>}
+                {landmarks.map(lmk=><LandmarkCard key={lmk.id} data={lmk} language={language}/>)}
               </div>
             </TabsContent>
 

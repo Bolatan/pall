@@ -8,6 +8,7 @@ import {listBusinessCategories} from "./business-categories";
 import {featuredNewsMedia} from "@/lib/cms";
 import {quarterReferences,findQuarterReference,locationText,matchesReferenceCoordinates} from '@/lib/quarter-locations';
 import {royalReferences,referenceMatches,royalReferenceData,untouchedRoyalSeed,compareRoyalProfiles} from '@/lib/royal-lineage-references';
+import {landmarkReferences,landmarkReferenceData,landmarkReferenceMatches,untouchedLandmarkSeed} from '@/lib/landmark-references';
 import {validCoordinates} from '@/lib/explore-map';
 type DB=Awaited<ReturnType<typeof database>>;
 type Stored=CmsItem&{searchText:string};
@@ -152,7 +153,36 @@ export async function syncRoyalLineage(db:DB){
  })().catch(e=>{royalSync=undefined;throw e;});
  await royalSync;
 }
-export async function cmsDatabase(){const db=await database();await syncCms(db);await syncQuarterLocations(db);await syncRoyalLineage(db);return db;}
+// Populate public historical landmark profiles without changing editorial records,
+ // deleted/archived records, or existing bookings. The marker is written only on success.
+let landmarkSync:Promise<void>|undefined;
+export async function syncSacredLandmarks(db:DB){
+ if(!landmarkSync)landmarkSync=(async()=>{
+  const col=collection(db),marker=db.collection('site_cms_control'),key='sourced-sacred-landmarks-v1';
+  if(await marker.findOne({key,complete:true}))return;
+  const existing=await col.find({section:'landmarks'}).toArray();
+  for(const ref of landmarkReferences){
+   const matches=existing.filter(row=>landmarkReferenceMatches(ref,row));
+   const seed=contentSeeds.landmarks.find(d=>d.id===ref.id);
+   const pending=matches.filter(row=>untouchedLandmarkSeed(row,seed));
+   // An administrator's existing entry (including drafts and deleted records) takes precedence.
+   if(matches.some(row=>!pending.includes(row)))continue;
+   const data=landmarkReferenceData(ref),now=new Date().toISOString(),name='Sourced landmark reference';
+   if(pending.length){
+    const row=pending[0];
+    const result=await col.updateOne({id:row.id,revision:row.revision,status:'pending_review',sample:true,deleted:{$ne:true}},{$set:{data:{...data,id:row.data.id},status:'published',sample:false,authorName:name,updatedAt:now,publishedAt:now,notify:false,searchText:searchText(data,row.seoTitle,row.seoDescription)},$unset:{scheduledAt:'',notifyState:'',notifyCursor:'',publication:''},$inc:{revision:1},$push:{history:{$each:[{at:now,by:'system',name,action:'published sourced landmark profile',status:'published'}],$slice:-50}}});
+    if(!result.modifiedCount)throw new Error('Landmark changed during migration; retry on next CMS request.');
+   }else{
+    const item=normalSeed('landmarks',data,false,name,'','');
+    item.sample=false;item.status='published';item.publishedAt=now;item.history[0]={...item.history[0],action:'published sourced landmark profile',status:'published'};
+    try{await col.updateOne({id:item.id},{$setOnInsert:item},{upsert:true});}catch(e:any){if(e.code!==11000||!await col.findOne({id:item.id}))throw e;}
+   }
+  }
+  await marker.updateOne({key},{$set:{complete:true,completedAt:new Date()}},{upsert:true});
+ })().catch(e=>{landmarkSync=undefined;throw e;});
+ await landmarkSync;
+}
+export async function cmsDatabase(){const db=await database();await syncCms(db);await syncQuarterLocations(db);await syncRoyalLineage(db);await syncSacredLandmarks(db);return db;}
 export async function publishDue(db:DB){
  const now=new Date().toISOString(),due=await collection(db).find({status:'scheduled',deleted:{$ne:true},scheduledAt:{$lte:now}}).sort({scheduledAt:1}).limit(100).toArray();let published=0;
  for(const row of due){
