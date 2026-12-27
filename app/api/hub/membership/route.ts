@@ -1,3 +1,4 @@
+import {accountEnabled} from '@/lib/auth/account-state';
 import {NextResponse} from 'next/server';
 import {actorFor,rateLimit} from '@/lib/server/auth';
 import {database,failure,HttpError,sameOrigin} from '@/lib/server/db';
@@ -7,7 +8,7 @@ import QRCode from 'qrcode';
 export const dynamic='force-dynamic';
 export async function GET(req:Request){try{
  const db=await database(),code=new URL(req.url).searchParams.get('code');
- if(code){if(!/^[a-f0-9]{48}$/.test(code))throw new HttpError(404,'Invalid card.');const c=await db.collection('hub_membership_cards').findOne({code,revoked:false});const u=c?await User.findById(c.userId).lean():null;return NextResponse.json({valid:!!u&&u.isActive&&u.membershipStatus==='APPROVED',name:u?.isActive&&u.membershipStatus==='APPROVED'?u.name:undefined});}
+ if(code){if(!/^[a-f0-9]{48}$/.test(code))throw new HttpError(404,'Invalid card.');const c=await db.collection('hub_membership_cards').findOne({code,revoked:false});const u=c?await User.findById(c.userId).lean():null;return NextResponse.json({valid:!!u&&accountEnabled(u)&&u.isActive&&u.membershipStatus==='APPROVED',name:u?.isActive&&accountEnabled(u)&&u.membershipStatus==='APPROVED'?u.name:undefined});}
  const a=(await actorFor(req))!,card=await db.collection('hub_membership_cards').findOne({userId:a.id,revoked:false});return NextResponse.json({card:card?await render(card.code):null,eligible:a.membershipStatus==='APPROVED'});
 }catch(e){return failure(e);}}
 async function render(code:string){const base=process.env.APP_BASE_URL;if(!base||!base.startsWith('https://'))throw new HttpError(503,'Membership verification URL not configured.');const url=new URL('/hub/verify',base);url.searchParams.set('code',code);return {code,url:url.href,qr:await QRCode.toDataURL(url.href,{width:240,margin:2})};}

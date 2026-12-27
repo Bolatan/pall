@@ -1,3 +1,4 @@
+import {accountEnabled} from '@/lib/auth/account-state';
 import nodemailer from 'nodemailer';
 import { database, HttpError, validEmail, validPhone } from './db';
 import { randomUUID } from 'node:crypto';
@@ -57,7 +58,7 @@ export async function deliverNotification(id:string){
   const preference=await db.collection('hub_preferences').findOne({userId:job.recipientId,email:true});
   const {User}=await import('@/lib/models');const user=await User.findById(job.recipientId).lean();
   const {cmsVisible}=await import('@/lib/cms');
-  if(!source||!cmsVisible(source as any)||!preference||!user?.isActive||!user.email){await notifications.updateOne({id,state:'sending'},{$set:{state:'skipped',updatedAt:new Date()}});return 'skipped';}
+  if(!source||!cmsVisible(source as any)||!preference||!user?.isActive||!accountEnabled(user)||!user.email){await notifications.updateOne({id,state:'sending'},{$set:{state:'skipped',updatedAt:new Date()}});return 'skipped';}
   job.to=user.email;
  }
  if(job.jobId){
@@ -65,7 +66,7 @@ export async function deliverNotification(id:string){
   const preference=await db.collection('hub_preferences').findOne({userId:job.recipientId,[job.channel]:true});
   const notice=source?await db.collection('hub_records').findOne({id:source.noticeRef,status:'approved'}):null;
   const {User}=await import('@/lib/models');const user=await User.findById(job.recipientId).lean();
-  if(!source||!preference||!notice||!user?.isActive||!user[job.channel==='sms'?'phone':'email']){await notifications.updateOne({id,state:'sending'},{$set:{state:'skipped',updatedAt:new Date()}});return 'skipped';}
+  if(!source||!preference||!notice||!user?.isActive||!accountEnabled(user)||!user[job.channel==='sms'?'phone':'email']){await notifications.updateOne({id,state:'sending'},{$set:{state:'skipped',updatedAt:new Date()}});return 'skipped';}
   job.to=user[job.channel==='sms'?'phone':'email'];job.subject=notice.title;job.body=String(notice.description).slice(0,job.channel==='sms'?600:6000);
  }
  const configured=job.channel==='email'?emailConfigured():smsConfigured();

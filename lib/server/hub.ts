@@ -1,3 +1,4 @@
+import {enabledFilter} from '@/lib/auth/account-state';
 import mongoose from 'mongoose';
 import {prepareAttachments} from './media';
 import {createHash, randomUUID } from 'node:crypto';
@@ -134,7 +135,7 @@ export async function updateRecord(request:Request,body:any){
   const k=getKind(record.kind)!;
   if(body.operation==='assign-owner'){
     if(a.role!=='SUPER_ADMIN'||!['pending','rejected'].includes(record.status))throw new HttpError(403,'Only a super administrator can assign a pending record to a verified account.');
-    const ownerId=cleanText(body.ownerId,32);if(!mongoose.Types.ObjectId.isValid(ownerId)||!await User.exists({_id:ownerId,isActive:true}))throw new HttpError(400,'Select an active verified account ID.');
+    const ownerId=cleanText(body.ownerId,32);if(!mongoose.Types.ObjectId.isValid(ownerId)||!await User.exists({_id:ownerId,isActive:true,...enabledFilter}))throw new HttpError(400,'Select an active verified account ID.');
     if(record.attachments?.length)throw new HttpError(409,'Reassign attachments separately after obtaining consent.');
     const updated=await db.collection('hub_records').updateOne({id,status:record.status,updatedAt:record.updatedAt},{$set:{ownerId,updatedAt:new Date().toISOString()}});
     if(!updated.modifiedCount)throw new HttpError(409,'Record changed.');
