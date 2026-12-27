@@ -27,7 +27,7 @@ import {
   UploadCloud,
   Check,
   AlertCircle,
-} from 'lucide-react';
+} from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -620,7 +620,7 @@ export default function HeritagePage() {
                     {canViewFull && (item.mediaType === 'audio' || item.mediaType === 'video') && (
                       <div className="absolute inset-0 flex items-center justify-center">
                         <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gold/90 text-gold-foreground shadow-lg transition-transform group-hover:scale-110">
-                          <Play className="h-5 w-5 fill-current ml-0.5" />
+                          <Play weight="fill" className="h-5 w-5 fill-current ml-0.5" />
                         </div>
                       </div>
                     )}

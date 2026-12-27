@@ -30,7 +30,7 @@ import {
   Check,
   HelpCircle,
   UserCheck,
-} from 'lucide-react';
+} from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -342,12 +342,12 @@ export default function CommunityPage() {
                           </span>
                           {notice.broadcastSms && (
                             <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-950/40 dark:text-emerald-300">
-                              ✓ {t('community.broadcast.sms')} Dispatched
+                              <Check className="mr-1 h-3.5 w-3.5 shrink-0" aria-hidden="true" /> {t('community.broadcast.sms')} Dispatched
                             </Badge>
                           )}
                           {notice.broadcastEmail && (
                             <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-300 dark:bg-blue-950/40 dark:text-blue-300">
-                              ✓ {t('community.broadcast.email')} Dispatched
+                              <Check className="mr-1 h-3.5 w-3.5 shrink-0" aria-hidden="true" /> {t('community.broadcast.email')} Dispatched
                             </Badge>
                           )}
                         </div>

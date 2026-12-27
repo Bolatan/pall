@@ -6,7 +6,7 @@ import { HeroBackdrop } from '@/components/hero-backdrop';
 
 import { ifeImages } from '@/lib/ife-theme';
 import React, { useState, useMemo } from 'react';
-import { Users, MapPin, Crown, X, Search, PlusCircle, ShieldCheck, CheckCircle2, FileEdit } from 'lucide-react';
+import { Users, MapPin, Crown, X, Search, PlusCircle, ShieldCheck, CheckCircle2, FileEdit } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';

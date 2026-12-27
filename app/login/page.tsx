@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Lock, Mail, Phone, ShieldAlert, KeyRound, ArrowRight } from 'lucide-react';
+import { Lock, Mail, Phone, ShieldAlert, KeyRound, ArrowRight } from '@/components/icons';
 
 export default function LoginPage() {
   const router = useRouter();

@@ -17,7 +17,7 @@ import {
   Users,
   Sparkles,
   ChevronRight,
-} from 'lucide-react';
+} from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -125,10 +125,10 @@ export default function HomePage() {
 
           <figure className="ife-hero-figure relative mx-auto hidden w-full max-w-[26rem] lg:block">
             <div className="ife-photo-frame p-2">
-              <img src={ifeImages.bronze} alt={t('home.places.bronze')} className="aspect-[5/6] w-full rounded-t-[8rem] object-cover object-center" loading="eager" />
+              <img src={ifeImages.ooni} alt={t('palace.oni.title')} className="aspect-[5/6] w-full rounded-t-[8rem] object-cover object-center" loading="eager" />
               <figcaption className="bg-[#102c23] px-5 py-4 text-left text-white">
-                <span className="block font-semibold">{t('home.places.bronze')}</span>
-                <span className="mt-1 block text-sm text-[#f7e4b3]">{t('home.places.bronze.location')}</span>
+                <span className="block font-semibold">{t('palace.oni.title')}</span>
+                <span className="mt-1 block text-sm text-[#f7e4b3]">{t('palace.oni.role')}</span>
               </figcaption>
             </div>
           </figure>
@@ -147,7 +147,7 @@ export default function HomePage() {
                   style={{ animationDelay: `${i * 0.05}s` }}
                 >
                   <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-[#efe1cd] text-[#714924] transition-all group-hover:bg-primary group-hover:text-primary-foreground">
-                    <Icon className="h-5 w-5" strokeWidth={2} />
+                    <Icon className="h-5 w-5" weight="regular" />
                   </div>
                   <h3 className="font-display text-base font-bold">{t(link.titleKey as never)}</h3>
                   <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{t(link.descKey as never)}</p>

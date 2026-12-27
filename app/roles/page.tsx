@@ -19,7 +19,7 @@ import {
   ArrowRight,
   ShieldAlert,
   SlidersHorizontal,
-} from 'lucide-react';
+} from '@/components/icons';
 import Link from 'next/link';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
@@ -127,7 +127,7 @@ export default function UserRolesPage() {
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex items-center gap-3.5">
                     <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary/10 via-gold/10 to-primary/20 text-primary transition-all group-hover:scale-105 group-hover:from-primary group-hover:to-gold group-hover:text-primary-foreground">
-                      <IconComponent className="h-6 w-6" strokeWidth={2} />
+                      <IconComponent className="h-6 w-6" weight="regular" />
                     </div>
                     <div>
                       <h2 className="font-display text-2xl font-bold tracking-tight text-foreground">

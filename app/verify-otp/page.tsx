@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { CheckCircle2, ShieldCheck, Mail, ShieldAlert } from 'lucide-react';
+import { CheckCircle2, ShieldCheck, Mail, ShieldAlert } from '@/components/icons';
 
 export default function VerifyOtpPage() {
   const router = useRouter();

@@ -20,7 +20,8 @@ import {
   Phone,
   LogOut,
   Sparkles,
-} from 'lucide-react';
+  Loader2,
+} from '@/components/icons';
 
 export default function DashboardPage() {
   const router = useRouter();
@@ -36,7 +37,7 @@ export default function DashboardPage() {
     return (
       <div className="container mx-auto flex min-h-[50vh] items-center justify-center p-8">
         <div className="flex flex-col items-center gap-3">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+          <Loader2 className="h-8 w-8 animate-spin text-primary" aria-hidden="true" />
           <p className="text-sm font-medium text-muted-foreground">Loading member profile...</p>
         </div>
       </div>
