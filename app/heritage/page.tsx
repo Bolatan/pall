@@ -32,6 +32,7 @@ import {
   Check,
   AlertCircle,
 } from '@/components/icons';
+import {RoyalImageCredit} from '@/components/royal-portrait';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -192,6 +193,8 @@ export default function HeritagePage() {
 
   const getConsentBadge = (consent: HeritageConsentStatus) => {
     switch (consent) {
+      case 'public_reference':
+        return <Badge variant="outline" className="border-primary/40 bg-primary/5 text-primary text-[11px]">{language==='en'?'Public reference':'Ìtọ́kasí gbangba'}</Badge>;
       case 'palace_approved':
         return (
           <Badge variant="outline" className="border-gold/50 bg-gold/10 text-gold flex items-center gap-1 text-[11px]">
@@ -575,14 +578,14 @@ export default function HeritagePage() {
                   className="culture-editorial-card group cursor-pointer flex flex-col relative"
                 >
                   <div className="relative aspect-video overflow-hidden bg-muted">
-                    <img
-                      src={item.image}
+                    {safeMediaUrl(item.image)?<img
+                      src={safeMediaUrl(item.image)}
                       alt={item.title[language]}
                       className={`h-full w-full object-cover transition-all duration-500 group-hover:scale-105 ${
                         !canViewFull ? 'blur-[3px] grayscale brightness-75' : ''
                       }`}
-                      loading="lazy"
-                    />
+                      loading="lazy" referrerPolicy="no-referrer"
+                    />:<div className="h-full flex items-center justify-center text-primary/50 bg-gold/10"><BookOpen className="h-16 w-16"/></div>}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
 
                     {/* Top Left Badges - TYPE SHOWN HERE (US-10) */}
@@ -707,6 +710,7 @@ export default function HeritagePage() {
 
             <div className="space-y-4 py-2">
               {safeMediaUrl(selectedItem.image)&&<img src={safeMediaUrl(selectedItem.image)} alt={selectedItem.title[language]} className="aspect-video w-full rounded-lg object-cover" loading="lazy"/>}
+              <RoyalImageCredit row={selectedItem as any}/>
               <CulturalMedia data={selectedItem as any} title={selectedItem.title[language]}/>
 
               {/* Description */}
@@ -722,12 +726,13 @@ export default function HeritagePage() {
                 <div className="rounded-lg border border-gold/30 bg-gold/5 p-4">
                   <h4 className="text-xs font-bold uppercase tracking-wider text-gold flex items-center gap-1.5">
                     <FileText className="h-4 w-4" />
-                    {language === 'en' ? 'Sacred Verse / Full Text' : 'Ọ̀rọ̀ / Oríkì Kíkún'}
+                    {selectedItem.consentStatus==='public_reference'?(language==='en'?'Traditional text / editorial notes':'Ọ̀rọ̀ àṣà / àlàyé'):(language === 'en' ? 'Sacred Verse / Full Text' : 'Ọ̀rọ̀ / Oríkì Kíkún')}
                   </h4>
                   <CmsRichText html={(selectedItem as any).cmsRichText?.["textContent."+language]} fallback={selectedItem.textContent[language]}/>
                 </div>
               )}
 
+              {[ {url:selectedItem.sourceUrl,label:selectedItem.sourceLabel},{url:selectedItem.additionalSourceUrl,label:selectedItem.additionalSourceLabel} ].filter(s=>s.url&&/^https:\/\//i.test(s.url)&&safeMediaUrl(s.url)).map((s,i)=><p key={i} className="text-sm"><a className="text-primary underline" href={s.url} target="_blank" rel="noopener noreferrer">{s.label||'Public source'}</a></p>)}
               <CmsMediaGallery media={(selectedItem as any).cmsMedia}/>
               {(selectedItem as any).cmsSlug&&<Link className="text-primary underline" href={"/content/"+encodeURIComponent((selectedItem as any).cmsSlug)}>Open full heritage record</Link>}
               {/* Metadata details */}
@@ -746,7 +751,7 @@ export default function HeritagePage() {
                 </div>
                 <div>
                   <span className="font-semibold text-muted-foreground">{t('heritage.detail.consentLabel')}:</span>
-                  <p className="font-medium capitalize">{selectedItem.consentStatus.replace('_', ' ')}</p>
+                  <p className="font-medium capitalize">{selectedItem.consentStatus==='public_reference'?'Public source; not a recorded interview':selectedItem.consentStatus.replace('_', ' ')}</p>
                 </div>
               </div>
 

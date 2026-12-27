@@ -8,6 +8,7 @@ import {reconcileSubscriptions} from '@/lib/server/subscriptions';
 import {dispatchBroadcasts} from '@/lib/server/broadcasts';
 import {processNotificationQueue} from '@/lib/server/notifications';
 import {expireUploads} from '@/lib/server/media';
+import {runEventDiscovery} from '@/lib/server/event-discovery';
 import {runCmsMaintenance} from '@/lib/server/cms';
 export const dynamic='force-dynamic';
 export const maxDuration=60;
@@ -16,9 +17,9 @@ async function run(){
  const lease=await db.collection('hub_worker_leases').findOneAndUpdate({name:'maintenance',$or:[{until:{$lt:now}},{until:{$exists:false}}]},{$set:{token,until:new Date(Date.now()+120000)}},{upsert:false,returnDocument:'after'});
  if(!lease){try{await db.collection('hub_worker_leases').insertOne({name:'maintenance',token,until:new Date(Date.now()+120000)});}catch(e:any){if(e.code===11000)return {state:'already_running'};throw e;}}
  try{
-  const jobs=await Promise.allSettled([reconcilePendingPayments(),reconcileRefunds(),reconcileSubscriptions(),dispatchBroadcasts(),expireUploads(),runCmsMaintenance()]);
+  const jobs=await Promise.allSettled([reconcilePendingPayments(),reconcileRefunds(),reconcileSubscriptions(),dispatchBroadcasts(),expireUploads(),runCmsMaintenance(),runEventDiscovery()]);
   const delivery=await processNotificationQueue();
-  const result={state:'completed',payments:jobs[0].status==='fulfilled'?jobs[0].value:'failed',refunds:jobs[1].status==='fulfilled'?jobs[1].value:'failed',subscriptions:jobs[2].status==='fulfilled'?jobs[2].value:'failed',broadcasts:jobs[3].status==='fulfilled'?jobs[3].value:'failed',expiredUploads:jobs[4].status==='fulfilled'?jobs[4].value:'failed',cms:jobs[5].status==='fulfilled'?jobs[5].value:'failed',delivery};
+  const result={state:'completed',payments:jobs[0].status==='fulfilled'?jobs[0].value:'failed',refunds:jobs[1].status==='fulfilled'?jobs[1].value:'failed',subscriptions:jobs[2].status==='fulfilled'?jobs[2].value:'failed',broadcasts:jobs[3].status==='fulfilled'?jobs[3].value:'failed',expiredUploads:jobs[4].status==='fulfilled'?jobs[4].value:'failed',cms:jobs[5].status==='fulfilled'?jobs[5].value:'failed',eventDiscovery:jobs[6].status==='fulfilled'?jobs[6].value:'failed',delivery};
   await db.collection('hub_maintenance_runs').insertOne({createdAt:now,result});return result;
  }finally{await db.collection('hub_worker_leases').updateOne({name:'maintenance',token},{$set:{until:new Date(0)}});}
 }

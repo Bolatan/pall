@@ -1,4 +1,6 @@
 'use client';
+import {safeMediaUrl} from '@/lib/cms';
+import {RoyalImageCredit} from '@/components/royal-portrait';
 import {SignedIn} from '@/components/signed-in';
 import {HubWorkspace} from '@/components/hub-workspace';
 import {LegacyPreview} from '@/components/legacy-preview';
@@ -533,16 +535,16 @@ export default function CommunityPage() {
 
                   {/* Image */}
                   <div className="relative aspect-video overflow-hidden lg:aspect-auto lg:w-64">
-                    <img
-                      src={event.image}
+                    {safeMediaUrl(event.image)?<img
+                      src={safeMediaUrl(event.image)}
                       alt={event.title[language]}
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      loading="lazy"
-                    />
+                      loading="lazy" referrerPolicy="no-referrer"
+                    />:<div className="h-full min-h-28 flex items-center justify-center bg-gold/10 text-primary/60"><CalendarIcon className="h-10 w-10"/></div>}
                   </div>
 
                   {/* Main Details */}
-                  <div className="flex flex-1 flex-col justify-center p-6">
+                  <div className="flex flex-1 flex-col justify-center p-6">{safeMediaUrl(event.image)&&<RoyalImageCredit row={event}/>}
                     <div className="mb-2 flex flex-wrap items-center gap-2">
                       <Badge className="bg-gold/15 text-primary border-gold/30">{event.category[language]}</Badge>
                       {event.free && (

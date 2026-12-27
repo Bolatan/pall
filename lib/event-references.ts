@@ -1,3 +1,4 @@
+import {eventReferencePhotos} from './reference-photos';
 // Announcements researched on 27 December 2026. Published dates are not a
 // promise of admission; external registration stays with the event organiser.
 const bi=(en:string,yo=en)=>({en,yo});
@@ -19,7 +20,7 @@ export const eventReferences:EventReference[]=[
 ];
 export function eventReferenceData(ref:EventReference){
  const {aliases,reviewOnly,...data}=ref;
- return {endDate:'',time:bi('Time to be confirmed','A ṣì ń dúró de àkókò'),image:'',attending:0,capacity:0,free:false,rsvpEnabled:false,provisional:false,...data,sourceCheckedAt:'2026-12-27'};
+ return {endDate:'',time:bi('Time to be confirmed','A ṣì ń dúró de àkókò'),image:'',attending:0,capacity:0,free:false,rsvpEnabled:false,provisional:false,...data,...(eventReferencePhotos[ref.id]||{}),sourceCheckedAt:'2026-12-27'};
 }
 const normalize=(v:unknown)=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/2027/g,'').replace(/[^a-z0-9]/g,'');
 const source=(v:unknown)=>{try{const u=new URL(String(v));return u.protocol==='https:'?u.hostname+u.pathname.replace(/\/$/,''):'';}catch{return '';}};

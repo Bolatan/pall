@@ -225,7 +225,7 @@ export const sampleScholarshipApplications: ScholarshipApplication[] = [];
 
 export type HeritageCategory = 'oriki' | 'proverb' | 'story' | 'festival';
 export type HeritageMediaType = 'text' | 'image' | 'audio' | 'video';
-export type HeritageConsentStatus = 'contributor_approved' | 'family_approved' | 'palace_approved';
+export type HeritageConsentStatus = 'contributor_approved' | 'family_approved' | 'palace_approved' | 'public_reference';
 export type HeritageAccessLevel = 'public' | 'members' | 'restricted';
 export type HeritageStatus = 'published' | 'pending_review' | 'rejected';
 
@@ -247,6 +247,14 @@ export type HeritageItem = {
   image: string;
   access: HeritageAccessLevel;
   consentStatus: HeritageConsentStatus;
+  sourceUrl?: string;
+  sourceLabel?: string;
+  additionalSourceUrl?: string;
+  additionalSourceLabel?: string;
+  imageCaption?: string;
+  imageCredit?: string;
+  imageSourceUrl?: string;
+  imageLicenseUrl?: string;
   consentGiver?: string;
   consentForm?: string;
   rejectionReason?: string;

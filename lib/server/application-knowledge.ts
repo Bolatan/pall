@@ -13,7 +13,7 @@ const fields:Record<string,{titles:string[];text:string[];details:string[]}>={
  eventItems:{titles:['title'],text:['description'],details:['date','endDate','time','location','category','organizer','admissionNote','sourceUrl','provisional']},
  chiefs:{titles:['name','title'],text:['bio','responsibilities'],details:['quarter']},
  palaceStatements:{titles:['title'],text:['excerpt','body'],details:['category','issuedBy','date','refNumber']},
- heritageItems:{titles:['title'],text:['description','textContent'],details:['type','categoryKey','language','clan','date','tags']},
+ heritageItems:{titles:['title'],text:['description','textContent'],details:['type','categoryKey','language','clan','date','tags','sourceUrl','sourceLabel','additionalSourceUrl']},
  royalLineage:{titles:['name'],text:['note'],details:['reign','dynasty','isCurrent']},
  quarters:{titles:['name'],text:['description'],details:['chief','landmark']},
  galleryItems:{titles:['title'],text:['description','alt'],details:['eventName','date']},

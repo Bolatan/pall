@@ -31,10 +31,10 @@ export const safeMediaUrl=(v:unknown)=>typeof v==='string'&&(/^\/(?!\/)[^\s\\]*$
 const bi=()=>({en:'',yo:''});
 export const contentTemplates:Record<string,Record<string,any>>={
  newsItems:{title:bi(),excerpt:bi(),body:bi(),category:'community',author:'',date:'',image:'',featuredMediaId:'',urgent:false},
- eventItems:{title:bi(),description:bi(),date:'',endDate:'',time:bi(),location:bi(),category:bi(),categoryKey:'community',image:'',attending:0,capacity:0,free:false,rsvpEnabled:false,organizer:'',sourceUrl:'',sourceLabel:'',sourceCheckedAt:'',admissionNote:'',provisional:false},
+ eventItems:{title:bi(),description:bi(),date:'',endDate:'',time:bi(),location:bi(),category:bi(),categoryKey:'community',image:'',attending:0,capacity:0,free:false,rsvpEnabled:false,organizer:'',sourceUrl:'',sourceLabel:'',sourceCheckedAt:'',admissionNote:'',provisional:false,imageCaption:'',imageCredit:'',imageSourceUrl:'',imageLicenseUrl:'',discoveryImported:false,sourceEvidence:'',sourceVerified:false},
  chiefs:{name:bi(),title:bi(),quarter:bi(),order:1,image:'',bio:bi(),responsibilities:bi()},
  palaceStatements:{title:bi(),excerpt:bi(),body:bi(),category:'announcement',issuedBy:bi(),date:'',urgent:false,refNumber:''},
- heritageItems:{title:bi(),type:bi(),categoryKey:'story',mediaType:'text',description:bi(),textContent:bi(),audioUrl:'',videoUrl:'',pronunciationText:'',pronunciationAudioUrl:'',pronunciationTextYo:'',pronunciationAudioUrlYo:'',documentaryUrl:'',contributor:'',language:bi(),clan:bi(),date:'',image:'',access:'public',consentStatus:'contributor_approved',consentGiver:'',consentForm:'',tags:[]},
+ heritageItems:{title:bi(),type:bi(),categoryKey:'story',mediaType:'text',description:bi(),textContent:bi(),audioUrl:'',videoUrl:'',pronunciationText:'',pronunciationAudioUrl:'',pronunciationTextYo:'',pronunciationAudioUrlYo:'',documentaryUrl:'',contributor:'',language:bi(),clan:bi(),date:'',image:'',access:'public',sourceUrl:'',sourceLabel:'',additionalSourceUrl:'',additionalSourceLabel:'',imageCaption:'',imageCredit:'',imageSourceUrl:'',imageLicenseUrl:'',consentStatus:'contributor_approved',consentGiver:'',consentForm:'',tags:[]},
  royalLineage:{name:'',order:1,successionNumber:0,reign:'',dynasty:'',note:'',isCurrent:false,image:'',imageCaption:'',imageCredit:'',imageSourceUrl:'',imageLicenseUrl:'',parentName:'',referenceType:'',sourceLabel:'',sourceUrl:'',additionalSourceLabel:'',additionalSourceUrl:''},
  quarters:{name:bi(),chief:bi(),landmark:bi(),description:bi(),image:'',address:bi(),coordinates:{lat:0,lng:0},mapQuery:'',descriptionSource:'',mapReferenceSource:''},
  galleryItems:{documentary:false,type:'photo',title:bi(),event:'heritage',eventName:bi(),src:'',videoUrl:'',alt:'',date:'',description:bi()},
@@ -51,7 +51,7 @@ export const enumFields:Record<string,string[]>={
  'newsItems.category':['announcement','event','festival','community','development','security','emergency'],
  'eventItems.categoryKey':['festival','meeting','funeral','ceremony','community'],
  'palaceStatements.category':['decree','statement','announcement','press_release'],
- 'heritageItems.categoryKey':['oriki','proverb','story','festival'],'heritageItems.mediaType':['text','image','audio','video'],'heritageItems.access':['public','members','restricted'],'heritageItems.consentStatus':['contributor_approved','family_approved','palace_approved'],
+ 'heritageItems.categoryKey':['oriki','proverb','story','festival'],'heritageItems.mediaType':['text','image','audio','video'],'heritageItems.access':['public','members','restricted'],'heritageItems.consentStatus':['contributor_approved','family_approved','palace_approved','public_reference'],
  'galleryItems.type':['photo','video'],'galleryItems.event':['olojo','edi','coronation','audience','youth','heritage'],
  'campaigns.category':['annual_dues','infrastructure','education','health','culture'],'campaigns.status':['active','completed','closed'],'developmentProjects.status':['in_progress','completed','planned'],'scholarshipRecords.status':['open','under_review','awarded'],
  'products.category':['adire','beadwork','carving','bronze','souvenir'],'vendors.category':['crafts','textiles','sculpture','tours','services'],

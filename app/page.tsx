@@ -1,7 +1,7 @@
 'use client';
 import {ExploreMap} from '@/components/explore-map';
 import {cmsMapLocation,type MapPoint} from '@/lib/explore-map';
-import {itemTitle,itemDescription,cmsUrl} from '@/lib/cms';
+import {itemTitle,itemDescription,cmsUrl,safeMediaUrl} from '@/lib/cms';
 import type {Storefront} from '@/lib/server/storefronts';
 import {CultureHeading,CultureEmpty,EditorialCard} from '@/components/culture-section';
 import {FeaturedNewsMedia} from '@/components/cms-content-view';
@@ -34,7 +34,7 @@ import {getKind,type HubRecord} from '@/lib/hub/catalog';
 import {EventShare} from '@/components/event-share';
 import {attachmentUrl} from '@/lib/hub/media';
 import {sections} from '@/lib/content';
-import { heritageItems, quarters } from '@/lib/data';
+import { quarters } from '@/lib/data';
 
 const iconMap = {
   Crown,
@@ -78,7 +78,7 @@ export default function HomePage() {
 
   const latestNews = [...sections.newsItems.filter(n=>!n.urgent),...publishedNews].sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,3);
   const upcomingEvents = publishedEvents.slice(0, 4);
-  const featuredHeritage = heritageItems.filter((h) => h.access === 'public').slice(0, 3);
+  const featuredHeritage = sections.heritageItems.filter(h=>h.access==='public').sort((a,b)=>Number(!!b.cmsFeatured)-Number(!!a.cmsFeatured)).slice(0,3);
 
   return (
     <div className="flex flex-col">
@@ -445,15 +445,15 @@ export default function HomePage() {
 
         <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
           {featuredHeritage.map((item) => (
-            <Link key={item.id} href="/heritage">
+            <Link key={item.id} href={cmsUrl(item.cmsSlug)||"/heritage"}>
               <Card className="group h-full overflow-hidden border-border/60 shadow-md transition-all hover:-translate-y-1 hover:border-gold/40 hover:shadow-xl">
                 <div className="relative aspect-[3/2] overflow-hidden">
-                  <img
-                    src={item.image}
+                  {safeMediaUrl(item.image)?<img
+                    src={safeMediaUrl(item.image)}
                     alt={item.title[language]}
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    loading="lazy"
-                  />
+                    loading="lazy" referrerPolicy="no-referrer"
+                  />:<div className="h-full bg-gold/10 flex items-center justify-center text-primary/50"><BookOpen className="h-12 w-12"/></div>}
                   <div className="absolute left-3 top-3">
                     <Badge className="bg-secondary/90 text-secondary-foreground backdrop-blur-sm">
                       {item.type[language]}
