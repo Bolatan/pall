@@ -32,7 +32,7 @@ const rows=[
  {id:'6',kind:'festival-event',status:'approved',title:'Olojo festival',description:'Traditional celebration',fields:{date:'2027-09-01',price:5000,ticketCategory:'Regular'}},
  {id:'7',kind:'oral-history',status:'approved',title:'Undeclared access history',description:'Bronze',fields:{}}
 ];
-let calls=[],metrics=[],requests=[],providerMode='ok';
+let calls=[],metrics=[],requests=[],providerMode='ok',targetedFailure=false;
 const matches=(row,filter)=>{
  return Object.entries(filter).every(([key,value])=>{
   if(key==='$and')return value.every(f=>matches(row,f));
@@ -44,7 +44,7 @@ const matches=(row,filter)=>{
  });
 };
 const db={collection(name){
- if(name==='hub_records')return {find(filter){let list=rows.filter(r=>matches(r,filter));return {sort(){return this;},limit(n){list=list.slice(0,n);return this;},toArray:async()=>list};}};
+ if(name==='hub_records')return {find(filter){let list=rows.filter(r=>matches(r,filter));return {sort(){return this;},limit(n){list=list.slice(0,n);return this;},toArray:async()=>{if(targetedFailure&&filter.$and)throw new Error('MongoDB rejected targeted regex');return list;}};}};
  if(name==='hub_ai_usage')return {insertOne:async v=>metrics.push(v)};
  if(name==='hub_ai_requests')return {insertOne:async v=>requests.push(v)};
  throw new Error(name);
@@ -69,6 +69,10 @@ global.fetch=async(url,init)=>{
 };
 const groq=load('lib/server/groq-assistant.ts');
 const assistant=load('lib/server/community-assistant.ts',{'@/lib/hub/catalog':catalog,'@/lib/hub/ai-assistant':policy,'./groq-assistant':groq});
+// MongoDB serializes RegExp.source to PCRE2, which rejects escaped JavaScript Unicode sequences.
+assert(!assistant.tokenRegex('olojo').source.includes('\\u'));
+assert(assistant.tokenRegex('olojo').test('Ọlọ́jọ́'));
+assert(assistant.tokenRegex('olojo').test('O\u0323lo\u0301jo\u0301'));
 (async()=>{
  process.env.GROQ_API_KEY='TEST_ONLY';delete process.env.GROQ_MODEL;
  const ask=(q,history=[])=>assistant.answerCommunityQuestion(db,q,history,'en');
@@ -76,6 +80,7 @@ const assistant=load('lib/server/community-assistant.ts',{'@/lib/hub/catalog':ca
  let result=await ask('Olojo Museum');assert.equal(result.mode,'ai');assert.deepEqual(result.sources.map(s=>s.id),['1']);assert(!('contact' in result.sources[0].details));
  result=await ask('Explain the crafts');assert.equal(result.mode,'ai');assert.equal(result.sources[0].id,'1');assert(calls.some(c=>c.question==='Explain the crafts'&&!c.sources));
  result=await ask('Tell me more about it',[{question:'Olojo Museum',answer:'previous unverified answer'}]);assert.equal(result.mode,'ai');
+ targetedFailure=true;result=await ask('Olojo Museum');assert.equal(result.mode,'ai');targetedFailure=false;
  result=await ask('What is Yoruba language?');assert.equal(result.mode,'general');assert.deepEqual(result.sources,[]);
  result=await ask('When is Olojo festival?');assert.equal(result.mode,'unverified');assert(result.sources.some(s=>s.id==='6'&&s.details.date==='2027-09-01'));
  result=await ask('What is the latest palace announcement?');assert.equal(result.mode,'unverified');assert.equal(result.sources.length,0);
