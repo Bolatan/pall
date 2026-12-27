@@ -14,6 +14,7 @@ import {eventReferences,eventReferenceData,eventReferenceMatches} from '@/lib/ev
 import {eventReferencePhotos} from '@/lib/reference-photos';
 import {heritageReferences,heritageReferenceData,heritageReferenceMatches} from '@/lib/heritage-references';
 import {isCalendarDate} from '@/lib/event-calendar';
+import {marketplaceReferences,marketplaceReferenceMatches} from '@/lib/marketplace-references';
 type DB=Awaited<ReturnType<typeof database>>;
 type Stored=CmsItem&{searchText:string};
 const collection=(db:DB)=>db.collection<Stored>('site_cms_items');
@@ -303,7 +304,26 @@ export async function refreshDiscoveredEventReview(db:DB,id:string,candidate:Rec
  const result=await col.updateOne({id,revision:row.revision,status:'pending_review',deleted:{$ne:true}},{$set:{data,updatedAt:now,searchText:searchText(data,row.seoTitle,row.seoDescription)},$inc:{revision:1},$push:{history:{$each:[{at:now,by:'system',name:'Automated event discovery',action:'found a dated announcement for recurring festival review',status:'pending_review'}],$slice:-50}}});
  return result.modifiedCount===1;
 }
-export async function cmsDatabase(){const db=await database();await syncCms(db);await syncQuarterLocations(db);await syncRoyalLineage(db);await syncSacredLandmarks(db);await syncEventReferences(db);await syncEventPhotos(db);await syncHeritageReferences(db);return db;}
+// Public directory and catalogue references are deliberately separate from Hub commerce.
+let marketplaceSync:Promise<void>|undefined;
+export async function syncMarketplaceReferences(db:DB){
+ if(!marketplaceSync)marketplaceSync=(async()=>{
+  const col=collection(db),marker=db.collection('site_cms_control'),key='sourced-ife-marketplace-v1',name='Sourced marketplace reference';
+  if(await marker.findOne({key,complete:true}))return;
+  const existing=await col.find({section:{$in:['products','tours','businesses']}}).toArray();
+  for(const ref of marketplaceReferences){
+   // Even archived/deleted or manually drafted matches prevent re-insertion.
+   if(existing.some(row=>marketplaceReferenceMatches(ref,row)))continue;
+   const item=normalSeed(ref.section,ref.data,false,name,'',''),now=new Date().toISOString();
+   item.sample=false;item.status='published';item.publishedAt=now;item.notify=false;
+   item.history[0]={...item.history[0],action:'published sourced informational marketplace reference',status:'published'};
+   try{await col.updateOne({id:item.id},{$setOnInsert:item},{upsert:true});}catch(e:any){if(e.code!==11000||!await col.findOne({id:item.id}))throw e;}
+  }
+  await marker.updateOne({key},{$set:{complete:true,completedAt:new Date()}},{upsert:true});
+ })().catch(e=>{marketplaceSync=undefined;throw e;});
+ await marketplaceSync;
+}
+export async function cmsDatabase(){const db=await database();await syncCms(db);await syncQuarterLocations(db);await syncRoyalLineage(db);await syncSacredLandmarks(db);await syncEventReferences(db);await syncEventPhotos(db);await syncHeritageReferences(db);await syncMarketplaceReferences(db);return db;}
 export async function publishDue(db:DB){
  const now=new Date().toISOString(),due=await collection(db).find({status:'scheduled',deleted:{$ne:true},scheduledAt:{$lte:now}}).sort({scheduledAt:1}).limit(100).toArray();let published=0;
  for(const row of due){
@@ -367,7 +387,7 @@ function shape(template:any,value:any,path:string):any{
   const out:Record<string,any>={};for(const k of Object.keys(template))out[k]=shape(template[k],value[k],path+'.'+k);return out;
  }
  if(typeof template!==typeof value)throw new HttpError(400,'Invalid field '+path);
- if(typeof value==='string'&&/(?:^|\.)(?:image|src|audioUrl|videoUrl|url|thumbnail|cover|beforeImage|afterImage|panoramaUrl|virtualTourUrl|documentaryUrl|pronunciationAudioUrl|pronunciationAudioUrlYo|descriptionSource|mapReferenceSource|sourceUrl|additionalSourceUrl|imageSourceUrl|imageLicenseUrl)$/i.test(path)&&value&&!safeMediaUrl(value))throw new HttpError(400,'Use HTTPS or a local media URL.');
+ if(typeof value==='string'&&/(?:^|\.)(?:image|src|audioUrl|videoUrl|url|thumbnail|cover|beforeImage|afterImage|panoramaUrl|virtualTourUrl|documentaryUrl|pronunciationAudioUrl|pronunciationAudioUrlYo|descriptionSource|mapReferenceSource|sourceUrl|contactUrl|additionalSourceUrl|imageSourceUrl|imageLicenseUrl)$/i.test(path)&&value&&!safeMediaUrl(value))throw new HttpError(400,'Use HTTPS or a local media URL.');
  return cleanValue(value);
 }
 async function getMedia(db:DB,actor:UserPublic,id:string,raw:any,old?:Stored,newsOnly=false):Promise<CmsMedia[]>{
@@ -385,6 +405,7 @@ async function getMedia(db:DB,actor:UserPublic,id:string,raw:any,old?:Stored,new
  return result;
 }
 function validatePublication(section:string,data:Record<string,any>,sample:boolean,confirmed:boolean){
+ if(['products','tours','businesses'].includes(section)&&data.referenceOnly&&(!/^https:\/\//i.test(data.sourceUrl||'')||!data.sourceLabel||data.contactUrl&&!/^https:\/\//i.test(data.contactUrl)))throw new HttpError(400,'Informational marketplace listings need a public HTTPS source and source label.');
  if(sample&&!confirmed)throw new HttpError(400,'Review and correct the imported content, then confirm review before publishing.');
  if(section==='eventItems'&&data.discoveryImported===true&&(!data.sourceVerified||!data.sourceUrl||!/^https:\/\//i.test(data.sourceUrl)))throw new HttpError(400,'Verify the discovered event against its source before publishing.');
  if(section==='heritageItems'&&data.consentStatus==='public_reference'&&(!/^https:\/\//i.test(data.sourceUrl||'')||!data.sourceLabel))throw new HttpError(400,'Provide the public cultural reference URL and source label.');

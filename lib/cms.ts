@@ -29,6 +29,7 @@ export const plainText=(html:string)=>sanitizeRichText(html).replace(/<\/?(?:p|d
 // Never accept executable or protocol-relative URLs from an editor.
 export const safeMediaUrl=(v:unknown)=>typeof v==='string'&&(/^\/(?!\/)[^\s\\]*$/.test(v)||/^https:\/\/[^\s\\]+$/i.test(v))?v:'';
 const bi=()=>({en:'',yo:''});
+const marketplaceSource=()=>({referenceOnly:false,sourceUrl:'',sourceLabel:'',sourceCheckedAt:'',contactUrl:'',imageCaption:'',imageCredit:'',imageSourceUrl:'',imageLicenseUrl:''});
 export const contentTemplates:Record<string,Record<string,any>>={
  newsItems:{title:bi(),excerpt:bi(),body:bi(),category:'community',author:'',date:'',image:'',featuredMediaId:'',urgent:false},
  eventItems:{title:bi(),description:bi(),date:'',endDate:'',time:bi(),location:bi(),category:bi(),categoryKey:'community',image:'',attending:0,capacity:0,free:false,rsvpEnabled:false,organizer:'',sourceUrl:'',sourceLabel:'',sourceCheckedAt:'',admissionNote:'',provisional:false,imageCaption:'',imageCredit:'',imageSourceUrl:'',imageLicenseUrl:'',discoveryImported:false,sourceEvidence:'',sourceVerified:false},
@@ -41,9 +42,9 @@ export const contentTemplates:Record<string,Record<string,any>>={
  campaigns:{title:bi(),description:bi(),targetAmount:0,raisedAmount:0,currency:'NGN',deadline:'',category:'culture',status:'active',donorsCount:0,linkedProjectId:''},
  developmentProjects:{title:bi(),description:bi(),budget:0,spentToDate:0,location:bi(),startDate:'',status:'planned',image:'',linkedCampaignId:'',beforeImage:'',afterImage:'',impact:bi(),progressKnown:false,completionPercent:0,updates:[]},
  scholarshipRecords:{title:bi(),fieldOfStudy:bi(),amountPerAward:0,deadline:'',status:'open',description:bi()},
- products:{vendorId:'',vendorName:'',title:bi(),description:bi(),price:0,currency:'NGN',category:'souvenir',image:'',stock:0,featured:false},
- tours:{title:bi(),description:bi(),guideName:'',duration:bi(),pricePerPerson:0,currency:'NGN',capacityPerSlot:0,bookedCount:0,meetingPoint:bi(),image:'',availableDates:[]},
- businesses:{name:'',categoryId:'',category:bi(),quarter:bi(),address:bi(),phone:'',hours:bi(),approved:false,description:bi(),image:'',coordinates:{lat:0,lng:0}},
+ products:{...marketplaceSource(),contactPhone:'',vendorId:'',vendorName:'',title:bi(),description:bi(),price:0,currency:'NGN',category:'souvenir',image:'',stock:0,featured:false},
+ tours:{...marketplaceSource(),contactPhone:'',title:bi(),description:bi(),guideName:'',duration:bi(),pricePerPerson:0,currency:'NGN',capacityPerSlot:0,bookedCount:0,meetingPoint:bi(),image:'',availableDates:[]},
+ businesses:{...marketplaceSource(),name:'',categoryId:'',category:bi(),quarter:bi(),address:bi(),phone:'',hours:bi(),approved:false,description:bi(),image:'',coordinates:{lat:0,lng:0}},
  landmarks:{name:bi(),quarter:bi(),category:bi(),description:bi(),address:bi(),visitNote:bi(),descriptionSource:'',additionalSourceUrl:'',additionalSourceLabel:'',mapReferenceSource:'',referenceNote:'',image:'',imageCaption:'',imageCredit:'',imageSourceUrl:'',imageLicenseUrl:'',coordinates:{lat:0,lng:0},mapQuery:'',virtualTourUrl:'',panoramaUrl:'',panoramaIs360:false,documentaryUrl:''},
  vendors:{businessName:bi(),ownerName:'',email:'',phone:'',quarter:bi(),category:'services',approved:false,rating:0,image:'',createdAt:''},
 };

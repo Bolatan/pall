@@ -1,6 +1,7 @@
 'use client';
 import {LandmarkCard,LandmarkGuide} from '@/components/landmark-guide';
 import {LiveMarketplace} from '@/components/live-marketplace';
+import {MarketplaceCatalogue} from '@/components/marketplace-catalogue';
 import Link from 'next/link';
 import {SignedIn} from '@/components/signed-in';
 import {HubWorkspace} from '@/components/hub-workspace';
@@ -15,26 +16,16 @@ import {
   Compass,
   Store,
   MapPin,
-  Search,
-  ShoppingCart,
   Plus,
-  Minus,
   CheckCircle2,
-  Trash2,
-  Calendar,
   Clock,
-  User,
   Star,
-  Phone,
   Send,
-  X,
   Sparkles,
   ShieldCheck,
   PackagePlus,
   Bell,
-  Sliders,
   DollarSign,
-  Building,
 } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
@@ -49,7 +40,7 @@ import { useLanguage } from '@/components/language-provider';
 import { useAuth } from '@/components/auth-provider';
 import { quarters } from '@/lib/data';
 import { useMarketplace } from '@/components/marketplace-provider';
-import type { Product, Tour, LocalBusiness, Landmark, OrderStatus, ProductCategory } from '@/lib/marketplace-store';
+import type { OrderStatus, ProductCategory } from '@/lib/marketplace-store';
 
 function formatCurrency(amount: number) {
   return `₦${amount.toLocaleString()}`;
@@ -64,10 +55,6 @@ export default function MarketplacePage() {
     pendingVendors,
     products,
     orders,
-    tours,
-    tourBookings,
-    businesses,
-    approvedBusinesses,
     pendingBusinesses,
     landmarks,
     levyConfig,
@@ -76,9 +63,6 @@ export default function MarketplacePage() {
     addProduct,
     createOrder,
     updateOrderStatus,
-    addTour,
-    bookTour,
-    registerBusiness,
     approveBusiness,
     updateLevyConfig,
   } = useMarketplace();
@@ -89,47 +73,6 @@ export default function MarketplacePage() {
   const isPalaceAdmin = user?.role === 'PALACE_ADMIN';
   const isVendor = approvedVendors.some((v) => v.email === user?.email);
   const userVendorRecord = vendors.find((v) => v.email === user?.email);
-
-  // Business Directory search & submit state
-  const [bizSearch, setBizSearch] = useState('');
-  const [newBizName, setNewBizName] = useState('');
-  const [newBizCatEn, setNewBizCatEn] = useState('');
-  const [newBizCatYo, setNewBizCatYo] = useState('');
-  const [newBizQuarterEn, setNewBizQuarterEn] = useState('Iremo Quarter');
-  const [newBizQuarterYo, setNewBizQuarterYo] = useState('Àdúgbò Iremo');
-  const [newBizAddressEn, setNewBizAddressEn] = useState('');
-  const [newBizAddressYo, setNewBizAddressYo] = useState('');
-  const [newBizPhone, setNewBizPhone] = useState('');
-  const [newBizHoursEn, setNewBizHoursEn] = useState('8:00 AM – 6:00 PM Daily');
-  const [newBizHoursYo, setNewBizHoursYo] = useState('8:00 AM – 6:00 PM Lójojúmọ́');
-  const [newBizDescEn, setNewBizDescEn] = useState('');
-  const [newBizDescYo, setNewBizDescYo] = useState('');
-  const [bizSubmittedMsg, setBizSubmittedMsg] = useState(false);
-
-  // Tour Booking modal state
-  const [selectedTour, setSelectedTour] = useState<Tour | null>(null);
-  const [tourDate, setTourDate] = useState('');
-  const [tourGuests, setTourGuests] = useState(1);
-  const [tourCustomerName, setTourCustomerName] = useState(user?.name || '');
-  const [tourCustomerEmail, setTourCustomerEmail] = useState(user?.email || '');
-  const [tourCustomerPhone, setTourCustomerPhone] = useState(user?.phone || '');
-  const [tourBookedSuccess, setTourBookedSuccess] = useState(false);
-  const [tourCapacityError, setTourCapacityError] = useState<string | null>(null);
-
-  // Add Tour Form state (Admin/Vendor)
-  const [newTourTitleEn, setNewTourTitleEn] = useState('');
-  const [newTourTitleYo, setNewTourTitleYo] = useState('');
-  const [newTourDescEn, setNewTourDescEn] = useState('');
-  const [newTourDescYo, setNewTourDescYo] = useState('');
-  const [newTourGuide, setNewTourGuide] = useState('');
-  const [newTourDurationEn, setNewTourDurationEn] = useState('3 Hours');
-  const [newTourDurationYo, setNewTourDurationYo] = useState('Wákàti 3');
-  const [newTourPrice, setNewTourPrice] = useState(15000);
-  const [newTourCapacity, setNewTourCapacity] = useState(15);
-  const [newTourMeetingEn, setNewTourMeetingEn] = useState('');
-  const [newTourMeetingYo, setNewTourMeetingYo] = useState('');
-  const [newTourDates, setNewTourDates] = useState('2026-11-10, 2026-11-17, 2026-11-24');
-  const [tourAddedMsg, setTourAddedMsg] = useState(false);
 
   // Vendor Application form state
   const [vBizNameEn, setVBizNameEn] = useState('');
@@ -156,43 +99,6 @@ export default function MarketplacePage() {
   const [levyEnabled, setLevyEnabled] = useState(levyConfig.enabled);
   const [levyPct, setLevyPct] = useState(levyConfig.percentage);
   const [levyUpdatedMsg, setLevyUpdatedMsg] = useState(false);
-
-  // Filtered businesses
-  const filteredBusinesses = approvedBusinesses.filter(
-    (b) =>
-      b.name.toLowerCase().includes(bizSearch.toLowerCase()) ||
-      b.category[language].toLowerCase().includes(bizSearch.toLowerCase()) ||
-      b.quarter[language].toLowerCase().includes(bizSearch.toLowerCase())
-  );
-
-  // Tour booking handler
-  const handleBookTourSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    window.location.assign("/hub/tourism");
-  };
-
-  // Admin / Vendor Create Tour handler
-  const handleAddTour = (e: React.FormEvent) => {
-    e.preventDefault();
-    addTour({
-      title: { en: newTourTitleEn, yo: newTourTitleYo || newTourTitleEn },
-      description: { en: newTourDescEn, yo: newTourDescYo || newTourDescEn },
-      guideName: newTourGuide || 'Palace Cultural Guide',
-      duration: { en: newTourDurationEn, yo: newTourDurationYo },
-      pricePerPerson: Number(newTourPrice),
-      currency: 'NGN',
-      capacityPerSlot: Number(newTourCapacity),
-      meetingPoint: { en: newTourMeetingEn, yo: newTourMeetingYo || newTourMeetingEn },
-      image: 'https://images.pexels.com/photos/38192540/pexels-photo-38192540.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-      availableDates: newTourDates.split(',').map((d) => d.trim()),
-    });
-
-    setTourAddedMsg(true);
-    setTimeout(() => setTourAddedMsg(false), 4000);
-    setNewTourTitleEn('');
-    setNewTourDescEn('');
-    setNewTourMeetingEn('');
-  };
 
   // Vendor application submission
   const handleVendorApply = (e: React.FormEvent) => {
@@ -237,29 +143,6 @@ export default function MarketplacePage() {
     setTimeout(() => setProductAddedMsg(false), 4000);
     setPTitleEn('');
     setPDescEn('');
-  };
-
-  // Directory submission handler
-  const handleRegisterBusiness = (e: React.FormEvent) => {
-    e.preventDefault();
-    registerBusiness({
-      name: newBizName,
-      category: { en: newBizCatEn, yo: newBizCatYo || newBizCatEn },
-      quarter: { en: newBizQuarterEn, yo: newBizQuarterYo },
-      address: { en: newBizAddressEn, yo: newBizAddressYo || newBizAddressEn },
-      phone: newBizPhone,
-      hours: { en: newBizHoursEn, yo: newBizHoursYo },
-      description: { en: newBizDescEn, yo: newBizDescYo || newBizDescEn },
-      image: 'https://images.pexels.com/photos/38192540/pexels-photo-38192540.jpeg?auto=compress&cs=tinysrgb&h=650&w=940',
-    });
-
-    setBizSubmittedMsg(true);
-    setTimeout(() => setBizSubmittedMsg(false), 4000);
-    setNewBizName('');
-    setNewBizCatEn('');
-    setNewBizAddressEn('');
-    setNewBizPhone('');
-    setNewBizDescEn('');
   };
 
   // Levy Config Handler
@@ -330,312 +213,11 @@ export default function MarketplacePage() {
             </div>
             <TabsContent value="products"><LiveMarketplace/></TabsContent>
 
-            {/* TAB 2: GUIDED TOURS & EXPERIENCES (FR-MKT-05) */}
-            <TabsContent value="tours" className="space-y-6">
-              {(isPalaceAdmin || isVendor) && (
-                <Card className="p-6 border-gold/30 shadow-md mb-6 bg-muted/20">
-                  <div className="flex items-center gap-2 mb-4">
-                    <Compass className="h-5 w-5 text-primary" />
-                    <h3 className="font-display text-lg font-bold">Add Tour / Cultural Experience Slot</h3>
-                  </div>
-
-                  {tourAddedMsg ? (
-                    <div className="p-4 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-sm font-semibold flex items-center gap-2">
-                      <CheckCircle2 className="h-5 w-5 text-emerald-600" />
-                      New cultural tour slot created and published successfully!
-                    </div>
-                  ) : (
-                    <form onSubmit={handleAddTour} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
-                      <div>
-                        <Label>Tour Title (English)</Label>
-                        <Input
-                          required
-                          value={newTourTitleEn}
-                          onChange={(e) => setNewTourTitleEn(e.target.value)}
-                          placeholder="e.g., Sacred Opa Oranmiyan Pilgrimage"
-                        />
-                      </div>
-                      <div>
-                        <Label>Tour Title (Yorùbá)</Label>
-                        <Input
-                          value={newTourTitleYo}
-                          onChange={(e) => setNewTourTitleYo(e.target.value)}
-                          placeholder="e.g., Ìrìn-Àjò Ọ̀pá Ọ̀rànmíyàn"
-                        />
-                      </div>
-                      <div>
-                        <Label>Guide Name</Label>
-                        <Input
-                          required
-                          value={newTourGuide}
-                          onChange={(e) => setNewTourGuide(e.target.value)}
-                          placeholder="e.g., High Chief Historian Olabisi"
-                        />
-                      </div>
-                      <div>
-                        <Label>Price per Person (₦)</Label>
-                        <Input
-                          type="number"
-                          required
-                          value={newTourPrice}
-                          onChange={(e) => setNewTourPrice(Number(e.target.value))}
-                        />
-                      </div>
-                      <div>
-                        <Label>Slot Capacity</Label>
-                        <Input
-                          type="number"
-                          required
-                          value={newTourCapacity}
-                          onChange={(e) => setNewTourCapacity(Number(e.target.value))}
-                        />
-                      </div>
-                      <div>
-                        <Label>Meeting Point</Label>
-                        <Input
-                          required
-                          value={newTourMeetingEn}
-                          onChange={(e) => setNewTourMeetingEn(e.target.value)}
-                          placeholder="e.g., Ooni’s Palace Gate"
-                        />
-                      </div>
-                      <div className="sm:col-span-2 lg:col-span-3">
-                        <Label>Available Dates (Comma Separated)</Label>
-                        <Input
-                          required
-                          value={newTourDates}
-                          onChange={(e) => setNewTourDates(e.target.value)}
-                          placeholder="2026-11-10, 2026-11-17"
-                        />
-                      </div>
-                      <div className="sm:col-span-2 lg:col-span-3">
-                        <Label>Description</Label>
-                        <Textarea
-                          required
-                          value={newTourDescEn}
-                          onChange={(e) => setNewTourDescEn(e.target.value)}
-                          placeholder="Full tour narrative and itinerary details..."
-                          rows={2}
-                        />
-                      </div>
-                      <div className="sm:col-span-2 lg:col-span-3">
-                        <Button type="submit" className="bg-primary text-primary-foreground">
-                          Publish Tour Slot
-                        </Button>
-                      </div>
-                    </form>
-                  )}
-                </Card>
-              )}
-
-              <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                {!tours.length&&<div className="col-span-full rounded-xl border border-dashed p-6">No published tours yet. <Link href="/hub/tourism" className="text-primary underline">Browse live tour bookings</Link></div>}{tours.map((tour) => (
-                  <Card key={tour.id} className="overflow-hidden border-border/60 shadow-lg flex flex-col justify-between">
-                    <div>
-                      <div className="relative aspect-video overflow-hidden">
-                        <img src={tour.image} alt={tour.title[language]} className="h-full w-full object-cover" loading="lazy" />
-                        <div className="absolute top-3 left-3">
-                          <Badge className="bg-secondary/90 text-secondary-foreground">GUIDED TOUR</Badge>
-                        </div>
-                      </div>
-
-                      <div className="p-6">
-                        <h3 className="font-display text-xl font-bold">{tour.title[language]}</h3>
-                        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{tour.description[language]}</p>
-
-                        <div className="mt-6 grid grid-cols-2 gap-4 rounded-xl border border-border/60 bg-muted/30 p-4 text-xs">
-                          <div>
-                            <span className="text-muted-foreground block">{t('mkt.tours.guide')}</span>
-                            <strong className="text-foreground">{tour.guideName}</strong>
-                          </div>
-                          <div>
-                            <span className="text-muted-foreground block">{t('mkt.tours.duration')}</span>
-                            <strong className="text-foreground">{tour.duration[language]}</strong>
-                          </div>
-                          <div>
-                            <span className="text-muted-foreground block">{t('mkt.tours.meeting')}</span>
-                            <strong className="text-foreground">{tour.meetingPoint[language]}</strong>
-                          </div>
-                          <div>
-                            <span className="text-muted-foreground block">{t('mkt.tours.slots')}</span>
-                            <strong className="text-emerald-600 dark:text-emerald-400">
-                              {Math.max(0, tour.capacityPerSlot - tour.bookedCount)} places left
-                            </strong>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="p-6 border-t border-border/40 flex items-center justify-between">
-                      <div>
-                        <p className="text-xs text-muted-foreground uppercase">Price per Person</p>
-                        <p className="font-display text-xl font-bold text-primary">{formatCurrency(tour.pricePerPerson)}</p>
-                      </div>
-                      <Button
-                        className="bg-gradient-to-r from-primary to-gold text-primary-foreground"
-                        disabled={tour.capacityPerSlot <= tour.bookedCount}
-                        onClick={() => {
-                          setSelectedTour(tour);
-                          setTourDate(tour.availableDates[0] || '2026-11-10');
-                          setTourGuests(1);
-                          setTourCapacityError(null);
-                          setTourBookedSuccess(false);
-                        }}
-                      >
-                        {tour.capacityPerSlot <= tour.bookedCount ? 'Fully Booked' : t('mkt.tours.bookBtn')}
-                      </Button>
-                    </div>
-                  </Card>
-                ))}
-              </div>
-            </TabsContent>
-
-            {/* TAB 3: LOCAL BUSINESS DIRECTORY (FR-MKT-07) */}
-            <TabsContent value="directory" className="space-y-6"><Link href="/explore" className="inline-flex items-center gap-2 rounded-md border bg-card px-4 py-2 font-semibold text-primary"><MapPin className="h-5 w-5"/>Explore businesses on the map</Link>
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                <div className="relative max-w-md w-full">
-                  <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input
-                    placeholder={t('mkt.directory.search')}
-                    value={bizSearch}
-                    onChange={(e) => setBizSearch(e.target.value)}
-                    className="pl-10"
-                  />
-                </div>
-              </div>
-
-              {/* Submit New Business Form */}
-              <Card className="p-6 border-gold/30 shadow-md">
-                <div className="flex items-center gap-2 mb-4">
-                  <Building className="h-5 w-5 text-primary" />
-                  <h3 className="font-display text-lg font-bold">List Your Local Business (Requires Approval)</h3>
-                </div>
-
-                {bizSubmittedMsg ? (
-                  <div className="p-4 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 text-sm font-semibold flex items-center gap-2">
-                    <CheckCircle2 className="h-5 w-5 text-emerald-600" />
-                    Business listing submitted! It will appear in the directory once approved by an Admin.
-                  </div>
-                ) : (
-                  <form onSubmit={handleRegisterBusiness} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
-                    <div>
-                      <Label>Business Name</Label>
-                      <Input
-                        required
-                        value={newBizName}
-                        onChange={(e) => setNewBizName(e.target.value)}
-                        placeholder="e.g., Olokun Heritage Suites"
-                      />
-                    </div>
-                    <div>
-                      <Label>Category (English)</Label>
-                      <Input
-                        required
-                        value={newBizCatEn}
-                        onChange={(e) => setNewBizCatEn(e.target.value)}
-                        placeholder="e.g., Hospitality & Hotels"
-                      />
-                    </div>
-                    <div>
-                      <Label>Category (Yorùbá)</Label>
-                      <Input
-                        value={newBizCatYo}
-                        onChange={(e) => setNewBizCatYo(e.target.value)}
-                        placeholder="e.g., Ilé Ìsora"
-                      />
-                    </div>
-                    <div>
-                      <Label>Quarter Location</Label>
-                      <Select value={newBizQuarterEn} onValueChange={setNewBizQuarterEn}>
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {quarters.map((q) => <SelectItem key={q.id} value={q.name.en}>{q.name[language]}</SelectItem>)}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div>
-                      <Label>Street Address</Label>
-                      <Input
-                        required
-                        value={newBizAddressEn}
-                        onChange={(e) => setNewBizAddressEn(e.target.value)}
-                        placeholder="e.g., 12 Opa Oranmiyan Way, Moore"
-                      />
-                    </div>
-                    <div>
-                      <Label>Phone Number</Label>
-                      <Input
-                        required
-                        value={newBizPhone}
-                        onChange={(e) => setNewBizPhone(e.target.value)}
-                        placeholder="+234 800 000 0000"
-                      />
-                    </div>
-                    <div>
-                      <Label>Operating Hours</Label>
-                      <Input
-                        required
-                        value={newBizHoursEn}
-                        onChange={(e) => setNewBizHoursEn(e.target.value)}
-                        placeholder="8:00 AM – 8:00 PM Daily"
-                      />
-                    </div>
-                    <div className="sm:col-span-2">
-                      <Label>Short Description</Label>
-                      <Input
-                        required
-                        value={newBizDescEn}
-                        onChange={(e) => setNewBizDescEn(e.target.value)}
-                        placeholder="Services offered and facilities..."
-                      />
-                    </div>
-                    <div className="sm:col-span-2 lg:col-span-3">
-                      <Button type="submit" className="bg-gradient-to-r from-primary to-gold text-primary-foreground">
-                        Submit Business Listing for Review
-                      </Button>
-                    </div>
-                  </form>
-                )}
-              </Card>
-
-              {/* Directory Grid */}
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                {!filteredBusinesses.length&&<div className="col-span-full rounded-xl border border-dashed p-6">No matching local businesses. <Link href="/hub/directories" className="text-primary underline">Browse verified services</Link></div>}{filteredBusinesses.map((biz) => (
-                  <Card key={biz.id} className="p-6 border-border/60 shadow-md">
-                    <div className="flex items-start justify-between">
-                      <div>
-                        <Badge className="bg-primary/10 text-primary border-primary/20 mb-2">
-                          {biz.category[language]}
-                        </Badge>
-                        <h3 className="font-display text-lg font-bold">{biz.name}</h3>
-                        <p className="text-xs text-gold font-medium mt-0.5">{biz.quarter[language]}</p>
-                      </div>
-                      <Badge variant="outline" className="border-emerald-500/40 text-emerald-600 text-[10px]">
-                        APPROVED BUSINESS
-                      </Badge>
-                    </div>
-
-                    <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{biz.description[language]}</p>
-
-                    <div className="mt-4 pt-4 border-t border-border/40 text-xs space-y-1.5 text-muted-foreground">
-                      <div className="flex items-center gap-2">
-                        <MapPin className="h-3.5 w-3.5 text-primary/60" />
-                        <span>{biz.address[language]}</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Phone className="h-3.5 w-3.5 text-primary/60" />
-                        <span>{biz.phone}</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Clock className="h-3.5 w-3.5 text-primary/60" />
-                        <span>{biz.hours[language]}</span>
-                      </div>
-                    </div>
-                  </Card>
-                ))}
-              </div>
+            {/* Published information is separate from live ticketing and bookings. */}
+            <TabsContent value="tours"><MarketplaceCatalogue section="tours" language={language}/></TabsContent>
+            <TabsContent value="directory" className="space-y-6">
+              <Link href="/explore" className="inline-flex items-center gap-2 rounded-md border bg-card px-4 py-2 font-semibold text-primary"><MapPin className="h-5 w-5"/>Explore businesses on the map</Link>
+              <MarketplaceCatalogue section="businesses" language={language}/>
             </TabsContent>
 
             {/* TAB 4: SACRED LANDMARKS & SHRINES (FR-MKT-08) */}
@@ -1110,122 +692,6 @@ export default function MarketplacePage() {
         </div>
       </section>
 
-      {/* SHOPPING CART DRAWER / MODAL (FR-MKT-03) */}
-      {/* TOUR BOOKING MODAL (FR-MKT-05) */}
-      {selectedTour && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <Card className="relative w-full max-w-lg border-gold/40 shadow-2xl p-6 bg-card">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="absolute right-3 top-3 text-muted-foreground hover:text-foreground"
-              onClick={() => setSelectedTour(null)}
-            >
-              <X className="h-5 w-5" />
-            </Button>
-
-            <h3 className="font-display text-xl font-bold mb-2">{selectedTour.title[language]}</h3>
-            <p className="text-xs text-muted-foreground mb-4">
-              Guide: <strong>{selectedTour.guideName}</strong> • {selectedTour.duration[language]}
-            </p>
-
-            {tourCapacityError && (
-              <div className="mb-4 p-3 rounded-lg border border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-300 text-xs font-semibold">
-                {tourCapacityError}
-              </div>
-            )}
-
-            {tourBookedSuccess ? (
-              <div className="space-y-4 text-center py-6">
-                <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-500" />
-                <h4 className="font-display text-lg font-bold">Tour Booking Confirmed!</h4>
-                <div className="p-4 rounded-xl border border-border bg-muted/30 text-xs space-y-1.5 text-left">
-                  <p><strong>Tour:</strong> {selectedTour.title[language]}</p>
-                  <p><strong>Date:</strong> {tourDate}</p>
-                  <p><strong>Guests:</strong> {tourGuests} person(s)</p>
-                  <p><strong>Total Price Paid:</strong> {formatCurrency(selectedTour.pricePerPerson * tourGuests)}</p>
-                  <p><strong>Meeting Point:</strong> {selectedTour.meetingPoint[language]}</p>
-                  <p className="text-emerald-600 dark:text-emerald-400 pt-1 font-semibold">
-                    Payment confirmed! Confirmation email sent with date and meeting point.
-                  </p>
-                </div>
-                <Button
-                  className="w-full mt-2"
-                  onClick={() => {
-                    setTourBookedSuccess(false);
-                    setSelectedTour(null);
-                  }}
-                >
-                  Close
-                </Button>
-              </div>
-            ) : (
-              <form onSubmit={handleBookTourSubmit} className="space-y-4 text-xs">
-                <div>
-                  <Label>Select Tour Date Slot</Label>
-                  <Select value={tourDate} onValueChange={setTourDate}>
-                    <SelectTrigger>
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {selectedTour.availableDates.map((d) => (
-                        <SelectItem key={d} value={d}>
-                          {d}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <Label>Customer Name</Label>
-                    <Input
-                      required
-                      value={tourCustomerName}
-                      onChange={(e) => setTourCustomerName(e.target.value)}
-                    />
-                  </div>
-                  <div>
-                    <Label>Customer Phone</Label>
-                    <Input
-                      required
-                      value={tourCustomerPhone}
-                      onChange={(e) => setTourCustomerPhone(e.target.value)}
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <Label htmlFor="guests">Group Size / Guests</Label>
-                  <Input
-                    id="guests"
-                    type="number"
-                    min={1}
-                    max={Math.max(1, selectedTour.capacityPerSlot - selectedTour.bookedCount)}
-                    value={tourGuests}
-                    onChange={(e) => setTourGuests(Number(e.target.value))}
-                  />
-                  <p className="text-[11px] text-muted-foreground mt-1">
-                    Max available capacity: {Math.max(0, selectedTour.capacityPerSlot - selectedTour.bookedCount)} slots
-                  </p>
-                </div>
-
-                <div className="p-4 rounded-lg bg-muted/40 border border-border flex items-center justify-between">
-                  <span className="text-xs font-semibold">Total Tour Price</span>
-                  <span className="font-display text-lg font-bold text-primary">
-                    {formatCurrency(selectedTour.pricePerPerson * tourGuests)}
-                  </span>
-                </div>
-
-                <Button type="submit" className="w-full bg-gradient-to-r from-primary to-gold text-primary-foreground h-11">
-                  Confirm Tour Booking & Pay Online
-                </Button>
-              </form>
-            )}
-          </Card>
-        </div>
-      )}
     </div><SignedIn><HubWorkspace moduleId="marketplace"/></SignedIn></div>
   );
 }
