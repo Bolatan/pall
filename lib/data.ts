@@ -555,6 +555,13 @@ export const quarters: Quarter[] = [
       "en": "Ilare is one of the historic traditional quarters of Ile-Ife.",
       "yo": "Ọ̀kan nínú àwọn àdúgbò ìbílẹ̀ ti Ilé-Ifẹ̀ ni Ilare."
     }
+  },
+  {
+    id: 'iraye',
+    name: {en:'Iraye Quarter',yo:'Àdúgbò Iraye'},
+    chief: {en:'Directory pending confirmation',yo:'Àtòjọ ìjòyè ń dúró de ìmúdájú'},
+    landmark: {en:'Local heritage sites',yo:'Àwọn ibi àṣà àdúgbò'},
+    description: {en:'Iraye is one of the historic traditional quarters of Ile-Ife.',yo:'Ọ̀kan nínú àwọn àdúgbò ìbílẹ̀ ti Ilé-Ifẹ̀ ni Iraye.'}
   }
 ];
 

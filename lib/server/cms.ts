@@ -5,6 +5,8 @@ import {contentSeeds} from '@/lib/content';
 import {type CmsItem,type CmsStatus,type CmsMedia,cmsStatuses,contentTemplates,sectionLabels,itemTitle,itemDescription,slugify,legacyStatus,publicationStatusSections,accessLevel,cmsVisible,sanitizeRichText,plainText,safeMediaUrl,cmsUrl} from '@/lib/cms';
 import {listBusinessCategories} from "./business-categories";
 import {featuredNewsMedia} from "@/lib/cms";
+import {quarterReferences,findQuarterReference,locationText,matchesReferenceCoordinates} from '@/lib/quarter-locations';
+import {validCoordinates} from '@/lib/explore-map';
 type DB=Awaited<ReturnType<typeof database>>;
 type Stored=CmsItem&{searchText:string};
 const collection=(db:DB)=>db.collection<Stored>('site_cms_items');
@@ -33,7 +35,7 @@ export async function syncCms(db:DB){
    const rows=new Map<string,Stored>();
    const date=doc?.updatedAt?new Date(doc.updatedAt).toISOString():'';
    for(const raw of existing){const item=normalSeed(section,raw,false,doc?.updatedBy?'Legacy edited content':'Imported website content',doc?.updatedBy||'',date);rows.set(item.id,item);}
-   for(const raw of seeds){const item=normalSeed(section,raw,!!doc?.updatedBy,'Bundled sample','','');if(!rows.has(item.id))rows.set(item.id,item);}
+   for(const raw of seeds){const item=normalSeed(section,raw,!!doc?.updatedBy,'Bundled sample','','');if(!rows.has(item.id)&&!(section==='quarters'&&findQuarterReference(item.data)&&Array.from(rows.values()).some(r=>findQuarterReference(r.data)?.id===findQuarterReference(item.data)?.id)))rows.set(item.id,item);}
    if(rows.size)await collection(db).bulkWrite(Array.from(rows.values()).map(item=>({updateOne:{filter:{id:item.id},update:{$setOnInsert:item},upsert:true}})),{ordered:false});
   }
   // Existing v1 installations may have published unreviewed dummy records.
@@ -50,7 +52,60 @@ async function moveSampleToReview(db:DB,row:Stored){
  const now=new Date().toISOString();
  await collection(db).updateOne({id:row.id,revision:row.revision,status:row.status,sample:true,deleted:{$ne:true}},{$set:{status:'pending_review',updatedAt:now,notify:false},$unset:{scheduledAt:'',notifyState:'',notifyCursor:'',publishedAt:'',publication:''},$inc:{revision:1},$push:{history:{$each:[{at:now,by:'system',name:'Content migration',action:'sample requires review before publication',status:'pending_review'}],$slice:-50}}});
 }
-export async function cmsDatabase(){const db=await database();await syncCms(db);return db;}
+// Separate migration so already-initialised MongoDB installations receive the six profiles.
+let quarterSync:Promise<void>|undefined;
+export async function syncQuarterLocations(db:DB){
+ if(!quarterSync)quarterSync=(async()=>{
+  const col=collection(db),marker=db.collection('site_cms_control'),key='quarter-location-descriptions-v1';
+  if(await marker.findOne({key,complete:true}))return;
+  const existing=await col.find({section:'quarters'}).toArray();
+  for(const ref of quarterReferences){
+   const matches=existing.filter(row=>findQuarterReference(row.data)?.id===ref.id||row.id==='quarters:'+ref.id);
+   // A deletion or archive is intentional. Do not recreate or publish it.
+   if(!matches.length){
+    const seed=contentSeeds.quarters.find(r=>r.id===ref.id);
+    const item=normalSeed('quarters',{...seed,id:ref.id,name:ref.name,description:ref.description,address:ref.address,coordinates:ref.coordinates,mapQuery:ref.address.en,descriptionSource:ref.descriptionSource,mapReferenceSource:ref.mapReferenceSource},false,'Sourced quarter reference','','');
+    item.status='pending_review';item.sample=false;delete item.publishedAt;
+    item.history[0]={...item.history[0],action:'added sourced quarter profile for review',status:'pending_review'};
+    try{await col.updateOne({id:item.id},{$setOnInsert:item},{upsert:true});}catch(e:any){if(e.code!==11000)throw e;if(!await col.findOne({id:item.id}))throw e;}
+    continue;
+   }
+   for(const row of matches){
+    if(row.deleted||row.status==='archived')continue;
+    const old=row.data,next={...old},richText={...(row.richText||{})};
+    const seed=contentSeeds.quarters.find(r=>r.id===ref.id);
+    const coordinates=validCoordinates(old.coordinates?.lat,old.coordinates?.lng);
+    const useReference=!coordinates||matchesReferenceCoordinates(ref,coordinates);
+    if(!coordinates)next.coordinates={...ref.coordinates};
+    const address=useReference?ref.address:{en:ref.name.en+', Ilé-Ifẹ̀, Osun State, Nigeria',yo:ref.name.yo+', Ilé-Ifẹ̀, Ìpínlẹ̀ Ọ̀ṣun, Nàìjíríà'};
+    const oldAddress=typeof old.address==='string'?{en:old.address,yo:''}:old.address||{};
+    next.address={...oldAddress,en:locationText(oldAddress,'en')||address.en,yo:typeof oldAddress.yo==='string'&&oldAddress.yo.trim()?oldAddress.yo:address.yo};
+    if(!locationText(old.mapQuery))next.mapQuery=next.address.en;
+    if(useReference&&!locationText(old.mapReferenceSource))next.mapReferenceSource=ref.mapReferenceSource;
+    const oldDescription=typeof old.description==='string'?{en:old.description,yo:''}:old.description||{};
+    const description={...oldDescription};
+    let addedDescription=false;
+    for(const lang of ['en','yo'] as const){
+     const value=typeof description[lang]==='string'?description[lang].trim():'';
+     // Only replace empty or exact legacy seed text, never authored rich text.
+     const authored=plainText(richText['description.'+lang]||'').trim();
+     if(authored&&authored!==seed?.description?.[lang])continue;
+     if(!value||value===seed?.description?.[lang]){
+      description[lang]=ref.description[lang];delete richText['description.'+lang];addedDescription=true;
+     }
+    }
+    if(addedDescription){next.description=description;if(!locationText(old.descriptionSource))next.descriptionSource=ref.descriptionSource;}
+    if(JSON.stringify(next)===JSON.stringify(old)&&JSON.stringify(richText)===JSON.stringify(row.richText||{}))continue;
+    const now=new Date().toISOString();
+    const result=await col.updateOne({id:row.id,revision:row.revision,status:row.status,deleted:{$ne:true}},{$set:{data:next,richText,updatedAt:now,searchText:searchText(next,row.seoTitle,row.seoDescription)},$inc:{revision:1},$push:{history:{$each:[{at:now,by:'system',name:'Quarter reference migration',action:'filled missing sourced descriptions and location details',status:row.status}],$slice:-50}}});
+    if(!result.modifiedCount)throw new Error('Quarter profile changed during migration; retry on next CMS request.');
+   }
+  }
+  await marker.updateOne({key},{$set:{complete:true,completedAt:new Date()}},{upsert:true});
+ })().catch(e=>{quarterSync=undefined;throw e;});
+ await quarterSync;
+}
+export async function cmsDatabase(){const db=await database();await syncCms(db);await syncQuarterLocations(db);return db;}
 export async function publishDue(db:DB){
  const now=new Date().toISOString(),due=await collection(db).find({status:'scheduled',deleted:{$ne:true},scheduledAt:{$lte:now}}).sort({scheduledAt:1}).limit(100).toArray();let published=0;
  for(const row of due){
@@ -114,7 +169,7 @@ function shape(template:any,value:any,path:string):any{
   const out:Record<string,any>={};for(const k of Object.keys(template))out[k]=shape(template[k],value[k],path+'.'+k);return out;
  }
  if(typeof template!==typeof value)throw new HttpError(400,'Invalid field '+path);
- if(typeof value==='string'&&/(?:^|\.)(?:image|src|audioUrl|videoUrl|url|thumbnail|cover|beforeImage|afterImage|panoramaUrl|virtualTourUrl|documentaryUrl|pronunciationAudioUrl|pronunciationAudioUrlYo)$/i.test(path)&&value&&!safeMediaUrl(value))throw new HttpError(400,'Use HTTPS or a local media URL.');
+ if(typeof value==='string'&&/(?:^|\.)(?:image|src|audioUrl|videoUrl|url|thumbnail|cover|beforeImage|afterImage|panoramaUrl|virtualTourUrl|documentaryUrl|pronunciationAudioUrl|pronunciationAudioUrlYo|descriptionSource|mapReferenceSource)$/i.test(path)&&value&&!safeMediaUrl(value))throw new HttpError(400,'Use HTTPS or a local media URL.');
  return cleanValue(value);
 }
 async function getMedia(db:DB,actor:UserPublic,id:string,raw:any,old?:Stored,newsOnly=false):Promise<CmsMedia[]>{

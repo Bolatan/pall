@@ -1,4 +1,5 @@
 'use client';
+import {QuarterLocationDetails} from '@/components/quarter-location-details';
 import Link from 'next/link';
 import {CulturalLineage} from '@/components/cultural-lineage';
 import {GalleryLightbox,type GalleryAsset} from '@/components/gallery-lightbox';
@@ -348,7 +349,7 @@ export function PalacePageClient() {
                         <MapPin className="h-3 w-3 flex-shrink-0" />
                         <span>{q.landmark[language]}</span>
                       </div>
-                      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{q.description[language]}</p>{(q as any).cmsSlug&&<Link className="culture-link text-sm" href={'/content/'+encodeURIComponent((q as any).cmsSlug)}>Quarter profile</Link>}
+                      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{q.description[language]}</p><QuarterLocationDetails data={q} language={language}/>{(q as any).cmsSlug&&<Link className="culture-link text-sm" href={'/content/'+encodeURIComponent((q as any).cmsSlug)}>Quarter profile</Link>}
                     </div>
                   </div>
                 </Card>
