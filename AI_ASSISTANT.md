@@ -16,7 +16,7 @@ Open `/hub/assistant`. Start with “What is the history of Ilé-Ifẹ̀?” or 
 
 Ask follow-ups in the same page. The four most recent exchanges are transmitted as context; they are not trusted evidence. New conversation clears the client-side history. Do not enter private or sensitive information.
 
-Current or official questions (e.g. palace notices, festival dates, fees, availability, contacts) return matching approved records without generating or guessing official facts. This is intentionally conservative: confirm the published facts with an authorised source.
+Current or official questions (e.g. palace notices, festival dates, fees, availability, contacts) use the same approved-record search first. Groq evaluates whether the records actually establish the requested fact and cites them only when supported. If there is no adequate evidence, the guide asks Groq for general knowledge or known background, including last-known information with appropriate uncertainty. Even if the exact detail cannot be established, Groq can provide useful context and verification guidance. These answers are labelled **General Groq knowledge — not community-verified**, have no community citations, and are not a live official lookup. The guide must not invent current announcements, schedules, contact details, or prices. Confirm current official facts with an authorised source.
 
 ## Knowledge sources
 

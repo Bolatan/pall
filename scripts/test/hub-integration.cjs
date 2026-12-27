@@ -143,8 +143,8 @@ async function run(){
    const fallback=await request('/api/hub/assistant','POST',{question});assert.equal(fallback.data.mode,'search');assert(fallback.data.sources.some(s=>s.title===historyRecord.title));
  }
  const absent=await request('/api/hub/assistant','POST',{question:'zzqnotfoundabcxyz'});assert.equal(absent.data.mode,'general');assert.deepEqual(absent.data.sources,[]);
- const official=await request('/api/hub/assistant','POST',{question:'Test community bulletin'});assert.equal(official.data.mode,'unverified');assert(official.data.sources.some(s=>s.id===notice.id));
- const unverified=await request('/api/hub/assistant','POST',{question:'What is the current ticket price for zzqnotfoundabcxyz?'});assert.equal(unverified.data.mode,'unverified');assert(!unverified.data.answer.includes('Mock Groq general answer'));
+ const official=await request('/api/hub/assistant','POST',{question:'Test community bulletin'});assert.equal(official.data.mode,'ai');assert(official.data.sources.some(s=>s.id===notice.id));
+ const unverified=await request('/api/hub/assistant','POST',{question:'What is the current ticket price for zzqnotfoundabcxyz?'});assert.equal(unverified.data.mode,'general');assert.equal(unverified.data.answer,'Mock Groq general answer');assert.deepEqual(unverified.data.sources,[]);
  const restricted=await request('/api/hub/assistant','POST',{question:'artefact'});assert(!restricted.data.sources.some(s=>s.title===art.title));
  await request('/api/admin/ai','GET',undefined,'',401);await request('/api/admin/ai','GET',undefined,buyer.cookie,403);
  await request('/api/admin/ai','POST',undefined,buyer.cookie,403);
