@@ -173,8 +173,8 @@ export const initialSacredLandmarks: Landmark[] = [
   {
     "id": "ife-lmk-1",
     "name": {
-      "en": "Ooni’s Palace (Ile Oduduwa)",
-      "yo": "Ààfin Ọọ̀ni (Ilé Odùduwà)"
+      "en": "Ooni’s Palace (Ilé Odùà)",
+      "yo": "Ààfin Ọọ̀ni (Ilé Odùà)"
     },
     "quarter": {
       "en": "Enuwa Square",
