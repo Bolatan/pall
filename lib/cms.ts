@@ -70,3 +70,27 @@ export function legacyStatus(section:string,data:Record<string,any>):CmsStatus{
 }
 
 export function featuredNewsMedia(data:Record<string,any>,media:CmsMedia[]=[]){return media.find(m=>m.id===data.featuredMediaId&&/^(image|video)\//.test(m.mime))||media.find(m=>m.url===data.image&&/^(image|video)\//.test(m.mime))||media.find(m=>/^(image|video)\//.test(m.mime));}
+
+// Shared, deliberately limited bulk fields. Never blanket-replace per-record text or media.
+export const CMS_BULK_LIMIT=20;
+export const bulkCategoryField=(section:string):string|undefined=>{
+ if(section==='businesses')return 'categoryId';
+ if(enumFields[section+'.categoryKey'])return 'categoryKey';
+ if(enumFields[section+'.category'])return 'category';
+ if(section==='galleryItems')return 'event';
+ return undefined;
+};
+export const bulkDateField=(section:string):string|undefined=>['newsItems','eventItems','heritageItems','palaceStatements','galleryItems'].includes(section)?'date':['campaigns','scholarshipRecords'].includes(section)?'deadline':section==='developmentProjects'?'startDate':undefined;
+export const bulkUrgentField=(section:string)=>['newsItems','palaceStatements'].includes(section);
+export type CmsBulkChanges={status?:CmsStatus;scheduledAt?:string;featured?:boolean;category?:string;date?:string;urgent?:boolean};
+export type CmsBulkResult={id:string;title:string;outcome:'updated'|'unchanged'|'failed';error?:string};
+
+const categoryLabels:Record<string,Record<string,{en:string;yo:string}>>={
+ eventItems:{festival:{en:'Festival',yo:'Àjọyọ̀'},meeting:{en:'Meeting',yo:'Ìpàdé'},funeral:{en:'Funeral',yo:'Ìsìnkú'},ceremony:{en:'Ceremony',yo:'Ayẹyẹ'},community:{en:'Community Event',yo:'Àlejò Àgbègbè'}},
+ heritageItems:{oriki:{en:'Oriki',yo:'Oríkì'},proverb:{en:'Proverb',yo:'Òwe'},story:{en:'Story',yo:'Ìtàn'},festival:{en:'Festival',yo:'Àjọyọ̀'}},
+ galleryItems:{olojo:{en:'Olojo Festival',yo:'Àjọyọ̀ Ọlọ́jọ́'},edi:{en:'Edi Festival',yo:'Àjọyọ̀ Ẹ̀dì'},coronation:{en:'Coronation',yo:'Ìfọdọ́balẹ̀'},audience:{en:'Royal Audiences',yo:'Ìpàdé Ọba'},heritage:{en:'Cultural Heritage',yo:'Àṣà àti Oríkì'},youth:{en:'Youth & Tech',yo:'Ọgbọ́n Ọdọ́'}},
+};
+export function bulkCategoryLabel(section:string,key:string){
+ const field=section==='eventItems'?'category':section==='heritageItems'?'type':section==='galleryItems'?'eventName':'';
+ const name=categoryLabels[section]?.[key];return field&&name?{field,name}:undefined;
+}

@@ -18,6 +18,12 @@ The sixteen sections are news, events, chiefs, palace statements, heritage, roya
 - Set SEO title, description and unique slug; published detail pages at `/content/<slug>` have per-record metadata and canonical links. Unreviewed samples have no public article URL. Set Feature on homepage to show published public content in the featured section. The public directory is `/content`.
 - News and palace statements can request an email on publication. Emails are queued automatically for opted-in members only, deduplicated by publication and recipient, and recheck opt-in and publication visibility before sending. No bulk email is sent for samples. The existing SMTP configuration and maintenance queue are used. Delivery is batched, not instantaneous; the CMS has a manual **Process scheduled content & emails** action, and the daily cron continues processing.
 
+### Bulk editing
+
+Filter a section, tick individual row checkboxes or select the whole current page (up to 20 records), then choose **Bulk edit**. Leave fields on Keep unchanged unless they should be applied to every selected item. Available fields include publication status and scheduled publication time (WAT), homepage featured status, section-specific categories, dates and urgency. Category changes keep the corresponding bilingual display labels synchronized. Sample records must be reviewed before bulk publishing or scheduling. Existing email notification settings apply on publication. Bulk archive removes content from public pages without deleting it.
+
+Bulk requests are restricted to authorized administrators, scoped to a single section, and check the revision of every item before updating. Unchanged fields, content, author, media, SEO and URLs are preserved. The result lists updated, unchanged and failed items; review failures, refresh and select the records again. Every successful change is recorded in the CMS publication history. A batch is not an all-or-nothing transaction; valid records can succeed independently while conflicting or invalid records fail.
+
 ## Existing environment variables
 
 `MONGODB_URI` (required); `APP_BASE_URL` or `NEXT_PUBLIC_SITE_URL` for canonical links and links in emails; `CRON_SECRET` for daily background processing; existing SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM for email. No new environment variable, paid service, or dependency.
