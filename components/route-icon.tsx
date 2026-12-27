@@ -17,6 +17,7 @@ const routeIcons: Record<string, AppIcon> = {
   '/marketplace': ShoppingBag,
   '/hub': LayoutGrid,
   '/admin/roles': UserRoundCheck,
+  '/admin/ai': Bot,
   '/contact': Mail,
   '/hub/palace': Crown,
   '/hub/community': Users,

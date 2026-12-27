@@ -15,6 +15,8 @@ export async function database() {
     db.collection('hub_sessions').createIndexes([{key:{accessHash:1},unique:true},{key:{refreshHash:1},unique:true},{key:{refreshUntil:1},expireAfterSeconds:0}]),
     db.collection('hub_otp').createIndexes([{key:{userId:1},unique:true},{key:{expiresAt:1},expireAfterSeconds:0}]),
     db.collection('hub_resets').createIndexes([{key:{userId:1},unique:true},{key:{digest:1},unique:true},{key:{expiresAt:1},expireAfterSeconds:0}]),
+    db.collection('hub_ai_usage').createIndexes([{key:{expiresAt:1},expireAfterSeconds:0},{key:{startedAt:-1}}]),
+    db.collection('hub_ai_requests').createIndexes([{key:{expiresAt:1},expireAfterSeconds:0},{key:{startedAt:-1}}]),
     db.collection('hub_rate_limits').createIndex({expiresAt:1},{expireAfterSeconds:0}),
     db.collection('hub_records').createIndexes([{key:{id:1},unique:true},{key:{kind:1,status:1,createdAt:-1}},{key:{ownerId:1}},{key:{migrationKey:1},unique:true,sparse:true}]),
     db.collection('hub_actions').createIndexes([{key:{id:1},unique:true},{key:{dedupeKey:1},unique:true},{key:{recordId:1,status:1}},{key:{actorId:1}}]),
