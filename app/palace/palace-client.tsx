@@ -28,7 +28,7 @@ import {
   Mail,
   Phone,
   MessageCircle,
-} from 'lucide-react';
+} from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -648,7 +648,7 @@ export function PalacePageClient() {
                     {item.type === 'video' && (
                       <div className="absolute inset-0 flex items-center justify-center">
                         <div className="flex h-14 w-14 items-center justify-center rounded-full bg-gold/90 text-black shadow-lg transition-transform group-hover:scale-110">
-                          <Play className="h-6 w-6 fill-current ml-0.5" />
+                          <Play weight="fill" className="h-6 w-6 fill-current ml-0.5" />
                         </div>
                       </div>
                     )}

@@ -2,9 +2,10 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { MapPin, Phone, Mail, MessageCircle, Clock, Send } from 'lucide-react';
+import { MapPin, Phone, Mail, MessageCircle, Clock, Send } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { IfeWordmark } from '@/components/ife-wordmark';
+import { RouteIcon } from '@/components/route-icon';
 import { useLanguage } from '@/components/language-provider';
 import { siteConfig } from '@/lib/data';
 import { ifeImageCredits, officialPalaceContactUrl } from '@/lib/ife-theme';
@@ -64,8 +65,9 @@ export function SiteFooter() {
                 <li key={l.href}>
                   <Link
                     href={l.href}
-                    className="text-secondary-foreground/70 transition-colors hover:text-gold"
+                    className="inline-flex items-start gap-2 text-secondary-foreground/70 transition-colors hover:text-gold"
                   >
+                    <RouteIcon href={l.href} className="mt-0.5 h-4 w-4 shrink-0 text-gold/70" />
                     {t(l.key as never)}
                   </Link>
                 </li>
@@ -89,8 +91,9 @@ export function SiteFooter() {
                 <li key={m.nameKey}>
                   <Link
                     href={m.href}
-                    className="text-secondary-foreground/70 transition-colors hover:text-gold"
+                    className="inline-flex items-start gap-2 text-secondary-foreground/70 transition-colors hover:text-gold"
                   >
+                    <RouteIcon href={m.href} className="mt-0.5 h-4 w-4 shrink-0 text-gold/70" />
                     {t(m.nameKey as never)}
                   </Link>
                 </li>
@@ -128,7 +131,7 @@ export function SiteFooter() {
                 {t('footer.newsletter.title')}
               </h4>
               <p className="mb-3 text-xs text-secondary-foreground/60">{t('footer.newsletter.body')}</p>
-              <Link href="/hub/notifications" className="inline-flex rounded-md bg-gold px-4 py-2 text-sm font-semibold text-gold-foreground">Manage community updates</Link>
+              <Link href="/hub/notifications" className="inline-flex items-center gap-2 rounded-md bg-gold px-4 py-2 text-sm font-semibold text-gold-foreground"><RouteIcon href="/hub/notifications" />Manage community updates</Link>
             </div>
           </div>
         </div>

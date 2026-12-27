@@ -3,9 +3,10 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Menu, X, Languages, User, LogOut, ShieldAlert, LayoutDashboard } from 'lucide-react';
+import { Menu, X, Languages, User, LogOut, LogIn, UserPlus, ShieldAlert, LayoutDashboard } from '@/components/icons';
 import { Button } from '@/components/ui/button';
 import { IfeWordmark } from '@/components/ife-wordmark';
+import { RouteIcon } from '@/components/route-icon';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -82,12 +83,13 @@ export function SiteHeader() {
               key={link.href}
               href={link.href}
               className={cn(
-                'relative whitespace-nowrap rounded-md px-2 py-2 text-xs font-medium transition-colors 2xl:px-3 2xl:text-sm',
+                'relative flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-2 text-xs font-medium transition-colors 2xl:px-3 2xl:text-sm',
                 isActive(link.href)
                   ? 'text-primary'
                   : 'text-foreground/70 hover:text-primary',
               )}
             >
+              <RouteIcon href={link.href} className="hidden h-3.5 w-3.5 shrink-0 xl:block" />
               {t(link.key as never)}
               {isActive(link.href) && (
                 <span className="absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full bg-gradient-to-r from-gold to-primary" />
@@ -168,14 +170,14 @@ export function SiteHeader() {
           ) : (
             <div className="flex items-center gap-2">
               <Button asChild variant="ghost" size="sm" className="text-foreground/80 hover:text-primary">
-                <Link href="/login">Log In</Link>
+                <Link href="/login"><LogIn className="mr-1.5 h-4 w-4 shrink-0" aria-hidden="true" />Log In</Link>
               </Button>
               <Button
                 asChild
                 size="sm"
                 className="hidden bg-gradient-to-r from-primary to-gold font-semibold shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30 md:inline-flex"
               >
-                <Link href="/register">Register</Link>
+                <Link href="/register"><UserPlus className="mr-1.5 h-4 w-4 shrink-0" aria-hidden="true" />Register</Link>
               </Button>
             </div>
           )}
@@ -187,6 +189,8 @@ export function SiteHeader() {
             className="lg:hidden"
             onClick={() => setMobileOpen((v) => !v)}
             aria-label="Toggle menu"
+            aria-expanded={mobileOpen}
+            aria-controls="site-mobile-menu"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </Button>
@@ -195,27 +199,29 @@ export function SiteHeader() {
 
       {/* Mobile menu */}
       {mobileOpen && (
-        <div className="border-t border-gold/10 bg-background lg:hidden">
+        <div id="site-mobile-menu" className="border-t border-gold/10 bg-background lg:hidden">
           <nav className="container mx-auto flex flex-col gap-1 px-4 py-4">
             {navLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
                 className={cn(
-                  'rounded-lg px-4 py-3 text-sm font-medium transition-colors',
+                  'flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-colors',
                   isActive(link.href)
                     ? 'bg-primary/10 text-primary'
                     : 'text-foreground/70 hover:bg-muted hover:text-primary',
                 )}
               >
+                <RouteIcon href={link.href} className="h-4 w-4 shrink-0" />
                 {t(link.key as never)}
               </Link>
             ))}
             {isOfficerOrAdmin && (
               <Link
                 href="/admin"
-                className="rounded-lg px-4 py-3 text-sm font-semibold text-amber-700 hover:bg-muted"
+                className="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-semibold text-amber-700 hover:bg-muted"
               >
+                <ShieldAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
                 Admin Panel & Governance
               </Link>
             )}
@@ -232,19 +238,19 @@ export function SiteHeader() {
               {user ? (
                 <div className="flex gap-2">
                   <Button asChild size="sm" variant="outline" className="flex-1">
-                    <Link href="/dashboard">Dashboard</Link>
+                    <Link href="/dashboard"><LayoutDashboard className="mr-1.5 h-4 w-4 shrink-0" aria-hidden="true" />Dashboard</Link>
                   </Button>
                   <Button size="sm" variant="destructive" className="flex-1" onClick={() => logout()}>
-                    Log Out
+                    <LogOut className="mr-1.5 h-4 w-4 shrink-0" aria-hidden="true" />Log Out
                   </Button>
                 </div>
               ) : (
                 <div className="flex gap-2">
                   <Button asChild variant="outline" size="sm" className="flex-1">
-                    <Link href="/login">Log In</Link>
+                    <Link href="/login"><LogIn className="mr-1.5 h-4 w-4 shrink-0" aria-hidden="true" />Log In</Link>
                   </Button>
                   <Button asChild size="sm" className="flex-1">
-                    <Link href="/register">Register</Link>
+                    <Link href="/register"><UserPlus className="mr-1.5 h-4 w-4 shrink-0" aria-hidden="true" />Register</Link>
                   </Button>
                 </div>
               )}
