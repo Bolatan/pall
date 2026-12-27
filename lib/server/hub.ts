@@ -8,6 +8,7 @@ import { getKind,getModule,kinds,statuses,traditionalQuarters,type Kind,type Hub
 import type { UserPublic } from '@/lib/auth/types';
 import { User } from '@/lib/models';
 import { trackedNotification } from './notifications';
+import {requestStatusNotification,audienceReceiptNotification,actionStatusNotification} from '@/lib/hub/request-notifications';
 import {validateEventTier} from './ticketing';
 
 export const canModerate=(kind:Kind,a:UserPublic|null)=>!!a&&(a.role==='SUPER_ADMIN'||(kind.moderators?kind.moderators.includes(a.role):['PALACE_ADMIN','UNION_OFFICER','CONTENT_EDITOR'].includes(a.role)));
@@ -120,8 +121,8 @@ export async function createRecord(request:Request,body:any){
   if(kind.id==='audience'){
     const site=(process.env.APP_BASE_URL||process.env.NEXT_PUBLIC_SITE_URL||'').replace(/\/$/,'');
     const jobs:Promise<unknown>[]=[];
-    if(process.env.PALACE_REQUEST_EMAIL)jobs.push(trackedNotification({email:process.env.PALACE_REQUEST_EMAIL},'New royal audience request','Reference: '+record.id+'\nA private request is awaiting review. Sign in to '+(site+'/hub/review')+' to review it.',a.id,record.id));
-    if(a.email)jobs.push(trackedNotification({email:a.email},'Royal audience request received','Reference: '+record.id+'\nYour request has been recorded and awaits review. This is not an appointment confirmation. Track status at '+site+'/hub/my.',a.id,record.id));
+    if(process.env.PALACE_REQUEST_EMAIL)jobs.push(trackedNotification({email:process.env.PALACE_REQUEST_EMAIL},'New royal audience request','A private royal audience / appointment request is awaiting review.\n\nRequest type: Royal audience / appointment request\nStatus: Pending review\nReference: '+record.id+(site?'\n\n'+site+'/admin/operations/review':'\n\nSign in and open the moderation queue.'),a.id,record.id));
+    if(a.email){const message=audienceReceiptNotification(record,site);jobs.push(trackedNotification({email:a.email},message.subject,message.body,a.id,record.id));}
     // A notification failure must not turn an already-saved request into a failed submission.
     const outcomes=await Promise.allSettled(jobs);if(outcomes.some(x=>x.status==='rejected'))console.warn('Audience request saved; notification setup needs review.');
   }
@@ -199,7 +200,11 @@ export async function updateRecord(request:Request,body:any){
   });}finally{await session.endSession();}
   if(k.id==='vendor'&&status==='approved')await User.updateOne({_id:record.ownerId,role:{$in:['USER','MEMBER']}},{$set:{role:'VENDOR'}});
   await audit(a,'RECORD_'+status.toUpperCase(),'ADMIN',id,{kind:k.id,assignment});
-  const owner=await User.findById(record.ownerId).lean();if(owner&&(owner.email||owner.phone))await trackedNotification({email:owner.email,phone:owner.phone},'Ile-Ife community request update',`Your request ${record.title} is now ${status}.${appointmentAt?' Appointment: '+appointmentAt+'.':''} Reference: ${id}. Sign in to view details.`,a.id,id);
+  const owner=await User.findById(record.ownerId).lean();
+  if(owner&&(owner.email||owner.phone)){
+   const message=requestStatusNotification(record,status,{site:process.env.APP_BASE_URL||process.env.NEXT_PUBLIC_SITE_URL,appointmentAt,rescheduled:reschedule});
+   await trackedNotification({email:owner.email,phone:owner.phone},message.subject,owner.email?message.body:`Your request ${record.title} is now ${status}.${appointmentAt?' Appointment: '+appointmentAt+'.':''} Reference: ${id}. Sign in to view details.`,a.id,id);
+  }
   return {id,status};
 }
 export async function createAction(request:Request,body:any){
@@ -248,6 +253,12 @@ export async function reviewAction(request:Request,body:any){
   }
  });}finally{await session.endSession();}
  await audit(a,withdraw?'ACTION_WITHDRAWN':'ACTION_REVIEWED','ADMIN',id,{status:newStatus});
- if(!withdraw&&x.actorId){const owner=await User.findById(x.actorId).lean();if(owner)await trackedNotification({email:owner.email,phone:owner.phone},'Ile-Ife application update',`Your ${x.action} for ${record.title} is now ${newStatus}. Sign in to view details.`,a.id,id);}
+ if(!withdraw&&x.actorId){
+  const owner=await User.findById(x.actorId).lean();
+  if(owner&&(owner.email||owner.phone)){
+   const message=actionStatusNotification(record,x,newStatus,process.env.APP_BASE_URL||process.env.NEXT_PUBLIC_SITE_URL);
+   await trackedNotification({email:owner.email,phone:owner.phone},message.subject,owner.email?message.body:`Your ${x.action} for ${record.title} is now ${newStatus}. Sign in to view details.`,a.id,id);
+  }
+ }
  return {id,status:newStatus};
 }

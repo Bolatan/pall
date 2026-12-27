@@ -74,7 +74,12 @@ async function issueOtp(u:any,purpose:'activation'|'mfa'){
   const code=String(randomInt(100000,1000000)),db=await database(),digest=otpDigest(code);
   // Separate challenge records are consumed atomically; no OTP is returned to the browser.
   await db.collection('hub_otp').updateOne({userId:String(u._id)},{$set:{digest,purpose,authVersion:versionOf(u),expiresAt:new Date(Date.now()+OTP_MS)}},{upsert:true});
-  try {await notifyContact({email:u.email,phone:u.phone},'Ile-Ife community verification',`Your verification code is ${code}. It expires in 10 minutes. Do not share this code.`);}
+  try {
+    const subject=purpose==='activation'?'Activate your Ilé-Ifẹ̀ community account':'Verify your Ilé-Ifẹ̀ sign-in';
+    const verification=`Your verification code is ${code}. It expires in 10 minutes. Do not share this code.`;
+    const intro=purpose==='activation'?'Welcome to the Ilé-Ifẹ̀ Community Platform. Enter this code on the verification screen to activate your account.':'Enter this code to securely complete your sign-in.';
+    await notifyContact({email:u.email,phone:u.phone},subject,u.email?intro+'\n\n'+verification+'\n\nIf you did not request this, you can ignore this email.':verification,'verification');
+  }
   catch (e){await db.collection('hub_otp').deleteOne({userId:String(u._id),digest});throw e;}
 }
 export async function register(body:any){
@@ -130,7 +135,9 @@ export async function forgot(body:any){
     const token=randomBytes(32).toString('hex');await db.collection('hub_resets').updateOne({userId:String(u._id)},{$set:{digest:sha(token),authVersion:versionOf(u),expiresAt:new Date(Date.now()+30*60000)}},{upsert:true});
     const site=process.env.APP_BASE_URL||process.env.NEXT_PUBLIC_SITE_URL;
     if(!site||!site.startsWith('https://'))throw new HttpError(503,'Password recovery URL is not configured.');
-    await notifyContact({email:u.email,phone:u.phone},'Ile-Ife password recovery',`Reset your password: ${site.replace(/\/$/,'')}/reset-password?token=${token}. Link expires in 30 minutes.`);
+    const link=`${site.replace(/\/$/,'')}/reset-password?token=${token}`;
+    const recovery=u.email?`We received a request to reset your password.\n\n${link}\n\nThis link expires in 30 minutes. If you did not request a password reset, you can safely ignore this email.`:`Reset your password: ${link}. Link expires in 30 minutes.`;
+    await notifyContact({email:u.email,phone:u.phone},'Reset your Ilé-Ifẹ̀ password',recovery,'password-reset');
   }
   return NextResponse.json({message:'If an account exists, password reset instructions will be sent to its verified contact.'});
 }
