@@ -473,8 +473,8 @@ export const quarters: Quarter[] = [
       "yo": "Àwọn ibi àṣà àdúgbò"
     },
     "description": {
-      "en": "Iremo is one of the five historic traditional quarters of Ile-Ife.",
-      "yo": "Ọ̀kan nínú àdúgbò ìbílẹ̀ márùn-ún ti Ilé-Ifẹ̀ ni Iremo."
+      "en": "Iremo is one of the historic traditional quarters of Ile-Ife.",
+      "yo": "Ọ̀kan nínú àwọn àdúgbò ìbílẹ̀ ti Ilé-Ifẹ̀ ni Iremo."
     }
   },
   {
@@ -492,8 +492,8 @@ export const quarters: Quarter[] = [
       "yo": "Àwọn ibi àṣà àdúgbò"
     },
     "description": {
-      "en": "Okerewe is one of the five historic traditional quarters of Ile-Ife.",
-      "yo": "Ọ̀kan nínú àdúgbò ìbílẹ̀ márùn-ún ti Ilé-Ifẹ̀ ni Okerewe."
+      "en": "Okerewe is one of the historic traditional quarters of Ile-Ife.",
+      "yo": "Ọ̀kan nínú àwọn àdúgbò ìbílẹ̀ ti Ilé-Ifẹ̀ ni Okerewe."
     }
   },
   {
@@ -511,8 +511,8 @@ export const quarters: Quarter[] = [
       "yo": "Àwọn ibi àṣà àdúgbò"
     },
     "description": {
-      "en": "Moore is one of the five historic traditional quarters of Ile-Ife.",
-      "yo": "Ọ̀kan nínú àdúgbò ìbílẹ̀ márùn-ún ti Ilé-Ifẹ̀ ni Moore."
+      "en": "Moore is one of the historic traditional quarters of Ile-Ife.",
+      "yo": "Ọ̀kan nínú àwọn àdúgbò ìbílẹ̀ ti Ilé-Ifẹ̀ ni Moore."
     }
   },
   {
@@ -530,8 +530,8 @@ export const quarters: Quarter[] = [
       "yo": "Àwọn ibi àṣà àdúgbò"
     },
     "description": {
-      "en": "Ilode is one of the five historic traditional quarters of Ile-Ife.",
-      "yo": "Ọ̀kan nínú àdúgbò ìbílẹ̀ márùn-ún ti Ilé-Ifẹ̀ ni Ilode."
+      "en": "Ilode is one of the historic traditional quarters of Ile-Ife.",
+      "yo": "Ọ̀kan nínú àwọn àdúgbò ìbílẹ̀ ti Ilé-Ifẹ̀ ni Ilode."
     }
   },
   {
@@ -549,8 +549,8 @@ export const quarters: Quarter[] = [
       "yo": "Àwọn ibi àṣà àdúgbò"
     },
     "description": {
-      "en": "Ilare is one of the five historic traditional quarters of Ile-Ife.",
-      "yo": "Ọ̀kan nínú àdúgbò ìbílẹ̀ márùn-ún ti Ilé-Ifẹ̀ ni Ilare."
+      "en": "Ilare is one of the historic traditional quarters of Ile-Ife.",
+      "yo": "Ọ̀kan nínú àwọn àdúgbò ìbílẹ̀ ti Ilé-Ifẹ̀ ni Ilare."
     }
   }
 ];

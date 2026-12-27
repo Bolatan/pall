@@ -1,6 +1,6 @@
 /** Shared assistant response contract and deterministic search policy. */
-export type AiMode = 'ai'|'general'|'search'|'unverified'|'unavailable';
-export type AiSource = {id:string;kind:string;title:string;description:string;url:string;details:Record<string,string|number|boolean>};
+export type AiMode = 'ai'|'application'|'general'|'web'|'web_search'|'search'|'unverified'|'unavailable';
+export type AiSource = {id:string;kind:string;origin?:'hub'|'application'|'web';title:string;description:string;url:string;details:Record<string,string|number|boolean>};
 export type AiResponse = {answer:string;mode:AiMode;sources:AiSource[]};
 export type AiHistory = {question:string;answer:string};
 export type AiLanguage = 'en'|'yo';
@@ -74,5 +74,5 @@ export function rankSources(sources:AiSource[],query:string,expanded:string[]=[]
  }).filter(x=>x.score>=3).sort((a,b)=>b.score-a.score||b.direct-a.direct||a.source.id.localeCompare(b.source.id)).slice(0,5);
 }
 export const modeLabel:Record<AiMode,string>={
- ai:'AI answer from approved community records',general:'General Groq knowledge — not community-verified',search:'Approved community record search',unverified:'Official information not independently confirmed',unavailable:'Assistant temporarily unavailable'
+ ai:'AI answer from approved community records',application:'Answer from published application content',general:'General Groq knowledge — not community-verified',web:'Answer from Google Search results — external sources',web_search:'Google Search results — answer not confirmed',search:'Published application and community records',unverified:'Official information not independently confirmed',unavailable:'Assistant temporarily unavailable'
 };

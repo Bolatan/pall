@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/components/auth-provider';
+import {safeReturnPath} from '@/lib/auth/return-path';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -39,7 +40,7 @@ export default function VerifyOtpPage() {
       await verifyOtp(identifier, code);
       setSuccessMsg('Verification successful. Your account is active.');
       setTimeout(() => {
-        router.push('/dashboard');
+        window.location.replace(safeReturnPath(searchParams.get('from')));
       }, 1200);
     } catch (err: any) {
       setError(err.message || 'Verification failed. Please check your OTP code.');

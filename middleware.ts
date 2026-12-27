@@ -1,12 +1,16 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-// A missing cookie can be rejected at the edge; authoritative role/session
-// validation happens in the Node.js admin layout and every admin API.
+import {loginPath} from '@/lib/auth/return-path';
+// A missing access cookie may mean an expired short-lived token, not a
+// signed-out visitor. The sign-in page restores the refresh session first.
 export function middleware(request: NextRequest) {
+ const from=request.nextUrl.pathname+request.nextUrl.search;
  if(!request.cookies.get('pall_access')?.value){
-  const url=request.nextUrl.clone();url.pathname='/login';url.search='';
-  return NextResponse.redirect(url);
+  return NextResponse.redirect(new URL(loginPath(from),request.url));
  }
- return NextResponse.next();
+ const headers=new Headers(request.headers);
+ // Overwrite any client-supplied header; only admin path/query is forwarded.
+ headers.set('x-pall-admin-path',from);
+ return NextResponse.next({request:{headers}});
 }
 export const config={matcher:['/admin/:path*']};

@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/components/auth-provider';
+import {safeReturnPath} from '@/lib/auth/return-path';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -14,14 +15,16 @@ import { Lock, Mail, Phone, ShieldAlert, KeyRound, ArrowRight } from '@/componen
 export default function LoginPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const from = searchParams.get('from') || '/dashboard';
-  const redirectedFrom = from.startsWith('/') && !from.startsWith('//') ? from : '/dashboard';
+  const redirectedFrom = safeReturnPath(searchParams.get('from'));
 
-  const { login } = useAuth();
+  const { login, refreshAuth } = useAuth();
+  const [checking,setChecking]=useState(true);
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  useEffect(()=>{let active=true;setChecking(true);void refreshAuth().then(ok=>{if(!active)return;if(ok)window.location.replace(redirectedFrom);else setChecking(false);});return()=>{active=false;};},[refreshAuth,redirectedFrom]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -30,13 +33,16 @@ export default function LoginPage() {
 
     try {
       const result = await login(identifier, password);
-      router.push(result.requiresVerification ? '/verify-otp?identifier='+encodeURIComponent(identifier) : redirectedFrom);
+      if(result.requiresVerification)router.push('/verify-otp?identifier='+encodeURIComponent(identifier)+'&from='+encodeURIComponent(redirectedFrom));
+      else window.location.replace(redirectedFrom);
     } catch (err: any) {
       setError(err.message || 'Login failed. Please check your credentials.');
     } finally {
       setLoading(false);
     }
   };
+
+  if(checking)return <div role="status" className="container mx-auto flex min-h-[45vh] items-center justify-center text-muted-foreground">Restoring your session…</div>;
 
   return (
     <div className="container mx-auto flex min-h-[calc(100vh-10rem)] items-center justify-center px-4 py-12">
@@ -64,7 +70,7 @@ export default function LoginPage() {
                         variant="outline"
                         size="sm"
                         className="mt-1 border-destructive/50 text-destructive hover:bg-destructive/10"
-                        onClick={() => router.push(`/verify-otp?identifier=${encodeURIComponent(identifier)}`)}
+                        onClick={() => router.push(`/verify-otp?identifier=${encodeURIComponent(identifier)}&from=${encodeURIComponent(redirectedFrom)}`)}
                       >
                         Complete OTP Verification
                       </Button>

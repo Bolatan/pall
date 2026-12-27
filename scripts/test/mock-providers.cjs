@@ -3,6 +3,10 @@ const original=global.fetch.bind(global),charges=new Map(),refunds=new Map(),sub
 const ok=data=>Response.json({status:true,data});
 global.fetch=async function(resource,init={}){
  const url=new URL(typeof resource==='string'?resource:resource.url||resource.href);
+ if(url.hostname==='google.serper.dev'){
+  const body=JSON.parse(init.body||'{}');if(url.pathname!=='/search'||init.method!=='POST'||init.headers['X-API-KEY']!=='test-serper-secret')throw new Error('Unexpected search request');
+  return Response.json({organic:body.q.includes('provider-')?[]:[{title:'External public report',snippet:'Public report about local heritage.',link:'https://example.org/ife-report'}]});
+ }
  if(url.hostname==='api.groq.com'){
   const body=JSON.parse(init.body||'{}'),context=JSON.parse(body.messages?.[1]?.content||'{}');
   if(url.pathname!=='/openai/v1/chat/completions'||init.method!=='POST'||init.headers.Authorization!=='Bearer test-groq-secret'||body.model!=='openai/gpt-oss-20b'||body.include_reasoning!==false||body.response_format?.type!=='json_object'||body.messages?.[0]?.role!=='system'||body.messages?.[1]?.role!=='user'||context.sources?.some(s=>s.title==='Test artefact'))throw new Error('Unexpected Groq request or restricted source');
@@ -12,6 +16,7 @@ global.fetch=async function(resource,init={}){
   let value;
   if(context.diagnostic===true)value={connected:true};
   else if(body.messages[0].content.includes('Expand a community'))value={terms:[]};
+  else if(context.sources?.length&&context.question?.includes('zzqnotfoundabcxyz')&&context.sources[0].origin!=='web')value={answer:'No exact evidence',citations:[],insufficient:true};
   else if(context.sources?.length)value={answer:'Mock Groq grounded answer',citations:[context.sources[0].id],insufficient:false};
   else value={answer:'Mock Groq general answer',citations:[],insufficient:false};
   return Response.json({choices:[{message:{content:JSON.stringify(value)}}],usage:{prompt_tokens:20,completion_tokens:10}});

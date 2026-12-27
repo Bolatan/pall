@@ -4,13 +4,14 @@ import Link from 'next/link';
 import {Button} from '@/components/ui/button';
 import {RouteIcon} from '@/components/route-icon';
 import {getKind} from '@/lib/hub/catalog';
+import {sectionLabels} from '@/lib/cms';
 type Count={_id:string;count:number};
 type Attempt={startedAt:string;purpose:string;ok?:boolean;reason?:string;status?:number;durationMs:number};
-type Diagnostics={provider:string;model:string;configured:boolean;windowDays:number;retentionDays:number;counts:Count[];modes:Count[];purposes:Count[];metrics:{calls:number;success:number;failures:number;promptTokens:number;completionTokens:number;avgLatencyMs:number};recent:Attempt[];last:Attempt|null};
+type Diagnostics={provider:string;model:string;configured:boolean;windowDays:number;retentionDays:number;counts:Count[];cmsCounts:Count[];publicPages:number;webSearch:{configured:boolean;dailyLimit:number;metrics:{calls:number;success:number;failures:number}};modes:Count[];purposes:Count[];metrics:{calls:number;success:number;failures:number;promptTokens:number;completionTokens:number;avgLatencyMs:number};recent:Attempt[];last:Attempt|null};
 type Test={connected:boolean;reason?:string;durationMs:number};
 const reasons:Record<string,string>={not_configured:'GROQ_API_KEY is missing',authentication:'Groq rejected the API credentials or access to the model',rate_limited:'Groq rate or quota limit reached',timeout:'Connection timed out',network:'Network connection failed',upstream:'Groq returned an upstream error',invalid_response:'Groq returned an invalid or unexpected response'};
-const modes:Record<string,string>={ai:'Grounded AI answers',general:'General knowledge answers',search:'Approved record search',unverified:'Official information / verification required',unavailable:'Unavailable'};
-const purpose:Record<string,string>={expand:'Semantic search expansion',grounded:'Grounded answer',general:'General answer',diagnostic:'Connection test'};
+const modes:Record<string,string>={ai:'Approved community answers',application:'Published application answers',general:'General knowledge answers',web:'Google-grounded answers',web_search:'External search results',search:'Published record search',unverified:'Official information / verification required',unavailable:'Unavailable'};
+const purpose:Record<string,string>={expand:'Semantic search expansion',grounded:'Grounded answer',general:'General answer',web:'Google-result synthesis',diagnostic:'Connection test'};
 const panel='rounded-xl border bg-card p-5 shadow-sm';
 const time=(date:string)=>new Date(date).toLocaleString('en-NG',{timeZone:'Africa/Lagos'});
 async function request(method='GET'){
@@ -35,6 +36,10 @@ export default function AiDiagnostics(){
      <div className={panel}><p className="text-muted-foreground">Provider</p><b className="text-2xl text-primary">{data.provider}</b><p className="mt-1 break-all text-sm">{data.model}</p></div>
      <div className={panel}><p className="text-muted-foreground">Configuration</p><b className="text-xl">{data.configured?'API key configured':'API key missing'}</b><p className="mt-1 text-sm text-muted-foreground">{data.configured?'Use the connection test to verify access.':'Set GROQ_API_KEY in your hosting environment and redeploy.'}</p></div>
      <div className={panel}><p className="text-muted-foreground">Approved public records</p><b className="text-2xl text-primary">{number(data.counts.reduce((n,c)=>n+c.count,0))}</b><p className="mt-1 text-sm">Private, draft and members-only records are excluded.</p></div>
+    </div>
+    <div className="grid gap-4 md:grid-cols-2">
+     <section className={panel}><h2 className="text-lg font-semibold">Published application knowledge</h2><p className="mt-2 text-2xl font-bold text-primary">{number((data.cmsCounts||[]).reduce((n,c)=>n+c.count,0)+(data.publicPages||0))}</p><p className="text-sm text-muted-foreground">Published CMS articles and public page entries. Sample and private records excluded.</p><ul className="mt-3 grid gap-1 sm:grid-cols-2">{(data.cmsCounts||[]).map(c=><li key={c._id} className="flex gap-2 justify-between text-sm"><span>{sectionLabels[c._id]||c._id}</span><b>{c.count}</b></li>)}</ul><Link href="/admin/content" className="mt-4 inline-block text-primary underline">Manage published content</Link></section>
+     <section className={panel}><h2 className="text-lg font-semibold">Google Search fallback</h2><p className="mt-2 font-medium">{data.webSearch?.configured?'Search API key configured':'Optional SERPER_API_KEY not set'}</p><p className="text-sm text-muted-foreground">Searches are used only after internal and general knowledge cannot establish an answer. Daily cap: {data.webSearch?.dailyLimit||100}.</p><p className="mt-3 text-sm">Last 7 days: {data.webSearch?.metrics?.calls||0} attempts · {data.webSearch?.metrics?.success||0} successful · {data.webSearch?.metrics?.failures||0} failed.</p></section>
     </div>
     <section className={panel}><h2 className="text-xl font-semibold">Last {data.windowDays} days</h2><div className="mt-4 grid grid-cols-2 gap-4 lg:grid-cols-4">
      {[

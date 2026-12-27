@@ -2,34 +2,33 @@
 
 ## Configuration
 
-In the Vercel project environment, set:
+Set these environment variables in Vercel and redeploy:
 
-- `MONGODB_URI` (existing Atlas database).
-- `GROQ_API_KEY` (server-only Groq API key).
-- `GROQ_MODEL=openai/gpt-oss-20b` (default).
+- `MONGODB_URI`: existing Atlas database.
+- `GROQ_API_KEY`: server-only Groq key.
+- `GROQ_MODEL=openai/gpt-oss-20b`: default model.
+- `SERPER_API_KEY`: optional server-only Google Search results API key from https://serper.dev/.
+- `GOOGLE_SEARCH_DAILY_LIMIT=100`: optional global maximum external searches per UTC day (1 to 1000).
 
-Redeploy after environment changes. No OpenAI API key, Cloudinary, embedding provider, vector database or subscription module is required. The model identifier includes a publisher name; all AI calls are made to Groq. Approved public search remains available if Groq cannot respond.
+No OpenAI API key, Cloudinary, embedding provider, vector database or subscription module is required. The model identifier includes its publisher name; all AI generation is by Groq. Serper returns Google Search results, not AI answers. Without a Serper key, the assistant still works with the internal content and Groq's general knowledge.
 
-## Use the assistant
+## Answer order
 
-Open `/hub/assistant`. Start with “What is the history of Ilé-Ifẹ̀?” or “What is the significance of the Olojo Festival?” If approved records support the answer, the guide cites those records. Otherwise, it provides clearly labelled general Groq knowledge when appropriate. Search normalizes Yoruba diacritics, matches keywords and typos, and uses Groq semantic query expansion on weak matches; this is not an embedding/vector index.
+1. Approved public records in `hub_records`.
+2. Published, non-sample public website CMS content in `site_cms_items` (all sixteen content sections) and curated public application pages and module descriptions. Internal retrieval looks at both sources and the assistant prefers approved community records when sufficient.
+3. Groq's general knowledge, clearly labelled not community-verified.
+4. Google Search as a last resort if Groq cannot establish the answer, is unavailable, or independent verification of an official/current detail is needed. Only actual search snippets are passed to Groq, with source links, not full pages or independently verified facts. If Groq cannot synthesise an answer, actual search results and clearly separated general background are displayed. If the search key is not present, a quota is reached, or web search fails, the best available earlier answer is returned.
 
-Ask follow-ups in the same page. The four most recent exchanges are transmitted as context; they are not trusted evidence. New conversation clears the client-side history. Do not enter private or sensitive information.
+The assistant excludes unpublished, sample, deleted, private, restricted and members-only records, contact/consent details not designated public, financial transactions, private audience requests and unapproved listings. Website page text is not itself a verified official record. Own-platform URLs returned by Google are excluded to avoid bypassing publication rules.
 
-Current or official questions (e.g. palace notices, festival dates, fees, availability, contacts) use the same approved-record search first. Groq evaluates whether the records actually establish the requested fact and cites them only when supported. If there is no adequate evidence, the guide asks Groq for general knowledge or known background, including last-known information with appropriate uncertainty. Even if the exact detail cannot be established, Groq can provide useful context and verification guidance. These answers are labelled **General Groq knowledge — not community-verified**, have no community citations, and are not a live official lookup. The guide must not invent current announcements, schedules, contact details, or prices. Confirm current official facts with an authorised source.
-
-## Knowledge sources
-
-The assistant searches approved public `hub_records`. Private record types, pending/archived content, members-only and restricted heritage records, and unclassified access levels on restricted record types are excluded. Public details are allowlisted by record type. Approved record links open the corresponding community module. Bundled/demo website content and unreviewed website editor entries are not automatically treated as verified facts. Use the community hub moderation workflow to publish reviewed records.
+Search normalizes Yorùbá diacritics, matches keywords and typos, and uses Groq semantic query expansion on weak matches. Ask follow-up questions on /hub/assistant. Four recent exchanges supply context, not evidence. Do not enter personal or sensitive information. When external search is needed the relevant user question may be sent to the search provider; likely personal account and transaction identifiers are screened out. Retrieved platform records and previous assistant answers are not sent to the search provider.
 
 ## Administration
 
-Sign in as SUPER_ADMIN, PALACE_ADMIN or UNION_OFFICER, open `/admin`, and choose **AI assistant diagnostics** (`/admin/ai`). Use **Test Groq connection** to verify the key, model and valid response independently of the knowledge base. The dashboard shows the approved source count by type, answer outcomes, provider attempts, token usage, latency and recent sanitized errors for seven days. The two MongoDB metrics collections expire individual records after 30 days. Questions, answers, user identifiers, raw provider errors and secrets are not logged by the assistant. Provider usage data is not billing data.
+Sign in with an authorised administrator account and open /admin/ai. Test Groq connection checks the model independently of knowledge retrieval. The dashboard shows approved community sources, published CMS sources, public page sources, Google Search configuration and usage, answer outcomes, provider attempts, tokens, latency and sanitized errors. Metrics expire after 30 days and don't store questions, answers, URLs, user identifiers or secret keys. Usage metrics are not billing data.
 
-Public requests share 60/hour; signed-in users get 30/hour per account. The global assistant cap is 300 requests/hour. One request may use multiple Groq calls (search expansion and answers). Connection tests are separately rate-limited.
+Public requests share 60/hour; signed-in users get 30/hour per account. The global assistant cap is 300/hour. One request may use multiple Groq calls. Search quota is reserved atomically using MongoDB.
 
 ## Verification
 
-`npm run test:ai` runs isolated tests with mock Groq and MongoDB behavior. `npm run test:integration` additionally tests the running Next application and actual MongoDB queries, and requires a disposable local MongoDB replica set, the production build and mock providers. Never point integration tests at the live database.
-
-Production health checks must be performed after the deployment using the administrator's connection test and representative questions. No test key is included in production configuration.
+Run `npm run test:ai` for isolated mocked MongoDB, Groq and Google Search tests. `npm run test:integration` requires a disposable local MongoDB replica set, production build and mock providers. Never point integration tests at production. Verify real Groq/Serper configuration after deployment, and confirm current official facts with an authorised source.

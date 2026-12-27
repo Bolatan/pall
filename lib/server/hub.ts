@@ -97,6 +97,7 @@ export async function createRecord(request:Request,body:any){
   const title=cleanText(body.title,180),description=cleanText(body.description,6000);
   if(!title||!description)throw new HttpError(400,'Title and description are required.');
   const fields=validatedFields(kind,body.fields||{}),db=await database();
+  if(kind.id==='audience'&&fields.date&&String(fields.date)<new Date().toLocaleDateString('sv-SE',{timeZone:'Africa/Lagos'}))throw new HttpError(400,'Choose today or a future preferred date.');
   if(kind.id==='festival-event')await validateEventTier(fields);
   if(kind.id==='expense'){const project=await db.collection('hub_records').findOne({id:fields.projectRef,kind:'project',status:{$in:['approved','in_progress','resolved']}});if(!project)throw new HttpError(400,'Use a valid project reference.');}
   if(kind.id==='review'){
@@ -107,7 +108,14 @@ export async function createRecord(request:Request,body:any){
   const session=await mongoose.startSession();
   try{await session.withTransaction(async()=>{record.attachments=await prepareAttachments(body.attachments,a,record.id,[],session);await db.collection<HubRecord>('hub_records').insertOne(record,{session});});}catch(e:any){if(e?.code===11000&&kind.id==='festival-event')throw new HttpError(409,'This ticket category already exists.');throw e;}finally{await session.endSession();}
   await audit(a,'RECORD_SUBMITTED','ADMIN',record.id,{kind:kind.id});
-  if(kind.id==='audience'&&process.env.PALACE_REQUEST_EMAIL)await trackedNotification({email:process.env.PALACE_REQUEST_EMAIL},'New independent community audience request','Reference: '+record.id+'\nA request is awaiting review in the hub.',a.id,record.id);
+  if(kind.id==='audience'){
+    const site=(process.env.APP_BASE_URL||process.env.NEXT_PUBLIC_SITE_URL||'').replace(/\/$/,'');
+    const jobs:Promise<unknown>[]=[];
+    if(process.env.PALACE_REQUEST_EMAIL)jobs.push(trackedNotification({email:process.env.PALACE_REQUEST_EMAIL},'New royal audience request','Reference: '+record.id+'\nA private request is awaiting review. Sign in to '+(site+'/hub/review')+' to review it.',a.id,record.id));
+    if(a.email)jobs.push(trackedNotification({email:a.email},'Royal audience request received','Reference: '+record.id+'\nYour request has been recorded and awaits review. This is not an appointment confirmation. Track status at '+site+'/hub/my.',a.id,record.id));
+    // A notification failure must not turn an already-saved request into a failed submission.
+    const outcomes=await Promise.allSettled(jobs);if(outcomes.some(x=>x.status==='rejected'))console.warn('Audience request saved; notification setup needs review.');
+  }
   return publicRecord(record,a,kind);
 }
 const transitions:Record<string,string[]>={pending:['approved','rejected'],approved:['in_progress','archived','rejected'],in_progress:['resolved','archived','approved'],resolved:['archived'],rejected:['pending'],archived:[]};
