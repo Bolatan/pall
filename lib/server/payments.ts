@@ -5,11 +5,13 @@ import {actorFor,audit,rateLimit} from './auth';
 import {getKind,type HubRecord} from '@/lib/hub/catalog';
 import {canModerate} from './hub';
 import {commissionFor} from './revenue';
+import {snapshotEvent,issueEventTickets} from './ticketing';
+import type {TicketEventSnapshot} from '@/lib/hub/ticketing';
 import {trackedNotification} from './notifications';
 import {providerCall,providerSecret,ProviderError,verifiedCharge,type Provider} from './payment-provider';
 import {reconcileRefundEvent} from './refunds';
 import {registerSubscription,subscriptionEvent,renewalCharge,closePendingSubscription} from './subscriptions';
-export type Payment={reference:string;provider:Provider;recordId:string;recordTitle:string;kind:string;actorId:string;ownerId?:string;email:string;amountMinor:number;currency:'NGN';quantity:number;state:'pending'|'paid'|'cancelled';createdAt:string;paidAt?:string;providerId?:string;providerRef?:string;fulfilment?:string;checkoutUrl?:string;targetRecordId?:string;durationDays?:number;planCode?:string;subscriptionKey?:string;subscriptionCode?:string;nextCheckAt?:Date;refundedMinor?:number;refundReservedMinor?:number;reservationReleased?:boolean;initializationFailed?:boolean;reservationExpiresAt?:Date;reconciliationNote?:string};
+export type Payment={commissionBps?:number;ticketEvent?:TicketEventSnapshot;ticketBuyerName?:string;ticketIssued?:boolean;ticketCheckinCount?:number;ticketRevenueShare?:boolean;reference:string;provider:Provider;recordId:string;recordTitle:string;kind:string;actorId:string;ownerId?:string;email:string;amountMinor:number;currency:'NGN';quantity:number;state:'pending'|'paid'|'cancelled';createdAt:string;paidAt?:string;providerId?:string;providerRef?:string;fulfilment?:string;checkoutUrl?:string;targetRecordId?:string;durationDays?:number;planCode?:string;subscriptionKey?:string;subscriptionCode?:string;nextCheckAt?:Date;refundedMinor?:number;refundReservedMinor?:number;reservationReleased?:boolean;initializationFailed?:boolean;reservationExpiresAt?:Date;reconciliationNote?:string};
 const checkoutPath=(p:Payment)=>p.provider==='paystack'?'/transaction/verify/'+encodeURIComponent(p.reference):'/transactions/verify_by_reference?tx_ref='+encodeURIComponent(p.reference);
 const quantityPayment=(p:Payment)=>getKind(p.kind)?.payment==='quantity';
 const expireMs=24*3600000;
@@ -21,14 +23,15 @@ export async function initialize(request:Request,body:any){
  if(!record)throw new HttpError(404,'Listing unavailable.');const k=getKind(record.kind);
  if(!k?.payment||k.private||k.restricted)throw new HttpError(400,'Payment unavailable.');
  if(record.fields.endDate&&Date.parse(String(record.fields.endDate)+'T23:59:59Z')<Date.now())throw new HttpError(400,'This listing has closed.');
- if(['tour','festival-event'].includes(record.kind)&&record.fields.date&&Date.parse(String(record.fields.date)+'T23:59:59Z')<Date.now())throw new HttpError(400,'This event has ended.');
+ if((record.kind==='tour'||record.kind==='festival-event'&&!record.fields.eventRef)&&record.fields.date&&Date.parse(String(record.fields.date)+'T23:59:59Z')<Date.now())throw new HttpError(400,'This event has ended.');
  const quantity=k.payment==='quantity'?Number(body.quantity):1;
  const amountMinor=Math.round((k.payment==='donation'?Number(body.amount):Number(record.fields.price)*quantity)*100);
  if(!Number.isInteger(quantity)||quantity<1||quantity>10||!Number.isSafeInteger(amountMinor)||amountMinor<100||amountMinor>10000000000)throw new HttpError(400,'Invalid amount or quantity.');
  const base=process.env.APP_BASE_URL;if(!base||!/^https:\/\//.test(base))throw new HttpError(503,'Configure HTTPS APP_BASE_URL before accepting payments.');
- const reference='IFE-'+randomUUID(),callback=new URL('/hub/payments',base);callback.searchParams.set('reference',reference);
+ const reference='IFE-'+randomUUID(),callback=new URL(k.id==='festival-event'?'/hub/ticketing':'/hub/payments',base);callback.searchParams.set('reference',reference);if(k.id==='festival-event')callback.searchParams.set('tab','my');
  const payment:Payment&{commissionBps:number}={commissionBps:await commissionFor(record.kind),reference,provider,recordId:id,recordTitle:record.title,kind:record.kind,actorId:actor.id,ownerId:record.ownerId,email,amountMinor,currency:'NGN',quantity,state:'pending',createdAt:new Date().toISOString(),reservationExpiresAt:new Date(Date.now()+expireMs),nextCheckAt:new Date(Date.now()+15*60000)};
  if(k.id==='promotion'){const target=await db.collection<HubRecord>('hub_records').findOne({id:cleanText(body.targetRecordId,64),ownerId:actor.id,status:'approved',kind:{$in:['product','classified','service','guide']}});if(!target)throw new HttpError(400,'Provide the reference of your approved eligible listing.');payment.targetRecordId=target.id;payment.durationDays=Number(record.fields.durationDays);}
+ if(k.id==='festival-event'){payment.ticketBuyerName=actor.name;payment.ticketRevenueShare=!!record.ownerId;}
  if(body.recurring===true){
   if(process.env.ENABLE_SUBSCRIPTIONS!=='true')throw new HttpError(400,'Subscriptions are not offered. Please make a one-time payment.');
   if(provider!=='paystack'||!['promotion','due'].includes(k.id)||!record.fields.paystackPlan)throw new HttpError(400,'Recurring billing is available only for a configured Paystack plan.');
@@ -40,6 +43,7 @@ export async function initialize(request:Request,body:any){
  const cap=Number(record.fields.stock??record.fields.capacity);
  const session=await mongoose.startSession();
  try{await session.withTransaction(async()=>{
+   if(k.id==='festival-event')payment.ticketEvent=await snapshotEvent(record,session);
    const match:any={id,status:'approved',updatedAt:record.updatedAt};
    if(k.payment==='quantity'){if(!Number.isInteger(cap))throw new HttpError(400,'A valid stock or capacity must be published.');match.$expr={$lte:[{$add:[{$ifNull:['$unitsCommitted',0]},quantity]},cap]};}
    // Touch the record even for non-inventory checkout to serialize concurrent edits.
@@ -67,10 +71,10 @@ export async function settlePayment(p:Payment,data:any){
    const changes:Partial<Payment>={state:'paid',paidAt,providerId:String(d.id),providerRef:d.flw_ref?String(d.flw_ref):'',fulfilment:late?'needs_review':'pending',nextCheckAt:new Date(0)};
    if(late)changes.reconciliationNote='Late payment after reservation cancellation. Do not fulfil until reconciled; refund if stock is unavailable.';
    const change=await db.collection<Payment>('hub_payments').updateOne({reference:p.reference,state:current.state},{$set:changes},{session});settled=!!change.modifiedCount;
-   if(settled&&!late)await extendPromotion(current,session);
+   if(settled&&!late){await extendPromotion(current,session);await issueEventTickets({...current,...changes} as Payment,session);}
  });}finally{await session.endSession();}
  if(settled){await db.collection('hub_audit_logs').insertOne({id:randomUUID(),timestamp:paidAt,actorId:p.actorId,actorName:'Payment provider',actorRole:'SYSTEM',action:'PAYMENT_VERIFIED',category:'FINANCIAL',targetId:p.reference,details:{amountMinor:p.amountMinor,provider:p.provider}});
-  await trackedNotification({email:p.email},'Ile-Ife payment receipt',`Payment verified: NGN ${(p.amountMinor/100).toFixed(2)}. Reference: ${p.reference}. Item: ${p.recordTitle}. Receipt: ${process.env.APP_BASE_URL||''}/revenue/invoice?ref=${p.reference}`,p.actorId,p.reference);}
+  await trackedNotification({email:p.email},'Ile-Ife payment receipt',`Payment verified: NGN ${(p.amountMinor/100).toFixed(2)}. Reference: ${p.reference}. Item: ${p.recordTitle}. Receipt: ${process.env.APP_BASE_URL||''}/revenue/invoice?ref=${p.reference}${p.kind==='festival-event'?'\nTickets: '+(process.env.APP_BASE_URL||'')+'/hub/ticketing?tab=my&reference='+encodeURIComponent(p.reference):''}`,p.actorId,p.reference);}
  return {reference:p.reference,state:'paid'};
 }
 export async function verifyPayment(reference:string,provider?:Provider){
@@ -111,7 +115,7 @@ export async function listPayments(request:Request){
  return db.collection<Payment>('hub_payments').find(filter,{projection:{_id:0,email:0,providerId:0,providerRef:0,actorId:0,ownerId:0,subscriptionKey:0,planCode:0}}).sort({createdAt:-1}).limit(200).toArray();
 }
 export async function verifyOwnPayment(request:Request,ref:string,reconcile=false){const a=(await actorFor(request))!,db=await database();await rateLimit('check:'+a.id,30,60);const p=await db.collection<Payment>('hub_payments').findOne({reference:ref});if(!p||p.actorId!==a.id&&!canModerate(getKind(p.kind)!,a)&&p.ownerId!==a.id)throw new HttpError(404,'Payment not found.');return reconcile&&p.state==='pending'?reconcilePayment(p):verifyPayment(ref);}
-export async function fulfil(request:Request,body:any){const a=(await actorFor(request))!,db=await database(),p=await db.collection<Payment>('hub_payments').findOne({reference:cleanText(body.reference,64),state:'paid'});if(!p||p.ownerId!==a.id&&!canModerate(getKind(p.kind)!,a))throw new HttpError(403,'Fulfilment review not permitted.');const state=cleanText(body.fulfilment,30);if(!['processing','fulfilled'].includes(state))throw new HttpError(400,'Invalid fulfilment status.');if(['fulfilled','needs_review','refunded'].includes(p.fulfilment||'')||(p.refundedMinor||0)||(p.refundReservedMinor||0))throw new HttpError(409,'Fulfilment unavailable while payment is refunded or requires review.');const result=await db.collection('hub_payments').updateOne({reference:p.reference,state:'paid',fulfilment:p.fulfilment,$and:[{$or:[{refundReservedMinor:{$exists:false}},{refundReservedMinor:0}]},{$or:[{refundedMinor:{$exists:false}},{refundedMinor:0}]}]},{$set:{fulfilment:state}});if(!result.matchedCount)throw new HttpError(409,'Payment changed. Refresh and try again.');await audit(a,'PAYMENT_FULFILMENT_UPDATED','FINANCIAL',p.reference,{state});return {state};}
+export async function fulfil(request:Request,body:any){const a=(await actorFor(request))!,db=await database(),p=await db.collection<Payment>('hub_payments').findOne({reference:cleanText(body.reference,64),state:'paid'});if(!p||p.ownerId!==a.id&&!canModerate(getKind(p.kind)!,a))throw new HttpError(403,'Fulfilment review not permitted.');if(p.kind==='festival-event'&&p.ticketIssued)throw new HttpError(409,'Event tickets are fulfilled by individual gate check-in.');const state=cleanText(body.fulfilment,30);if(!['processing','fulfilled'].includes(state))throw new HttpError(400,'Invalid fulfilment status.');if(['fulfilled','needs_review','refunded'].includes(p.fulfilment||'')||(p.refundedMinor||0)||(p.refundReservedMinor||0))throw new HttpError(409,'Fulfilment unavailable while payment is refunded or requires review.');const result=await db.collection('hub_payments').updateOne({reference:p.reference,state:'paid',fulfilment:p.fulfilment,$and:[{$or:[{refundReservedMinor:{$exists:false}},{refundReservedMinor:0}]},{$or:[{refundedMinor:{$exists:false}},{refundedMinor:0}]}]},{$set:{fulfilment:state}});if(!result.matchedCount)throw new HttpError(409,'Payment changed. Refresh and try again.');await audit(a,'PAYMENT_FULFILMENT_UPDATED','FINANCIAL',p.reference,{state});return {state};}
 function equal(a:string,b:string){const x=Buffer.from(a),y=Buffer.from(b);return x.length===y.length&&timingSafeEqual(x,y);}
 export async function webhook(request:Request,provider:Provider){
  const raw=await request.text();if(raw.length>1024*1024)throw new HttpError(413,'Event too large.');

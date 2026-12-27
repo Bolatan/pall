@@ -5,17 +5,19 @@ import {actorFor,audit} from './auth';
 
 export const financeRoles=['SUPER_ADMIN','PALACE_ADMIN','UNION_OFFICER'];
 const vendorKinds=['product','tour'];
+const vendorFilter={$or:[{kind:{$in:vendorKinds}},{kind:'festival-event',ticketRevenueShare:true}]};
+const isVendorSale=(p:any)=>vendorKinds.includes(p.kind)||p.kind==='festival-event'&&p.ticketRevenueShare===true;
 const net=(p:any)=>p.amountMinor-(p.refundedMinor||0);
 const fee=(p:any)=>Math.round(net(p)*(p.commissionBps||0)/10000);
 const sum=(a:any[],f:(x:any)=>number)=>a.reduce((t,x)=>t+f(x),0);
 
-export async function rates(){const s=await (await database()).collection('hub_revenue_settings').findOne({key:'commission'});return {bookingBps:Number(s?.bookingBps||0),transactionBps:Number(s?.transactionBps||0)};}
+export async function rates(){const s=await (await database()).collection('hub_revenue_settings').findOne({key:'commission'});return {bookingBps:Number(s?.bookingBps||0),transactionBps:Number(s?.transactionBps||0),ticketBps:Number(s?.ticketBps||0)};}
 /** Rate is stamped on each checkout, so later changes never rewrite history. */
-export async function commissionFor(kind:string){const r=await rates();return kind==='tour'?r.bookingBps:kind==='product'?r.transactionBps:0;}
+export async function commissionFor(kind:string){const r=await rates();return kind==='tour'?r.bookingBps:kind==='product'?r.transactionBps:kind==='festival-event'?r.ticketBps:0;}
 
 async function balance(ownerId:string,session?:any){
  const db=await database();
- const paid=await db.collection('hub_payments').find({ownerId,state:'paid',kind:{$in:vendorKinds}},{session}).toArray();
+ const paid=await db.collection('hub_payments').find({ownerId,state:'paid',...vendorFilter},{session}).toArray();
  const settlements=await db.collection('hub_settlements').find({ownerId},{session,projection:{_id:0}}).sort({createdAt:-1}).toArray();
  const earn=(p:any)=>net(p)-fee(p);
  // Only fulfilled orders with no refund in progress can be paid out.
@@ -37,13 +39,13 @@ export async function revenueView(request:Request){
   const within=(d:string)=>d>=from&&d<=to;
   const paid=(await payments.find({state:'paid'}).toArray()).filter(p=>within(String(p.paidAt)));
   const expenses=(await records.find({kind:'expense',status:'approved'}).toArray()).filter(r=>within(String(r.fields.date||r.createdAt)));
-  const split=(p:any)=>({platform:vendorKinds.includes(p.kind)?fee(p):['campaign','due'].includes(p.kind)?0:net(p),community:['campaign','due'].includes(p.kind)?net(p):0,vendor:vendorKinds.includes(p.kind)?net(p)-fee(p):0,gross:net(p)});
+  const split=(p:any)=>({platform:isVendorSale(p)?fee(p):['campaign','due'].includes(p.kind)?0:net(p),community:['campaign','due'].includes(p.kind)?net(p):0,vendor:isVendorSale(p)?net(p)-fee(p):0,gross:net(p)});
   const rows:Record<string,any>={};
   const row=(month:string,type:string)=>rows[month+type]??={month,type,count:0,gross:0,platform:0,community:0,vendor:0,expenditure:0};
   for(const p of paid){const r=row(String(p.paidAt).slice(0,7),p.kind),s=split(p);r.count++;for(const k of ['gross','platform','community','vendor'] as const)r[k]+=s[k];}
   for(const e of expenses){const r=row(String(e.fields.date||e.createdAt).slice(0,7),'expense');r.count++;r.expenditure+=Math.round(Number(e.fields.amount)*100);}
   const report=Object.values(rows).sort((x,y)=>(y.month+x.type).localeCompare(x.month+y.type));
-  const owners=(await payments.distinct('ownerId',{state:'paid',kind:{$in:vendorKinds}})).filter(Boolean) as string[];
+  const owners=(await payments.distinct('ownerId',{state:'paid',...vendorFilter})).filter(Boolean) as string[];
   const vendors=await Promise.all(owners.map(async id=>{const u=mongoose.Types.ObjectId.isValid(id)?await db.collection('users').findOne({_id:new mongoose.Types.ObjectId(id)}):null;const {settlements,...b}=await balance(id);return {id,name:u?.name||id,...b};}));
   const totals=Object.fromEntries(['gross','platform','community','vendor','expenditure'].map(k=>[k,sum(report,r=>r[k])]));
   return {totals,report,vendors,rates:await rates(),canManage:a.role==='SUPER_ADMIN'};
@@ -58,10 +60,10 @@ export async function revenueAction(request:Request,body:any){
  const a=(await actorFor(request))!;if(a.role!=='SUPER_ADMIN')throw new HttpError(403,'Only a super administrator can do this.');
  const db=await database();
  if(body.op==='rates'){
-  const bookingBps=Math.round(Number(body.booking)*100),transactionBps=Math.round(Number(body.transaction)*100);
-  if([bookingBps,transactionBps].some(n=>!(n>=0&&n<=5000)))throw new HttpError(400,'Commission must be between 0 and 50%.');
-  await db.collection('hub_revenue_settings').updateOne({key:'commission'},{$set:{bookingBps,transactionBps}},{upsert:true});
-  await audit(a,'COMMISSION_CHANGED','FINANCIAL','commission',{bookingBps,transactionBps});return {ok:true};
+  const bookingBps=Math.round(Number(body.booking)*100),transactionBps=Math.round(Number(body.transaction)*100),ticketBps=body.ticket===undefined?(await rates()).ticketBps:Math.round(Number(body.ticket)*100);
+  if([bookingBps,transactionBps,ticketBps].some(n=>!(n>=0&&n<=5000)))throw new HttpError(400,'Commission must be between 0 and 50%.');
+  await db.collection('hub_revenue_settings').updateOne({key:'commission'},{$set:{bookingBps,transactionBps,ticketBps}},{upsert:true});
+  await audit(a,'COMMISSION_CHANGED','FINANCIAL','commission',{bookingBps,transactionBps,ticketBps});return {ok:true};
  }
  if(body.op!=='settle')throw new HttpError(400,'Unknown action.');
  const ownerId=cleanText(body.ownerId,32),reference=cleanText(body.reference,100),amountMinor=Math.round(Number(body.amount)*100);

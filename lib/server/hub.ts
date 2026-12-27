@@ -7,6 +7,7 @@ import { getKind,getModule,kinds,statuses,type Kind,type HubRecord,type HubActio
 import type { UserPublic } from '@/lib/auth/types';
 import { User } from '@/lib/models';
 import { trackedNotification } from './notifications';
+import {validateEventTier} from './ticketing';
 
 export const canModerate=(kind:Kind,a:UserPublic|null)=>!!a&&(a.role==='SUPER_ADMIN'||(kind.moderators?kind.moderators.includes(a.role):['PALACE_ADMIN','UNION_OFFICER','CONTENT_EDITOR'].includes(a.role)));
 const safeUrl=(v:string)=>{try{const u=new URL(v);return u.protocol==='https:'&&!u.username&&!u.password;}catch{return false;}};
@@ -90,6 +91,7 @@ export async function createRecord(request:Request,body:any){
   const title=cleanText(body.title,180),description=cleanText(body.description,6000);
   if(!title||!description)throw new HttpError(400,'Title and description are required.');
   const fields=validatedFields(kind,body.fields||{}),db=await database();
+  if(kind.id==='festival-event')await validateEventTier(fields);
   if(kind.id==='expense'){const project=await db.collection('hub_records').findOne({id:fields.projectRef,kind:'project',status:{$in:['approved','in_progress','resolved']}});if(!project)throw new HttpError(400,'Use a valid project reference.');}
   if(kind.id==='review'){
     const paid=await db.collection('hub_payments').findOne({reference:fields.orderRef,actorId:a.id,state:'paid'});if(!paid)throw new HttpError(403,'A verified purchase is required to submit a review.');
@@ -97,7 +99,7 @@ export async function createRecord(request:Request,body:any){
   }
   const now=new Date().toISOString(),record:HubRecord={id:randomUUID(),kind:kind.id,title,titleYo:cleanText(body.titleYo,180),description,descriptionYo:cleanText(body.descriptionYo,6000),fields,status:'pending',ownerId:a.id,createdAt:now,updatedAt:now,history:[{status:'pending',at:now}]};
   const session=await mongoose.startSession();
-  try{await session.withTransaction(async()=>{record.attachments=await prepareAttachments(body.attachments,a,record.id,[],session);await db.collection<HubRecord>('hub_records').insertOne(record,{session});});}finally{await session.endSession();}
+  try{await session.withTransaction(async()=>{record.attachments=await prepareAttachments(body.attachments,a,record.id,[],session);await db.collection<HubRecord>('hub_records').insertOne(record,{session});});}catch(e:any){if(e?.code===11000&&kind.id==='festival-event')throw new HttpError(409,'This ticket category already exists.');throw e;}finally{await session.endSession();}
   await audit(a,'RECORD_SUBMITTED','ADMIN',record.id,{kind:kind.id});
   if(kind.id==='audience'&&process.env.PALACE_REQUEST_EMAIL)await trackedNotification({email:process.env.PALACE_REQUEST_EMAIL},'New independent community audience request','Reference: '+record.id+'\nA request is awaiting review in the hub.',a.id,record.id);
   return publicRecord(record,a,kind);
@@ -128,12 +130,19 @@ export async function updateRecord(request:Request,body:any){
     const title=cleanText(body.title,180),description=cleanText(body.description,6000);
     if(!title||!description)throw new HttpError(400,'Title and description are required.');
     const fields=validatedFields(k,body.fields||{});
+    if(k.id==='festival-event'){
+      await validateEventTier(fields,record);
+      if(!record.fields.eventRef&&(fields.date!==record.fields.date||fields.location!==record.fields.location)){
+        const children=await db.collection('hub_records').find({kind:'festival-event','fields.eventRef':id},{projection:{id:1}}).toArray();
+        if(await db.collection('hub_payments').findOne({recordId:{$in:[id,...children.map(x=>x.id)]},state:{$in:['pending','paid']}}))throw new HttpError(409,'Resolve existing ticket orders before changing the event date or venue.');
+      }
+    }
     // No changing a price or capacity after a checkout was created.
     if(k.payment&&await db.collection('hub_subscriptions').findOne({recordId:id,activeKey:{$exists:true}})&&(fields.price!==record.fields.price||fields.paystackPlan!==record.fields.paystackPlan||fields.billingInterval!==record.fields.billingInterval))throw new HttpError(409,'Active recurring plans cannot be repriced.');
     if(k.payment&&await db.collection('hub_payments').findOne({recordId:id,state:'pending'})&&(fields.price!==record.fields.price||fields.paystackPlan!==record.fields.paystackPlan))throw new HttpError(409,'A checkout is pending. Reconcile it before repricing.');
     if(k.payment==='quantity'&&Number(fields.stock??fields.capacity)<Number(record.unitsCommitted||0))throw new HttpError(409,'Stock or ticket capacity cannot be lower than committed units.');
     const session=await mongoose.startSession();
-    try{await session.withTransaction(async()=>{const attachments=await prepareAttachments(body.attachments,a,id,record.attachments||[],session);const changed=await db.collection<HubRecord>('hub_records').updateOne({id,status:record.status,updatedAt:record.updatedAt,unitsCommitted:record.unitsCommitted??{$exists:false}},{$set:{title,description,titleYo:cleanText(body.titleYo,180),descriptionYo:cleanText(body.descriptionYo,6000),fields,attachments,status:'pending',updatedAt:new Date().toISOString()},$push:{history:{status:'pending',at:new Date().toISOString(),note:'Updated for review'}}},{session});if(!changed.modifiedCount)throw new HttpError(409,'Record changed; refresh and try again.');});}finally{await session.endSession();}
+    try{await session.withTransaction(async()=>{const attachments=await prepareAttachments(body.attachments,a,id,record.attachments||[],session);const changed=await db.collection<HubRecord>('hub_records').updateOne({id,status:record.status,updatedAt:record.updatedAt,unitsCommitted:record.unitsCommitted??{$exists:false},...(k.id==='festival-event'?{ticketVersion:record.ticketVersion??{$exists:false}}:{})},{$set:{title,description,titleYo:cleanText(body.titleYo,180),descriptionYo:cleanText(body.descriptionYo,6000),fields,attachments,status:'pending',updatedAt:new Date().toISOString()},$push:{history:{status:'pending',at:new Date().toISOString(),note:'Updated for review'}}},{session});if(!changed.modifiedCount)throw new HttpError(409,'Record changed; refresh and try again.');});}finally{await session.endSession();}
     await audit(a,'RECORD_UPDATED','ADMIN',id);return {id,status:'pending'};
   }
   if(!canModerate(k,a))throw new HttpError(403,'Review requires an authorised moderator.');
