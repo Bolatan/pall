@@ -1,4 +1,5 @@
 'use client';
+import {FeaturedNewsMedia} from '@/components/cms-content-view';
 
 import { UpcomingEvents } from '@/components/upcoming-events';
 import {CmsFeatured} from '@/components/cms-featured';
@@ -26,6 +27,7 @@ import { Badge } from '@/components/ui/badge';
 import { useLanguage } from '@/components/language-provider';
 import type {HubRecord} from '@/lib/hub/catalog';
 import {attachmentUrl} from '@/lib/hub/media';
+import {sections} from '@/lib/content';
 import { heritageItems, quarters } from '@/lib/data';
 
 const iconMap = {
@@ -65,7 +67,7 @@ export default function HomePage() {
     { href: '/marketplace', icon: 'ShoppingBag', titleKey: 'home.quicklinks.marketplace', descKey: 'home.quicklinks.marketplace.desc' },
   ] as const;
 
-  const latestNews = publishedNews.slice(0, 3);
+  const latestNews = [...sections.newsItems.filter(n=>!n.urgent),...publishedNews].sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,3);
   const upcomingEvents = publishedEvents.slice(0, 4);
   const featuredHeritage = heritageItems.filter((h) => h.access === 'public').slice(0, 3);
 
@@ -271,16 +273,11 @@ export default function HomePage() {
           </div>
 
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-            {!latestNews.length&&<p className="text-sm text-muted-foreground">{updatesUnavailable?'Community updates are temporarily unavailable.':'No approved community notices yet.'}</p>}{latestNews.map((news) => (
-              <Link key={news.id} href="/community">
+            {!latestNews.length&&<p className="text-sm text-muted-foreground">{updatesUnavailable?'Community updates are temporarily unavailable.':'No approved community notices yet.'} <Link href="/palace" className="underline text-primary">Explore the palace</Link></p>}{latestNews.map((news) => (
+              <Link key={news.id} href={news.cmsSlug?"/content/"+encodeURIComponent(news.cmsSlug):"/community"}>
                 <Card className="group h-full overflow-hidden border-border/60 shadow-md transition-all hover:-translate-y-1 hover:border-gold/40 hover:shadow-xl">
                   <div className="relative aspect-video overflow-hidden">
-                    <img
-                      src={news.image}
-                      alt={news.title[language]}
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      loading="lazy"
-                    />
+                    <FeaturedNewsMedia data={news} media={(news as any).cmsMedia} className="h-full w-full object-cover"/>
                     <div className="absolute left-3 top-3">
                       <Badge className="bg-secondary/90 text-secondary-foreground backdrop-blur-sm">
                         {t(`community.news.category.${news.category}` as never)}

@@ -269,3 +269,7 @@ main section.relative.overflow-hidden.bg-primary > div.container.relative { padd
 main .hero-section:not(.ife-home-hero), main .hero-section:not(.ife-home-hero) > div.container { min-height: 0; }
 main .hero-section:not(.ife-home-hero) > div.container { padding-top: 2rem; padding-bottom: 2rem; }
 .hero-section:not(.ife-home-hero) h1 { font-size: clamp(1.75rem, 3.5vw, 2.75rem); }
+
+/* Compact but readable content banners; leave the home hero unchanged. */
+main .hero-section:not(.ife-home-hero) > div.container { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+main .hero-section:not(.ife-home-hero) h1 + p { margin-top: .5rem; }

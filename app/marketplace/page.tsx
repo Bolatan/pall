@@ -1,4 +1,6 @@
 'use client';
+import {LiveMarketplace} from '@/components/live-marketplace';
+import Link from 'next/link';
 import {SignedIn} from '@/components/signed-in';
 import {HubWorkspace} from '@/components/hub-workspace';
 import {LegacyPreview} from '@/components/legacy-preview';
@@ -87,16 +89,6 @@ export default function MarketplacePage() {
   const isVendor = approvedVendors.some((v) => v.email === user?.email);
   const userVendorRecord = vendors.find((v) => v.email === user?.email);
 
-  // Products & Shopping Cart state
-  const [productCategory, setProductCategory] = useState<string>('all');
-  const [cartItems, setCartItems] = useState<{ product: Product; quantity: number }[]>([]);
-  const [isCartOpen, setIsCartOpen] = useState(false);
-  const [buyerName, setBuyerName] = useState(user?.name || '');
-  const [buyerEmail, setBuyerEmail] = useState(user?.email || '');
-  const [buyerPhone, setBuyerPhone] = useState(user?.phone || '');
-  const [checkoutSuccessOrder, setCheckoutSuccessOrder] = useState<string | null>(null);
-  const [stockErrorMessage, setStockErrorMessage] = useState<string | null>(null);
-
   // Business Directory search & submit state
   const [bizSearch, setBizSearch] = useState('');
   const [newBizName, setNewBizName] = useState('');
@@ -163,66 +155,6 @@ export default function MarketplacePage() {
   const [levyEnabled, setLevyEnabled] = useState(levyConfig.enabled);
   const [levyPct, setLevyPct] = useState(levyConfig.percentage);
   const [levyUpdatedMsg, setLevyUpdatedMsg] = useState(false);
-
-  // Cart operations
-  const addToCart = (product: Product) => {
-    setStockErrorMessage(null);
-    if (product.stock <= 0) {
-      setStockErrorMessage(`"${product.title[language]}" is out of stock.`);
-      setIsCartOpen(true);
-      return;
-    }
-
-    setCartItems((prev) => {
-      const existing = prev.find((item) => item.product.id === product.id);
-      if (existing) {
-        if (existing.quantity >= product.stock) {
-          setStockErrorMessage(`Out of stock: Only ${product.stock} items available for "${product.title[language]}".`);
-          return prev;
-        }
-        return prev.map((item) =>
-          item.product.id === product.id ? { ...item, quantity: item.quantity + 1 } : item
-        );
-      }
-      return [...prev, { product, quantity: 1 }];
-    });
-    setIsCartOpen(true);
-  };
-
-  const removeFromCart = (productId: string) => {
-    setStockErrorMessage(null);
-    setCartItems((prev) => prev.filter((item) => item.product.id !== productId));
-  };
-
-  const updateCartQty = (productId: string, qty: number) => {
-    setStockErrorMessage(null);
-    if (qty <= 0) {
-      removeFromCart(productId);
-      return;
-    }
-    const itemToUpdate = cartItems.find((ci) => ci.product.id === productId);
-    if (itemToUpdate && qty > itemToUpdate.product.stock) {
-      setStockErrorMessage(`Out of stock: Only ${itemToUpdate.product.stock} items available for "${itemToUpdate.product.title[language]}".`);
-      return;
-    }
-    setCartItems((prev) =>
-      prev.map((item) => (item.product.id === productId ? { ...item, quantity: qty } : item))
-    );
-  };
-
-  const cartSubtotal = cartItems.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
-  const communityLevyAmount = levyConfig.enabled ? Math.round((cartSubtotal * levyConfig.percentage) / 100) : 0;
-  const cartTotal = cartSubtotal + communityLevyAmount;
-
-  const handleCheckoutCart = (e: React.FormEvent) => {
-    e.preventDefault();
-    window.location.assign("/hub/marketplace");
-  };
-
-  // Filtered products
-  const filteredProducts = products.filter((p) =>
-    productCategory === 'all' ? true : p.category === productCategory
-  );
 
   // Filtered businesses
   const filteredBusinesses = approvedBusinesses.filter(
@@ -394,101 +326,8 @@ export default function MarketplacePage() {
                 )}
               </TabsList>
 
-              {/* Shopping Cart Button */}
-              <Button
-                variant="outline"
-                className="relative flex shrink-0 items-center gap-2 self-end border-gold/40"
-                onClick={() => setIsCartOpen(true)}
-              >
-                <ShoppingCart className="h-4 w-4 text-primary" />
-                <span>{t('mkt.cart.title')}</span>
-                {cartItems.length > 0 && (
-                  <Badge className="ml-1 bg-gold text-gold-foreground text-xs px-1.5 py-0.2">
-                    {cartItems.reduce((a, b) => a + b.quantity, 0)}
-                  </Badge>
-                )}
-              </Button>
             </div>
-
-            {/* TAB 1: CRAFTS & TEXTILES CATALOG (FR-MKT-02, FR-MKT-03) */}
-            <TabsContent value="products" className="space-y-6">
-              {/* Category Filters */}
-              <div className="flex flex-wrap items-center gap-2 pb-2">
-                {[
-                  { value: 'all', label: 'All Crafts' },
-                  { value: 'adire', label: 'Adire Textiles' },
-                  { value: 'beadwork', label: 'Royal Beadwork' },
-                  { value: 'bronze', label: 'Bronze Sculptures' },
-                  { value: 'carving', label: 'Wood Carvings' },
-                ].map((cat) => (
-                  <Button
-                    key={cat.value}
-                    variant={productCategory === cat.value ? 'default' : 'outline'}
-                    size="sm"
-                    className={productCategory === cat.value ? 'bg-primary text-primary-foreground' : 'border-border'}
-                    onClick={() => setProductCategory(cat.value)}
-                  >
-                    {cat.label}
-                  </Button>
-                ))}
-              </div>
-
-              {/* Product Grid */}
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                {filteredProducts.map((product) => (
-                  <Card
-                    key={product.id}
-                    className="group overflow-hidden border-border/60 shadow-md transition-all hover:border-gold/40 hover:shadow-xl flex flex-col justify-between"
-                  >
-                    <div>
-                      <div className="relative aspect-square overflow-hidden bg-muted">
-                        <img
-                          src={product.image}
-                          alt={product.title[language]}
-                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                          loading="lazy"
-                        />
-                        {product.featured && (
-                          <div className="absolute top-3 left-3">
-                            <Badge className="bg-gold text-gold-foreground">FEATURED</Badge>
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="p-4">
-                        <p className="text-xs text-muted-foreground font-medium">{product.vendorName}</p>
-                        <h3 className="font-display text-base font-bold leading-tight mt-1">
-                          {product.title[language]}
-                        </h3>
-                        <p className="mt-2 text-xs text-muted-foreground line-clamp-2">
-                          {product.description[language]}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="p-4 border-t border-border/40 flex items-center justify-between">
-                      <div>
-                        <p className="font-display text-base font-bold text-primary">{formatCurrency(product.price)}</p>
-                        <p className="text-[10px] text-muted-foreground">
-                          {product.stock > 0
-                            ? `${product.stock} ${t('mkt.products.stock')}`
-                            : t('mkt.products.outOfStock')}
-                        </p>
-                      </div>
-                      <Button
-                        size="sm"
-                        disabled={product.stock <= 0}
-                        className="bg-primary text-primary-foreground hover:bg-primary/90"
-                        onClick={() => addToCart(product)}
-                      >
-                        <Plus className="h-4 w-4 mr-1" />
-                        {t('mkt.products.addCart')}
-                      </Button>
-                    </div>
-                  </Card>
-                ))}
-              </div>
-            </TabsContent>
+            <TabsContent value="products"><LiveMarketplace/></TabsContent>
 
             {/* TAB 2: GUIDED TOURS & EXPERIENCES (FR-MKT-05) */}
             <TabsContent value="tours" className="space-y-6">
@@ -589,7 +428,7 @@ export default function MarketplacePage() {
               )}
 
               <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                {tours.map((tour) => (
+                {!tours.length&&<div className="col-span-full rounded-xl border border-dashed p-6">No published tours yet. <Link href="/hub/tourism" className="text-primary underline">Browse live tour bookings</Link></div>}{tours.map((tour) => (
                   <Card key={tour.id} className="overflow-hidden border-border/60 shadow-lg flex flex-col justify-between">
                     <div>
                       <div className="relative aspect-video overflow-hidden">
@@ -762,7 +601,7 @@ export default function MarketplacePage() {
 
               {/* Directory Grid */}
               <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                {filteredBusinesses.map((biz) => (
+                {!filteredBusinesses.length&&<div className="col-span-full rounded-xl border border-dashed p-6">No matching local businesses. <Link href="/hub/directories" className="text-primary underline">Browse verified services</Link></div>}{filteredBusinesses.map((biz) => (
                   <Card key={biz.id} className="p-6 border-border/60 shadow-md">
                     <div className="flex items-start justify-between">
                       <div>
@@ -808,7 +647,7 @@ export default function MarketplacePage() {
               </div>
 
               <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-                {landmarks.map((lmk) => (
+                {!landmarks.length&&<div className="col-span-full rounded-xl border border-dashed p-6">No published landmarks yet. <Link href="/heritage" className="text-primary underline">Explore heritage</Link></div>}{landmarks.map((lmk) => (
                   <Card key={lmk.id} className="overflow-hidden border-border/60 shadow-md flex flex-col justify-between">
                     <div>
                       <div className="relative aspect-[4/3] overflow-hidden">
@@ -1304,149 +1143,6 @@ export default function MarketplacePage() {
       </section>
 
       {/* SHOPPING CART DRAWER / MODAL (FR-MKT-03) */}
-      {isCartOpen && (
-        <div className="fixed inset-0 z-[100] flex items-center justify-end bg-black/60 backdrop-blur-sm p-4 sm:p-6">
-          <Card className="relative h-full max-h-[90vh] w-full max-w-md border-gold/30 shadow-2xl p-6 bg-card flex flex-col justify-between overflow-y-auto">
-            <div>
-              <div className="flex items-center justify-between mb-6 pb-3 border-b border-border">
-                <div className="flex items-center gap-2">
-                  <ShoppingCart className="h-5 w-5 text-primary" />
-                  <h3 className="font-display text-xl font-bold">{t('mkt.cart.title')}</h3>
-                </div>
-                <Button variant="ghost" size="icon" onClick={() => setIsCartOpen(false)}>
-                  <X className="h-5 w-5" />
-                </Button>
-              </div>
-
-              {stockErrorMessage && (
-                <div className="mb-4 p-3 rounded-lg border border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-300 text-xs font-semibold">
-                  {stockErrorMessage}
-                </div>
-              )}
-
-              {checkoutSuccessOrder ? (
-                <div className="text-center py-8 space-y-3">
-                  <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-500" />
-                  <h4 className="font-display text-lg font-bold">Order Confirmed by Webhook</h4>
-                  <p className="text-xs text-muted-foreground">
-                    Order Reference: <strong>{checkoutSuccessOrder}</strong>
-                  </p>
-                  <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">
-                    Payment confirmed via Paystack webhook! Both buyer and vendor have received notifications.
-                  </p>
-                  <Button
-                    className="w-full mt-4"
-                    onClick={() => {
-                      setCheckoutSuccessOrder(null);
-                      setIsCartOpen(false);
-                    }}
-                  >
-                    Continue Shopping
-                  </Button>
-                </div>
-              ) : cartItems.length === 0 ? (
-                <p className="text-center text-muted-foreground text-sm py-12">{t('mkt.cart.empty')}</p>
-              ) : (
-                <div className="space-y-4">
-                  {cartItems.map((item) => (
-                    <div key={item.product.id} className="flex items-center gap-3 border-b border-border/40 pb-3">
-                      <img src={item.product.image} alt={item.product.title[language]} className="h-12 w-12 rounded object-cover" loading="lazy" />
-                      <div className="flex-1 text-xs">
-                        <p className="font-bold line-clamp-1">{item.product.title[language]}</p>
-                        <p className="text-primary font-semibold">{formatCurrency(item.product.price)}</p>
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <Button
-                          variant="outline"
-                          size="icon"
-                          className="h-6 w-6"
-                          onClick={() => updateCartQty(item.product.id, item.quantity - 1)}
-                        >
-                          <Minus className="h-3 w-3" />
-                        </Button>
-                        <span className="text-xs font-bold w-4 text-center">{item.quantity}</span>
-                        <Button
-                          variant="outline"
-                          size="icon"
-                          className="h-6 w-6"
-                          onClick={() => updateCartQty(item.product.id, item.quantity + 1)}
-                        >
-                          <Plus className="h-3 w-3" />
-                        </Button>
-                      </div>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-6 w-6 text-destructive"
-                        onClick={() => removeFromCart(item.product.id)}
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </Button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {!checkoutSuccessOrder && cartItems.length > 0 && (
-              <form onSubmit={handleCheckoutCart} className="border-t border-border pt-4 mt-6 space-y-4 text-xs">
-                <div className="space-y-2">
-                  <Label>Buyer Full Name</Label>
-                  <Input
-                    required
-                    value={buyerName}
-                    onChange={(e) => setBuyerName(e.target.value)}
-                    placeholder="Full Name"
-                  />
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <Label>Email</Label>
-                    <Input
-                      type="email"
-                      required
-                      value={buyerEmail}
-                      onChange={(e) => setBuyerEmail(e.target.value)}
-                    />
-                  </div>
-                  <div>
-                    <Label>Phone</Label>
-                    <Input
-                      required
-                      value={buyerPhone}
-                      onChange={(e) => setBuyerPhone(e.target.value)}
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-1 pt-2 border-t border-border/40">
-                  <div className="flex justify-between text-muted-foreground">
-                    <span>Subtotal</span>
-                    <span>{formatCurrency(cartSubtotal)}</span>
-                  </div>
-
-                  {levyConfig.enabled && (
-                    <div className="flex justify-between text-gold font-medium">
-                      <span>Community Levy ({levyConfig.percentage}%)</span>
-                      <span>+{formatCurrency(communityLevyAmount)}</span>
-                    </div>
-                  )}
-
-                  <div className="flex justify-between font-display text-lg font-bold pt-1">
-                    <span>Total Amount</span>
-                    <span className="text-primary">{formatCurrency(cartTotal)}</span>
-                  </div>
-                </div>
-
-                <Button type="submit" className="w-full bg-gradient-to-r from-primary to-gold text-primary-foreground h-11">
-                  {t('mkt.cart.checkout')} ({formatCurrency(cartTotal)})
-                </Button>
-              </form>
-            )}
-          </Card>
-        </div>
-      )}
-
       {/* TOUR BOOKING MODAL (FR-MKT-05) */}
       {selectedTour && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">

@@ -29,3 +29,10 @@ The sixteen sections are news, events, chiefs, palace statements, heritage, roya
 ## Community Hub browsing
 
 Public Hub modules always show approved records. The former Published toggle is removed; My submissions and Manage responses link to their separate authenticated workspaces, where pending items and work in progress can still be tracked. Community articles links to the published CMS directory. The Contact and other legacy pages no longer show sample banners; their existing form redirects remain intact.
+
+### Publishing heritage, news and local business records
+- Open Admin → Website content management, choose Heritage, and add an item. Complete titles, description/body, category and language; choose access level and record consent for recordings. Upload permitted photos/videos, preview the item and publish. Only public/member-authorized published records appear; archived, pending and restricted material stays private.
+- For news, format the body using the bilingual rich-text toolbar. In News images & videos choose exactly one featured attachment (photo or video); other attachments appear in the gallery.
+- For Local businesses, use Manage categories to add or rename a category, then choose it from the dropdown when creating or editing a listing. Existing published listings with a category ID reflect its current name. Legacy categories can be assigned on edit.
+- Marketplace editorial products remain informational. Submit and approve a live product listing under Community Hub → Marketplace for hosted checkout; checkout reserves one listing's quantity and uses the existing Paystack/Flutterwave verification and revenue ledger.
+- For ticket sales, open Admin → Event Ticketing & Management. Create a Regular event, add optional VIP/VVIP tiers and use Edit & approve events to approve each record. Select an event to see sales, attendee pages and gate check-in. Event images can be supplied by URL or as a public image attachment using the record editor.

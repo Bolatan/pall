@@ -4,6 +4,7 @@ import {database,cleanText,HttpError} from './db';
 import {actorFor,rateLimit} from './auth';
 import type {HubRecord} from '@/lib/hub/catalog';
 import type {Payment} from './payments';
+import {attachmentUrl} from '@/lib/hub/media';
 import {ticketCategory,ticketStaffRoles,isTicketSaleOpen,type EventTicket,type TicketEventSnapshot} from '@/lib/hub/ticketing';
 
 const isStaff=(role:string)=>ticketStaffRoles.some(r=>r===role);
@@ -83,7 +84,7 @@ export async function ticketingView(req:Request){
     const rows=await records.find({kind:'festival-event',status:'approved'}).sort({'fields.date':1,createdAt:-1}).limit(1000).toArray();
     const groups=rows.filter(r=>!r.fields.eventRef&&isTicketSaleOpen(r.fields)).map(event=>({
       id:event.id,title:event.title,titleYo:event.titleYo,description:event.description,descriptionYo:event.descriptionYo,
-      date:event.fields.date,venue:event.fields.location,programme:event.fields.programme,image:event.fields.image,
+      date:event.fields.date,venue:event.fields.location,programme:event.fields.programme,image:event.attachments?.find(a=>!a.private&&a.mime.startsWith('image/'))?attachmentUrl(event.attachments.find(a=>!a.private&&a.mime.startsWith('image/'))!.id):event.fields.image,
       categories:rows.filter(r=>(r.id===event.id||r.fields.eventRef===event.id)&&isTicketSaleOpen(r.fields.eventRef?{endDate:r.fields.endDate}:r.fields)).map(r=>({id:r.id,category:ticketCategory(r.fields.ticketCategory),priceMinor:Math.round(Number(r.fields.price)*100),available:Math.max(0,Number(r.fields.capacity||0)-Number(r.unitsCommitted||0)-Number(r.actionSlots||0))})),
     }));
     return {events:groups};

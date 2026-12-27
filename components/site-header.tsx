@@ -75,7 +75,7 @@ export function SiteHeader() {
         </Link>
 
         {/* Desktop nav */}
-        <nav className="hidden min-w-0 flex-1 flex-nowrap items-center justify-center gap-0.5 lg:flex">
+        <nav className="hidden min-w-0 flex-1 flex-nowrap items-center justify-center gap-0.5 xl:flex">
           {navLinks.filter((l) => primaryNav.includes(l.href)).map((link) => (
             <Link
               key={link.href}
@@ -88,7 +88,7 @@ export function SiteHeader() {
               )}
             >
               <RouteIcon href={link.href} className="hidden h-3.5 w-3.5 shrink-0 xl:block" />
-              {t(link.key as never)}
+              {link.href==='/marketplace'?(language==='en'?'Marketplace':'Ọjà'):t(link.key as never)}
               {isActive(link.href) && (
                 <span className="absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full bg-gradient-to-r from-gold to-primary" />
               )}
@@ -178,7 +178,7 @@ export function SiteHeader() {
               <Button
                 asChild
                 size="sm"
-                className="hidden bg-gradient-to-r from-primary to-gold font-semibold shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30 md:inline-flex"
+                className="hidden bg-gradient-to-r from-primary to-gold font-semibold shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30 2xl:inline-flex"
               >
                 <Link href="/register"><UserPlus className="mr-1.5 h-4 w-4 shrink-0" aria-hidden="true" />Register</Link>
               </Button>
@@ -189,7 +189,7 @@ export function SiteHeader() {
           <Button
             variant="ghost"
             size="icon"
-            className="lg:hidden"
+            className="xl:hidden"
             onClick={() => setMobileOpen((v) => !v)}
             aria-label="Toggle menu"
             aria-expanded={mobileOpen}
@@ -202,7 +202,7 @@ export function SiteHeader() {
 
       {/* Mobile menu */}
       {mobileOpen && (
-        <div id="site-mobile-menu" className="border-t border-gold/10 bg-background lg:hidden">
+        <div id="site-mobile-menu" className="border-t border-gold/10 bg-background xl:hidden">
           <nav className="container mx-auto flex flex-col gap-1 px-4 py-4">
             {navLinks.map((link) => (
               <Link

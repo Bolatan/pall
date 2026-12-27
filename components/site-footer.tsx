@@ -26,11 +26,11 @@ export function SiteFooter() {
   };
 
   return (
-    <footer className="relative mt-20 bg-secondary text-secondary-foreground">
+    <footer className="relative mt-12 bg-secondary text-secondary-foreground">
       <div className="h-2 w-full bg-aso-oke" />
 
-      <div className="container mx-auto px-4 py-12 lg:px-8 lg:py-16">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-3">
+      <div className="container mx-auto px-4 py-8 lg:px-8 lg:py-10">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
           {/* Brand */}
           <div className="">
             <div className="flex items-center gap-3">
@@ -52,12 +52,7 @@ export function SiteFooter() {
             </h3>
             <ul className="space-y-2.5 text-sm">
               {[
-                { href: '/palace', key: 'footer.links.palace' },
-                { href: '/community', key: 'footer.links.community' },
-                { href: '/chiefs', key: 'footer.links.chiefs' },
                 { href: '/heritage', key: 'footer.links.heritage' },
-                { href: '/development', key: 'nav.development' },
-                { href: '/marketplace', key: 'nav.marketplace' },
                 { href: '/hub', key: 'nav.hub' },
                 { href: '/contact', key: 'footer.links.contact' },
               ].map((l) => (
@@ -110,9 +105,9 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <p className="mt-8 text-xs"><Link href="/credits" className="underline">{language === 'en' ? 'Historical references and image credits' : 'Orísun ìtàn àti fọ́tò'}</Link></p>
+        <p className="mt-5 text-xs"><Link href="/credits" className="underline">{language === 'en' ? 'Historical references and image credits' : 'Orísun ìtàn àti fọ́tò'}</Link></p>
         {/* Bottom bar */}
-        <div className="mt-4 flex flex-col items-center justify-between gap-3 border-t border-secondary-foreground/10 pt-6 text-center sm:flex-row sm:text-left">
+        <div className="mt-4 flex flex-col items-center justify-between gap-3 border-t border-secondary-foreground/10 pt-4 text-center sm:flex-row sm:text-left">
           <p className="text-xs text-secondary-foreground/60">
             &copy; {new Date().getFullYear()} {t('site.name')}. {t('footer.rights')}
           </p>

@@ -26,7 +26,7 @@ const theme=load('lib/ife-theme.ts'),data=load('lib/data.ts',{'./ife-theme':them
 const cfg=load('lib/content.ts',{'@/lib/data':data,'@/lib/community-store':community,'@/lib/marketplace-store':market});
 assert.equal(Object.keys(cfg.contentSeeds).length,16);assert(cfg.contentSeeds.royalLineage.every(x=>x.id));assert(cfg.isContentAdmin('SUPER_ADMIN'));assert(!cfg.isContentAdmin('CONTENT_EDITOR'));assert(!cfg.isContentAdmin('CHIEF'));
 const clone=x=>structuredClone(x),tables={site_content:[{key:'newsItems',items:[{id:'real-editorial',title:{en:'Existing saved article',yo:''},body:{en:'Existing body',yo:''},status:'published'}],updatedBy:'legacy-admin',updatedAt:new Date()}],hub_preferences:[{userId:'member',email:true}],hub_media:[],hub_notifications:[]};
-function match(row,q){return Object.entries(q).every(([k,v])=>{if(k==='$or')return v.some(x=>match(row,x));const a=row[k];if(v&&typeof v==='object'&&!Array.isArray(v)){return Object.entries(v).every(([op,b])=>op==='$ne'?a!==b:op==='$in'?b.includes(a):op==='$lte'?a!==undefined&&a<=b:op==='$gt'?a>b:op==='$exists'?(a!==undefined)===b:op==='$regex'?new RegExp(b,v.$options||'').test(a):op==='$options'?true:false);}return a===v;});}
+function match(row,q){return Object.entries(q).every(([k,v])=>{if(k==='$or')return v.some(x=>match(row,x));const a=k.split('.').reduce((v,key)=>v?.[key],row);if(v&&typeof v==='object'&&!Array.isArray(v)){return Object.entries(v).every(([op,b])=>op==='$ne'?a!==b:op==='$in'?b.includes(a):op==='$lte'?a!==undefined&&a<=b:op==='$gt'?a>b:op==='$exists'?(a!==undefined)===b:op==='$regex'?new RegExp(b,v.$options||'').test(a):op==='$options'?true:false);}return a===v;});}
 function apply(row,u){if(u.$set)Object.assign(row,clone(u.$set));if(u.$unset)for(const k of Object.keys(u.$unset))delete row[k];if(u.$inc)for(const [k,v] of Object.entries(u.$inc))row[k]=(row[k]||0)+v;if(u.$push)for(const [k,v] of Object.entries(u.$push))row[k]=[...(row[k]||[]),...v.$each].slice(v.$slice);}
 const db={collection(name){const table=tables[name]||=([]);const api={
  find(q={}){let list=table.filter(r=>match(r,q)).map(clone);return {sort(){return this;},limit(n){list=list.slice(0,n);return this;},skip(n){list=list.slice(n);return this;},async toArray(){return list;}};},
@@ -38,7 +38,8 @@ const db={collection(name){const table=tables[name]||=([]);const api={
  async replaceOne(q,row){const idx=table.findIndex(r=>match(r,q));if(idx<0)return {modifiedCount:0};table[idx]=clone(row);return {modifiedCount:1};}
 };return api;}};
 class HttpError extends Error{constructor(status,msg){super(msg);this.status=status;}}
-const cmsMocks={'./db':{database:async()=>db,HttpError},'@/lib/content':cfg,'@/lib/cms':policy};
+const categoryService=load('lib/server/business-categories.ts',{'./db':{database:async()=>db,HttpError},'@/lib/business-categories':load('lib/business-categories.ts')});
+const cmsMocks={'./business-categories':categoryService,'./db':{database:async()=>db,HttpError},'@/lib/content':cfg,'@/lib/cms':policy};
 let cms=load('lib/server/cms.ts',cmsMocks);
 const actor={id:'admin',name:'Admin Test',role:'SUPER_ADMIN'};
 (async()=>{
@@ -88,6 +89,18 @@ const actor={id:'admin',name:'Admin Test',role:'SUPER_ADMIN'};
  assert(!(await hub.getRecords(new Request('https://test.local/api/hub/records?record=pending'))).length);
 
  const base={operation:'create',section:'newsItems',data:{...policy.contentTemplates.newsItems,title:{en:'Verified test announcement',yo:''}},status:'draft',slug:'verified-test',richText:{'body.en':'<strong>News</strong><script>evil()</script>'},mediaIds:[],notify:true};
+ const categories=await categoryService.listBusinessCategories();assert(categories.length>=10);
+ const createdCat=await categoryService.saveBusinessCategory({name:{en:'Photography',yo:'Fọ́tò'}});
+ const business=(await cms.saveCms(actor,{operation:'create',section:'businesses',data:{...policy.contentTemplates.businesses,name:'Test studio',categoryId:createdCat.id,approved:true},status:'published',mediaIds:[]})).item;
+ assert.equal(business.data.category.en,'Photography');
+ await categoryService.saveBusinessCategory({id:createdCat.id,name:{en:'Photography studio',yo:'Fọ́tò'}});
+ assert.equal((await cms.publicCmsArticle(business.slug)).data.category.en,'Photography studio');
+ await assert.rejects(()=>cms.saveCms(actor,{operation:'create',section:'businesses',data:{...policy.contentTemplates.businesses,name:'Invalid category',categoryId:'missing'},status:'draft',mediaIds:[]}),e=>e.status===400);
+ const media=[{id:'photo',name:'photo.jpg',mime:'image/jpeg',size:20,url:'/api/hub/media/photo'},{id:'clip',name:'clip.mp4',mime:'video/mp4',size:20,url:'/api/hub/media/clip'}];
+ assert.equal(policy.featuredNewsMedia({featuredMediaId:'clip'},media).id,'clip');
+ assert.equal(policy.featuredNewsMedia({featuredMediaId:'clip'},media.slice().reverse()).id,'clip');
+ assert.equal(policy.featuredNewsMedia({},media).id,'photo');
+ await assert.rejects(()=>cms.saveCms(actor,{...base,data:{...base.data,featuredMediaId:'unattached'}}),e=>e.status===400);
  const draft=(await cms.saveCms(actor,base)).item;assert.equal(draft.status,'draft');assert.equal(draft.data.body.en,'News');
  assert(!(await cms.publicCmsContent()).newsItems.some(x=>x.id===draft.data.id));
  const pending=(await cms.saveCms(actor,{...base,operation:'update',id:draft.id,revision:draft.revision,status:'pending_review'})).item;

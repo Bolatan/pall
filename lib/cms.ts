@@ -30,7 +30,7 @@ export const plainText=(html:string)=>sanitizeRichText(html).replace(/<\/?(?:p|d
 export const safeMediaUrl=(v:unknown)=>typeof v==='string'&&(/^\/(?!\/)[^\s\\]*$/.test(v)||/^https:\/\/[^\s\\]+$/i.test(v))?v:'';
 const bi=()=>({en:'',yo:''});
 export const contentTemplates:Record<string,Record<string,any>>={
- newsItems:{title:bi(),excerpt:bi(),body:bi(),category:'community',author:'',date:'',image:'',urgent:false},
+ newsItems:{title:bi(),excerpt:bi(),body:bi(),category:'community',author:'',date:'',image:'',featuredMediaId:'',urgent:false},
  eventItems:{title:bi(),description:bi(),date:'',time:bi(),location:bi(),category:bi(),categoryKey:'community',image:'',attending:0,capacity:0,free:true,rsvpEnabled:false},
  chiefs:{name:bi(),title:bi(),quarter:bi(),order:1,image:'',bio:bi(),responsibilities:bi()},
  palaceStatements:{title:bi(),excerpt:bi(),body:bi(),category:'announcement',issuedBy:bi(),date:'',urgent:false,refNumber:''},
@@ -43,7 +43,7 @@ export const contentTemplates:Record<string,Record<string,any>>={
  scholarshipRecords:{title:bi(),fieldOfStudy:bi(),amountPerAward:0,deadline:'',status:'open',description:bi()},
  products:{vendorId:'',vendorName:'',title:bi(),description:bi(),price:0,currency:'NGN',category:'souvenir',image:'',stock:0,featured:false},
  tours:{title:bi(),description:bi(),guideName:'',duration:bi(),pricePerPerson:0,currency:'NGN',capacityPerSlot:0,bookedCount:0,meetingPoint:bi(),image:'',availableDates:[]},
- businesses:{name:'',category:bi(),quarter:bi(),address:bi(),phone:'',hours:bi(),approved:false,description:bi(),image:''},
+ businesses:{name:'',categoryId:'',category:bi(),quarter:bi(),address:bi(),phone:'',hours:bi(),approved:false,description:bi(),image:''},
  landmarks:{name:bi(),quarter:bi(),category:bi(),description:bi(),image:'',coordinates:{lat:0,lng:0},mapQuery:''},
  vendors:{businessName:bi(),ownerName:'',email:'',phone:'',quarter:bi(),category:'services',approved:false,rating:0,image:'',createdAt:''},
 };
@@ -68,3 +68,5 @@ export function legacyStatus(section:string,data:Record<string,any>):CmsStatus{
  if(['vendors','businesses'].includes(section)&&data.approved===false)return 'pending_review';
  return 'published';
 }
+
+export function featuredNewsMedia(data:Record<string,any>,media:CmsMedia[]=[]){return media.find(m=>m.id===data.featuredMediaId)||media.find(m=>m.url===data.image)||media[0];}
