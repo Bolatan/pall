@@ -102,6 +102,13 @@ console.log('PASS: progressive one-shot motion, bounded stagger, live CMS mutati
 const sharing=load('lib/event-sharing.ts',{'./event-calendar':calendar});
 const event={title:'Ọlọ́jọ́ Festival, Ilé-Ifẹ̀',date:'2028-02-29',venue:'Palace; courtyard',time:'10 am',href:'/hub/ticketing?event=abc'};
 const origin='https://ife.example',links=sharing.buildEventShare(event,origin);
+const multi={...event,id:'multi',date:'2027-01-25',endDate:'2027-01-26',kind:'community'};
+assert(calendar.eventOnDate(multi,'2027-01-26'));assert(!calendar.eventOnDate(multi,'2027-01-27'));
+assert(calendar.monthCells(2027,0,[multi]).find(c=>c.date==='2027-01-26').events.length===1);
+assert.equal(calendar.upcomingCalendarEvents([multi],'2027-01-26').length,1);
+assert.equal(calendar.upcomingCalendarEvents([multi],'2027-01-27').length,0);
+assert.equal(new URL(sharing.buildEventShare(multi,origin).calendar.google).searchParams.get('dates'),'20270125/20270127');
+assert(sharing.eventCalendarFile(multi,origin).includes('DTEND;VALUE=DATE:20270127'));
 assert.equal(links.link,origin+event.href);
 assert.equal(new URL(links.calendar.google).searchParams.get('dates'),'20280229/20280301');
 assert.equal(new URL(links.calendar.microsoft).searchParams.get('allday'),'true');

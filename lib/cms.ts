@@ -31,7 +31,7 @@ export const safeMediaUrl=(v:unknown)=>typeof v==='string'&&(/^\/(?!\/)[^\s\\]*$
 const bi=()=>({en:'',yo:''});
 export const contentTemplates:Record<string,Record<string,any>>={
  newsItems:{title:bi(),excerpt:bi(),body:bi(),category:'community',author:'',date:'',image:'',featuredMediaId:'',urgent:false},
- eventItems:{title:bi(),description:bi(),date:'',time:bi(),location:bi(),category:bi(),categoryKey:'community',image:'',attending:0,capacity:0,free:true,rsvpEnabled:false},
+ eventItems:{title:bi(),description:bi(),date:'',endDate:'',time:bi(),location:bi(),category:bi(),categoryKey:'community',image:'',attending:0,capacity:0,free:false,rsvpEnabled:false,organizer:'',sourceUrl:'',sourceLabel:'',sourceCheckedAt:'',admissionNote:'',provisional:false},
  chiefs:{name:bi(),title:bi(),quarter:bi(),order:1,image:'',bio:bi(),responsibilities:bi()},
  palaceStatements:{title:bi(),excerpt:bi(),body:bi(),category:'announcement',issuedBy:bi(),date:'',urgent:false,refNumber:''},
  heritageItems:{title:bi(),type:bi(),categoryKey:'story',mediaType:'text',description:bi(),textContent:bi(),audioUrl:'',videoUrl:'',pronunciationText:'',pronunciationAudioUrl:'',pronunciationTextYo:'',pronunciationAudioUrlYo:'',documentaryUrl:'',contributor:'',language:bi(),clan:bi(),date:'',image:'',access:'public',consentStatus:'contributor_approved',consentGiver:'',consentForm:'',tags:[]},

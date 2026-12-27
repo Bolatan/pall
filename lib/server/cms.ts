@@ -10,6 +10,8 @@ import {quarterReferences,findQuarterReference,locationText,matchesReferenceCoor
 import {royalReferences,referenceMatches,royalReferenceData,untouchedRoyalSeed,compareRoyalProfiles} from '@/lib/royal-lineage-references';
 import {landmarkReferences,landmarkReferenceData,landmarkReferenceMatches,untouchedLandmarkSeed} from '@/lib/landmark-references';
 import {validCoordinates} from '@/lib/explore-map';
+import {eventReferences,eventReferenceData,eventReferenceMatches} from '@/lib/event-references';
+import {isCalendarDate} from '@/lib/event-calendar';
 type DB=Awaited<ReturnType<typeof database>>;
 type Stored=CmsItem&{searchText:string};
 const collection=(db:DB)=>db.collection<Stored>('site_cms_items');
@@ -221,7 +223,27 @@ export async function syncSacredLandmarks(db:DB){
  })().catch(e=>{landmarkSync=undefined;throw e;});
  await landmarkSync;
 }
-export async function cmsDatabase(){const db=await database();await syncCms(db);await syncQuarterLocations(db);await syncRoyalLineage(db);await syncSacredLandmarks(db);return db;}
+// Import sourced event announcements once. Existing CMS/Hub events (including
+// drafts and tombstones) win; no ticket inventory, RSVPs or payment records are created.
+let eventSync:Promise<void>|undefined;
+export async function syncEventReferences(db:DB){
+ if(!eventSync)eventSync=(async()=>{
+  const col=collection(db),marker=db.collection('site_cms_control'),key='sourced-ife-events-2027-v1';
+  if(await marker.findOne({key,complete:true}))return;
+  const [existing,hub]=await Promise.all([col.find({section:'eventItems'}).toArray(),db.collection('hub_records').find({kind:{$in:['community-event','festival-event','townhall']}}).toArray()]);
+  for(const ref of eventReferences){
+   if(existing.some(r=>eventReferenceMatches(ref,r))||hub.some(r=>eventReferenceMatches(ref,{id:r.id,title:r.title,fields:r.fields})))continue;
+   const data=eventReferenceData(ref),name='Sourced event announcement',item=normalSeed('eventItems',data,false,name,'','');
+   item.sample=false;item.status=ref.reviewOnly?'pending_review':'published';
+   if(ref.reviewOnly)delete item.publishedAt;else item.publishedAt=item.createdAt;
+   item.history[0]={...item.history[0],status:item.status,action:ref.reviewOnly?'added recurring event for date verification':'imported sourced external event announcement'};
+   try{await col.updateOne({id:item.id},{$setOnInsert:item},{upsert:true});}catch(e:any){if(e.code!==11000||!await col.findOne({id:item.id}))throw e;}
+  }
+  await marker.updateOne({key},{$set:{complete:true,completedAt:new Date()}},{upsert:true});
+ })().catch(e=>{eventSync=undefined;throw e;});
+ await eventSync;
+}
+export async function cmsDatabase(){const db=await database();await syncCms(db);await syncQuarterLocations(db);await syncRoyalLineage(db);await syncSacredLandmarks(db);await syncEventReferences(db);return db;}
 export async function publishDue(db:DB){
  const now=new Date().toISOString(),due=await collection(db).find({status:'scheduled',deleted:{$ne:true},scheduledAt:{$lte:now}}).sort({scheduledAt:1}).limit(100).toArray();let published=0;
  for(const row of due){
@@ -304,6 +326,7 @@ async function getMedia(db:DB,actor:UserPublic,id:string,raw:any,old?:Stored,new
 }
 function validatePublication(section:string,data:Record<string,any>,sample:boolean,confirmed:boolean){
  if(sample&&!confirmed)throw new HttpError(400,'Review and correct the imported content, then confirm review before publishing.');
+ if(section==='eventItems'&&data.sourceCheckedAt&&!isCalendarDate(data.date))throw new HttpError(400,'Confirm the event date before publishing this sourced listing.');
  if(section==='heritageItems'&&!['public','members','restricted'].includes(data.access))throw new HttpError(400,'Choose an access level for heritage content.');
  if(itemTitle({...data,id:''})==='Untitled'||!itemTitle({...data,id:''}).trim())throw new HttpError(400,'Enter a title or name before publication.');
  if(section==='heritageItems'&&(['audio','video'].includes(data.mediaType)||data.audioUrl||data.videoUrl||data.pronunciationAudioUrl||data.pronunciationAudioUrlYo||data.documentaryUrl)&&(!data.consentGiver||!data.consentForm))throw new HttpError(400,'Record contributor consent before publishing recordings.');
@@ -330,6 +353,7 @@ export async function saveCms(actor:UserPublic,body:any){
  }
  data.id=old?.data.id||id;
  if(['businesses','landmarks','quarters'].includes(section)&&data.coordinates){const {lat,lng}=data.coordinates;if(!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>85.05112878||Math.abs(lng)>180)throw new HttpError(400,'Enter valid map coordinates or leave both at zero.');}
+ if(section==='eventItems'&&data.endDate&&(!isCalendarDate(data.date)||!isCalendarDate(data.endDate)||data.endDate<data.date))throw new HttpError(400,'Event end date must be on or after the start date.');
  if(section==='royalLineage'&&(!Number.isInteger(data.successionNumber)||data.successionNumber<0||data.successionNumber>51))throw new HttpError(400,'Enter a succession number between 1 and 51, or 0 if unknown.');
  if(section==='developmentProjects'&&(!Number.isFinite(data.completionPercent)||data.completionPercent<0||data.completionPercent>100))throw new HttpError(400,'Physical completion must be between 0 and 100 percent.');
  if(section==='businesses'){const c=(await listBusinessCategories()).find(c=>c.id===data.categoryId);if(c)data.category=c.name;else if(!old||data.categoryId||!old.data.category?.en)throw new HttpError(400,'Select a local business category.');else data.category=old.data.category;if(status==='published'||status==='scheduled')data.approved=true;}
@@ -422,6 +446,7 @@ export async function bulkEditCms(actor:UserPublic,body:any){
     if(bilingual&&row.data[categoryField]!==changes.category)data[bilingual.field]=bilingual.name;
    }
    if(changes.date!==undefined&&dateField)data[dateField]=changes.date;
+   if(section==='eventItems'&&data.endDate&&(!isCalendarDate(data.date)||!isCalendarDate(data.endDate)||data.endDate<data.date))throw new HttpError(400,'Event end date must be on or after the start date.');
    if(changes.urgent!==undefined)data.urgent=changes.urgent;
    const publishing=changes.status==='published'||changes.status==='scheduled';
    if(publishing){
