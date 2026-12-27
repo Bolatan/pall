@@ -7,7 +7,7 @@ import {type CmsItem,type CmsStatus,type CmsMedia,cmsStatuses,contentTemplates,s
 import {listBusinessCategories} from "./business-categories";
 import {featuredNewsMedia} from "@/lib/cms";
 import {quarterReferences,findQuarterReference,locationText,matchesReferenceCoordinates} from '@/lib/quarter-locations';
-import {royalReferences,referenceMatches,royalReferenceData,untouchedRoyalSeed} from '@/lib/royal-lineage-references';
+import {royalReferences,referenceMatches,royalReferenceData,untouchedRoyalSeed,compareRoyalProfiles} from '@/lib/royal-lineage-references';
 import {validCoordinates} from '@/lib/explore-map';
 type DB=Awaited<ReturnType<typeof database>>;
 type Stored=CmsItem&{searchText:string};
@@ -112,16 +112,32 @@ export async function syncQuarterLocations(db:DB){
 let royalSync:Promise<void>|undefined;
 export async function syncRoyalLineage(db:DB){
  if(!royalSync)royalSync=(async()=>{
-  const col=collection(db),marker=db.collection('site_cms_control'),key='sourced-royal-lineage-v1';
+  const col=collection(db),marker=db.collection('site_cms_control'),key='sourced-royal-lineage-v2';
   if(await marker.findOne({key,complete:true}))return;
   const existing=await col.find({section:'royalLineage'}).toArray();
   for(const ref of royalReferences){
    const matches=existing.filter(row=>referenceMatches(ref,row));
    const seed=contentSeeds.royalLineage.find(d=>d.id===ref.id);
    const pending=matches.filter(row=>untouchedRoyalSeed(row,seed));
-   // Never duplicate or override a separately managed profile (including tombstones).
-   if(matches.some(row=>!pending.includes(row)))continue;
    const data=royalReferenceData(ref),now=new Date().toISOString(),name='Sourced historical reference';
+   // On already-populated v1 installations, preserve content and status, including
+   // editor-authored profiles. The user explicitly requested the new succession order.
+   if(matches.some(row=>!pending.includes(row))){
+    for(const row of matches.filter(r=>!pending.includes(r))){
+     if(row.deleted||row.status==='archived')continue;
+     const next:Record<string,any>={...row.data,order:data.order,successionNumber:data.successionNumber};
+     const untouched= row.authorId==='system'&&row.authorName===name&&!Object.keys(row.richText||{}).length&&!row.media?.length&&row.history.every(h=>h.by==='system');
+     if(untouched){
+      // Only fill missing media/credit on system-authored profiles; never replace user uploads.
+      if(!next.image&&data.image){next.image=data.image;next.imageCaption=data.imageCaption;next.imageCredit=data.imageCredit;next.imageSourceUrl=data.imageSourceUrl;next.imageLicenseUrl=data.imageLicenseUrl;}
+      else if(next.image===data.image){for(const field of ['imageCaption','imageCredit','imageSourceUrl','imageLicenseUrl'] as const)if(!next[field]&&data[field])next[field]=data[field];}
+     }
+     if(JSON.stringify(next)===JSON.stringify(row.data))continue;
+     const result=await col.updateOne({id:row.id,revision:row.revision,status:row.status,deleted:{$ne:true}},{$set:{data:next,updatedAt:now,searchText:searchText(next,row.seoTitle,row.seoDescription)},$inc:{revision:1},$push:{history:{$each:[{at:now,by:'system',name,action:'updated succession order and missing sourced image metadata',status:row.status}],$slice:-50}}});
+     if(!result.modifiedCount)throw new Error('Royal heritage record changed during migration; retry on next CMS request.');
+    }
+    continue;
+   }
    if(pending.length){
     const row=pending[0];
     const result=await col.updateOne({id:row.id,revision:row.revision,status:'pending_review',sample:true,deleted:{$ne:true}},{$set:{data:{...data,id:row.data.id},status:'published',sample:false,authorName:name,updatedAt:now,publishedAt:now,notify:false,searchText:searchText(data,row.seoTitle,row.seoDescription)},$unset:{scheduledAt:'',notifyState:'',notifyCursor:'',publication:''},$inc:{revision:1},$push:{history:{$each:[{at:now,by:'system',name,action:'upgraded untouched sample to sourced historical profile',status:'published'}],$slice:-50}}});
@@ -161,7 +177,7 @@ export async function publicCmsContent(actor?:UserPublic|null){
  const rows=await collection(db).find({status:'published',sample:{$ne:true},deleted:{$ne:true}}).sort({publishedAt:-1}).toArray();
  const categories=rows.some(r=>r.section==='businesses'&&r.data.categoryId)?await listBusinessCategories():[];
  for(const row of rows)if(row.section==='businesses'){const c=categories.find(c=>c.id===row.data.categoryId);if(c)row.data.category=c.name;}
- return Object.fromEntries(Object.keys(contentTemplates).map(section=>[section,rows.filter(x=>x.section===section&&canReadCms(x,actor)).sort((a,b)=>section==='royalLineage'||section==='chiefs'?Number(a.data.order||0)-Number(b.data.order||0):0).map(cmsPublicData)]));
+ return Object.fromEntries(Object.keys(contentTemplates).map(section=>[section,rows.filter(x=>x.section===section&&canReadCms(x,actor)).sort((a,b)=>section==='royalLineage'?compareRoyalProfiles(a.data,b.data):section==='chiefs'?Number(a.data.order||0)-Number(b.data.order||0):0).map(cmsPublicData)]));
 }
 export async function publicCmsArticle(slug:string,actor?:UserPublic|null){
  const db=await cmsDatabase();await publishDue(db);
@@ -200,7 +216,7 @@ function shape(template:any,value:any,path:string):any{
   const out:Record<string,any>={};for(const k of Object.keys(template))out[k]=shape(template[k],value[k],path+'.'+k);return out;
  }
  if(typeof template!==typeof value)throw new HttpError(400,'Invalid field '+path);
- if(typeof value==='string'&&/(?:^|\.)(?:image|src|audioUrl|videoUrl|url|thumbnail|cover|beforeImage|afterImage|panoramaUrl|virtualTourUrl|documentaryUrl|pronunciationAudioUrl|pronunciationAudioUrlYo|descriptionSource|mapReferenceSource|sourceUrl|additionalSourceUrl)$/i.test(path)&&value&&!safeMediaUrl(value))throw new HttpError(400,'Use HTTPS or a local media URL.');
+ if(typeof value==='string'&&/(?:^|\.)(?:image|src|audioUrl|videoUrl|url|thumbnail|cover|beforeImage|afterImage|panoramaUrl|virtualTourUrl|documentaryUrl|pronunciationAudioUrl|pronunciationAudioUrlYo|descriptionSource|mapReferenceSource|sourceUrl|additionalSourceUrl|imageSourceUrl|imageLicenseUrl)$/i.test(path)&&value&&!safeMediaUrl(value))throw new HttpError(400,'Use HTTPS or a local media URL.');
  return cleanValue(value);
 }
 async function getMedia(db:DB,actor:UserPublic,id:string,raw:any,old?:Stored,newsOnly=false):Promise<CmsMedia[]>{
@@ -245,6 +261,7 @@ export async function saveCms(actor:UserPublic,body:any){
  }
  data.id=old?.data.id||id;
  if(['businesses','landmarks','quarters'].includes(section)&&data.coordinates){const {lat,lng}=data.coordinates;if(!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>85.05112878||Math.abs(lng)>180)throw new HttpError(400,'Enter valid map coordinates or leave both at zero.');}
+ if(section==='royalLineage'&&(!Number.isInteger(data.successionNumber)||data.successionNumber<0||data.successionNumber>51))throw new HttpError(400,'Enter a succession number between 1 and 51, or 0 if unknown.');
  if(section==='developmentProjects'&&(!Number.isFinite(data.completionPercent)||data.completionPercent<0||data.completionPercent>100))throw new HttpError(400,'Physical completion must be between 0 and 100 percent.');
  if(section==='businesses'){const c=(await listBusinessCategories()).find(c=>c.id===data.categoryId);if(c)data.category=c.name;else if(!old||data.categoryId||!old.data.category?.en)throw new HttpError(400,'Select a local business category.');else data.category=old.data.category;if(status==='published'||status==='scheduled')data.approved=true;}
  const richText:Record<string,string>={};

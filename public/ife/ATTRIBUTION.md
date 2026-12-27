@@ -11,3 +11,10 @@ All images are photographs from Wikimedia Commons, resized as needed and convert
 | oranmiyan.webp | [Oranmiyan's staff at the Oranmiyan grove](https://commons.wikimedia.org/wiki/File:Oranmiyan%27s_staff_(Opa_Oranmiyan)_at_the_Oranmiyan_groove.jpg) — The_AyeniPaul | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | olojo.webp | [Olojo festival 2020.jpg 14.jpg](https://commons.wikimedia.org/wiki/File:Olojo_festival_2020.jpg_14.jpg) — Comradeayobami | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | oau.webp | [Landscape of Obafemi Awolowo University in Ile-Ife](https://commons.wikimedia.org/wiki/File:Landscape_of_Obafemi_Awolowo_University_in_Ile-Ife.jpg) — Tufoto | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+
+## Royal lineage images
+The following public Wikimedia file URLs are referenced with credit and source links on the royal lineage profiles. The website uses a neutral crown fallback if a remote image is unavailable; no synthetic portraits are supplied.
+- [Copper mask associated with Obalufon II](https://commons.wikimedia.org/wiki/File:Yoruba-bronze-head.jpg) — WaynaQhapaq, public-domain dedication; an artefact, not a photograph of the monarch.
+- [Ademiluyi Ajagun](https://commons.wikimedia.org/wiki/File:Ademiluyi_Ajagun.png) — Intheflesh100! / R8cocin8, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), archival portrait crop.
+- [Aderemi Adesoji](https://commons.wikimedia.org/wiki/File:Aderemi_Adesoji.jpg) — Nigerian Daily Times, 1932; public domain in Nigeria according to Commons.
+- [Oba Okunade Sijuwade](https://commons.wikimedia.org/wiki/File:Oba_Okunade_Sijuwade.png) — Yorimages, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); portrait depiction.

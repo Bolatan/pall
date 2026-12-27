@@ -58,22 +58,34 @@ const actor={id:'admin',name:'Admin Test',role:'SUPER_ADMIN'};
  const oldAderemi=tables.site_cms_items.find(x=>x.id==='royalLineage:lineage-2'),oldSlug=oldAderemi.slug;
  await cms.syncRoyalLineage(db);n=tables.site_cms_items.length;
  const lineage=tables.site_cms_items.filter(x=>x.section==='royalLineage');
- assert.equal(lineage.length,10);assert(lineage.every(x=>x.status==='published'&&!x.sample&&x.data.sourceUrl.startsWith('https://')));
+ assert.equal(lineage.length,51);assert(lineage.every(x=>x.status==='published'&&!x.sample&&x.data.sourceUrl.startsWith('https://')));
  assert.equal(oldAderemi.slug,oldSlug);assert.equal(oldAderemi.revision,2);assert.equal(oldAderemi.data.reign,'1930–1980');
  assert.equal(lineage.filter(x=>x.data.isCurrent).length,1);assert(lineage.every(x=>!x.data.parentName));
  assert(lineage.find(x=>x.data.id==='luwo-gbagida').data.reign.includes('uncertain'));
- assert.equal(lineage.filter(x=>policy.cmsVisible(x)).length,10);
+ assert.equal(lineage.filter(x=>policy.cmsVisible(x)).length,51);
+ const ranked=lineage.map(x=>x.data).sort(royal.compareRoyalProfiles);
+ assert.deepEqual(ranked.map(x=>x.successionNumber),Array.from({length:51},(_,i)=>51-i));
+ assert.equal(ranked[0].name,'Oba Adeyeye Enitan Ogunwusi (Ojaja II)');assert.equal(ranked[50].name,'Oduduwa');
+ assert.equal(ranked.filter(x=>x.image&&x.imageSourceUrl).length,7);
+ assert.equal(new Set(ranked.map(x=>x.id)).size,51);
+ for(const ref of royal.royalReferences)assert.equal(royal.royalReferences.filter(r=>royal.referenceMatches(r,{id:'royalLineage:'+ref.id,data:royal.royalReferenceData(ref)})).length,1);
+ assert.equal(royal.royalReferences.filter(r=>royal.referenceMatches(r,{id:'custom',data:{name:'Osinkola',reign:'1910'}}))[0].successionNumber,47);
+ assert.equal(royal.royalReferences.filter(r=>royal.referenceMatches(r,{id:'custom',data:{name:'Osinkola',reign:'Early period'}}))[0].successionNumber,22);
  const revisionBefore=oldAderemi.revision;await cms.syncRoyalLineage(db);assert.equal(oldAderemi.revision,revisionBefore);
- assert(tables.site_cms_control.some(x=>x.key==='sourced-royal-lineage-v1'&&x.complete));
+ assert(tables.site_cms_control.some(x=>x.key==='sourced-royal-lineage-v2'&&x.complete));
  // Simulate a completed v2 installation with existing editor records, an archive and a tombstone.
  const current=lineage.find(x=>x.data.isCurrent);current.data.note='Administrator-authored account';current.authorId='admin';current.status='draft';
  const luwo=lineage.find(x=>x.data.id==='luwo-gbagida');luwo.status='archived';luwo.deleted=true;
  const adekola=lineage.find(x=>x.data.id==='adekola-1910');adekola.status='pending_review';adekola.authorId='admin';adekola.data.note='Editorial review in progress';
- tables.site_cms_control=tables.site_cms_control.filter(x=>x.key!=='sourced-royal-lineage-v1');cms=load('lib/server/cms.ts',cmsMocks);await cms.syncRoyalLineage(db);
+ // Simulate the old ten-profile deployment prior to this migration.
+ const oldIDs=new Set(['lineage-1','lineage-2','lineage-3','lineage-4','oranmiyan','luwo-gbagida','derin-ologbenla','adelekan-olubuse-i','adekola-1910','ademiluyi-ajagun']);
+ for(let i=tables.site_cms_items.length-1;i>=0;i--){const x=tables.site_cms_items[i];if(x.section==='royalLineage'&&!oldIDs.has(x.data.id))tables.site_cms_items.splice(i,1);}
+ oldAderemi.data.order=8;delete oldAderemi.data.successionNumber;oldAderemi.data.image='';oldAderemi.data.imageCredit='';
+ tables.site_cms_control=tables.site_cms_control.filter(x=>x.key!=='sourced-royal-lineage-v2');tables.site_cms_control.push({key:'sourced-royal-lineage-v1',complete:true});cms=load('lib/server/cms.ts',cmsMocks);await cms.syncRoyalLineage(db);
  assert.equal(current.status,'draft');assert.equal(current.data.note,'Administrator-authored account');
  assert(luwo.deleted&&luwo.status==='archived');assert.equal(adekola.status,'pending_review');assert.equal(adekola.data.note,'Editorial review in progress');
- assert.equal(lineage.filter(x=>policy.cmsVisible(x)).length,7);
- assert.equal(tables.site_cms_items.filter(x=>x.section==='royalLineage').length,10);
+ assert.equal(tables.site_cms_items.filter(x=>x.section==='royalLineage'&&policy.cmsVisible(x)).length,48);assert.equal(oldAderemi.data.order,3);assert(oldAderemi.data.image.includes('Aderemi_Adesoji.jpg'));
+ assert.equal(tables.site_cms_items.filter(x=>x.section==='royalLineage').length,51);
 
  // Upgrade behaviour: keep a published administrator profile, an archived quarter and an existing custom-ID Iraye.
  const rows=tables.site_cms_items.filter(x=>x.section==='quarters');
@@ -90,9 +102,9 @@ const actor={id:'admin',name:'Admin Test',role:'SUPER_ADMIN'};
  await cms.syncQuarterLocations(db);assert.equal(okerewe.revision,revision);
  assert(tables.site_cms_control.some(x=>x.key==='quarter-location-descriptions-v1'&&x.complete));
  assert.equal((await cms.publicCmsContent()).quarters.length,1);
- assert.equal((await cms.publicCmsContent()).royalLineage.length,7);
+ assert.equal((await cms.publicCmsContent()).royalLineage.length,48);assert.equal((await cms.publicCmsContent()).royalLineage.at(-1).name,'Oduduwa');
  assert((await cms.publicCmsContent()).royalLineage.every(r=>r.sourceUrl&&r.cmsSlug));
- console.log('PASS: ten sourced royal profiles, public-only lineage, administrator preservation, stable legacy slug, and idempotent backfill.');
+ console.log('PASS: all 51 sourced royal profiles, reverse order, image credits, v1 upgrade, public-only lineage, administrator preservation, stable legacy slug, and idempotent backfill.');
  // Simulate an older installation without Iraye; the backfill adds one pending profile.
  tables.site_cms_items.splice(tables.site_cms_items.indexOf(iraye),1);
  tables.site_cms_control=tables.site_cms_control.filter(x=>x.key!=='quarter-location-descriptions-v1');
