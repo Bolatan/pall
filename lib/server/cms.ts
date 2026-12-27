@@ -7,6 +7,7 @@ import {type CmsItem,type CmsStatus,type CmsMedia,cmsStatuses,contentTemplates,s
 import {listBusinessCategories} from "./business-categories";
 import {featuredNewsMedia} from "@/lib/cms";
 import {quarterReferences,findQuarterReference,locationText,matchesReferenceCoordinates} from '@/lib/quarter-locations';
+import {royalReferences,referenceMatches,royalReferenceData,untouchedRoyalSeed} from '@/lib/royal-lineage-references';
 import {validCoordinates} from '@/lib/explore-map';
 type DB=Awaited<ReturnType<typeof database>>;
 type Stored=CmsItem&{searchText:string};
@@ -106,7 +107,36 @@ export async function syncQuarterLocations(db:DB){
  })().catch(e=>{quarterSync=undefined;throw e;});
  await quarterSync;
 }
-export async function cmsDatabase(){const db=await database();await syncCms(db);await syncQuarterLocations(db);return db;}
+// Sourced historical profiles are deliberately published on the user's request; other
+// imported samples and all administrator-authored or archived records stay untouched.
+let royalSync:Promise<void>|undefined;
+export async function syncRoyalLineage(db:DB){
+ if(!royalSync)royalSync=(async()=>{
+  const col=collection(db),marker=db.collection('site_cms_control'),key='sourced-royal-lineage-v1';
+  if(await marker.findOne({key,complete:true}))return;
+  const existing=await col.find({section:'royalLineage'}).toArray();
+  for(const ref of royalReferences){
+   const matches=existing.filter(row=>referenceMatches(ref,row));
+   const seed=contentSeeds.royalLineage.find(d=>d.id===ref.id);
+   const pending=matches.filter(row=>untouchedRoyalSeed(row,seed));
+   // Never duplicate or override a separately managed profile (including tombstones).
+   if(matches.some(row=>!pending.includes(row)))continue;
+   const data=royalReferenceData(ref),now=new Date().toISOString(),name='Sourced historical reference';
+   if(pending.length){
+    const row=pending[0];
+    const result=await col.updateOne({id:row.id,revision:row.revision,status:'pending_review',sample:true,deleted:{$ne:true}},{$set:{data:{...data,id:row.data.id},status:'published',sample:false,authorName:name,updatedAt:now,publishedAt:now,notify:false,searchText:searchText(data,row.seoTitle,row.seoDescription)},$unset:{scheduledAt:'',notifyState:'',notifyCursor:'',publication:''},$inc:{revision:1},$push:{history:{$each:[{at:now,by:'system',name,action:'upgraded untouched sample to sourced historical profile',status:'published'}],$slice:-50}}});
+    if(!result.modifiedCount)throw new Error('Royal heritage record changed during migration; retry on next CMS request.');
+   }else{
+    const item=normalSeed('royalLineage',data,false,name,'','');
+    item.sample=false;item.status='published';item.publishedAt=now;item.history[0]={...item.history[0],action:'published sourced historical profile',status:'published'};
+    try{await col.updateOne({id:item.id},{$setOnInsert:item},{upsert:true});}catch(e:any){if(e.code!==11000||!await col.findOne({id:item.id}))throw e;}
+   }
+  }
+  await marker.updateOne({key},{$set:{complete:true,completedAt:new Date()}},{upsert:true});
+ })().catch(e=>{royalSync=undefined;throw e;});
+ await royalSync;
+}
+export async function cmsDatabase(){const db=await database();await syncCms(db);await syncQuarterLocations(db);await syncRoyalLineage(db);return db;}
 export async function publishDue(db:DB){
  const now=new Date().toISOString(),due=await collection(db).find({status:'scheduled',deleted:{$ne:true},scheduledAt:{$lte:now}}).sort({scheduledAt:1}).limit(100).toArray();let published=0;
  for(const row of due){
@@ -170,7 +200,7 @@ function shape(template:any,value:any,path:string):any{
   const out:Record<string,any>={};for(const k of Object.keys(template))out[k]=shape(template[k],value[k],path+'.'+k);return out;
  }
  if(typeof template!==typeof value)throw new HttpError(400,'Invalid field '+path);
- if(typeof value==='string'&&/(?:^|\.)(?:image|src|audioUrl|videoUrl|url|thumbnail|cover|beforeImage|afterImage|panoramaUrl|virtualTourUrl|documentaryUrl|pronunciationAudioUrl|pronunciationAudioUrlYo|descriptionSource|mapReferenceSource)$/i.test(path)&&value&&!safeMediaUrl(value))throw new HttpError(400,'Use HTTPS or a local media URL.');
+ if(typeof value==='string'&&/(?:^|\.)(?:image|src|audioUrl|videoUrl|url|thumbnail|cover|beforeImage|afterImage|panoramaUrl|virtualTourUrl|documentaryUrl|pronunciationAudioUrl|pronunciationAudioUrlYo|descriptionSource|mapReferenceSource|sourceUrl|additionalSourceUrl)$/i.test(path)&&value&&!safeMediaUrl(value))throw new HttpError(400,'Use HTTPS or a local media URL.');
  return cleanValue(value);
 }
 async function getMedia(db:DB,actor:UserPublic,id:string,raw:any,old?:Stored,newsOnly=false):Promise<CmsMedia[]>{

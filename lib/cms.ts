@@ -35,7 +35,7 @@ export const contentTemplates:Record<string,Record<string,any>>={
  chiefs:{name:bi(),title:bi(),quarter:bi(),order:1,image:'',bio:bi(),responsibilities:bi()},
  palaceStatements:{title:bi(),excerpt:bi(),body:bi(),category:'announcement',issuedBy:bi(),date:'',urgent:false,refNumber:''},
  heritageItems:{title:bi(),type:bi(),categoryKey:'story',mediaType:'text',description:bi(),textContent:bi(),audioUrl:'',videoUrl:'',pronunciationText:'',pronunciationAudioUrl:'',pronunciationTextYo:'',pronunciationAudioUrlYo:'',documentaryUrl:'',contributor:'',language:bi(),clan:bi(),date:'',image:'',access:'public',consentStatus:'contributor_approved',consentGiver:'',consentForm:'',tags:[]},
- royalLineage:{name:'',order:1,reign:'',dynasty:'',note:'',isCurrent:false,image:'',parentName:''},
+ royalLineage:{name:'',order:1,reign:'',dynasty:'',note:'',isCurrent:false,image:'',imageCaption:'',parentName:'',referenceType:'',sourceLabel:'',sourceUrl:'',additionalSourceLabel:'',additionalSourceUrl:''},
  quarters:{name:bi(),chief:bi(),landmark:bi(),description:bi(),image:'',address:bi(),coordinates:{lat:0,lng:0},mapQuery:'',descriptionSource:'',mapReferenceSource:''},
  galleryItems:{documentary:false,type:'photo',title:bi(),event:'heritage',eventName:bi(),src:'',videoUrl:'',alt:'',date:'',description:bi()},
  campaigns:{title:bi(),description:bi(),targetAmount:0,raisedAmount:0,currency:'NGN',deadline:'',category:'culture',status:'active',donorsCount:0,linkedProjectId:''},

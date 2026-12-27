@@ -41,11 +41,12 @@ class HttpError extends Error{constructor(status,msg){super(msg);this.status=sta
 const categoryService=load('lib/server/business-categories.ts',{'./db':{database:async()=>db,HttpError},'@/lib/business-categories':load('lib/business-categories.ts')});
 const quarterReferences=load('lib/quarter-locations.ts');
 const map=load('lib/explore-map.ts',{'./quarter-locations':quarterReferences});
-const cmsMocks={'@/lib/quarter-locations':quarterReferences,'@/lib/explore-map':map,'./business-categories':categoryService,'./db':{database:async()=>db,HttpError},'@/lib/content':cfg,'@/lib/cms':policy};
+const royal=load('lib/royal-lineage-references.ts');
+const cmsMocks={'@/lib/royal-lineage-references':royal,'@/lib/quarter-locations':quarterReferences,'@/lib/explore-map':map,'./business-categories':categoryService,'./db':{database:async()=>db,HttpError},'@/lib/content':cfg,'@/lib/cms':policy};
 let cms=load('lib/server/cms.ts',cmsMocks);
 const actor={id:'admin',name:'Admin Test',role:'SUPER_ADMIN'};
 (async()=>{
- await cms.syncCms(db);const n=tables.site_cms_items.length;
+ await cms.syncCms(db);let n=tables.site_cms_items.length;
  assert(n>25);assert(tables.site_cms_items.find(x=>x.data.id==='real-editorial').data.title.en==='Existing saved article');
  assert(tables.site_cms_items.filter(x=>x.section==='newsItems'&&x.sample).every(x=>x.status==='archived'));
  assert(tables.site_cms_items.filter(x=>x.section==='royalLineage').length===data.royalLineage.length);
@@ -53,6 +54,27 @@ const actor={id:'admin',name:'Admin Test',role:'SUPER_ADMIN'};
  // Every bundled content item is persisted under its deterministic ID, without public exposure.
  for(const [section,rows] of Object.entries(cfg.contentSeeds))for(const raw of rows)assert(tables.site_cms_items.some(x=>x.id===section+':'+raw.id),section+':'+raw.id);
  assert(tables.site_cms_items.filter(x=>x.sample).every(x=>x.status!=='published'));
+ // The user-requested historical catalogue is migrated into MongoDB, not exposed as a sample.
+ const oldAderemi=tables.site_cms_items.find(x=>x.id==='royalLineage:lineage-2'),oldSlug=oldAderemi.slug;
+ await cms.syncRoyalLineage(db);n=tables.site_cms_items.length;
+ const lineage=tables.site_cms_items.filter(x=>x.section==='royalLineage');
+ assert.equal(lineage.length,10);assert(lineage.every(x=>x.status==='published'&&!x.sample&&x.data.sourceUrl.startsWith('https://')));
+ assert.equal(oldAderemi.slug,oldSlug);assert.equal(oldAderemi.revision,2);assert.equal(oldAderemi.data.reign,'1930–1980');
+ assert.equal(lineage.filter(x=>x.data.isCurrent).length,1);assert(lineage.every(x=>!x.data.parentName));
+ assert(lineage.find(x=>x.data.id==='luwo-gbagida').data.reign.includes('uncertain'));
+ assert.equal(lineage.filter(x=>policy.cmsVisible(x)).length,10);
+ const revisionBefore=oldAderemi.revision;await cms.syncRoyalLineage(db);assert.equal(oldAderemi.revision,revisionBefore);
+ assert(tables.site_cms_control.some(x=>x.key==='sourced-royal-lineage-v1'&&x.complete));
+ // Simulate a completed v2 installation with existing editor records, an archive and a tombstone.
+ const current=lineage.find(x=>x.data.isCurrent);current.data.note='Administrator-authored account';current.authorId='admin';current.status='draft';
+ const luwo=lineage.find(x=>x.data.id==='luwo-gbagida');luwo.status='archived';luwo.deleted=true;
+ const adekola=lineage.find(x=>x.data.id==='adekola-1910');adekola.status='pending_review';adekola.authorId='admin';adekola.data.note='Editorial review in progress';
+ tables.site_cms_control=tables.site_cms_control.filter(x=>x.key!=='sourced-royal-lineage-v1');cms=load('lib/server/cms.ts',cmsMocks);await cms.syncRoyalLineage(db);
+ assert.equal(current.status,'draft');assert.equal(current.data.note,'Administrator-authored account');
+ assert(luwo.deleted&&luwo.status==='archived');assert.equal(adekola.status,'pending_review');assert.equal(adekola.data.note,'Editorial review in progress');
+ assert.equal(lineage.filter(x=>policy.cmsVisible(x)).length,7);
+ assert.equal(tables.site_cms_items.filter(x=>x.section==='royalLineage').length,10);
+
  // Upgrade behaviour: keep a published administrator profile, an archived quarter and an existing custom-ID Iraye.
  const rows=tables.site_cms_items.filter(x=>x.section==='quarters');
  assert.equal(rows.length,6);
@@ -68,6 +90,9 @@ const actor={id:'admin',name:'Admin Test',role:'SUPER_ADMIN'};
  await cms.syncQuarterLocations(db);assert.equal(okerewe.revision,revision);
  assert(tables.site_cms_control.some(x=>x.key==='quarter-location-descriptions-v1'&&x.complete));
  assert.equal((await cms.publicCmsContent()).quarters.length,1);
+ assert.equal((await cms.publicCmsContent()).royalLineage.length,7);
+ assert((await cms.publicCmsContent()).royalLineage.every(r=>r.sourceUrl&&r.cmsSlug));
+ console.log('PASS: ten sourced royal profiles, public-only lineage, administrator preservation, stable legacy slug, and idempotent backfill.');
  // Simulate an older installation without Iraye; the backfill adds one pending profile.
  tables.site_cms_items.splice(tables.site_cms_items.indexOf(iraye),1);
  tables.site_cms_control=tables.site_cms_control.filter(x=>x.key!=='quarter-location-descriptions-v1');
