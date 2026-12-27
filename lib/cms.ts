@@ -30,7 +30,7 @@ export const plainText=(html:string)=>sanitizeRichText(html).replace(/<\/?(?:p|d
 export const safeMediaUrl=(v:unknown)=>typeof v==='string'&&(/^\/(?!\/)[^\s\\]*$/.test(v)||/^https:\/\/[^\s\\]+$/i.test(v))?v:'';
 const bi=()=>({en:'',yo:''});
 export const contentTemplates:Record<string,Record<string,any>>={
- newsItems:{title:bi(),excerpt:bi(),body:bi(),category:'community',author:'',date:'',image:'',urgent:false},
+ newsItems:{title:bi(),excerpt:bi(),body:bi(),category:'community',author:'',date:'',image:'',featuredMediaId:'',urgent:false},
  eventItems:{title:bi(),description:bi(),date:'',time:bi(),location:bi(),category:bi(),categoryKey:'community',image:'',attending:0,capacity:0,free:true,rsvpEnabled:false},
  chiefs:{name:bi(),title:bi(),quarter:bi(),order:1,image:'',bio:bi(),responsibilities:bi()},
  palaceStatements:{title:bi(),excerpt:bi(),body:bi(),category:'announcement',issuedBy:bi(),date:'',urgent:false,refNumber:''},
