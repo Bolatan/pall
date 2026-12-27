@@ -515,6 +515,7 @@ export default function CommunityPage() {
           </div>
 
           <div className="space-y-4">
+            {filteredEvents.length === 0 && <p className="rounded-xl border bg-card p-5 text-sm">No events listed yet. <a className="underline" href="/hub/ticketing">See ticketed events</a></p>}
             {filteredEvents.map((event) => {
               const date = new Date(event.date);
               const day = date.getDate();

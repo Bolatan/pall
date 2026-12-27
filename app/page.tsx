@@ -1,5 +1,6 @@
 'use client';
 
+import { UpcomingEvents } from '@/components/upcoming-events';
 import {CmsFeatured} from '@/components/cms-featured';
 import { HeroBackdrop } from '@/components/hero-backdrop';
 
@@ -161,6 +162,8 @@ export default function HomePage() {
       </section>
 
       {/* About / Stats */}
+      <UpcomingEvents />
+
       <section className="container mx-auto px-4 py-20 lg:px-8">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
           <div>

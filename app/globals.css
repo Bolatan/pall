@@ -263,3 +263,9 @@
 ::-webkit-scrollbar-thumb:hover {
   background: hsl(155 55% 24%);
 }
+
+/* Compact inner-page banners (the home hero uses its own class). */
+main section.relative.overflow-hidden.bg-primary > div.container.relative { padding-top: 1.75rem; padding-bottom: 1.75rem; }
+main .hero-section:not(.ife-home-hero), main .hero-section:not(.ife-home-hero) > div.container { min-height: 0; }
+main .hero-section:not(.ife-home-hero) > div.container { padding-top: 2rem; padding-bottom: 2rem; }
+.hero-section:not(.ife-home-hero) h1 { font-size: clamp(1.75rem, 3.5vw, 2.75rem); }

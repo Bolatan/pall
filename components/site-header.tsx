@@ -20,6 +20,8 @@ import { useAuth } from '@/components/auth-provider';
 import { navLinks } from '@/lib/data';
 import { cn } from '@/lib/utils';
 
+const primaryNav = ['/', '/palace', '/community', '/marketplace', '/hub/ticketing'];
+
 export function SiteHeader() {
   const { t, language, toggleLanguage } = useLanguage();
   const { user, logout } = useAuth();
@@ -73,8 +75,8 @@ export function SiteHeader() {
         </Link>
 
         {/* Desktop nav */}
-        <nav className="hidden min-w-0 flex-1 flex-wrap items-center justify-center gap-1 lg:flex">
-          {navLinks.map((link) => (
+        <nav className="hidden min-w-0 flex-1 flex-nowrap items-center justify-center gap-0.5 lg:flex">
+          {navLinks.filter((l) => primaryNav.includes(l.href)).map((link) => (
             <Link
               key={link.href}
               href={link.href}
@@ -92,6 +94,12 @@ export function SiteHeader() {
               )}
             </Link>
           ))}
+          <DropdownMenu>
+            <DropdownMenuTrigger className="whitespace-nowrap rounded-md px-2 py-2 text-sm font-medium text-foreground/70 hover:text-primary">{language === 'en' ? 'More' : 'Sí i'} ▾</DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              {navLinks.filter((l) => !primaryNav.includes(l.href)).map((l) => <DropdownMenuItem key={l.href} asChild><Link href={l.href} className="flex cursor-pointer items-center gap-2"><RouteIcon href={l.href} className="h-4 w-4" />{t(l.key as never)}</Link></DropdownMenuItem>)}
+            </DropdownMenuContent>
+          </DropdownMenu>
           {isOfficerOrAdmin && <Link
             href="/admin"
             className={cn(

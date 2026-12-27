@@ -1,0 +1,13 @@
+'use client';
+import Link from 'next/link';
+import {useEffect,useState} from 'react';
+import {useLanguage} from '@/components/language-provider';
+export function UpcomingEvents(){
+ const {language}=useLanguage(),[events,setEvents]=useState<any[]>();
+ useEffect(()=>{fetch('/api/hub/ticketing?view=events',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>setEvents(j?.events)).catch(()=>{});},[]);
+ if(!events)return null;
+ const en=language==='en';
+ return <section className="container mx-auto px-4 pt-12 lg:px-8"><div className="mb-4 flex items-center justify-between gap-3"><h2 className="font-display text-2xl font-bold text-primary">{en?'Upcoming events':'Àwọn ayẹyẹ tó ń bọ̀'}</h2><Link href="/hub/ticketing" className="text-sm font-medium underline">{en?'All events and tickets':'Gbogbo ayẹyẹ'}</Link></div>
+  {events.length?<div className="grid gap-4 md:grid-cols-3">{events.slice(0,3).map(e=><Link key={e.id} href="/hub/ticketing" className="overflow-hidden rounded-xl border bg-card shadow-sm hover:border-primary"><img src={e.image||'/ife/olojo.webp'} alt="" loading="lazy" className="h-36 w-full object-cover"/><div className="p-4"><h3 className="font-semibold">{e.title}</h3><p className="text-sm text-muted-foreground">{e.date} · {e.venue}</p></div></Link>)}</div>
+  :<p className="rounded-xl border bg-card p-5 text-sm">{en?'No ticketed events are scheduled yet. See community news for announcements.':'Kò sí ayẹyẹ tí a ti ṣètò.'} <Link href="/community" className="underline">{en?'Community news':'Ìròyìn'}</Link></p>}</section>;
+}

@@ -30,9 +30,9 @@ export function SiteFooter() {
       <div className="h-2 w-full bg-aso-oke" />
 
       <div className="container mx-auto px-4 py-12 lg:px-8 lg:py-16">
-        <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-10 md:grid-cols-3">
           {/* Brand */}
-          <div className="lg:col-span-1">
+          <div className="">
             <div className="flex items-center gap-3">
               <IfeWordmark className="h-10 w-10 lg:h-12 lg:w-12" />
               <div>
@@ -75,32 +75,6 @@ export function SiteFooter() {
             </ul>
           </div>
 
-          {/* Modules */}
-          <div>
-            <h3 className="mb-4 font-display text-sm font-bold uppercase tracking-wider text-gold">
-              {t('footer.modules.title')}
-            </h3>
-            <ul className="space-y-2.5 text-sm">
-              {[
-                { nameKey: 'footer.modules.palace', href: '/palace' },
-                { nameKey: 'footer.modules.community', href: '/community' },
-                { nameKey: 'footer.modules.heritage', href: '/heritage' },
-                { nameKey: 'footer.modules.development', href: '/development' },
-                { nameKey: 'footer.modules.marketplace', href: '/marketplace' },
-              ].map((m) => (
-                <li key={m.nameKey}>
-                  <Link
-                    href={m.href}
-                    className="inline-flex items-start gap-2 text-secondary-foreground/70 transition-colors hover:text-gold"
-                  >
-                    <RouteIcon href={m.href} className="mt-0.5 h-4 w-4 shrink-0 text-gold/70" />
-                    {t(m.nameKey as never)}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
           {/* Contact + Newsletter */}
           <div>
             <h3 className="mb-4 font-display text-sm font-bold uppercase tracking-wider text-gold">
@@ -136,21 +110,9 @@ export function SiteFooter() {
           </div>
         </div>
 
-        <div className="mt-8 border-t border-secondary-foreground/10 pt-4 text-xs leading-relaxed text-secondary-foreground/75">
-          {language === 'en' ? 'Historical references and image credits: ' : 'Orísun ìtàn àti fọ́tò: '}
-          <a className="underline" href="https://www.osunstate.gov.ng/ile-ife/" target="_blank" rel="noreferrer">Osun State</a>{' · '}
-          <a className="underline" href="https://www.oonirisa.org/biography" target="_blank" rel="noreferrer">Ooni biography</a>{' · '}
-          <a className="underline" href="https://unhabitat.org/sites/default/files/2020/09/ile-ife_print_final.pdf" target="_blank" rel="noreferrer">UN-Habitat</a>{' · '}
-          {ifeImageCredits.map((credit) => (
-            <React.Fragment key={credit.image}>
-              <a className="underline" href={credit.source} target="_blank" rel="noreferrer">{credit.subject}: {credit.author}</a>{' ('}
-              <a className="underline" href={credit.licenseUrl} target="_blank" rel="noreferrer">{credit.license}</a>{') · '}
-            </React.Fragment>
-          ))}
-          {language === 'en' ? 'Images are resized, converted to WebP and may be cropped for display.' : 'A ti ṣe àtúnṣe ìwọ̀n fọ́tò àti WebP fún àfihàn.'}
-        </div>
+        <p className="mt-8 text-xs"><Link href="/credits" className="underline">{language === 'en' ? 'Historical references and image credits' : 'Orísun ìtàn àti fọ́tò'}</Link></p>
         {/* Bottom bar */}
-        <div className="mt-12 flex flex-col items-center justify-between gap-3 border-t border-secondary-foreground/10 pt-6 text-center sm:flex-row sm:text-left">
+        <div className="mt-4 flex flex-col items-center justify-between gap-3 border-t border-secondary-foreground/10 pt-6 text-center sm:flex-row sm:text-left">
           <p className="text-xs text-secondary-foreground/60">
             &copy; {new Date().getFullYear()} {t('site.name')}. {t('footer.rights')}
           </p>
