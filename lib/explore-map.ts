@@ -23,12 +23,13 @@ export function fitMapPoints(points:{latitude:number;longitude:number}[],width:n
 }
 
 
-type CmsLocationFields={id?:unknown;name?:unknown;address?:unknown;quarter?:unknown;mapQuery?:unknown;coordinates?:{lat?:unknown;lng?:unknown}};
+type CmsLocationFields={referenceNote?:unknown;mapReferenceSource?:unknown;id?:unknown;name?:unknown;address?:unknown;quarter?:unknown;mapQuery?:unknown;coordinates?:{lat?:unknown;lng?:unknown}};
 export function cmsMapLocation(section:string,record:CmsLocationFields,language='en'):Pick<MapPoint,'address'|'latitude'|'longitude'|'referenceNote'|'referenceSource'>{
  const address=[locationText(record.address,language),locationText(record.quarter,language)].filter(Boolean).join(', ')||locationText(record.mapQuery,language);
  const coordinates=validCoordinates(record.coordinates?.lat,record.coordinates?.lng);
  const ref=section==='quarters'?findQuarterReference(record):undefined;
  if(ref&&(!coordinates||matchesReferenceCoordinates(ref,coordinates)))return {address:address||locationText(ref.address,language),latitude:ref.coordinates.lat,longitude:ref.coordinates.lng,referenceNote:ref.referenceNote,referenceSource:ref.mapReferenceSource};
+ if(coordinates&&section==='landmarks')return {address,...coordinates,referenceNote:locationText(record.referenceNote,language),referenceSource:locationText(record.mapReferenceSource,language)};
  if(coordinates)return {address:address||(ref?ref.name.en+', Ilé-Ifẹ̀, Osun State, Nigeria':''),...coordinates};
- return {address,latitude:null,longitude:null};
+ return {address,latitude:null,longitude:null,...(section==='landmarks'?{referenceNote:locationText(record.referenceNote,language)}:{})};
 }

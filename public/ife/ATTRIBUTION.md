@@ -18,3 +18,9 @@ The following public Wikimedia file URLs are referenced with credit and source l
 - [Ademiluyi Ajagun](https://commons.wikimedia.org/wiki/File:Ademiluyi_Ajagun.png) — Intheflesh100! / R8cocin8, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), archival portrait crop.
 - [Aderemi Adesoji](https://commons.wikimedia.org/wiki/File:Aderemi_Adesoji.jpg) — Nigerian Daily Times, 1932; public domain in Nigeria according to Commons.
 - [Oba Okunade Sijuwade](https://commons.wikimedia.org/wiki/File:Oba_Okunade_Sijuwade.png) — Yorimages, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); portrait depiction.
+
+## Sacred landmark reference photographs
+- [National Museum Ile Ife](https://commons.wikimedia.org/wiki/File:National_Museum_Ile_Ife.jpg) — Olyinksgraphy, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), entrance photograph.
+- [Moremi Ajasoro statue, Ile ife3](https://commons.wikimedia.org/wiki/File:Moremi_Ajasoro_statue,_Ile_ife3.jpg) — Eukoha, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+- [Oke Itase](https://commons.wikimedia.org/wiki/File:Oke_Itase.jpg) — Oni Isese, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), temple photograph.
+- Existing local palace, Oranmiyan and Oduduwa images use the licenses listed above. The Oduduwa monument is contextual, not a photograph of the shrine or grove. The new images are remotely hosted, and missing images use a neutral placeholder.
