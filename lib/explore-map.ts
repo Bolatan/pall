@@ -1,3 +1,4 @@
+import {findQuarterReference,locationText,matchesReferenceCoordinates} from './quarter-locations';
 export type MapPoint={id:string;name:string;category:'landmark'|'business';description:string;address:string;href:string;latitude:number|null;longitude:number|null;referenceNote?:string;referenceSource?:string};
 export function validCoordinates(lat:unknown,lng:unknown):{latitude:number;longitude:number}|null{
  if((typeof lat!=='number'&&typeof lat!=='string')||(typeof lng!=='number'&&typeof lng!=='string')||String(lat).trim()===''||String(lng).trim()==='')return null;
@@ -22,27 +23,12 @@ export function fitMapPoints(points:{latitude:number;longitude:number}[],width:n
 }
 
 
-// A mapped public landmark is a navigation reference, not a surveyed quarter centroid.
-// Source: OpenStreetMap way 1109946862, via https://mapcarta.com/W1109946862
-const ilareReference={
- latitude:7.48805,longitude:4.55887,
- address:'Ilare Street, Ilé-Ifẹ̀, Osun State, Nigeria',
- referenceNote:'Reference pin: First Baptist Church of Ile Ife, Ilare Street. This is a nearby mapped landmark, not the surveyed centre or boundary of Ilare Quarter.',
- referenceSource:'https://mapcarta.com/W1109946862',
-};
 type CmsLocationFields={id?:unknown;name?:unknown;address?:unknown;quarter?:unknown;mapQuery?:unknown;coordinates?:{lat?:unknown;lng?:unknown}};
-function locationText(value:unknown,language:string):string{
- if(typeof value==='string')return value.trim();
- if(value&&typeof value==='object'){const local=value as Record<string,unknown>;return (typeof local[language]==='string'?String(local[language]):typeof local.en==='string'?local.en:'').trim();}
- return '';
-}
-const normalized=(value:unknown)=>String(value||'').normalize('NFD').replace(/[̀-ͯ]/g,'').trim().toLowerCase();
 export function cmsMapLocation(section:string,record:CmsLocationFields,language='en'):Pick<MapPoint,'address'|'latitude'|'longitude'|'referenceNote'|'referenceSource'>{
  const address=[locationText(record.address,language),locationText(record.quarter,language)].filter(Boolean).join(', ')||locationText(record.mapQuery,language);
  const coordinates=validCoordinates(record.coordinates?.lat,record.coordinates?.lng);
- const ilare=section==='quarters'&&(normalized(record.id)==='ilare'||['ilare','ilare quarter','adugbo ilare'].includes(normalized(locationText(record.name,'en')))||normalized(locationText(record.name,'yo'))==='adugbo ilare');
- // Administrator-provided coordinates always replace the reference pin.
- if(coordinates)return {address:address||(ilare?'Ilare Quarter, Ilé-Ifẹ̀, Osun State, Nigeria':''),...coordinates};
- if(ilare)return {...ilareReference,address:address||ilareReference.address};
+ const ref=section==='quarters'?findQuarterReference(record):undefined;
+ if(ref&&(!coordinates||matchesReferenceCoordinates(ref,coordinates)))return {address:address||locationText(ref.address,language),latitude:ref.coordinates.lat,longitude:ref.coordinates.lng,referenceNote:ref.referenceNote,referenceSource:ref.mapReferenceSource};
+ if(coordinates)return {address:address||(ref?ref.name.en+', Ilé-Ifẹ̀, Osun State, Nigeria':''),...coordinates};
  return {address,latitude:null,longitude:null};
 }

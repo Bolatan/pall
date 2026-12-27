@@ -15,7 +15,8 @@ assert.equal(search.rankSearch(items,'history',1).length,1);
 const calendar=load('lib/event-calendar.ts');
 assert(calendar.isCalendarDate('2028-02-29'));assert(!calendar.isCalendarDate('2027-02-29'));assert(!calendar.isCalendarDate('2027-02-30'));assert(!calendar.isCalendarDate('2027-1-01'));
 const cells=calendar.monthCells(2027,0,[{date:'2027-01-01',id:'1',title:'Festival'}]);assert.equal(cells.length,42);assert.equal(cells[0].date,'2026-12-27');assert.equal(cells.find(c=>c.date==='2027-01-01').events.length,1);
-const map=load('lib/explore-map.ts');
+const quarters=load('lib/quarter-locations.ts');
+const map=load('lib/explore-map.ts',{'./quarter-locations':quarters});
 assert.equal(map.validCoordinates('',''),null);assert.equal(map.validCoordinates(0,0),null);assert.equal(map.validCoordinates(200,4),null);assert.equal(map.validCoordinates(undefined,4),null);
 const fit=map.fitMapPoints([{latitude:7.49,longitude:4.55},{latitude:7.5,longitude:4.56}],720,430);assert(fit&&fit.zoom>=9&&fit.zoom<=16);assert(Math.abs(fit.center.longitude-4.555)<0.00001);
 const point=map.validCoordinates(7.49,4.55);assert(point);for(const zoom of [9,13,18]){const projected=map.project(point.latitude,point.longitude,zoom),roundtrip=map.unproject(projected.x,projected.y,zoom);assert(Math.abs(roundtrip.latitude-point.latitude)<1e-9);assert(Math.abs(roundtrip.longitude-point.longitude)<1e-9);}
@@ -45,12 +46,22 @@ console.log('PASS: explicit genealogy (including ambiguous names and cycles), La
 
 // A previously published Ilare profile without coordinates gets a sourced, labelled reference only.
 const ilare=map.cmsMapLocation('quarters',{id:'ilare',name:{en:'Ilare Quarter'},coordinates:{lat:0,lng:0}});
-assert.equal(ilare.latitude,7.48805);assert.equal(ilare.longitude,4.55887);assert(ilare.address.includes('Ilare Street'));assert(ilare.referenceNote.includes('not the surveyed centre'));assert(ilare.referenceSource.startsWith('https://'));
+assert.equal(ilare.latitude,7.48805);assert.equal(ilare.longitude,4.55887);assert(ilare.address.includes('Ilare Street'));assert(ilare.referenceNote.includes('not a surveyed quarter centre'));assert(ilare.referenceSource.startsWith('https://'));
 const adminLocation=map.cmsMapLocation('quarters',{id:'ilare',coordinates:{lat:7.49,lng:4.55},mapQuery:'Admin specified location'});
 assert.equal(adminLocation.latitude,7.49);assert.equal(adminLocation.address,'Admin specified location');assert.equal(adminLocation.referenceNote,undefined);
 assert.equal(map.cmsMapLocation('quarters',{name:{en:'Ilare Quarter'},coordinates:{lat:0,lng:0}}).latitude,7.48805);
 assert.equal(map.cmsMapLocation('quarters',{name:{yo:'Àdúgbò Ilare'}}).latitude,7.48805);
 assert.equal(map.cmsMapLocation('landmarks',{name:{en:'Ilare Quarter'}}).latitude,null);
 assert.equal(map.cmsMapLocation('quarters',{name:{en:'Moore Quarter'},mapQuery:'Moore, Ilé-Ifẹ̀'}).address,'Moore, Ilé-Ifẹ̀');
-assert.equal(map.cmsMapLocation('quarters',{name:{en:'Moore Quarter'}}).latitude,null);
-console.log('PASS: Ilare reference location, CMS coordinate precedence, map query fallbacks, no guessed pins for other records.');
+assert.equal(map.cmsMapLocation('quarters',{name:{en:'Unknown Quarter'}}).latitude,null);
+assert.equal(quarters.quarterReferences.length,6);
+for(const r of quarters.quarterReferences){
+ const p=map.cmsMapLocation('quarters',{name:r.name,coordinates:{lat:0,lng:0}});
+ assert.equal(p.latitude,r.coordinates.lat);assert.equal(p.longitude,r.coordinates.lng);assert(p.address);assert(p.referenceNote);assert(p.referenceSource.startsWith('https://'));
+ const saved=map.cmsMapLocation('quarters',{id:r.id,coordinates:r.coordinates});
+ assert.equal(saved.referenceNote,p.referenceNote);
+ assert(r.description.en.length>90);assert(r.description.yo.length>90);
+}
+assert.equal(map.cmsMapLocation('quarters',{name:{en:'Iraye Quarter'}}).latitude,7.46249);
+assert.equal(map.cmsMapLocation('quarters',{name:{en:'More Quarter'}}).latitude,7.49404);
+console.log('PASS: six sourced quarter reference locations, CMS coordinate precedence, map query fallbacks, no guessed pins for other records.');

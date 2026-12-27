@@ -39,7 +39,9 @@ const db={collection(name){const table=tables[name]||=([]);const api={
 };return api;}};
 class HttpError extends Error{constructor(status,msg){super(msg);this.status=status;}}
 const categoryService=load('lib/server/business-categories.ts',{'./db':{database:async()=>db,HttpError},'@/lib/business-categories':load('lib/business-categories.ts')});
-const cmsMocks={'./business-categories':categoryService,'./db':{database:async()=>db,HttpError},'@/lib/content':cfg,'@/lib/cms':policy};
+const quarterReferences=load('lib/quarter-locations.ts');
+const map=load('lib/explore-map.ts',{'./quarter-locations':quarterReferences});
+const cmsMocks={'@/lib/quarter-locations':quarterReferences,'@/lib/explore-map':map,'./business-categories':categoryService,'./db':{database:async()=>db,HttpError},'@/lib/content':cfg,'@/lib/cms':policy};
 let cms=load('lib/server/cms.ts',cmsMocks);
 const actor={id:'admin',name:'Admin Test',role:'SUPER_ADMIN'};
 (async()=>{
@@ -51,6 +53,27 @@ const actor={id:'admin',name:'Admin Test',role:'SUPER_ADMIN'};
  // Every bundled content item is persisted under its deterministic ID, without public exposure.
  for(const [section,rows] of Object.entries(cfg.contentSeeds))for(const raw of rows)assert(tables.site_cms_items.some(x=>x.id===section+':'+raw.id),section+':'+raw.id);
  assert(tables.site_cms_items.filter(x=>x.sample).every(x=>x.status!=='published'));
+ // Upgrade behaviour: keep a published administrator profile, an archived quarter and an existing custom-ID Iraye.
+ const rows=tables.site_cms_items.filter(x=>x.section==='quarters');
+ assert.equal(rows.length,6);
+ const iremo=rows.find(x=>x.data.id==='iremo');iremo.status='published';iremo.sample=false;iremo.data.description={en:'Administrator-authored Iremo history',yo:''};iremo.data.coordinates={lat:7.49,lng:4.55};iremo.richText={'description.en':'<p>Administrator-authored Iremo history</p>'};
+ const ilode=rows.find(x=>x.data.id==='ilode');ilode.status='archived';ilode.deleted=true;
+ const iraye=rows.find(x=>x.data.id==='iraye');iraye.id='custom-iraye';iraye.data.id='custom-iraye';iraye.status='draft';iraye.sample=false;
+ await cms.syncQuarterLocations(db);
+ assert.equal(iremo.data.description.en,'Administrator-authored Iremo history');assert.equal(iremo.richText['description.en'],'<p>Administrator-authored Iremo history</p>');assert.equal(iremo.data.coordinates.lat,7.49);assert.equal(iremo.status,'published');assert(iremo.data.description.yo);
+ assert.equal(ilode.status,'archived');assert.equal(ilode.data.coordinates,undefined);
+ assert.equal(iraye.status,'draft');assert.equal(iraye.data.coordinates.lat,7.46249);assert(iraye.data.description.en.includes('Iraye Road'));
+ const ilare=rows.find(x=>x.data.id==='ilare');assert.equal(ilare.data.coordinates.lat,7.48805);assert(ilare.data.description.en.includes('First Baptist Church'));assert.equal(ilare.status,'pending_review');assert(ilare.data.mapReferenceSource);
+ const okerewe=rows.find(x=>x.data.id==='okerewe');assert(okerewe.data.address.en.includes('Omi-Okun'));assert(okerewe.data.description.yo);const revision=okerewe.revision;
+ await cms.syncQuarterLocations(db);assert.equal(okerewe.revision,revision);
+ assert(tables.site_cms_control.some(x=>x.key==='quarter-location-descriptions-v1'&&x.complete));
+ assert.equal((await cms.publicCmsContent()).quarters.length,1);
+ // Simulate an older installation without Iraye; the backfill adds one pending profile.
+ tables.site_cms_items.splice(tables.site_cms_items.indexOf(iraye),1);
+ tables.site_cms_control=tables.site_cms_control.filter(x=>x.key!=='quarter-location-descriptions-v1');
+ cms=load('lib/server/cms.ts',cmsMocks);await cms.syncQuarterLocations(db);
+ const restored=tables.site_cms_items.find(x=>x.id==='quarters:iraye');assert(restored&&!restored.sample&&restored.status==='pending_review');assert.equal(restored.data.coordinates.lng,4.54799);
+ assert.equal(tables.site_cms_items.filter(x=>x.section==='quarters').length,6);
  const pendingSeed=tables.site_cms_items.find(x=>x.section==='eventItems'&&x.sample);
  assert.equal(pendingSeed.status,'pending_review');assert.equal(await cms.publicCmsArticle(pendingSeed.slug),null);
  assert(!(await cms.publicCmsContent()).eventItems.some(x=>x.id===pendingSeed.data.id));

@@ -61,3 +61,9 @@ All uploaded media continues to use MongoDB chunk storage and the existing publi
 
 ### Traditional quarter map locations
 Edit a published quarter in Admin → Content management → Traditional quarters. Enter its address or map query, along with verified latitude and longitude. The home map and Explore map both use these fields. Ilare Quarter has a labelled reference pin for First Baptist Church on Ilare Street (7.48805, 4.55887; source: https://mapcarta.com/W1109946862, OpenStreetMap way 1109946862) only when CMS coordinates are absent or invalid. This is not an assertion of the quarter boundary or centroid. Administrator-provided coordinates take precedence. Other unknown locations remain unpinned.
+
+### Traditional quarter profiles
+
+The Traditional quarters section supports Iremo, Okerewe, Moore, Ilode, Ilare and Iraye. On the first CMS request after deployment, the independent `quarter-location-descriptions-v1` migration populates missing descriptions (English and Yorùbá), addresses, latitude/longitude, map queries and reference URLs in `site_cms_items`. It replaces the original generic bundled descriptions but retains authored text, valid administrator coordinates, publication statuses, author details and media. Archived/deleted records are not revived, and absent profiles are added for review. The migration is idempotent; a conflicting concurrent edit is retried on the next request rather than overwritten.
+
+In **Admin → Website content management → Traditional quarters**, review the profile and sources and publish it if needed. Reference pins indicate mapped landmarks or approximate road/market areas, not official quarter centres or surveyed boundaries. The location/reference and historical-source fields can be edited in the CMS; replacing reference coordinates with locally verified coordinates takes precedence on the map. Only reviewed, published items are public. No new environment variable or external storage service is needed.
