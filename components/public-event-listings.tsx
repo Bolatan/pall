@@ -4,13 +4,14 @@ import {Calendar,MapPin,Clock} from '@/components/icons';
 import {EventCountdown} from '@/components/cultural-media';
 import {EventShare} from '@/components/event-share';
 import {eventDateRange,type CalendarEvent} from '@/lib/event-calendar';
+import {RoyalImageCredit} from '@/components/royal-portrait';
 import {safeMediaUrl} from '@/lib/cms';
 
 export function PublicEventCard({event,compact=false}:{event:CalendarEvent;compact?:boolean}){
  const image=safeMediaUrl(event.image),source=event.sourceUrl?.startsWith('https://')&&safeMediaUrl(event.sourceUrl);
  return <article className="culture-editorial-card flex h-full flex-col overflow-hidden">
   {image?<img src={image} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-40 w-full object-cover"/>:<div className="flex gap-2 items-center bg-primary/5 border-b border-gold/20 px-4 py-3 text-primary"><Calendar className="h-5 w-5"/><span className="text-sm font-medium">{event.kind==='ticketed'?'Ticketed event':'Community event'}</span></div>}
-  <div className="flex flex-1 flex-col gap-3 p-4">
+  <div className="flex flex-1 flex-col gap-3 p-4">{image&&<RoyalImageCredit row={event}/>}
    {event.provisional&&<span className="self-start rounded-full bg-gold/15 border border-gold/30 text-sm px-2 py-1 font-medium">Provisional programme</span>}
    <h3 className="text-lg font-semibold text-primary leading-snug"><Link href={event.href} className="hover:underline">{event.title}</Link></h3>
    <p className="flex gap-2 items-start text-sm"><Calendar className="h-4 w-4 shrink-0 mt-0.5 text-primary"/>{eventDateRange(event)}</p>

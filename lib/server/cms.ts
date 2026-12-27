@@ -11,6 +11,8 @@ import {royalReferences,referenceMatches,royalReferenceData,untouchedRoyalSeed,c
 import {landmarkReferences,landmarkReferenceData,landmarkReferenceMatches,untouchedLandmarkSeed} from '@/lib/landmark-references';
 import {validCoordinates} from '@/lib/explore-map';
 import {eventReferences,eventReferenceData,eventReferenceMatches} from '@/lib/event-references';
+import {eventReferencePhotos} from '@/lib/reference-photos';
+import {heritageReferences,heritageReferenceData,heritageReferenceMatches} from '@/lib/heritage-references';
 import {isCalendarDate} from '@/lib/event-calendar';
 type DB=Awaited<ReturnType<typeof database>>;
 type Stored=CmsItem&{searchText:string};
@@ -243,7 +245,65 @@ export async function syncEventReferences(db:DB){
  })().catch(e=>{eventSync=undefined;throw e;});
  await eventSync;
 }
-export async function cmsDatabase(){const db=await database();await syncCms(db);await syncQuarterLocations(db);await syncRoyalLineage(db);await syncSacredLandmarks(db);await syncEventReferences(db);return db;}
+// Fill only untouched system-imported records with missing reference photos.
+let eventPhotoSync:Promise<void>|undefined;
+export async function syncEventPhotos(db:DB){
+ if(!eventPhotoSync)eventPhotoSync=(async()=>{
+  const col=collection(db),marker=db.collection('site_cms_control'),key='sourced-event-photos-v1';
+  if(await marker.findOne({key,complete:true}))return;
+  const rows=await col.find({section:'eventItems'}).toArray();
+  for(const row of rows){
+   const photo=eventReferencePhotos[row.data.id];
+   if(!photo||row.deleted||row.sample||!['published','pending_review'].includes(row.status)||accessLevel(row.data)!=='public'||row.authorId!=='system'||row.authorName!=='Sourced event announcement'||!row.history?.length||row.history.some(h=>h.by!=='system')||row.data.image||row.data.imageSourceUrl||row.media?.length)continue;
+   const data={...row.data,...photo},now=new Date().toISOString();
+   const result=await col.updateOne({id:row.id,revision:row.revision,status:row.status,deleted:{$ne:true}},{$set:{data,updatedAt:now,searchText:searchText(data,row.seoTitle,row.seoDescription)},$inc:{revision:1},$push:{history:{$each:[{at:now,by:'system',name:row.authorName,action:'added licensed contextual photograph',status:row.status}],$slice:-50}}});
+   if(!result.modifiedCount)throw new Error('Event changed during photo migration; retry on next CMS request.');
+  }
+  await marker.updateOne({key},{$set:{complete:true,completedAt:new Date()}},{upsert:true});
+ })().catch(e=>{eventPhotoSync=undefined;throw e;});
+ await eventPhotoSync;
+}
+let heritageSync:Promise<void>|undefined;
+export async function syncHeritageReferences(db:DB){
+ if(!heritageSync)heritageSync=(async()=>{
+  const col=collection(db),marker=db.collection('site_cms_control'),key='sourced-heritage-archive-v1';
+  if(await marker.findOne({key,complete:true}))return;
+  const rows=await col.find({section:'heritageItems'}).toArray(),name='Sourced cultural reference';
+  for(const ref of heritageReferences){
+   const matches=rows.filter(row=>heritageReferenceMatches(ref,row)),seed=contentSeeds.heritageItems.find(d=>d.id===ref.id);
+   const untouched=matches.filter(row=>untouchedLandmarkSeed(row,seed));
+   if(matches.some(row=>!untouched.includes(row)))continue;
+   const data=heritageReferenceData(ref),now=new Date().toISOString();
+   if(untouched.length){
+    const row=untouched[0];
+    const result=await col.updateOne({id:row.id,revision:row.revision,status:'pending_review',sample:true,deleted:{$ne:true}},{$set:{data:{...data,id:row.data.id},status:'published',sample:false,authorName:name,updatedAt:now,publishedAt:now,notify:false,searchText:searchText(data,row.seoTitle,row.seoDescription)},$unset:{scheduledAt:'',notifyState:'',notifyCursor:'',publication:''},$inc:{revision:1},$push:{history:{$each:[{at:now,by:'system',name,action:'published public-source cultural reference',status:'published'}],$slice:-50}}});
+    if(!result.modifiedCount)throw new Error('Heritage item changed during migration; retry on next CMS request.');
+   }else{
+    const item=normalSeed('heritageItems',data,false,name,'','');
+    item.sample=false;item.status='published';item.publishedAt=now;item.history[0]={...item.history[0],action:'published public-source cultural reference',status:'published'};
+    try{await col.updateOne({id:item.id},{$setOnInsert:item},{upsert:true});}catch(e:any){if(e.code!==11000||!await col.findOne({id:item.id}))throw e;}
+   }
+  }
+  await marker.updateOne({key},{$set:{complete:true,completedAt:new Date()}},{upsert:true});
+ })().catch(e=>{heritageSync=undefined;throw e;});
+ await heritageSync;
+}
+export async function insertDiscoveredEvent(db:DB,data:Record<string,any>){
+ const name='Automated event discovery',item=normalSeed('eventItems',data,false,name,'','');
+ item.sample=false;item.status='pending_review';delete item.publishedAt;
+ item.history[0]={...item.history[0],status:'pending_review',action:'discovered event for moderator review'};
+ try{const result=await collection(db).updateOne({id:item.id},{$setOnInsert:item},{upsert:true});return result.upsertedCount===1;}catch(e:any){if(e.code===11000&&await collection(db).findOne({id:item.id}))return false;throw e;}
+}
+// A newly dated announcement may resolve an untouched recurring-festival reminder.
+export async function refreshDiscoveredEventReview(db:DB,id:string,candidate:Record<string,any>){
+ const col=collection(db),row=await col.findOne({id,section:'eventItems',status:'pending_review',deleted:{$ne:true}});
+ if(!row||row.sample||row.authorId!=='system'||row.authorName!=='Sourced event announcement'||!row.history?.length||row.history.some(h=>h.by!=='system')||row.data.date||row.data.discoveryImported||accessLevel(row.data)!=='public'||!isCalendarDate(candidate.date))return false;
+ if(!eventReferences.some(ref=>ref.reviewOnly&&eventReferenceMatches(ref,row)&&eventReferenceMatches(ref,{data:candidate})))return false;
+ const now=new Date().toISOString(),data={...row.data,date:candidate.date,endDate:candidate.endDate,sourceUrl:candidate.sourceUrl,sourceLabel:candidate.sourceLabel,sourceCheckedAt:candidate.sourceCheckedAt,sourceEvidence:candidate.sourceEvidence,sourceVerified:false,discoveryImported:true,provisional:true,admissionNote:candidate.admissionNote};
+ const result=await col.updateOne({id,revision:row.revision,status:'pending_review',deleted:{$ne:true}},{$set:{data,updatedAt:now,searchText:searchText(data,row.seoTitle,row.seoDescription)},$inc:{revision:1},$push:{history:{$each:[{at:now,by:'system',name:'Automated event discovery',action:'found a dated announcement for recurring festival review',status:'pending_review'}],$slice:-50}}});
+ return result.modifiedCount===1;
+}
+export async function cmsDatabase(){const db=await database();await syncCms(db);await syncQuarterLocations(db);await syncRoyalLineage(db);await syncSacredLandmarks(db);await syncEventReferences(db);await syncEventPhotos(db);await syncHeritageReferences(db);return db;}
 export async function publishDue(db:DB){
  const now=new Date().toISOString(),due=await collection(db).find({status:'scheduled',deleted:{$ne:true},scheduledAt:{$lte:now}}).sort({scheduledAt:1}).limit(100).toArray();let published=0;
  for(const row of due){
@@ -258,7 +318,7 @@ export function canReadCms(row:CmsItem,actor?:UserPublic|null){return (row.secti
 export function cmsPublicData(row:CmsItem):Record<string,any>{
  const data={...row.data};
  if(row.section==='newsItems')data.featuredMediaId=featuredNewsMedia(data,row.media)?.id||'';
- for(const k of ['consentGiver','consentForm','contributorId','rejectionReason','rsvps','broadcastLogs','createdBy','ownerName','email'])delete data[k];
+ for(const k of ['consentGiver','consentForm','contributorId','rejectionReason','sourceEvidence','discoveryImported','sourceVerified','rsvps','broadcastLogs','createdBy','ownerName','email'])delete data[k];
  if(publicationStatusSections.includes(row.section))data.status='published';
  if(row.section==='vendors')delete data.phone;
  return {...data,cmsSlug:row.slug,cmsFeatured:row.featured,cmsMedia:row.media||[],cmsRichText:row.richText||{},cmsAuthor:row.authorId==='system'?(typeof data.author==='string'&&data.author?data.author:'Community archive'):row.authorName,cmsPublishedAt:row.publishedAt};
@@ -326,6 +386,9 @@ async function getMedia(db:DB,actor:UserPublic,id:string,raw:any,old?:Stored,new
 }
 function validatePublication(section:string,data:Record<string,any>,sample:boolean,confirmed:boolean){
  if(sample&&!confirmed)throw new HttpError(400,'Review and correct the imported content, then confirm review before publishing.');
+ if(section==='eventItems'&&data.discoveryImported===true&&(!data.sourceVerified||!data.sourceUrl||!/^https:\/\//i.test(data.sourceUrl)))throw new HttpError(400,'Verify the discovered event against its source before publishing.');
+ if(section==='heritageItems'&&data.consentStatus==='public_reference'&&(!/^https:\/\//i.test(data.sourceUrl||'')||!data.sourceLabel))throw new HttpError(400,'Provide the public cultural reference URL and source label.');
+ if(section==='heritageItems'&&data.consentStatus==='public_reference'&&(['audio','video'].includes(data.mediaType)||data.audioUrl||data.videoUrl||data.pronunciationAudioUrl||data.pronunciationAudioUrlYo||data.documentaryUrl))throw new HttpError(400,'Recordings require documented contributor consent instead of public-reference status.');
  if(section==='eventItems'&&data.sourceCheckedAt&&!isCalendarDate(data.date))throw new HttpError(400,'Confirm the event date before publishing this sourced listing.');
  if(section==='heritageItems'&&!['public','members','restricted'].includes(data.access))throw new HttpError(400,'Choose an access level for heritage content.');
  if(itemTitle({...data,id:''})==='Untitled'||!itemTitle({...data,id:''}).trim())throw new HttpError(400,'Enter a title or name before publication.');
@@ -347,7 +410,7 @@ export async function saveCms(actor:UserPublic,body:any){
  if(!body.data||typeof body.data!=='object'||Array.isArray(body.data))throw new HttpError(400,'Complete the content fields.');
  const data:Record<string,any>={};
  for(const key of Object.keys(template)){
-  if(['id','createdBy','rsvps','broadcastLogs','contributorId','rejectionReason'].includes(key)){if(old?.data[key]!==undefined)data[key]=old.data[key];continue;}
+  if(['id','createdBy','rsvps','broadcastLogs','contributorId','rejectionReason','discoveryImported'].includes(key)){if(old?.data[key]!==undefined)data[key]=old.data[key];continue;}
   if(key==='status'&&publicationStatusSections.includes(section))continue;
   data[key]=shape(template[key],body.data[key],key);
  }

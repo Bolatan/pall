@@ -36,3 +36,8 @@ These resized copies are delivered from the application itself; the CMS stores t
 | obalufon-palace.jpg | [Obalofun](https://commons.wikimedia.org/wiki/File:Obalofun.jpg) — Darreg; contextual photograph of the sculpture at the ancient palace entrance, not a verified shrine photograph | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | leventis-museum.jpg | [A.G Leventis Museum OAU](https://commons.wikimedia.org/wiki/File:A.G_Leventis_Museum_OAU.jpg) — Pink Edit | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | ori-olokun.png | [Ori Olokun at Ile-Ife in Osun State 01](https://commons.wikimedia.org/wiki/File:Ori_Olokun_at_Ile-Ife_in_Osun_State_01.jpg) — Abby's Lens; contextual monument photograph, not the shrine | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
+
+## Event venue / campus references
+- [Faculty of sciences side view Building at Obafemi Awolowo University](https://commons.wikimedia.org/wiki/File:Faculty_of_sciences_side_view_Building_at_Obafemi_Awolowo_University.jpg) — Pink Edit, [CC0](https://creativecommons.org/publicdomain/zero/1.0/); resized photograph, `oau-science-faculty.jpg`.
+- [Department of Chemistry Obafemi Awolowo University 1](https://commons.wikimedia.org/wiki/File:Department_of_Chemistry_Obafemi_Awolowo_University_1.jpg) — Samchem, [CC0](https://creativecommons.org/publicdomain/zero/1.0/); resized photograph, `oau-chemistry.png`.
+- Campus, palace and shrine archive photographs used for upcoming listings are contextual, not photographs of future events. Event and heritage cards retain the source, caption, photographer and license.

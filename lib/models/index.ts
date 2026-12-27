@@ -202,7 +202,7 @@ export interface IHeritageItem extends Document {
   date: Date;
   image: string;
   access: 'public' | 'members' | 'restricted';
-  consentStatus: 'contributor_approved' | 'family_approved' | 'palace_approved';
+  consentStatus: 'contributor_approved' | 'family_approved' | 'palace_approved' | 'public_reference';
   consentGiver?: string;
   consentForm?: string;
   rejectionReason?: string;
@@ -232,7 +232,7 @@ const HeritageItemSchema = new Schema<IHeritageItem>(
     access: { type: String, enum: ['public', 'members', 'restricted'], default: 'public' },
     consentStatus: {
       type: String,
-      enum: ['contributor_approved', 'family_approved', 'palace_approved'],
+      enum: ['contributor_approved', 'family_approved', 'palace_approved', 'public_reference'],
       default: 'contributor_approved',
     },
     consentGiver: { type: String },
