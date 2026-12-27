@@ -58,3 +58,6 @@ The public `/discover` experience uses published, non-sample, public CMS records
 - **Festival and event management:** continue managing events, programmes, categories and ticket sales in Admin → Event management. The public countdown uses the event date in Africa/Lagos (midnight for date-only events, not a claimed start time).
 
 All uploaded media continues to use MongoDB chunk storage and the existing published-record permission checks. News attachments remain image/video-only, with a selected main media item. The site's photographs and provenance remain on the Credits page.
+
+### Traditional quarter map locations
+Edit a published quarter in Admin → Content management → Traditional quarters. Enter its address or map query, along with verified latitude and longitude. The home map and Explore map both use these fields. Ilare Quarter has a labelled reference pin for First Baptist Church on Ilare Street (7.48805, 4.55887; source: https://mapcarta.com/W1109946862, OpenStreetMap way 1109946862) only when CMS coordinates are absent or invalid. This is not an assertion of the quarter boundary or centroid. Administrator-provided coordinates take precedence. Other unknown locations remain unpinned.

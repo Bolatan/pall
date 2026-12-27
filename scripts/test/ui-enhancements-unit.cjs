@@ -42,3 +42,15 @@ const culturalAssets=culture.culturalMedia({audioUrl:'/api/hub/media/a',panorama
 assert.equal(cms.featuredNewsMedia({featuredMediaId:'audio'},[{id:'audio',mime:'audio/mpeg'},{id:'image',mime:'image/jpeg'}]).id,'image');
 const culturalUploads=load('lib/cms-media-editor.ts');assert.equal(culturalUploads.validateMediaBatch([{name:'pronunciation.mp3',type:'audio/mpeg',size:50000}],0),'');assert(culturalUploads.validateMediaBatch([{name:'pronunciation.mp3',type:'audio/mpeg',size:31*1024*1024}],0));assert(cms.contentTemplates.landmarks.panoramaIs360===false);
 console.log('PASS: explicit genealogy (including ambiguous names and cycles), Lagos event countdowns, approved media URL policy, optional 360° fields, audio upload validation and news featured-media protection.');
+
+// A previously published Ilare profile without coordinates gets a sourced, labelled reference only.
+const ilare=map.cmsMapLocation('quarters',{id:'ilare',name:{en:'Ilare Quarter'},coordinates:{lat:0,lng:0}});
+assert.equal(ilare.latitude,7.48805);assert.equal(ilare.longitude,4.55887);assert(ilare.address.includes('Ilare Street'));assert(ilare.referenceNote.includes('not the surveyed centre'));assert(ilare.referenceSource.startsWith('https://'));
+const adminLocation=map.cmsMapLocation('quarters',{id:'ilare',coordinates:{lat:7.49,lng:4.55},mapQuery:'Admin specified location'});
+assert.equal(adminLocation.latitude,7.49);assert.equal(adminLocation.address,'Admin specified location');assert.equal(adminLocation.referenceNote,undefined);
+assert.equal(map.cmsMapLocation('quarters',{name:{en:'Ilare Quarter'},coordinates:{lat:0,lng:0}}).latitude,7.48805);
+assert.equal(map.cmsMapLocation('quarters',{name:{yo:'Àdúgbò Ilare'}}).latitude,7.48805);
+assert.equal(map.cmsMapLocation('landmarks',{name:{en:'Ilare Quarter'}}).latitude,null);
+assert.equal(map.cmsMapLocation('quarters',{name:{en:'Moore Quarter'},mapQuery:'Moore, Ilé-Ifẹ̀'}).address,'Moore, Ilé-Ifẹ̀');
+assert.equal(map.cmsMapLocation('quarters',{name:{en:'Moore Quarter'}}).latitude,null);
+console.log('PASS: Ilare reference location, CMS coordinate precedence, map query fallbacks, no guessed pins for other records.');
