@@ -18,7 +18,9 @@ const projectUpdate={id:'',date:'',title:{en:'',yo:''},description:{en:'',yo:''}
 const dateInput=(s?:string)=>s?new Date(s).toLocaleString('sv-SE',{timeZone:'Africa/Lagos'}).replace(' ','T').slice(0,16):'';
 const dateDisplay=(s?:string)=>s?new Date(s).toLocaleString('en-NG',{timeZone:'Africa/Lagos'}):'—';
 function makeDraft(section:string,row?:CmsItem):Draft{
- return {id:row?.id,revision:row?.revision,section,data:{...structuredClone(contentTemplates[section]),...structuredClone(row?.data||{})},status:row?.status||'draft',slug:row?.slug||'',seoTitle:row?.seoTitle||'',seoDescription:row?.seoDescription||'',featured:!!row?.featured,sample:!!row?.sample,notify:!!row?.notify,confirmReviewed:false,scheduledAt:dateInput(row?.scheduledAt),media:row?.media||[],richText:row?.richText||{},history:row?.history||[]};
+ const data:Record<string,any>={...structuredClone(contentTemplates[section]),...structuredClone(row?.data||{})};
+ for(const f of richFields)if(typeof data[f]==='string'&&typeof contentTemplates[section][f]==='object')data[f]={en:data[f],yo:''};
+ return {id:row?.id,revision:row?.revision,section,data,status:row?.status||'draft',slug:row?.slug||'',seoTitle:row?.seoTitle||'',seoDescription:row?.seoDescription||'',featured:!!row?.featured,sample:!!row?.sample,notify:!!row?.notify,confirmReviewed:false,scheduledAt:dateInput(row?.scheduledAt),media:row?.media||[],richText:row?.richText||{},history:row?.history||[]};
 }
 function Field({name,value,section,onChange,rich,onRich,path=name}:{name:string;value:any;section:string;onChange:(v:any)=>void;rich:Record<string,string>;onRich:(key:string,html:string)=>void;path?:string}){
  const label=fieldLabel(name);
