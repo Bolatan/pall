@@ -10,7 +10,7 @@ import {type AiSource,type AiLanguage,rankSources} from '@/lib/hub/ai-assistant'
 // records, applications, draft rich text, private media or publication history.
 const fields:Record<string,{titles:string[];text:string[];details:string[]}>={
  newsItems:{titles:['title'],text:['excerpt','body'],details:['category','date']},
- eventItems:{titles:['title'],text:['description'],details:['date','time','location','category','capacity','free']},
+ eventItems:{titles:['title'],text:['description'],details:['date','endDate','time','location','category','organizer','admissionNote','sourceUrl','provisional']},
  chiefs:{titles:['name','title'],text:['bio','responsibilities'],details:['quarter']},
  palaceStatements:{titles:['title'],text:['excerpt','body'],details:['category','issuedBy','date','refNumber']},
  heritageItems:{titles:['title'],text:['description','textContent'],details:['type','categoryKey','language','clan','date','tags']},

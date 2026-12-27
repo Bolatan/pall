@@ -1,6 +1,6 @@
-import {dateKey,isCalendarDate} from './event-calendar';
+import {dateKey,isCalendarDate,eventEndDate} from './event-calendar';
 
-export type ShareableEvent={title:string;date?:string;venue?:string;time?:string;href:string};
+export type ShareableEvent={title:string;date?:string;endDate?:string;provisional?:boolean;venue?:string;time?:string;href:string};
 
 export function buildEventShare(event:ShareableEvent,origin:string){
  // Only share public, application-relative event links, never the current query string.
@@ -9,9 +9,10 @@ export function buildEventShare(event:ShareableEvent,origin:string){
  if(url.origin!==new URL(origin).origin||!['https:','http:'].includes(url.protocol))return null;
  const link=url.href,title=event.title.trim(),venue=event.venue?.trim()||'',time=event.time?.trim()||'';
  const date=isCalendarDate(event.date)?event.date:'';
- const next=date?dateKey(new Date(Date.parse(date+'T00:00:00Z')+86400000)):'';
- const details=[time?'Published time: '+time+' (Africa/Lagos)':'','Event details: '+link].filter(Boolean).join('\n');
- const message=[title,date,time,venue,link].filter(Boolean).join('\n');
+ const end=eventEndDate(event);
+ const next=date?dateKey(new Date(Date.parse(end+'T00:00:00Z')+86400000)):'';
+ const details=[event.provisional?'Provisional programme; confirm dates with the organiser.':'',time?'Published time: '+time+' (Africa/Lagos)':'','Event details: '+link].filter(Boolean).join('\n');
+ const message=[title,date&&end!==date?date+' – '+end:date,time,venue,link].filter(Boolean).join('\n');
  const calendar=next&&isCalendarDate(next)?{
   google:'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:title,dates:date.replace(/-/g,'')+'/'+next.replace(/-/g,''),details,location:venue,ctz:'Africa/Lagos'}),
   microsoft:'https://outlook.office.com/calendar/0/deeplink/compose?'+new URLSearchParams({path:'/calendar/action/compose',rru:'addevent',subject:title,startdt:date+'T00:00:00',enddt:next+'T00:00:00',allday:'true',body:details,location:venue}),

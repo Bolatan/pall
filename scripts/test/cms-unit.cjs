@@ -43,7 +43,8 @@ const quarterReferences=load('lib/quarter-locations.ts');
 const map=load('lib/explore-map.ts',{'./quarter-locations':quarterReferences});
 const royal=load('lib/royal-lineage-references.ts');
 const landmarks=load('lib/landmark-references.ts');
-const cmsMocks={'@/lib/landmark-references':landmarks,'@/lib/royal-lineage-references':royal,'@/lib/quarter-locations':quarterReferences,'@/lib/explore-map':map,'./business-categories':categoryService,'./db':{database:async()=>db,HttpError},'@/lib/content':cfg,'@/lib/cms':policy};
+const eventRefs=load('lib/event-references.ts'),calendar=load('lib/event-calendar.ts');
+const cmsMocks={'@/lib/event-references':eventRefs,'@/lib/event-calendar':calendar,'@/lib/landmark-references':landmarks,'@/lib/royal-lineage-references':royal,'@/lib/quarter-locations':quarterReferences,'@/lib/explore-map':map,'./business-categories':categoryService,'./db':{database:async()=>db,HttpError},'@/lib/content':cfg,'@/lib/cms':policy};
 let cms=load('lib/server/cms.ts',cmsMocks);
 const actor={id:'admin',name:'Admin Test',role:'SUPER_ADMIN'};
 (async()=>{
@@ -105,7 +106,26 @@ const actor={id:'admin',name:'Admin Test',role:'SUPER_ADMIN'};
  const oldPalace=tables.site_cms_items.find(x=>x.id==='landmarks:ife-lmk-1'),palaceSlug=oldPalace.slug;
  // Old bundled seed spelling is also eligible for a safe sourced-profile upgrade.
  oldPalace.data.name={en:'Ooni’s Palace (Ile Oduduwa)',yo:'Ààfin Ọọ̀ni (Ilé Odùduwà)'};
- await cms.syncSacredLandmarks(db);n=tables.site_cms_items.length;
+ await cms.syncSacredLandmarks(db);
+ await cms.syncEventReferences(db);n=tables.site_cms_items.length;
+ const importedEvents=tables.site_cms_items.filter(x=>x.section==='eventItems'&&x.data.sourceCheckedAt==='2026-12-27');
+ assert.equal(importedEvents.length,8);assert.equal(importedEvents.filter(x=>policy.cmsVisible(x)).length,5);
+ assert.equal(importedEvents.filter(x=>x.status==='pending_review'&&!x.data.date).length,3);
+ assert(importedEvents.every(x=>!x.sample&&x.data.sourceUrl.startsWith('https://')&&!x.data.rsvpEnabled&&!x.notify));
+ assert(importedEvents.filter(x=>policy.cmsVisible(x)).every(x=>calendar.isCalendarDate(x.data.date)&&x.data.organizer&&x.data.admissionNote));
+ assert.equal(importedEvents.filter(x=>x.data.provisional).length,1);assert(!importedEvents.find(x=>x.data.provisional).data.free);
+ assert.equal((await cms.publicCmsContent()).eventItems.filter(x=>x.sourceCheckedAt==='2026-12-27').length,5);
+ await cms.syncEventReferences(db);assert.equal(tables.site_cms_items.length,n);
+ // A retried migration must not recreate an edited, archived or deleted listing.
+ const held=importedEvents.find(x=>x.data.id==='ife-2027-olojo-review');held.id='custom-olojo';held.data.id='custom-olojo';held.status='archived';held.deleted=true;
+ const hubMatch=importedEvents.find(x=>x.data.id==='ife-2027-global-game-jam-oau');tables.site_cms_items.splice(tables.site_cms_items.indexOf(hubMatch),1);
+ tables.hub_records=[{id:'already-in-hub',kind:'community-event',title:'GGJ 2027 OAU game developers',fields:{date:'2027-01-25'},status:'pending'}];
+ tables.site_cms_control=tables.site_cms_control.filter(x=>x.key!=='sourced-ife-events-2027-v1');cms=load('lib/server/cms.ts',cmsMocks);
+ await cms.syncEventReferences(db);assert.equal(tables.site_cms_items.length,n-1);assert(held.deleted);assert(!tables.site_cms_items.some(x=>x.id===hubMatch.id));
+ tables.hub_records=[];tables.site_cms_items.push(hubMatch);
+ const pendingFestival=importedEvents.find(x=>x.data.id==='ife-2027-ifa-agbaye-review');
+ await assert.rejects(()=>cms.saveCms(actor,{operation:'update',section:'eventItems',id:pendingFestival.id,revision:pendingFestival.revision,data:pendingFestival.data,status:'published',slug:pendingFestival.slug,mediaIds:[]}),e=>e.status===400);
+ console.log('PASS: five sourced upcoming events, three private date-review entries, no ticket inventory, idempotent import and existing CMS/Hub records preserved.');
  const sacred=tables.site_cms_items.filter(x=>x.section==='landmarks');
  assert.equal(sacred.length,13);assert(sacred.every(x=>policy.cmsVisible(x)&&x.data.descriptionSource.startsWith('https://')&&x.data.visitNote.en));
  assert.equal(oldPalace.slug,palaceSlug);assert.equal(oldPalace.revision,2);

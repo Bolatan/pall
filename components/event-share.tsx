@@ -29,7 +29,7 @@ export function EventShare({event}:{event:ShareableEvent}){
     <DropdownMenuItem asChild><a className="gap-2" href={calendar.microsoft} target="_blank" rel="noopener noreferrer"><Calendar className="h-4 w-4"/>Microsoft 365 Calendar</a></DropdownMenuItem>
     <DropdownMenuItem asChild><a className="gap-2" href={calendar.outlook} target="_blank" rel="noopener noreferrer"><Calendar className="h-4 w-4"/>Outlook.com Calendar</a></DropdownMenuItem>
     <DropdownMenuItem onSelect={download} className="gap-2"><Download className="h-4 w-4"/>Download calendar (.ics)</DropdownMenuItem>
-    <p className="px-2 py-1 text-xs text-muted-foreground">Saved as an all-day event; check the published time in the event details.</p></>:<p className="px-2 py-1 text-xs text-muted-foreground">Calendar options require a confirmed event date.</p>}
+    <p className="px-2 py-1 text-xs text-muted-foreground">{event.provisional?'Provisional dates: confirm with the organiser. Saved as an all-day calendar entry.':'Saved as an all-day event; check the published time in the event details.'}</p></>:<p className="px-2 py-1 text-xs text-muted-foreground">Calendar options require a confirmed event date.</p>}
     <DropdownMenuSeparator/><DropdownMenuLabel>Share with others</DropdownMenuLabel>
     <DropdownMenuItem asChild><a className="gap-2" href={links.whatsapp} target="_blank" rel="noopener noreferrer"><WhatsApp className="h-4 w-4"/>WhatsApp</a></DropdownMenuItem>
     <DropdownMenuItem onSelect={()=>void copy()} className="gap-2"><Link2 className="h-4 w-4"/>Copy web link</DropdownMenuItem>

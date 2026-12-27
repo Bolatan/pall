@@ -596,7 +596,7 @@ export default function CommunityPage() {
                       </div>
                     </div>
 
-                    {(event as any).cmsSlug&&accessLevel(event)==='public'&&<div className="mt-4"><EventShare event={{title:event.title[language],date:event.date,venue:event.location[language],time:event.time[language],href:cmsUrl((event as any).cmsSlug)}}/></div>}
+                    {(event as any).cmsSlug&&accessLevel(event)==='public'&&<div className="mt-4"><EventShare event={{title:event.title[language],date:event.date,endDate:(event as any).endDate,provisional:(event as any).provisional===true,venue:event.location[language],time:event.time[language],href:cmsUrl((event as any).cmsSlug)}}/></div>}
                     {/* Capacity Progress Bar */}
                     {event.capacity && (
                       <div className="mt-3 max-w-md">
