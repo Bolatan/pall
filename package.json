@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
+    "test:cms": "node scripts/test/cms-unit.cjs",
     "test:ai": "node scripts/test/ai-assistant-unit.cjs",
     "test:integration": "node scripts/test/hub-integration.cjs"
   },

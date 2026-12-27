@@ -71,6 +71,7 @@ export function SiteFooter() {
                   </Link>
                 </li>
               ))}
+              <li><Link href="/content" className="inline-flex items-start gap-2 text-secondary-foreground/70 hover:text-gold"><RouteIcon href="/content" className="mt-0.5 h-4 w-4 shrink-0 text-gold/70"/>{language==='en'?'Published content':'Àkóónú tí a tẹ̀ jáde'}</Link></li>
             </ul>
           </div>
 

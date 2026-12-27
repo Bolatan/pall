@@ -1,0 +1,27 @@
+# Website content management
+
+Open **Administration → Website content management** at `/admin/content`. Website editorial administration is restricted to the application's existing administrator roles (SUPER_ADMIN, PALACE_ADMIN and UNION_OFFICER). Content editors, chiefs, vendors, members and unauthenticated visitors cannot access /admin or CMS mutation APIs. Palace statements require a palace or super administrator.
+
+## First deployment and migration
+
+On the first CMS or public-content request, the server creates its MongoDB indexes and imports the bundled editorial content and any existing `site_content` documents into `site_cms_items`. Existing edits are preferred. Bundled samples omitted by an already-edited section are imported as archived, not silently restored to the public website. Records without a previous ID (royal lineage) receive deterministic IDs. The marker in `site_cms_control` prevents repeat migration; writes also use insert-only upserts. Existing `site_content` remains intact as a migration backup, not the authoritative editor. No import of sample payments, orders, bookings, private membership information or security roles is performed: those are managed by their existing operational modules.
+
+The sixteen sections are news, events, chiefs, palace statements, heritage, royal lineage, quarters, gallery, campaigns, development projects, scholarships, products, tours, businesses, landmarks and vendors. Empty sections have proper new-item templates. Imported sample/demo records retain their sample label and cannot trigger announcement emails until an administrator explicitly verifies and corrects them. Nothing in this migration approves Hub records, sales, tickets or financial transactions.
+
+## Editorial workflow
+
+- Select a section and search/filter by state. Use Add item, Edit or Delete. Deletion removes an item from public listings and keeps its archived tombstone/history. Multiple editors' conflicting revision updates return a conflict instead of overwriting one another.
+- Use bilingual English/Yorùbá fields, rich-text formatting (sanitized, attribute-free HTML), selection controls, repeatable lists, and the media library. The plain-text compatibility fields remain populated for older section readers.
+- Review private Preview before selecting Draft, Pending approval, Scheduled, Published or Archived. Existing administrator roles can approve and publish content; this is not mandatory two-person approval.
+- Schedule uses Africa/Lagos (WAT). Due items activate on CMS/public requests or the maintenance worker. The existing daily Vercel Hobby cron is retained, so without traffic or a manual run background activation may wait until the next daily run.
+- Upload images up to 3 MB and videos up to 30 MB, maximum 12 attachments, using the existing MongoDB chunk upload/streaming system. Confirm media consent first. Draft/member-only/restricted attachments have server-side visibility checks. No Cloudinary or new storage provider.
+- Set SEO title, description and unique slug; published detail pages at `/content/<slug>` have per-record metadata and canonical links. Imported samples are noindex. Set Feature on homepage to show published public content in the featured section. The public directory is `/content`.
+- News and palace statements can request an email on publication. Emails are queued automatically for opted-in members only, deduplicated by publication and recipient, and recheck opt-in and publication visibility before sending. No bulk email is sent for samples. The existing SMTP configuration and maintenance queue are used. Delivery is batched, not instantaneous; the CMS has a manual **Process scheduled content & emails** action, and the daily cron continues processing.
+
+## Existing environment variables
+
+`MONGODB_URI` (required); `APP_BASE_URL` or `NEXT_PUBLIC_SITE_URL` for canonical links and links in emails; `CRON_SECRET` for daily background processing; existing SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, SMTP_FROM for email. No new environment variable, paid service, or dependency.
+
+## Verification
+
+`npm run test:cms` (mock MongoDB for CMS lifecycle, source data templates, role policy, sanitization, queue and actual local Mongoose schema index metadata). `npm run test:ai` and ticketing tests remain separate. Full `npm run test:integration` requires a production build, dependencies and a disposable local MongoDB replica set. Never use production data for the test suite. After deployment, check record counts in the Content Management screen, publish a test draft, verify the public article and the site's favicon/AI independently, and remove or archive the test item. The application owner must verify actual SMTP and Atlas credentials in production.

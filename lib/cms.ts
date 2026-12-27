@@ -1,0 +1,69 @@
+// CMS metadata is separate from domain fields such as campaign/project status.
+export const cmsStatuses=['draft','pending_review','scheduled','published','archived'] as const;
+export type CmsStatus=typeof cmsStatuses[number];
+export type CmsMedia={id:string;name:string;mime:string;size:number;url:string};
+export type CmsHistory={at:string;by:string;name:string;action:string;status:CmsStatus};
+export type CmsItem={id:string;section:string;data:Record<string,any>;status:CmsStatus;slug:string;seoTitle:string;seoDescription:string;featured:boolean;sample:boolean;richText:Record<string,string>;media:CmsMedia[];createdAt:string;updatedAt:string;authorName:string;authorId:string;revision:number;history:CmsHistory[];scheduledAt?:string;publishedAt?:string;notify:boolean;publication?:string;notifyCursor?:string;notifyState?:'pending'|'queued';deleted?:boolean};
+export const sectionLabels:Record<string,string>={newsItems:'News & announcements',eventItems:'Events & festivals',chiefs:'Chiefs',palaceStatements:'Palace statements',heritageItems:'Heritage',royalLineage:'Royal lineage',quarters:'Traditional quarters',galleryItems:'Gallery',campaigns:'Campaigns',developmentProjects:'Development projects',scholarshipRecords:'Scholarships',products:'Marketplace products',tours:'Tours',businesses:'Local businesses',landmarks:'Sacred landmarks',vendors:'Vendors'};
+export const sectionRoutes:Record<string,string>={newsItems:'/community',eventItems:'/community',chiefs:'/chiefs',palaceStatements:'/palace',heritageItems:'/heritage',royalLineage:'/palace',quarters:'/palace',galleryItems:'/palace',campaigns:'/development',developmentProjects:'/development',scholarshipRecords:'/development',products:'/marketplace',tours:'/marketplace',businesses:'/marketplace',landmarks:'/marketplace',vendors:'/marketplace'};
+export const asText=(v:any,language='en'):string=>typeof v==='string'?v:v&&typeof v[language]==='string'?v[language]:v&&typeof v.en==='string'?v.en:'';
+export const itemTitle=(d:Record<string,any>,language='en')=>asText(d.title,language)||asText(d.name,language)||asText(d.businessName,language)||asText(d.id)||'Untitled';
+export const itemDescription=(d:Record<string,any>,language='en')=>asText(d.excerpt,language)||asText(d.description,language)||asText(d.body,language)||asText(d.bio,language)||asText(d.note,language);
+export const slugify=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,100)||'content';
+export const cmsUrl=(slug:string)=>'/content/'+encodeURIComponent(slug);
+export function accessLevel(data:Record<string,any>){const values=[data.access,data.accessLevel];return values.some(v=>v!==undefined&&v!==null&&v!==''&&!['public','members'].includes(v))?'restricted':values.includes('members')?'members':'public';}
+export function cmsVisible(item:Pick<CmsItem,'status'|'data'|'deleted'>,member=false){return !item.deleted&&item.status==='published'&&(accessLevel(item.data)==='public'||member&&accessLevel(item.data)==='members');}
+const tags=new Set(['p','br','b','strong','i','em','u','ul','ol','li','h2','h3','blockquote','div']);
+const esc=(s:string)=>s.replace(/&(?!(?:amp|lt|gt|quot|#39|nbsp);)/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+// Only formatting tags, never attributes, links, scripts or embedded third-party content.
+export function sanitizeRichText(value:unknown):string{
+ if(typeof value!=='string')return '';
+ return value.slice(0,60000).replace(/<!--[\s\S]*?-->/g,'').replace(/<(script|style|iframe|object|svg|math)\b[^>]*>[\s\S]*?<\/\1\s*>/gi,'').split(/(<[^>]*>)/g).map(part=>{
+  if(!part.startsWith('<'))return esc(part);
+  const match=/^<\s*(\/?)\s*([a-z][a-z0-9]*)\b[^>]*>$/i.exec(part);
+  if(!match||!tags.has(match[2].toLowerCase()))return '';
+  const tag=match[2].toLowerCase();return tag==='br'?'<br>':'<'+match[1]+tag+'>';
+ }).join('');
+}
+export const plainText=(html:string)=>sanitizeRichText(html).replace(/<\/?(?:p|div|li|h2|h3|blockquote|br|ul|ol)[^>]*>/g,'\n').replace(/<[^>]*>/g,'').replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&').replace(/\n{3,}/g,'\n\n').trim();
+// Never accept executable or protocol-relative URLs from an editor.
+export const safeMediaUrl=(v:unknown)=>typeof v==='string'&&(/^\/(?!\/)[^\s\\]*$/.test(v)||/^https:\/\/[^\s\\]+$/i.test(v))?v:'';
+const bi=()=>({en:'',yo:''});
+export const contentTemplates:Record<string,Record<string,any>>={
+ newsItems:{title:bi(),excerpt:bi(),body:bi(),category:'community',author:'',date:'',image:'',urgent:false},
+ eventItems:{title:bi(),description:bi(),date:'',time:bi(),location:bi(),category:bi(),categoryKey:'community',image:'',attending:0,capacity:0,free:true,rsvpEnabled:false},
+ chiefs:{name:bi(),title:bi(),quarter:bi(),order:1,image:'',bio:bi(),responsibilities:bi()},
+ palaceStatements:{title:bi(),excerpt:bi(),body:bi(),category:'announcement',issuedBy:bi(),date:'',urgent:false,refNumber:''},
+ heritageItems:{title:bi(),type:bi(),categoryKey:'story',mediaType:'text',description:bi(),textContent:bi(),audioUrl:'',videoUrl:'',contributor:'',language:bi(),clan:bi(),date:'',image:'',access:'public',consentStatus:'contributor_approved',consentGiver:'',consentForm:'',tags:[]},
+ royalLineage:{name:'',order:1,reign:'',dynasty:'',note:'',isCurrent:false},
+ quarters:{name:bi(),chief:bi(),landmark:bi(),description:bi()},
+ galleryItems:{type:'photo',title:bi(),event:'heritage',eventName:bi(),src:'',videoUrl:'',alt:'',date:'',description:bi()},
+ campaigns:{title:bi(),description:bi(),targetAmount:0,raisedAmount:0,currency:'NGN',deadline:'',category:'culture',status:'active',donorsCount:0,linkedProjectId:''},
+ developmentProjects:{title:bi(),description:bi(),budget:0,spentToDate:0,location:bi(),startDate:'',status:'planned',image:'',linkedCampaignId:'',updates:[]},
+ scholarshipRecords:{title:bi(),fieldOfStudy:bi(),amountPerAward:0,deadline:'',status:'open',description:bi()},
+ products:{vendorId:'',vendorName:'',title:bi(),description:bi(),price:0,currency:'NGN',category:'souvenir',image:'',stock:0,featured:false},
+ tours:{title:bi(),description:bi(),guideName:'',duration:bi(),pricePerPerson:0,currency:'NGN',capacityPerSlot:0,bookedCount:0,meetingPoint:bi(),image:'',availableDates:[]},
+ businesses:{name:'',category:bi(),quarter:bi(),address:bi(),phone:'',hours:bi(),approved:false,description:bi(),image:''},
+ landmarks:{name:bi(),quarter:bi(),category:bi(),description:bi(),image:'',coordinates:{lat:0,lng:0},mapQuery:''},
+ vendors:{businessName:bi(),ownerName:'',email:'',phone:'',quarter:bi(),category:'services',approved:false,rating:0,image:'',createdAt:''},
+};
+export const enumFields:Record<string,string[]>={
+ 'newsItems.category':['announcement','event','festival','community','development','security','emergency'],
+ 'eventItems.categoryKey':['festival','meeting','funeral','ceremony','community'],
+ 'palaceStatements.category':['decree','statement','announcement','press_release'],
+ 'heritageItems.categoryKey':['oriki','proverb','story','festival'],'heritageItems.mediaType':['text','image','audio','video'],'heritageItems.access':['public','members','restricted'],'heritageItems.consentStatus':['contributor_approved','family_approved','palace_approved'],
+ 'galleryItems.type':['photo','video'],'galleryItems.event':['olojo','edi','coronation','audience','youth','heritage'],
+ 'campaigns.category':['annual_dues','infrastructure','education','health','culture'],'campaigns.status':['active','completed','closed'],'developmentProjects.status':['in_progress','completed','planned'],'scholarshipRecords.status':['open','under_review','awarded'],
+ 'products.category':['adire','beadwork','carving','bronze','souvenir'],'vendors.category':['crafts','textiles','sculpture','tours','services'],
+};
+export const publicationStatusSections=['newsItems','eventItems','chiefs','heritageItems'];
+export function legacyStatus(section:string,data:Record<string,any>):CmsStatus{
+ const s=String(data.status||'');
+ if(publicationStatusSections.includes(section)||['draft','review','pending_review','rejected','archived'].includes(s)){
+  if(s==='review'||s==='pending_review')return 'pending_review';
+  if(s==='rejected'||s==='archived')return 'archived';
+  if(s==='draft')return 'draft';
+  if(publicationStatusSections.includes(section)&&s&&s!=='published'&&s!=='approved')return 'draft';
+ }
+ return 'published';
+}

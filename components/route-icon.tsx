@@ -13,6 +13,8 @@ const routeIcons: Record<string, AppIcon> = {
   '/community': Users,
   '/chiefs': Landmark,
   '/heritage': BookOpen,
+  '/content': BookOpen,
+  '/admin/content': BookOpen,
   '/development': HandHeart,
   '/marketplace': ShoppingBag,
   '/hub': LayoutGrid,

@@ -1,66 +1,74 @@
 'use client';
-import { useEffect, useState } from 'react';
+import {useEffect,useState,useCallback} from 'react';
 import Link from 'next/link';
-import { useAuth } from '@/components/auth-provider';
-import { Button } from '@/components/ui/button';
-import { sections, editorRoles } from '@/lib/content';
-
-const input = 'w-full rounded-md border bg-background px-3 py-2 text-sm';
-const label = (s: string) => s.replace(/([A-Z])/g, ' $1').replace(/^./, c => c.toUpperCase());
-const blank = (v: any): any => Array.isArray(v) ? [] : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, blank(x)])) : typeof v === 'number' ? 0 : typeof v === 'boolean' ? false : '';
-
-function Field({ name, value, onChange }: { name: string; value: any; onChange: (v: any) => void }) {
-  const [json, setJson] = useState(() => JSON.stringify(value, null, 2));
-  const [message, setMessage] = useState('');
-  if (value && typeof value === 'object' && 'en' in value)
-    return <fieldset className="grid gap-2 rounded-md border p-3"><legend className="text-sm font-medium">{label(name)}</legend>
-      {['en', 'yo'].map(l => <textarea key={l} aria-label={name + ' ' + l} placeholder={l === 'en' ? 'English' : 'Yorùbá'} className={input} value={value[l] || ''} onChange={e => onChange({ ...value, [l]: e.target.value })} />)}</fieldset>;
-  async function upload(file?: File) {
-    if (!file) return;
-    const body = new FormData(); body.append('file', file);
-    const r = await fetch('/api/content/media', { method: 'POST', body }); const j = await r.json();
-    if (r.ok) { onChange(j.url); setMessage('Uploaded.'); } else setMessage(j.error);
-  }
-  return <label className="grid gap-1 text-sm font-medium">{label(name)}
-    {typeof value === 'boolean' ? <input type="checkbox" className="h-5 w-5" checked={value} onChange={e => onChange(e.target.checked)} />
-      : typeof value === 'number' ? <input type="number" className={input} value={value} onChange={e => onChange(Number(e.target.value))} />
-      : typeof value === 'object' ? <textarea className={input + ' font-mono'} rows={4} value={json} onChange={e => { setJson(e.target.value); try { onChange(JSON.parse(e.target.value)); setMessage(''); } catch { setMessage('Not valid JSON yet; this change is not applied.'); } }} />
-      : <textarea className={input} rows={String(value).length > 80 ? 4 : 1} value={value ?? ''} onChange={e => onChange(e.target.value)} />}
-    {/image|photo|thumbnail|cover|url/i.test(name) && typeof value === 'string' && <input type="file" accept="image/jpeg,image/png,image/webp" onChange={e => upload(e.target.files?.[0])} />}
-    {message && <span role="status">{message}</span>}
-  </label>;
+import {Button} from '@/components/ui/button';
+import {useAuth} from '@/components/auth-provider';
+import {isContentAdmin} from '@/lib/content';
+import {type CmsItem,type CmsStatus,type CmsMedia,contentTemplates,sectionLabels,cmsStatuses,itemTitle,itemDescription,slugify,cmsUrl,enumFields,publicationStatusSections,safeMediaUrl,plainText} from '@/lib/cms';
+import {RichEditor} from '@/components/cms-rich-editor';
+import {CmsPreview} from '@/components/cms-content-view';
+const input='w-full rounded-md border bg-background px-3 py-2 text-sm';
+const fieldLabel=(s:string)=>s.replace(/([A-Z])/g,' $1').replace(/^./,c=>c.toUpperCase());
+const statusLabels:Record<CmsStatus,string>={draft:'Draft',pending_review:'Pending approval',scheduled:'Scheduled',published:'Published',archived:'Archived'};
+type Draft={id?:string;revision?:number;section:string;data:Record<string,any>;status:CmsStatus;slug:string;seoTitle:string;seoDescription:string;featured:boolean;sample:boolean;notify:boolean;confirmReviewed:boolean;scheduledAt:string;media:CmsMedia[];richText:Record<string,string>;history:CmsItem['history']};
+type Listing={items:CmsItem[];total:number;page:number;limit:number;counts:Record<string,number>};
+const ignored=['id','createdBy','rsvps','broadcastLogs','contributorId','rejectionReason'];
+const richFields=['body','description','textContent','bio','responsibilities'];
+const projectUpdate={id:'',date:'',title:{en:'',yo:''},description:{en:'',yo:''},amountSpent:0,milestone:{en:'',yo:''},image:'',overrunNote:''};
+const dateInput=(s?:string)=>s?new Date(s).toLocaleString('sv-SE',{timeZone:'Africa/Lagos'}).replace(' ','T').slice(0,16):'';
+const dateDisplay=(s?:string)=>s?new Date(s).toLocaleString('en-NG',{timeZone:'Africa/Lagos'}):'—';
+function makeDraft(section:string,row?:CmsItem):Draft{
+ return {id:row?.id,revision:row?.revision,section,data:{...structuredClone(contentTemplates[section]),...structuredClone(row?.data||{})},status:row?.status||'draft',slug:row?.slug||'',seoTitle:row?.seoTitle||'',seoDescription:row?.seoDescription||'',featured:!!row?.featured,sample:!!row?.sample,notify:!!row?.notify,confirmReviewed:false,scheduledAt:dateInput(row?.scheduledAt),media:row?.media||[],richText:row?.richText||{},history:row?.history||[]};
 }
-
-export default function ContentAdmin() {
-  const { user, isLoading } = useAuth();
-  const [content, setContent] = useState<Record<string, any[]>>({});
-  const [key, setKey] = useState('newsItems');
-  const [draft, setDraft] = useState<any>(null);
-  const [message, setMessage] = useState('');
-  const allowed = !!user && editorRoles.includes(user.role);
-  const load = () => fetch('/api/content', { cache: 'no-store' }).then(async r => { const j = await r.json(); if (r.ok) setContent(j.content); else setMessage(j.error); });
-  useEffect(() => { if (allowed) void load(); }, [allowed]);
-  if (isLoading) return <p className="container p-8">Loading…</p>;
-  if (!allowed) return <p className="container p-8">Authorised staff access required. <Link className="underline" href="/login">Sign in</Link></p>;
-  const items = content[key] || [];
-  const template = items[0] || sections[key]?.[0];
-  async function save(next: any[]) {
-    const r = await fetch('/api/content', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ key, items: next }) });
-    const j = await r.json();
-    if (!r.ok) { setMessage(j.error); return; }
-    setDraft(null); setMessage('Saved. Reload public pages to see the change.'); await load();
-  }
-  return <div className="container grid gap-5 px-5 py-8">
-    <Link href="/admin" className="underline">← Administration (users, roles, moderation)</Link>
-    <h1 className="text-3xl font-bold text-primary">Website content</h1>
-    <select aria-label="Section" className={input} value={key} onChange={e => { setKey(e.target.value); setDraft(null); }}>{Object.keys(content).map(k => <option key={k} value={k}>{label(k)}</option>)}</select>
-    {message && <p role="status" className="rounded-md bg-muted p-3 text-sm">{message}</p>}
-    {draft ? <form className="grid gap-4 rounded-xl border p-5" onSubmit={e => { e.preventDefault(); void save(items.some(x => x.id === draft.id) ? items.map(x => x.id === draft.id ? draft : x) : [draft, ...items]); }}>
-      {Object.keys(draft).filter(k => k !== 'id').map(k => <Field key={draft.id + k} name={k} value={draft[k]} onChange={v => setDraft((d: any) => ({ ...d, [k]: v }))} />)}
-      <div className="flex gap-2"><Button type="submit">Save and publish</Button><Button type="button" variant="outline" onClick={() => setDraft(null)}>Cancel</Button></div>
-    </form> : <>
-      <Button className="justify-self-start" disabled={!template} onClick={() => setDraft({ ...blank(template), id: crypto.randomUUID(), ...('status' in (template || {}) ? { status: template.status } : {}), ...('accessLevel' in (template || {}) ? { accessLevel: 'public' } : {}) })}>Add item</Button>
-      <ul className="grid gap-2">{items.map(x => { const t = x.title ?? x.name ?? x.id; return <li key={x.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3"><span>{typeof t === 'object' ? t.en : t}</span><span className="flex gap-2"><Button size="sm" variant="outline" onClick={() => setDraft(structuredClone(x))}>Edit</Button><Button size="sm" variant="destructive" onClick={() => { if (window.confirm('Delete this item?')) void save(items.filter(y => y.id !== x.id)); }}>Delete</Button></span></li>; })}</ul>
-    </>}
-  </div>;
+function Field({name,value,section,onChange,rich,onRich,path=name}:{name:string;value:any;section:string;onChange:(v:any)=>void;rich:Record<string,string>;onRich:(key:string,html:string)=>void;path?:string}){
+ const label=fieldLabel(name);
+ if(value&&typeof value==='object'&&!Array.isArray(value)&&'en' in value){
+  return <fieldset className="grid gap-3 rounded-lg border p-3"><legend className="px-1 font-semibold text-sm">{label}</legend>{['en','yo'].map(lang=><div key={lang}><label className="mb-1 block text-xs font-medium">{lang==='en'?'English':'Yorùbá'}</label>{richFields.includes(name)&&path===name?<RichEditor label={label+' '+lang} value={rich[name+'.'+lang]??String(value[lang]||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>')} onChange={html=>{onRich(name+'.'+lang,html);onChange({...value,[lang]:plainText(html)});}}/>:<textarea aria-label={label+' '+lang} rows={String(value[lang]||'').length>80?3:1} className={input} value={value[lang]||''} onChange={e=>onChange({...value,[lang]:e.target.value})}/>}</div>)}</fieldset>;
+ }
+ if(Array.isArray(value)){
+  const exemplar=name==='updates'?projectUpdate:value[0]&&typeof value[0]==='object'?value[0]:'';
+  return <fieldset className="grid gap-2 border rounded-lg p-3"><legend className="text-sm font-medium px-1">{label}</legend>{value.map((v,i)=><div key={i} className="flex gap-2 items-start"><div className="flex-1 min-w-0"><Field name={label+' '+(i+1)} path={path+'.'+i} value={v} section={section} rich={rich} onRich={onRich} onChange={x=>onChange(value.map((a,j)=>i===j?x:a))}/></div><Button type="button" variant="outline" size="sm" onClick={()=>onChange(value.filter((_,j)=>j!==i))}>Remove</Button></div>)}<Button type="button" variant="outline" size="sm" onClick={()=>onChange([...value,name==='updates'?{...structuredClone(projectUpdate),id:crypto.randomUUID()}:structuredClone(exemplar)])}>Add entry</Button></fieldset>;
+ }
+ if(value&&typeof value==='object')return <fieldset className="grid gap-2 border rounded-lg p-3"><legend className="text-sm font-medium px-1">{label}</legend>{Object.entries(value).map(([key,v])=><Field key={key} name={key} path={path+'.'+key} value={v} section={section} rich={rich} onRich={onRich} onChange={x=>onChange({...value,[key]:x})}/>)}</fieldset>;
+ const choices=enumFields[section+'.'+name]||(name==='currency'?['NGN','USD','GBP','EUR']:undefined);
+ return <label className="grid gap-1 text-sm font-medium">{label}{typeof value==='boolean'?<input type="checkbox" className="h-5 w-5" checked={value} onChange={e=>onChange(e.target.checked)}/>:choices?<select className={input} value={value} onChange={e=>onChange(e.target.value)}>{!choices.includes(value)&&<option>{value}</option>}{choices.map(v=><option key={v} value={v}>{fieldLabel(v.replace(/_/g,' '))}</option>)}</select>:typeof value==='number'?<input className={input} type="number" step="any" value={value} onChange={e=>onChange(Number(e.target.value))}/>:<textarea className={input} rows={String(value||'').length>100?3:1} value={value??''} onChange={e=>onChange(e.target.value)}/>}</label>;
+}
+async function request(path:string,init?:RequestInit){const r=await fetch(path,{...init,cache:'no-store'});const j=await r.json();if(!r.ok)throw new Error(j.error||'Request failed.');return j;}
+async function uploadOne(file:File):Promise<CmsMedia>{
+ const url='/api/admin/content/upload',start=await request(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:file.name,mime:file.type,size:file.size,consent:true,private:false})});
+ for(let i=0;i<start.chunks;i++)await request(url+'?id='+start.id+'&index='+i,{method:'PUT',body:file.slice(i*start.chunkBytes,(i+1)*start.chunkBytes)});
+ const finish=await request(url+'?id='+start.id,{method:'PATCH'});return {...finish.attachment,url:finish.url};
+}
+export default function ContentAdmin(){
+ const {user,isLoading}=useAuth(),[section,setSection]=useState('newsItems'),[status,setStatus]=useState(''),[search,setSearch]=useState(''),[page,setPage]=useState(1),[listing,setListing]=useState<Listing>(),[draft,setDraft]=useState<Draft|null>(null),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[error,setError]=useState(''),[preview,setPreview]=useState(false),[lang,setLang]=useState('en'),[uploading,setUploading]=useState(''),[consent,setConsent]=useState(false);
+ const allowed=!!user&&isContentAdmin(user.role);
+ const load=useCallback(async()=>{try{setError('');setListing(await request('/api/admin/content?'+new URLSearchParams({section,status,q:search,page:String(page)})));}catch(e){setError((e as Error).message);}},[section,status,search,page]);
+ useEffect(()=>{if(allowed)void load();},[allowed,load]);
+ if(isLoading)return <p className="p-8">Loading…</p>;
+ if(!allowed)return <p className="p-8">Administrator access required.</p>;
+ const update=(patch:Partial<Draft>)=>setDraft(d=>d?{...d,...patch}:null);
+ async function save(e:React.FormEvent){e.preventDefault();if(!draft)return;setBusy(true);setError('');setMessage('');try{
+  const scheduledAt=draft.scheduledAt?new Date(draft.scheduledAt+':00+01:00').toISOString():undefined;
+  const result=await request('/api/admin/content',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...draft,operation:draft.id?'update':'create',scheduledAt,mediaIds:draft.media.map(m=>m.id)})});
+  setDraft(null);setPreview(false);setMessage('Saved: '+statusLabels[result.item.status as CmsStatus]+'.');await load();window.dispatchEvent(new Event('cms-updated'));
+ }catch(e){setError((e as Error).message);}finally{setBusy(false);}}
+ async function remove(row:CmsItem){if(!confirm('Delete this record? It will be removed from public pages and retained as an archived deletion in MongoDB.'))return;setBusy(true);setError('');try{await request('/api/admin/content',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({operation:'delete',id:row.id,section:row.section,revision:row.revision})});setMessage('Deleted.');await load();window.dispatchEvent(new Event('cms-updated'));}catch(e){setError((e as Error).message);}finally{setBusy(false);}}
+ async function processQueue(){setBusy(true);setError('');try{const r=await request('/api/admin/content/maintenance',{method:'POST'});setMessage('Scheduled publications: '+r.published+'. New emails queued: '+r.queued+'. Notification attempts: '+r.delivery.length+'.');await load();}catch(e){setError((e as Error).message);}finally{setBusy(false);}}
+ async function upload(files:FileList|null){if(!files||!draft||!consent)return;setError('');const selected=Array.from(files);if(selected.length+draft.media.length>12){setError('Attach up to 12 files.');return;}
+ try{for(const [i,f] of Array.from(selected.entries())){setUploading('Uploading '+(i+1)+' of '+selected.length+': '+f.name);const m=await uploadOne(f);setDraft(d=>d?{...d,media:[...d.media,m]}:null);}}
+ catch(e){setError((e as Error).message);}finally{setUploading('');}}
+ return <main><section className="relative overflow-hidden bg-primary text-white"><div className="absolute inset-0 bg-[url('/ife/palace.webp')] bg-cover bg-center opacity-25"/><div className="container relative px-5 py-10"><Link href="/admin" className="underline text-sm">Community administration</Link><h1 className="mt-3 text-3xl md:text-5xl font-bold">Website content management</h1><p className="mt-2 text-white/90">Create, review, schedule and publish content stored in MongoDB.</p></div></section>
+ <div className="container max-w-7xl px-5 py-8 space-y-5">
+ {message&&<p role="status" className="rounded border bg-muted p-3">{message}</p>}{error&&<p role="alert" className="rounded border border-destructive p-3 text-destructive">{error}</p>}
+ {!draft?<><div className="grid gap-3 md:grid-cols-[2fr_1fr_2fr_auto] items-end"><label className="text-sm font-medium">Section<select className={input} value={section} onChange={e=>{setSection(e.target.value);setPage(1);}}>{Object.entries(sectionLabels).map(([k,v])=><option key={k} value={k}>{v} ({listing?.counts[k]||0})</option>)}</select></label><label className="text-sm font-medium">Status<select className={input} value={status} onChange={e=>{setStatus(e.target.value);setPage(1);}}><option value="">All statuses</option>{cmsStatuses.map(s=><option key={s} value={s}>{statusLabels[s]}</option>)}</select></label><label className="text-sm font-medium">Search<input className={input} value={search} onChange={e=>{setSearch(e.target.value);setPage(1);}} placeholder="Search title or description"/></label><Button onClick={()=>{setDraft(makeDraft(section));setPreview(false);setConsent(false);}}>Add item</Button></div>
+ <div className="flex flex-wrap gap-2 justify-between items-center"><p className="text-sm text-muted-foreground">{listing?.total??0} matching records · Existing and bundled content has been imported automatically.</p><div className="flex gap-3 items-center"><Button variant="outline" size="sm" disabled={busy} onClick={processQueue}>Process scheduled content &amp; emails</Button><Link className="text-primary underline" href="/content">Public content directory</Link></div></div>
+ <div className="rounded-xl border overflow-x-auto"><table className="min-w-full text-sm text-left"><thead className="bg-muted"><tr>{['Content','Status','Author','Updated','Actions'].map(x=><th key={x} className="p-3 whitespace-nowrap">{x}</th>)}</tr></thead><tbody>{listing?.items.map(row=><tr key={row.id} className="border-t"><td className="p-3 min-w-[220px]"><b>{itemTitle(row.data)}</b>{row.sample&&<span className="ml-2 rounded bg-amber-100 text-amber-900 text-xs px-2 py-1">Sample</span>}{row.featured&&<span className="ml-2 text-xs text-primary">Featured</span>}<p className="mt-1 text-muted-foreground line-clamp-2">{itemDescription(row.data)}</p></td><td className="p-3 font-medium">{statusLabels[row.status]}{row.scheduledAt&&<p className="text-xs">{dateDisplay(row.scheduledAt)} WAT</p>}</td><td className="p-3">{row.authorName}</td><td className="p-3 whitespace-nowrap">{dateDisplay(row.updatedAt)}</td><td className="p-3"><div className="flex gap-2 flex-wrap"><Button variant="outline" size="sm" onClick={()=>{setDraft(makeDraft(section,row));setPreview(false);setConsent(false);}}>Edit</Button>{row.status==='published'&&<Button variant="outline" size="sm" asChild><Link href={cmsUrl(row.slug)} target="_blank">View</Link></Button>}<Button variant="destructive" size="sm" disabled={busy} onClick={()=>remove(row)}>Delete</Button></div></td></tr>)}</tbody></table>{listing?.items.length===0&&<p className="p-6 text-muted-foreground">No matching records. Add an item to get started.</p>}</div><div className="flex items-center justify-between"><Button variant="outline" disabled={page<=1} onClick={()=>setPage(p=>p-1)}>Previous</Button><span>Page {page} of {Math.max(1,Math.ceil((listing?.total||0)/20))}</span><Button variant="outline" disabled={page*20>=(listing?.total||0)} onClick={()=>setPage(p=>p+1)}>Next</Button></div></>:<form className="space-y-5" onSubmit={save}>
+ <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-xl font-bold">{draft.id?'Edit':'Create'} {sectionLabels[draft.section]}</h2><div className="flex gap-2"><Button variant="outline" type="button" disabled={!!uploading} onClick={()=>{setDraft(null);setPreview(false);}}>Cancel</Button><Button variant="outline" type="button" onClick={()=>setPreview(v=>!v)}>{preview?'Return to editor':'Preview'}</Button><Button type="submit" disabled={busy||!!uploading}>{busy?'Saving…':'Save content'}</Button></div></div>
+ {preview?<section className="rounded-xl border bg-card p-5"><div className="flex justify-between items-center mb-4"><p className="text-sm font-medium text-muted-foreground">Private preview — not published</p><select className="rounded border p-2" value={lang} onChange={e=>setLang(e.target.value)}><option value="en">English</option><option value="yo">Yorùbá</option></select></div><CmsPreview data={draft.data} richText={draft.richText} media={draft.media} language={lang}/></section>:<div className="grid gap-5 lg:grid-cols-[2fr_1fr]"><div className="space-y-5"><section className="rounded-xl border bg-card p-4 space-y-4"><h3 className="font-semibold text-lg">Content fields</h3>{Object.keys(draft.data).filter(k=>!ignored.includes(k)&&!(k==='status'&&publicationStatusSections.includes(draft.section))).map(k=><Field key={draft.id+k} name={k} value={draft.data[k]} section={draft.section} rich={draft.richText} onRich={(key,html)=>setDraft(d=>d?{...d,richText:{...d.richText,[key]:html}}:null)} onChange={value=>setDraft(d=>d?{...d,data:{...d.data,[k]:value}}:null)}/>)}</section>
+ <section className="rounded-xl border bg-card p-4 space-y-4"><h3 className="font-semibold text-lg">Media library</h3><p className="text-sm text-muted-foreground">Upload up to 12 JPG, PNG, WebP, MP4 or WebM files. Images up to 3 MB, videos up to 30 MB each. Files are saved in MongoDB and remain private until the item is published.</p><label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/> I have permission to upload and publish these files.</label><input type="file" multiple accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" disabled={!consent||!!uploading} onChange={e=>{void upload(e.target.files);e.target.value='';}}/>{uploading&&<p role="status">{uploading}</p>}
+ <div className="grid gap-3 sm:grid-cols-2">{draft.media.map(m=><div key={m.id} className="rounded border p-3 space-y-2">{m.mime.startsWith('video/')?<video controls src={safeMediaUrl(m.url)} className="w-full rounded"/>:<img src={safeMediaUrl(m.url)} alt={m.name} className="h-36 w-full rounded object-contain"/>}<p className="text-xs break-words">{m.name}</p><div className="flex flex-wrap gap-1">{m.mime.startsWith('image/')&&('image' in draft.data||'src' in draft.data)&&<Button type="button" size="sm" variant="outline" onClick={()=>update({data:{...draft.data,['image' in draft.data?'image':'src']:m.url}})}>Use as cover</Button>}{m.mime.startsWith('video/')&&'videoUrl' in draft.data&&<Button type="button" size="sm" variant="outline" onClick={()=>update({data:{...draft.data,videoUrl:m.url}})}>Use as video</Button>}<Button type="button" size="sm" variant="destructive" onClick={()=>update({media:draft.media.filter(x=>x.id!==m.id),data:Object.fromEntries(Object.entries(draft.data).map(([k,v])=>[k,v===m.url?'':v]))})}>Remove</Button></div></div>)}</div></section></div>
+ <aside className="space-y-4"><section className="rounded-xl border bg-card p-4 grid gap-3"><h3 className="font-semibold text-lg">Publication</h3><label className="text-sm font-medium">Status<select className={input} value={draft.status} onChange={e=>update({status:e.target.value as CmsStatus})}>{cmsStatuses.map(s=><option key={s} value={s}>{statusLabels[s]}</option>)}</select></label>{draft.status==='scheduled'&&<label className="text-sm font-medium">Publish at (WAT)<input className={input} type="datetime-local" required value={draft.scheduledAt} onChange={e=>update({scheduledAt:e.target.value})}/></label>}<label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.featured} onChange={e=>update({featured:e.target.checked})}/> Feature on homepage</label>{draft.sample&&<div className="bg-amber-50 text-amber-900 rounded p-3 text-sm"><b>Imported sample</b><label className="flex mt-2 gap-2"><input type="checkbox" checked={draft.confirmReviewed} onChange={e=>update({confirmReviewed:e.target.checked})}/> I verified and replaced or corrected sample information.</label></div>}{['newsItems','palaceStatements'].includes(draft.section)&&<label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={draft.notify} disabled={draft.sample&&!draft.confirmReviewed} onChange={e=>update({notify:e.target.checked})}/> Email opted-in community members on publication (not drafts or samples).</label>}</section>
+ <section className="rounded-xl border bg-card p-4 grid gap-3"><h3 className="font-semibold text-lg">Search engine details</h3><label className="text-sm font-medium">URL slug<input className={input} value={draft.slug} placeholder={slugify(itemTitle(draft.data))} onChange={e=>update({slug:e.target.value})}/></label><label className="text-sm font-medium">SEO title<input className={input} maxLength={160} value={draft.seoTitle} onChange={e=>update({seoTitle:e.target.value})}/></label><label className="text-sm font-medium">SEO description<textarea className={input} maxLength={320} value={draft.seoDescription} onChange={e=>update({seoDescription:e.target.value})}/></label></section>
+ <section className="rounded-xl border bg-card p-4"><h3 className="font-semibold text-lg">Publication history</h3>{draft.history.length?draft.history.slice().reverse().map((h,i)=><div key={i} className="border-b py-2 text-sm"><b>{h.name}</b> · {h.action}<p className="text-muted-foreground">{statusLabels[h.status]} · {dateDisplay(h.at)} WAT</p></div>):<p className="mt-2 text-sm text-muted-foreground">History begins when saved.</p>}</section></aside></div>}
+ </form>}</div></main>;
 }

@@ -52,6 +52,14 @@ export async function enqueueNotification({to,subject,body,actorId,ref,key,recip
 export async function deliverNotification(id:string){
  const db=await database(),notifications=db.collection('hub_notifications');
  const job=await notifications.findOneAndUpdate({id,state:'queued',nextAttemptAt:{$lte:new Date()}},{$set:{state:'sending',claimedAt:new Date()}},{returnDocument:'after'});if(!job)return 'skipped';
+ if(job.cmsPublication){
+  const source=await db.collection('site_cms_items').findOne({id:job.ref,publication:job.cmsPublication,status:'published',deleted:{$ne:true},notify:true,sample:false});
+  const preference=await db.collection('hub_preferences').findOne({userId:job.recipientId,email:true});
+  const {User}=await import('@/lib/models');const user=await User.findById(job.recipientId).lean();
+  const {cmsVisible}=await import('@/lib/cms');
+  if(!source||!cmsVisible(source as any)||!preference||!user?.isActive||!user.email){await notifications.updateOne({id,state:'sending'},{$set:{state:'skipped',updatedAt:new Date()}});return 'skipped';}
+  job.to=user.email;
+ }
  if(job.jobId){
   const source=await db.collection('hub_broadcast_jobs').findOne({id:job.jobId,state:{$in:['queued','dispatching','dispatched']}});
   const preference=await db.collection('hub_preferences').findOne({userId:job.recipientId,[job.channel]:true});

@@ -41,11 +41,7 @@ export function SiteHeader() {
   const isActive = (href: string) =>
     href === '/' ? pathname === '/' : pathname.startsWith(href);
 
-  const isOfficerOrAdmin =
-    user?.role === 'UNION_OFFICER' ||
-    user?.role === 'PALACE_ADMIN' ||
-    user?.role === 'SUPER_ADMIN' ||
-    user?.role === 'CONTENT_EDITOR';
+  const isOfficerOrAdmin = !!user && ['UNION_OFFICER','PALACE_ADMIN','SUPER_ADMIN'].includes(user.role);
 
   return (
     <header
@@ -96,7 +92,7 @@ export function SiteHeader() {
               )}
             </Link>
           ))}
-          <Link
+          {isOfficerOrAdmin && <Link
             href="/admin"
             className={cn(
               'relative rounded-md px-3 py-2 text-sm font-semibold transition-colors text-amber-700 dark:text-amber-400 hover:text-primary flex items-center gap-1.5',
@@ -105,7 +101,7 @@ export function SiteHeader() {
           >
             <ShieldAlert className="h-4 w-4" />
             Admin
-          </Link>
+          </Link>}
         </nav>
 
         {/* Actions */}
@@ -215,13 +211,13 @@ export function SiteHeader() {
                 {t(link.key as never)}
               </Link>
             ))}
-            <Link
+            {isOfficerOrAdmin && <Link
               href="/admin"
               className="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-semibold text-amber-700 hover:bg-muted"
             >
               <ShieldAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
               Admin Panel & Governance
-            </Link>
+            </Link>}
             <div className="mt-2 flex flex-col gap-2 border-t border-border pt-3">
               <Button
                 variant="outline"

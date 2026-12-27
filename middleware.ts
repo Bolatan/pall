@@ -1,19 +1,12 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
-
+// A missing cookie can be rejected at the edge; authoritative role/session
+// validation happens in the Node.js admin layout and every admin API.
 export function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl;
-
-  // Protect /admin routes
-  if (pathname.startsWith('/admin')) {
-    // In client-side SPA / SSR hydration, client auth context checks role;
-    // but middleware adds an extra layer checking for auth indicators if present.
-    return NextResponse.next();
-  }
-
-  return NextResponse.next();
+ if(!request.cookies.get('pall_access')?.value){
+  const url=request.nextUrl.clone();url.pathname='/login';url.search='';
+  return NextResponse.redirect(url);
+ }
+ return NextResponse.next();
 }
-
-export const config = {
-  matcher: ['/admin/:path*'],
-};
+export const config={matcher:['/admin/:path*']};

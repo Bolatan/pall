@@ -1,5 +1,6 @@
 'use client';
 
+import {CmsFeatured} from '@/components/cms-featured';
 import { HeroBackdrop } from '@/components/hero-backdrop';
 
 import { ifeImages } from '@/lib/ife-theme';
@@ -135,6 +136,7 @@ export default function HomePage() {
         </div>
       </section>
 
+      <CmsFeatured/>
       {/* Quick Links */}
       <section className="container relative z-10 mx-auto -mt-8 px-4 lg:px-8">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
