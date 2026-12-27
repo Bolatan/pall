@@ -2,7 +2,7 @@
 import {SignedIn} from '@/components/signed-in';
 import {HubWorkspace} from '@/components/hub-workspace';
 import {LegacyPreview} from '@/components/legacy-preview';
-import {CmsRichText,CmsMediaGallery} from '@/components/cms-content-view';
+import {CmsRichText,CmsMediaGallery,FeaturedNewsMedia} from '@/components/cms-content-view';
 import {cmsUrl} from '@/lib/cms';
 
 import { HeroBackdrop } from '@/components/hero-backdrop';
@@ -447,12 +447,7 @@ export default function CommunityPage() {
                 onClick={() => setSelectedNews(news)}
               >
                 <div className="relative aspect-video overflow-hidden">
-                  <img
-                    src={news.image}
-                    alt={news.title[language]}
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                    loading="lazy"
-                  />
+                  <FeaturedNewsMedia data={news} media={(news as any).cmsMedia} alt={news.title[language]} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"/>
                   <div className="absolute left-3 top-3">
                     <Badge className="bg-secondary/90 text-secondary-foreground backdrop-blur-sm uppercase tracking-wider text-[10px]">
                       {t(`community.news.category.${news.category}` as never) || news.category}
@@ -697,7 +692,7 @@ export default function CommunityPage() {
 
             <div className="space-y-4 my-2">
               <div className="aspect-video w-full overflow-hidden rounded-lg">
-                <img src={selectedNews.image} alt={selectedNews.title[language]} className="h-full w-full object-cover" loading="lazy" />
+                <FeaturedNewsMedia data={selectedNews} media={(selectedNews as any).cmsMedia} alt={selectedNews.title[language]} controls className="h-full w-full object-cover"/>
               </div>
 
               <div className="rounded-lg bg-muted/40 p-4 border border-border/60">
@@ -705,7 +700,7 @@ export default function CommunityPage() {
               </div>
 
               <div className="text-sm leading-relaxed space-y-3 text-foreground/90 whitespace-pre-line">
-                <CmsRichText html={(selectedNews as any).cmsRichText?.['body.'+language]} fallback={selectedNews.body[language]}/><CmsMediaGallery media={(selectedNews as any).cmsMedia}/>{(selectedNews as any).cmsSlug&&<Link className="text-primary underline" href={cmsUrl((selectedNews as any).cmsSlug)}>Open full article</Link>}
+                <CmsRichText html={(selectedNews as any).cmsRichText?.['body.'+language]} fallback={selectedNews.body[language]}/><CmsMediaGallery media={(selectedNews as any).cmsMedia?.filter((m:any)=>m.id!==(selectedNews as any).featuredMediaId)}/>{(selectedNews as any).cmsSlug&&<Link className="text-primary underline" href={cmsUrl((selectedNews as any).cmsSlug)}>Open full article</Link>}
               </div>
 
               {/* Broadcast Dispatch History */}
