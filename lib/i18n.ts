@@ -132,7 +132,7 @@ export const translations = {
     'palace.history.body1':
       "Ancient Ife developed a distinctive artistic tradition. Its naturalistic bronze and terracotta sculptures are internationally renowned.",
     'palace.history.body2':
-      "The five historic quarters of Iremo, Okerewe, Moore, Ilode and Ilare form part of the traditional urban structure. Contemporary Ile-Ife is home to Obafemi Awolowo University and a vibrant cultural community.",
+      "Historic quarters including Iremo, Okerewe, Moore, Ilode and Ilare form part of the traditional urban structure. Contemporary Ile-Ife is home to Obafemi Awolowo University and a vibrant cultural community.",
 
     'palace.lineage.title': "Selected Royal Lineage and Past Oonis",
     'palace.lineage.subtitle':
@@ -144,7 +144,7 @@ export const translations = {
 
     'palace.quarters.title': 'The Quarters of Ile-Ife',
     'palace.quarters.subtitle':
-      "Explore the five historic traditional quarters of Ile-Ife. Chief details can be added after verification.",
+      "Explore the six historic traditional quarters of Ile-Ife.",
     'palace.quarters.chiefTitle': 'Quarter Chief',
     'palace.quarters.landmarkTitle': 'Key Landmark',
 
@@ -173,8 +173,8 @@ export const translations = {
 
     'palace.audience.title': 'Request a Royal Audience or Appointment',
     'palace.audience.subtitle':
-      "Preview the audience request workflow. For official arrangements please use the palace’s published contact channels.",
-    'palace.audience.routedInfo': "Demo only: this form does not send a request to the palace.",
+      "Submit a private request for an appointment. An authorised reviewer will consider your request before confirming a date.",
+    'palace.audience.routedInfo': "Your request is stored privately for review. A notification is sent to the configured palace contact when email delivery is available.",
     'palace.audience.name': 'Full Name / Organization',
     'palace.audience.titleRole': 'Title / Rank',
     'palace.audience.contact': 'Email Address & Phone Number',
@@ -185,10 +185,10 @@ export const translations = {
     'palace.audience.catCommunity': 'Community Governance / Chieftaincy',
     'palace.audience.preferredDate': 'Preferred Meeting Date',
     'palace.audience.letter': 'Request Details & Purpose',
-    'palace.audience.submitBtn': "Preview Audience Request",
-    'palace.audience.successTitle': "Audience Request Previewed",
+    'palace.audience.submitBtn': "Submit Audience Request",
+    'palace.audience.successTitle': "Audience Request Submitted",
     'palace.audience.successBody':
-      "Your demo reference has been generated. No message has been sent to the palace.",
+      "Your request has been saved and is awaiting review. Keep your reference and track its status. No appointment is confirmed yet.",
     'palace.audience.refCode': 'Request Reference',
 
     'community.title': 'Community Portal',
@@ -313,7 +313,7 @@ export const translations = {
 
     'contact.title': "Palace Location & Community Contact",
     'contact.subtitle':
-      "Find the Ooni’s Palace in Enuwa Square, Ile-Ife, and explore the audience request workflow.",
+      "Find the Ooni’s Palace in Enuwa Square, Ile-Ife, and submit an audience request.",
     'contact.info.title': 'Palace Contact Details',
     'contact.info.address': "Palace location",
     'contact.info.phone': 'Palace Office Phone',
@@ -324,18 +324,18 @@ export const translations = {
     'contact.info.hours': 'Administrative Office Hours',
     'contact.info.hoursValue': "Confirm directly with the palace",
     'contact.map.title': 'Interactive Map & Location',
-    'contact.audience.title': "Audience Request Preview",
+    'contact.audience.title': "Audience Request",
     'contact.audience.subtitle':
-      "Try the audience request form. This is a demonstration; it does not deliver messages to the palace.",
+      "Submit a private audience request for review.",
     'contact.audience.name': 'Full Name',
     'contact.audience.contact': 'Email or Phone Number',
     'contact.audience.purpose': 'Purpose of Meeting',
     'contact.audience.date': 'Preferred Date',
     'contact.audience.message': 'Additional Notes',
-    'contact.audience.submit': "Preview Request",
-    'contact.audience.success.title': "Request Previewed",
+    'contact.audience.submit': "Submit Request",
+    'contact.audience.success.title': "Request Submitted",
     'contact.audience.success.body':
-      "Your demo reference has been generated. No message has been delivered to the palace.",
+      "Your request has been saved and is awaiting review. No appointment is confirmed yet.",
     'contact.audience.success.another': 'Submit Another Request',
     'contact.audience.error.required': 'Please fill in all required fields.',
     'contact.audience.error.name': 'Please enter your full name.',
@@ -361,7 +361,7 @@ export const translations = {
     'footer.newsletter.button': 'Subscribe',
     'footer.rights': 'All rights reserved.',
     'footer.disclaimer':
-      "Independent demonstration portal; not an official palace website. Sample transactions and events are illustrative.",
+      "Independent community platform; official palace decisions remain subject to authorised confirmation.",
 
     'common.by': 'By',
     'common.on': 'on',
@@ -554,7 +554,7 @@ export const translations = {
     'palace.history.body1':
       "Ilé-Ifẹ̀ àtijọ́ gbajúmọ̀ káàkiri àgbáyé fún iṣẹ́ ọnà idẹ àti amọ̀.",
     'palace.history.body2':
-      "Iremo, Okerewe, Moore, Ilode àti Ilare ni àdúgbò ìbílẹ̀ márùn-ún. Ilé-Ifẹ̀ tún jẹ́ ilé fún Fáfitì Obafemi Awolowo.",
+      "Iremo, Okerewe, Moore, Ilode àti Ilare wà lára àwọn àdúgbò ìbílẹ̀. Ilé-Ifẹ̀ tún jẹ́ ilé fún Fáfitì Obafemi Awolowo.",
 
     'palace.lineage.title': "Àwọn Ọọ̀ni Àtijọ́ àti Ìran Ọba",
     'palace.lineage.subtitle':
@@ -566,7 +566,7 @@ export const translations = {
 
     'palace.quarters.title': 'Àwọn Àdúgbò Ilé-Ifẹ̀',
     'palace.quarters.subtitle':
-      "Ṣàwárí àdúgbò ìbílẹ̀ márùn-ún ti Ilé-Ifẹ̀.",
+      "Ṣàwárí àdúgbò ìbílẹ̀ mẹ́fà ti Ilé-Ifẹ̀.",
     'palace.quarters.chiefTitle': 'Ìjòyè Àdúgbò',
     'palace.quarters.landmarkTitle': 'Ibi Mímọ́ Pàtàkì',
 
@@ -595,8 +595,8 @@ export const translations = {
 
     'palace.audience.title': 'Béèrè Ìpàdé pẹ̀lú Ọọ̀ni',
     'palace.audience.subtitle':
-      "Ṣe àdánwò fọ́ọ̀mù ìbéèrè ìpàdé. Fún ìpàdé gidi, kàn sí ààfin nípasẹ̀ ọ̀nà ìbánisọ̀rọ̀ rẹ̀.",
-    'palace.audience.routedInfo': "Àpẹẹrẹ nìkan: fọ́ọ̀mù yìí kò fi ìbéèrè ránṣẹ́ sí ààfin.",
+      "Fi ìbéèrè ìpàdé rẹ ránṣẹ́ ní ìkọ̀kọ̀ fún àyẹ̀wò.",
+    'palace.audience.routedInfo': "A ó pa ìbéèrè rẹ mọ́ ní ìkọ̀kọ̀ fún àyẹ̀wò; a ó fi ìfitónilétí ránṣẹ́ sí ààfin bí ìméèlì bá wà.",
     'palace.audience.name': 'Orúkọ Kíkún / Àjọ',
     'palace.audience.titleRole': 'Oyè / Ipò',
     'palace.audience.contact': 'Ìméèlì & Fọ́ǹu',
@@ -607,10 +607,10 @@ export const translations = {
     'palace.audience.catCommunity': 'Ìṣàkóso Àdúgbò & Oyè',
     'palace.audience.preferredDate': 'Ọjọ́ Tó Fẹ̀rẹ̀',
     'palace.audience.letter': 'Àlàyé Ìbéèrè Ìpàdé',
-    'palace.audience.submitBtn': "Ṣe Àdánwò Ìbéèrè",
-    'palace.audience.successTitle': "Àdánwò Ìbéèrè Ti Parí",
+    'palace.audience.submitBtn': "Fi Ìbéèrè Ránṣẹ́",
+    'palace.audience.successTitle': "A Ti Gba Ìbéèrè Rẹ",
     'palace.audience.successBody':
-      "A ti dá nọ́mbà àpẹẹrẹ sílẹ̀. A kò fi ìfiránṣẹ́ kankan ránṣẹ́ sí ààfin.",
+      "A ti gba ìbéèrè rẹ fún àyẹ̀wò. A kò tíì fọwọ́ sí ọjọ́ ìpàdé.",
     'palace.audience.refCode': 'Nọ́mbà Ìkànnà',
 
     'community.title': 'Àgbègbè',
@@ -745,18 +745,18 @@ export const translations = {
     'contact.info.hours': 'Wákàti Iṣẹ́ Ọ́fíìsì',
     'contact.info.hoursValue': "Ṣàyẹ̀wò pẹ̀lú ààfin",
     'contact.map.title': 'Agbègbè Ilé Ọba lórí Màápu',
-    'contact.audience.title': "Àdánwò Ìbéèrè Ìpàdé",
+    'contact.audience.title': "Ìbéèrè Ìpàdé",
     'contact.audience.subtitle':
-      "Àpẹẹrẹ ni fọ́ọ̀mù yìí; kò fi ìfiránṣẹ́ ránṣẹ́ sí ààfin.",
+      "Fi ìbéèrè ìpàdé rẹ ránṣẹ́ ní ìkọ̀kọ̀ fún àyẹ̀wò.",
     'contact.audience.name': 'Orúkọ Kíkún',
     'contact.audience.contact': 'Ìméèlì tàbí Fọ́ǹu',
     'contact.audience.purpose': 'Ìdí Ìpàdé',
     'contact.audience.date': 'Ọjọ́ Tó Fẹ̀rẹ̀',
     'contact.audience.message': 'Àlàyé Diẹ̀ Sii',
-    'contact.audience.submit': "Ṣe Àdánwò Ìbéèrè",
-    'contact.audience.success.title': "Àdánwò Ti Parí",
+    'contact.audience.submit': "Fi Ìbéèrè Ránṣẹ́",
+    'contact.audience.success.title': "A Ti Gba Ìbéèrè Rẹ",
     'contact.audience.success.body':
-      "A ti dá nọ́mbà àpẹẹrẹ sílẹ̀. A kò fi ìfiránṣẹ́ kankan ránṣẹ́ sí ààfin.",
+      "A ti gba ìbéèrè rẹ fún àyẹ̀wò. A kò tíì fọwọ́ sí ọjọ́ ìpàdé.",
     'contact.audience.success.another': 'Fi Ìbéèrè Mìíràn Ránṣẹ́',
     'contact.audience.error.required': 'Jọwọ̀ kó gbogbo àyè pàtàkì.',
     'contact.audience.error.name': 'Jọwọ̀ tè orúkọ rẹ̀.',
@@ -781,7 +781,7 @@ export const translations = {
     'footer.newsletter.placeholder': 'Ìméèlì rẹ̀',
     'footer.newsletter.button': 'Dápadà',
     'footer.rights': 'Gbogbo ẹ̀tọ̀.',
-    'footer.disclaimer': "Ojú-òpó àpẹẹrẹ aládàáni; kì í ṣe ojú-òpó ààfin. Àwọn ìṣòwò àti ayẹyẹ àpẹẹrẹ kì í ṣe gidi.",
+    'footer.disclaimer': "Ojú-òpó àgbègbè aládàáni; ìpinnu ààfin nílò ìmúdájú aláṣẹ.",
 
     'common.by': 'Ní',
     'common.on': 'ní',

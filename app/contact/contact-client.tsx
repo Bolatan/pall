@@ -1,10 +1,10 @@
 'use client';
-import {LegacyPreview} from '@/components/legacy-preview';
+import {RoyalAudienceForm} from '@/components/royal-audience-form';
 
 import { HeroBackdrop } from '@/components/hero-backdrop';
 
 import { ifeImages, ifeMapUrl, officialPalaceContactUrl } from '@/lib/ife-theme';
-import React, { useState } from 'react';
+import React from 'react';
 import {
   MapPin,
   Phone,
@@ -12,53 +12,14 @@ import {
   MessageCircle,
   Clock,
   Send,
-  CheckCircle2,
-  AlertCircle,
-  ShieldCheck,
   ExternalLink,
 } from '@/components/icons';
 import { Badge } from '@/components/ui/badge';
-import { Card } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { Label } from '@/components/ui/label';
 import { useLanguage } from '@/components/language-provider';
 import { siteConfig } from '@/lib/data';
 
 export function ContactPageClient() {
   const { t, language } = useLanguage();
-  const [form, setForm] = useState({
-    name: '',
-    contact: '',
-    purpose: '',
-    date: '',
-    message: '',
-  });
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [submitted, setSubmitted] = useState(false);
-  const [reference, setReference] = useState('');
-
-  const validate = () => {
-    const e: Record<string, string> = {};
-    if (!form.name.trim()) e.name = t('contact.audience.error.name');
-    if (!form.contact.trim()) e.contact = t('contact.audience.error.contact');
-    if (!form.purpose.trim()) e.purpose = t('contact.audience.error.purpose');
-    setErrors(e);
-    return Object.keys(e).length === 0;
-  };
-
-  const handleSubmit = (ev: React.FormEvent) => {
-    ev.preventDefault();window.location.assign('/hub/palace');
-  };
-
-  const reset = () => {
-    setForm({ name: '', contact: '', purpose: '', date: '', message: '' });
-    setErrors({});
-    setSubmitted(false);
-    setReference('');
-  };
-
   const whatsappCleaned = siteConfig.whatsapp.replace(/[^0-9]/g, '');
   const whatsappUrl = `https://wa.me/${whatsappCleaned}?text=${encodeURIComponent(
     'Hello Palace Secretary, I would like to inquire about an audience/official matter.'
@@ -104,8 +65,7 @@ export function ContactPageClient() {
   ].filter((card) => Boolean(card.value));
 
   return (
-    <div data-legacy-preview className="flex flex-col">
-      <LegacyPreview module="palace"/>
+    <div className="flex flex-col">
       {/* Hero */}
       <section className="hero-section relative min-h-[35vh] overflow-hidden">
         <HeroBackdrop src={ifeImages.palace} alt={t('contact.title')} />
@@ -195,131 +155,7 @@ export function ContactPageClient() {
             </div>
           </div>
 
-          {/* Audience Request Form Routed to Palace Secretary */}
-          <div className="lg:col-span-3">
-            <Card className="border-border/60 p-6 shadow-lg lg:p-8">
-              {submitted ? (
-                <div className="flex flex-col items-center justify-center py-12 text-center">
-                  <div className="mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-success/10">
-                    <CheckCircle2 className="h-8 w-8 text-success" />
-                  </div>
-                  <h2 className="font-display text-2xl font-bold">{t('contact.audience.success.title')}</h2>
-                  <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">
-                    {t('contact.audience.success.body')}
-                  </p>
-                  <div className="mt-4 rounded-lg border border-gold/30 bg-gold/5 px-6 py-3">
-                    <span className="font-display text-lg font-bold text-primary">{reference}</span>
-                  </div>
-                  <Button onClick={reset} variant="outline" className="mt-8 border-primary/30">
-                    {t('contact.audience.success.another')}
-                  </Button>
-                </div>
-              ) : (
-                <>
-                  <div className="flex items-center gap-2 mb-2">
-                    <ShieldCheck className="h-5 w-5 text-gold" />
-                    <Badge className="bg-gold/15 text-primary border-gold/30">
-                      {language === 'en' ? 'Routed to Palace Secretary' : 'Sí Akọ̀wé Ọba'}
-                    </Badge>
-                  </div>
-
-                  <h2 className="font-display text-2xl font-bold">{t('contact.audience.title')}</h2>
-                  <p className="mt-1 text-sm text-muted-foreground">{t('contact.audience.subtitle')}</p>
-
-                  <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                      <div>
-                        <Label htmlFor="name" className="mb-1.5 block">
-                          {t('contact.audience.name')} <span className="text-destructive">*</span>
-                        </Label>
-                        <Input
-                          id="name"
-                          value={form.name}
-                          onChange={(e) => setForm({ ...form, name: e.target.value })}
-                          className={errors.name ? 'border-destructive' : ''}
-                        />
-                        {errors.name && (
-                          <p className="mt-1 flex items-center gap-1 text-xs text-destructive">
-                            <AlertCircle className="h-3 w-3" />
-                            {errors.name}
-                          </p>
-                        )}
-                      </div>
-                      <div>
-                        <Label htmlFor="contact" className="mb-1.5 block">
-                          {t('contact.audience.contact')} <span className="text-destructive">*</span>
-                        </Label>
-                        <Input
-                          id="contact"
-                          value={form.contact}
-                          onChange={(e) => setForm({ ...form, contact: e.target.value })}
-                          className={errors.contact ? 'border-destructive' : ''}
-                        />
-                        {errors.contact && (
-                          <p className="mt-1 flex items-center gap-1 text-xs text-destructive">
-                            <AlertCircle className="h-3 w-3" />
-                            {errors.contact}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-
-                    <div>
-                      <Label htmlFor="purpose" className="mb-1.5 block">
-                        {t('contact.audience.purpose')} <span className="text-destructive">*</span>
-                      </Label>
-                      <Textarea
-                        id="purpose"
-                        value={form.purpose}
-                        onChange={(e) => setForm({ ...form, purpose: e.target.value })}
-                        className={errors.purpose ? 'border-destructive' : ''}
-                        rows={3}
-                      />
-                      {errors.purpose && (
-                        <p className="mt-1 flex items-center gap-1 text-xs text-destructive">
-                          <AlertCircle className="alert-circle h-3 w-3" />
-                          {errors.purpose}
-                        </p>
-                      )}
-                    </div>
-
-                    <div>
-                      <Label htmlFor="date" className="mb-1.5 block">
-                        {t('contact.audience.date')}
-                      </Label>
-                      <Input
-                        id="date"
-                        type="date"
-                        value={form.date}
-                        onChange={(e) => setForm({ ...form, date: e.target.value })}
-                      />
-                    </div>
-
-                    <div>
-                      <Label htmlFor="message" className="mb-1.5 block">
-                        {t('contact.audience.message')}
-                      </Label>
-                      <Textarea
-                        id="message"
-                        value={form.message}
-                        onChange={(e) => setForm({ ...form, message: e.target.value })}
-                        rows={4}
-                      />
-                    </div>
-
-                    <Button
-                      type="submit"
-                      size="lg"
-                      className="w-full bg-gradient-to-r from-primary to-gold font-semibold shadow-md shadow-primary/20 hover:shadow-lg"
-                    >
-                      {t('contact.audience.submit')}
-                      <Send className="ml-2 h-4 w-4" />
-                    </Button>
-                  </form>
-                </>
-              )}
-            </Card>
-          </div>
+          <div className="lg:col-span-3" id="audience-request"><RoyalAudienceForm returnTo="/contact#audience-request"/></div>
         </div>
       </section>
     </div>

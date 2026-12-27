@@ -1,10 +1,10 @@
 'use client';
-import {LegacyPreview} from '@/components/legacy-preview';
+import {RoyalAudienceForm} from '@/components/royal-audience-form';
 
 import { HeroBackdrop } from '@/components/hero-backdrop';
 
 import { ifeImages } from '@/lib/ife-theme';
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   Crown,
   Sparkles,
@@ -16,13 +16,10 @@ import {
   Image as ImageIcon,
   FileText,
   Send,
-  CheckCircle2,
-  AlertCircle,
   Play,
   X,
   ExternalLink,
   ChevronRight,
-  ShieldCheck,
   Building2,
   Clock,
   Mail,
@@ -33,10 +30,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { Label } from '@/components/ui/label';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogClose } from '@/components/ui/dialog';
 import { useLanguage } from '@/components/language-provider';
 import {
@@ -73,18 +67,7 @@ export function PalacePageClient() {
   const [galleryMediaType, setGalleryMediaType] = useState<'all' | 'photo' | 'video'>('all');
   const [selectedGalleryItem, setSelectedGalleryItem] = useState<GalleryItem | null>(null);
 
-  // Audience Form State
-  const [audienceForm, setAudienceForm] = useState({
-    name: '',
-    titleRole: '',
-    contact: '',
-    category: 'courtesy',
-    preferredDate: '',
-    letter: '',
-  });
-  const [audienceErrors, setAudienceErrors] = useState<Record<string, string>>({});
-  const [audienceSubmitted, setAudienceSubmitted] = useState(false);
-  const [audienceRef, setAudienceRef] = useState('');
+  useEffect(()=>{if(new URLSearchParams(window.location.search).get('tab')==='audience')setActiveTab('audience');},[]);
 
   // Lineage filtered list
   const filteredLineage = useMemo(() => {
@@ -114,28 +97,8 @@ export function PalacePageClient() {
     });
   }, [galleryEvent, galleryMediaType]);
 
-  // Audience Form Handler
-  const handleAudienceSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    window.location.assign("/hub/palace");
-  };
-
-  const resetAudienceForm = () => {
-    setAudienceForm({
-      name: '',
-      titleRole: '',
-      contact: '',
-      category: 'courtesy',
-      preferredDate: '',
-      letter: '',
-    });
-    setAudienceSubmitted(false);
-    setAudienceRef('');
-  };
-
   return (
-    <div data-legacy-preview className="flex flex-col">
-      <LegacyPreview module="palace"/>
+    <div className="flex flex-col">
       {/* Hero Section */}
       <section className="hero-section relative min-h-[50vh] overflow-hidden">
         <HeroBackdrop src={ifeImages.palace} alt={t('palace.title')} />
@@ -712,160 +675,8 @@ export function PalacePageClient() {
           </div>
         )}
 
-        {/* TAB 7: AUDIENCE REQUEST FORM ROUTED TO PALACE SECRETARY (FR-PAL-05) */}
         {activeTab === 'audience' && (
-          <div className="max-w-3xl mx-auto space-y-8">
-            <div className="text-center">
-              <Badge variant="outline" className="mb-3 border-gold/40 text-primary">
-                <Send className="mr-1.5 h-3.5 w-3.5" />
-                {t('palace.audience.title')}
-              </Badge>
-              <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">{t('palace.audience.title')}</h2>
-              <p className="mt-2 text-muted-foreground">{t('palace.audience.subtitle')}</p>
-            </div>
-
-            {/* Routing Notice */}
-            <div className="flex items-center gap-3 rounded-xl border border-primary/20 bg-primary/5 p-4 text-sm text-primary">
-              <ShieldCheck className="h-5 w-5 flex-shrink-0 text-gold" />
-              <span>{t('palace.audience.routedInfo')}</span>
-            </div>
-
-            <Card className="border-border/60 p-6 sm:p-8 shadow-lg">
-              {audienceSubmitted ? (
-                <div className="flex flex-col items-center justify-center py-8 text-center space-y-4">
-                  <div className="flex h-16 w-16 items-center justify-center rounded-full bg-success/10 text-success">
-                    <CheckCircle2 className="h-8 w-8" />
-                  </div>
-                  <h3 className="font-display text-2xl font-bold">{t('palace.audience.successTitle')}</h3>
-                  <p className="max-w-md text-sm text-muted-foreground leading-relaxed">
-                    {t('palace.audience.successBody')}
-                  </p>
-                  <div className="rounded-xl border border-gold/40 bg-gold/5 px-6 py-3">
-                    <span className="text-xs uppercase tracking-wider text-muted-foreground block">{t('palace.audience.refCode')}</span>
-                    <span className="font-display text-xl font-bold text-primary">{audienceRef}</span>
-                  </div>
-                  <Button onClick={resetAudienceForm} variant="outline" className="mt-4 border-primary/30">
-                    {t('contact.audience.success.another')}
-                  </Button>
-                </div>
-              ) : (
-                <form onSubmit={handleAudienceSubmit} className="space-y-4" noValidate>
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div>
-                      <Label htmlFor="audience-name" className="mb-1.5 block text-sm font-medium">
-                        {t('palace.audience.name')} <span className="text-destructive">*</span>
-                      </Label>
-                      <Input
-                        id="audience-name"
-                        value={audienceForm.name}
-                        onChange={(e) => setAudienceForm({ ...audienceForm, name: e.target.value })}
-                        className={audienceErrors.name ? 'border-destructive' : ''}
-                      />
-                      {audienceErrors.name && (
-                        <p className="mt-1 text-xs text-destructive flex items-center gap-1">
-                          <AlertCircle className="h-3 w-3" />
-                          {audienceErrors.name}
-                        </p>
-                      )}
-                    </div>
-
-                    <div>
-                      <Label htmlFor="audience-contact" className="mb-1.5 block text-sm font-medium">
-                        {t('palace.audience.contact')} <span className="text-destructive">*</span>
-                      </Label>
-                      <Input
-                        id="audience-contact"
-                        value={audienceForm.contact}
-                        onChange={(e) => setAudienceForm({ ...audienceForm, contact: e.target.value })}
-                        className={audienceErrors.contact ? 'border-destructive' : ''}
-                      />
-                      {audienceErrors.contact && (
-                        <p className="mt-1 text-xs text-destructive flex items-center gap-1">
-                          <AlertCircle className="h-3 w-3" />
-                          {audienceErrors.contact}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                    <div>
-                      <Label htmlFor="audience-title" className="mb-1.5 block text-sm font-medium">
-                        {t('palace.audience.titleRole')}
-                      </Label>
-                      <Input
-                        id="audience-title"
-                        placeholder="e.g. Chief, Dr., Ambassador"
-                        value={audienceForm.titleRole}
-                        onChange={(e) => setAudienceForm({ ...audienceForm, titleRole: e.target.value })}
-                      />
-                    </div>
-
-                    <div>
-                      <Label htmlFor="audience-category" className="mb-1.5 block text-sm font-medium">
-                        {t('palace.audience.category')}
-                      </Label>
-                      <Select
-                        value={audienceForm.category}
-                        onValueChange={(val) => setAudienceForm({ ...audienceForm, category: val })}
-                      >
-                        <SelectTrigger id="audience-category">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="courtesy">{t('palace.audience.catCourtesy')}</SelectItem>
-                          <SelectItem value="research">{t('palace.audience.catResearch')}</SelectItem>
-                          <SelectItem value="diplomatic">{t('palace.audience.catDiplomatic')}</SelectItem>
-                          <SelectItem value="community">{t('palace.audience.catCommunity')}</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                  </div>
-
-                  <div>
-                    <Label htmlFor="audience-date" className="mb-1.5 block text-sm font-medium">
-                      {t('palace.audience.preferredDate')}
-                    </Label>
-                    <Input
-                      id="audience-date"
-                      type="date"
-                      value={audienceForm.preferredDate}
-                      onChange={(e) => setAudienceForm({ ...audienceForm, preferredDate: e.target.value })}
-                    />
-                  </div>
-
-                  <div>
-                    <Label htmlFor="audience-letter" className="mb-1.5 block text-sm font-medium">
-                      {t('palace.audience.letter')} <span className="text-destructive">*</span>
-                    </Label>
-                    <Textarea
-                      id="audience-letter"
-                      rows={5}
-                      value={audienceForm.letter}
-                      onChange={(e) => setAudienceForm({ ...audienceForm, letter: e.target.value })}
-                      className={audienceErrors.letter ? 'border-destructive' : ''}
-                      placeholder="Specify meeting objectives, delegation members, and agenda..."
-                    />
-                    {audienceErrors.letter && (
-                      <p className="mt-1 text-xs text-destructive flex items-center gap-1">
-                        <AlertCircle className="h-3 w-3" />
-                        {audienceErrors.letter}
-                      </p>
-                    )}
-                  </div>
-
-                  <Button
-                    type="submit"
-                    size="lg"
-                    className="w-full bg-gradient-to-r from-primary to-gold font-semibold shadow-md shadow-primary/20 hover:shadow-lg"
-                  >
-                    {t('palace.audience.submitBtn')}
-                    <Send className="ml-2 h-4 w-4" />
-                  </Button>
-                </form>
-              )}
-            </Card>
-          </div>
+          <div className="max-w-3xl mx-auto"><RoyalAudienceForm returnTo="/palace?tab=audience"/></div>
         )}
       </div>
     </div>

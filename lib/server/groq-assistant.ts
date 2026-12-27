@@ -1,7 +1,7 @@
 import type {Db} from 'mongodb';
 export const groqModel=()=>process.env.GROQ_MODEL?.trim()||'openai/gpt-oss-20b';
 export const groqConfigured=()=>Boolean(process.env.GROQ_API_KEY?.trim());
-export type GroqPurpose='expand'|'grounded'|'general'|'diagnostic';
+export type GroqPurpose='expand'|'grounded'|'general'|'web'|'diagnostic';
 export type GroqFailure='not_configured'|'authentication'|'rate_limited'|'timeout'|'network'|'upstream'|'invalid_response';
 type Usage = {purpose:GroqPurpose;model:string;startedAt:Date;expiresAt:Date;ok:boolean;reason?:GroqFailure;status?:number;durationMs:number;promptTokens:number;completionTokens:number};
 export type GroqResult={ok:true;value:unknown}|{ok:false;reason:GroqFailure};

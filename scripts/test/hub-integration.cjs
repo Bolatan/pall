@@ -27,7 +27,7 @@ async function run(){
  smtp=new SMTPServer({key:readFileSync(path.join(dir,'key.pem')),cert:readFileSync(path.join(dir,'cert.pem')),onAuth:(_auth,_session,cb)=>cb(null,{user:'test'}),onData:(stream,session,cb)=>{let text='';stream.on('data',c=>text+=c.toString());stream.on('end',()=>{allMail.push({to:session.envelope.rcptTo.map(t=>t.address),text});cb();});}});
  await new Promise((resolve,reject)=>{smtp.on('error',reject);smtp.listen(2526,'127.0.0.1',resolve);});
  client=await MongoClient.connect(url.href,{serverSelectionTimeoutMS:15000});const db=client.db(name);await db.command({ping:1});
- server=spawn(process.execPath,['--require',path.resolve('scripts/test/mock-providers.cjs'),'node_modules/next/dist/bin/next','start','-p','3188','-H','127.0.0.1'],{env:{...process.env,ENABLE_SUBSCRIPTIONS:'true',MONGODB_URI:url.href,AUTH_CODE_SECRET:'test-code-secret-123456789012345678901234567890',APP_BASE_URL:'https://pall.test',NEXT_PUBLIC_SITE_URL:'https://pall.test',CRON_SECRET:cron,SMTP_HOST:'127.0.0.1',SMTP_PORT:'2526',SMTP_USER:'test',SMTP_PASSWORD:'test',SMTP_FROM:'community@pall.test',NODE_EXTRA_CA_CERTS:path.join(dir,'cert.pem'),PAYSTACK_SECRET_KEY:secret,FLUTTERWAVE_SECRET_KEY:secret,FLUTTERWAVE_WEBHOOK_SECRET:'test-flw-secret',GROQ_API_KEY:'test-groq-secret',GROQ_MODEL:'openai/gpt-oss-20b',TWILIO_ACCOUNT_SID:'',TWILIO_AUTH_TOKEN:'',TWILIO_FROM:''},stdio:['ignore','pipe','pipe']});
+ server=spawn(process.execPath,['--require',path.resolve('scripts/test/mock-providers.cjs'),'node_modules/next/dist/bin/next','start','-p','3188','-H','127.0.0.1'],{env:{...process.env,ENABLE_SUBSCRIPTIONS:'true',MONGODB_URI:url.href,AUTH_CODE_SECRET:'test-code-secret-123456789012345678901234567890',APP_BASE_URL:'https://pall.test',NEXT_PUBLIC_SITE_URL:'https://pall.test',CRON_SECRET:cron,SMTP_HOST:'127.0.0.1',SMTP_PORT:'2526',SMTP_USER:'test',SMTP_PASSWORD:'test',SMTP_FROM:'community@pall.test',NODE_EXTRA_CA_CERTS:path.join(dir,'cert.pem'),PAYSTACK_SECRET_KEY:secret,FLUTTERWAVE_SECRET_KEY:secret,FLUTTERWAVE_WEBHOOK_SECRET:'test-flw-secret',GROQ_API_KEY:'test-groq-secret',GROQ_MODEL:'openai/gpt-oss-20b',SERPER_API_KEY:'test-serper-secret',GOOGLE_SEARCH_DAILY_LIMIT:'100',PALACE_REQUEST_EMAIL:'palace@pall.test',TWILIO_ACCOUNT_SID:'',TWILIO_AUTH_TOKEN:'',TWILIO_FROM:''},stdio:['ignore','pipe','pipe']});
  server.stdout.on('data',b=>process.stdout.write(b));server.stderr.on('data',b=>process.stderr.write(b));
  for(let i=0;i<60;i++){try{if((await fetch(base+'/hub')).ok)break;}catch{}await sleep(500);}
  await request('/api/hub/records');await request('/api/hub/payments','GET',undefined,'',401);
@@ -80,7 +80,15 @@ async function run(){
  await approve(discussion);const comment=await request('/api/hub/actions','POST',{recordId:discussion.id,action:'comment',message:'Test comment'},other.cookie,201);await request('/api/hub/actions','PATCH',{id:comment.data.id,status:'approved'},admin.cookie);await request('/api/hub/actions','PATCH',{id:comment.data.id,status:'approved'},admin.cookie);await request('/api/hub/records?record='+discussion.id).then(r=>assert.equal(r.data.records[0].comments.length,1));
  check('poll uniqueness and comment approval idempotency');
  const slot=new Date(Date.now()+86400000);slot.setUTCMinutes(0,0,0);
- const aud=await record('audience',{contact:'buyer@pall.test',purpose:'Test appointment'});await approve(aud,admin,{appointmentAt:slot.toISOString()});
+ const aud=await record('audience',{contact:'buyer@pall.test',purpose:'Test appointment',category:'Cultural Courtesy Call',titleRole:'Dr.',delegation:'Test delegation'});
+ assert.equal(aud.status,'pending');assert.equal(aud.fields.category,'Cultural Courtesy Call');
+ assert((await request('/api/hub/records?scope=mine&kind=audience','GET',undefined,buyer.cookie)).data.records.some(x=>x.id===aud.id));
+ assert(!(await request('/api/hub/records?kind=audience')).data.records.some(x=>x.id===aud.id));
+ assert(!(await request('/api/hub/records?scope=mine&kind=audience','GET',undefined,other.cookie)).data.records.some(x=>x.id===aud.id));
+ assert((await request('/api/hub/records?scope=review&kind=audience','GET',undefined,staff.cookie)).data.records.some(x=>x.id===aud.id));
+ assert(allMail.some(m=>m.to.includes('palace@pall.test')&&m.text.includes(aud.id)));
+ assert(allMail.some(m=>m.to.includes('buyer@pall.test')&&m.text.includes(aud.id)));
+ await approve(aud,admin,{appointmentAt:slot.toISOString()});
  const aud2=await record('audience',{contact:'other@pall.test',purpose:'Second appointment'},other);await request('/api/hub/records','PATCH',{id:aud2.id,status:'approved',appointmentAt:slot.toISOString()},admin.cookie,409);
  await request('/api/hub/records','PATCH',{id:aud.id,operation:'withdraw'},buyer.cookie);await approve(aud2,admin,{appointmentAt:slot.toISOString()});
  check('appointment slot exclusivity and withdrawal');
@@ -144,7 +152,9 @@ async function run(){
  }
  const absent=await request('/api/hub/assistant','POST',{question:'zzqnotfoundabcxyz'});assert.equal(absent.data.mode,'general');assert.deepEqual(absent.data.sources,[]);
  const official=await request('/api/hub/assistant','POST',{question:'Test community bulletin'});assert.equal(official.data.mode,'ai');assert(official.data.sources.some(s=>s.id===notice.id));
- const unverified=await request('/api/hub/assistant','POST',{question:'What is the current ticket price for zzqnotfoundabcxyz?'});assert.equal(unverified.data.mode,'general');assert.equal(unverified.data.answer,'Mock Groq general answer');assert.deepEqual(unverified.data.sources,[]);
+ const unverified=await request('/api/hub/assistant','POST',{question:'What is the current ticket price for zzqnotfoundabcxyz?'});assert.equal(unverified.data.mode,'web');assert(unverified.data.sources.some(s=>s.url==='https://example.org/ife-report'));
+ const cmsAi=(await request('/api/admin/content','POST',{...cmsData,slug:'iyanma-integration-archive',status:'published',data:{...cmsData.data,title:{en:'Iyanma unique archive',yo:'Iyanma'}}},admin.cookie)).data.item;
+ const appAi=await request('/api/hub/assistant','POST',{question:'Iyanma unique archive'});assert.equal(appAi.data.mode,'application');assert(appAi.data.sources.some(s=>s.url==='/content/'+cmsAi.slug));
  const restricted=await request('/api/hub/assistant','POST',{question:'artefact'});assert(!restricted.data.sources.some(s=>s.title===art.title));
  await request('/api/admin/ai','GET',undefined,'',401);await request('/api/admin/ai','GET',undefined,buyer.cookie,403);
  await request('/api/admin/ai','POST',undefined,buyer.cookie,403);
