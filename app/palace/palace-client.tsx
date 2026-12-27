@@ -113,7 +113,7 @@ export function PalacePageClient() {
             <h1 className="font-display text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-6xl">
               {t('palace.title')}
             </h1>
-            <Badge className="mt-3 w-fit border-[#d6b86e] bg-[#10382a] text-[#f7e4b3] hover:bg-[#10382a]">
+            <Badge className="ife-hero-badge mt-3 w-fit border-[#d6b86e] bg-[#10382a] text-[#f7e4b3] hover:bg-[#10382a]">
               <Crown className="mr-1.5 h-3.5 w-3.5" />
               {t('palace.hero.badge')}
             </Badge>
@@ -187,7 +187,7 @@ export function PalacePageClient() {
       <div className="container mx-auto px-4 py-12 lg:px-8">
         {/* TAB 1: OONI PROFILE (FR-PAL-01) */}
         {activeTab === 'profile' && (
-          <div className="space-y-12">
+          <div className="ife-section-enter space-y-12">
             <div className="grid grid-cols-1 gap-12 lg:grid-cols-5 items-center">
               <div className="lg:col-span-2">
                 <div className="relative">
@@ -245,7 +245,7 @@ export function PalacePageClient() {
 
         {/* TAB 2: ROYAL LINEAGE & PAST OONIS (FR-PAL-01) */}
         {activeTab === 'lineage' && (
-          <div className="space-y-8">
+          <div className="ife-section-enter space-y-8">
             <div className="text-center max-w-2xl mx-auto">
               <Badge variant="outline" className="mb-3 border-primary/30 text-primary">
                 <Crown className="mr-1.5 h-3.5 w-3.5" />
@@ -275,7 +275,7 @@ export function PalacePageClient() {
 
         {/* TAB 3: FOUNDING STORY & HISTORY (FR-PAL-02) */}
         {activeTab === 'history' && (
-          <div className="max-w-4xl mx-auto space-y-12">
+          <div className="ife-section-enter max-w-4xl mx-auto space-y-12">
             {/* Founding Story */}
             <Card className="border-border/60 p-6 sm:p-8 shadow-md bg-gradient-to-br from-card to-secondary/10">
               <div className="mb-6 flex items-center gap-3">
@@ -320,7 +320,7 @@ export function PalacePageClient() {
 
         {/* TAB 4: THE QUARTERS OF ILE-IFE (FR-PAL-02) */}
         {activeTab === 'quarters' && (
-          <div className="space-y-8">
+          <div className="ife-section-enter space-y-8">
             <div className="text-center max-w-2xl mx-auto">
               <Badge variant="outline" className="mb-3 border-primary/30 text-primary">
                 <MapPin className="mr-1.5 h-3.5 w-3.5" />
@@ -362,7 +362,7 @@ export function PalacePageClient() {
 
         {/* TAB 5: PALACE ANNOUNCEMENTS & OFFICIAL STATEMENTS (FR-PAL-03) */}
         {activeTab === 'announcements' && (
-          <div className="space-y-8">
+          <div className="ife-section-enter space-y-8">
             <div className="text-center max-w-2xl mx-auto">
               <Badge variant="outline" className="mb-3 border-primary/30 text-primary">
                 <FileText className="mr-1.5 h-3.5 w-3.5" />
@@ -471,7 +471,7 @@ export function PalacePageClient() {
 
         {/* TAB 6: EVENT PHOTO & VIDEO GALLERY (FR-PAL-04) */}
         {activeTab === 'gallery' && (
-          <div className="space-y-8">
+          <div className="ife-section-enter space-y-8">
             <div className="text-center max-w-2xl mx-auto">
               <Badge variant="outline" className="mb-3 border-primary/30 text-primary">
                 <ImageIcon className="mr-1.5 h-3.5 w-3.5" />
@@ -546,7 +546,7 @@ export function PalacePageClient() {
                   className="group relative cursor-pointer overflow-hidden border-border/60 shadow-md transition-all hover:-translate-y-1 hover:border-gold/40 hover:shadow-xl"
                 >
                   <div className="relative aspect-video overflow-hidden bg-black">
-                    {item.src?<img src={item.src} alt={item.title[language]} className="h-full w-full object-cover group-hover:scale-105" loading="lazy"/>:<div className="h-full grid place-items-center text-white"><Video className="h-12 w-12"/></div>}
+                    {item.src?<img src={item.src} alt={item.title[language]} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.025]" loading="lazy"/>:<div className="h-full grid place-items-center text-white"><Video className="h-12 w-12"/></div>}
 
                     {/* Media Type Badge */}
                     <div className="absolute left-3 top-3">
@@ -593,7 +593,7 @@ export function PalacePageClient() {
         )}
 
         {activeTab === 'audience' && (
-          <div className="max-w-3xl mx-auto"><RoyalAudienceForm returnTo="/palace?tab=audience"/></div>
+          <div className="ife-section-enter max-w-3xl mx-auto"><RoyalAudienceForm returnTo="/palace?tab=audience"/></div>
         )}
       </div>
     </div>

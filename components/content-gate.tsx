@@ -1,5 +1,6 @@
 'use client';
 import { Fragment,useEffect,useState } from 'react';
+import {ContentLoading} from '@/components/content-loading';
 import {sections} from '@/lib/content';
 import {usePathname} from 'next/navigation';
 import {useAuth} from '@/components/auth-provider';
@@ -23,6 +24,6 @@ export function ContentGate({children}:{children:React.ReactNode}){
  },[requestKey,isLoading,bypass]);
  useEffect(()=>{window.addEventListener('cms-updated',refresh);return()=>window.removeEventListener('cms-updated',refresh);},[]);
  if(bypass)return <>{children}</>;
- if(isLoading||loaded!==requestKey)return <div className="min-h-screen grid place-items-center text-primary" role="status">Loading Ilé-Ifẹ̀ community…</div>;
+ if(isLoading||loaded!==requestKey)return <ContentLoading label="Loading Ilé-Ifẹ̀ community…" fullPage/>;
  return <Fragment key={identity+':'+epoch}>{error&&<div className="p-3 text-center bg-amber-100 text-amber-900" role="alert">Website content is temporarily unavailable. <button onClick={refresh} className="underline font-medium">Retry</button></div>}{children}</Fragment>;
 }

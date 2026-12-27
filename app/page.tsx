@@ -30,7 +30,8 @@ import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useLanguage } from '@/components/language-provider';
-import type {HubRecord} from '@/lib/hub/catalog';
+import {getKind,type HubRecord} from '@/lib/hub/catalog';
+import {EventShare} from '@/components/event-share';
 import {attachmentUrl} from '@/lib/hub/media';
 import {sections} from '@/lib/content';
 import { heritageItems, quarters } from '@/lib/data';
@@ -64,7 +65,7 @@ export default function HomePage() {
   const photo=(r:HubRecord,fallback:string)=>{const a=r.attachments?.find(x=>!x.private&&x.mime.startsWith('image/'));return a?attachmentUrl(a.id):typeof r.fields.image==='string'?r.fields.image:fallback;};
   const notices=published.filter(x=>['notice','palace-notice'].includes(x.kind)).map(r=>({id:r.id,title:localized(r.title,r.titleYo),excerpt:localized(r.description,r.descriptionYo),image:photo(r,ifeImages.palace),date:String(r.fields.date||r.createdAt),category:'announcement',urgent:['Urgent','Emergency'].includes(String(r.fields.severity)),author:'Reviewed community notice'}));
   const urgentNotices=notices.filter(r=>r.urgent),publishedNews=notices.filter(r=>!r.urgent);
-  const publishedEvents=published.filter(x=>['community-event','festival-event','townhall'].includes(x.kind)&&(!x.fields.date||Date.parse(String(x.fields.date)+'T23:59:59Z')>=Date.now())).map(r=>({id:r.id,title:localized(r.title,r.titleYo),category:localized(r.kind==='festival-event'?'Festival':'Community event'),location:localized(String(r.fields.location||'Ilé-Ifẹ̀')),date:String(r.fields.date||r.createdAt),image:photo(r,ifeImages.olojo),attending:Number(r.counts?.rsvp||0)}));
+  const publishedEvents=published.filter(x=>['community-event','festival-event','townhall'].includes(x.kind)&&!x.fields.eventRef&&(!x.fields.date||Date.parse(String(x.fields.date)+'T23:59:59Z')>=Date.now())).map(r=>({id:r.id,title:localized(r.title,r.titleYo),category:localized(r.kind==='festival-event'?'Festival':'Community event'),location:localized(String(r.fields.location||'Ilé-Ifẹ̀')),date:String(r.fields.date||''),venue:String(r.fields.location||''),href:'/hub/'+getKind(r.kind)?.module+'?record='+encodeURIComponent(r.id),image:photo(r,ifeImages.olojo),attending:Number(r.counts?.rsvp||0)}));
   const [eventFilter] = useState('upcoming');
 
   const quickLinks = [
@@ -88,7 +89,7 @@ export default function HomePage() {
           <div className="container mx-auto flex flex-col sm:flex-row items-center justify-between gap-3 text-sm">
             <div className="flex items-center gap-2.5 font-medium">
               <span className="relative flex h-3 w-3 shrink-0">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
+                <span className="ife-notice-ping animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-3 w-3 bg-white"></span>
               </span>
               <Badge variant="outline" className="border-white/40 text-white bg-white/10 uppercase tracking-wider text-[10px] shrink-0 font-bold">
@@ -364,7 +365,7 @@ export default function HomePage() {
                 <div className="mt-3 space-y-1.5 text-xs text-muted-foreground">
                   <div className="flex items-center gap-1.5">
                     <Calendar className="h-3.5 w-3.5 text-primary/60" />
-                    <span>{formatDate(event.date, language)}</span>
+                    <span>{event.date?formatDate(event.date, language):"Date to be confirmed"}</span>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <MapPin className="h-3.5 w-3.5 text-primary/60" />
@@ -375,6 +376,7 @@ export default function HomePage() {
                     <span>{event.attending.toLocaleString()} {t('common.attending')}</span>
                   </div>
                 </div>
+                <div className="mt-3 flex flex-wrap items-center gap-2"><Link href={event.href} className="text-sm font-semibold text-primary underline">View event</Link><EventShare event={{title:event.title[language],date:event.date,venue:event.venue,href:event.href}}/></div>
               </div>
             </Card>
           ))}

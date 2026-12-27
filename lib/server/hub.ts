@@ -3,7 +3,7 @@ import {prepareAttachments} from './media';
 import {createHash, randomUUID } from 'node:crypto';
 import { database,HttpError,cleanText } from './db';
 import { actorFor,staffRoles,audit,rateLimit } from './auth';
-import { getKind,getModule,kinds,statuses,type Kind,type HubRecord,type HubAction,type ActionType } from '@/lib/hub/catalog';
+import { getKind,getModule,kinds,statuses,traditionalQuarters,type Kind,type HubRecord,type HubAction,type ActionType } from '@/lib/hub/catalog';
 import type { UserPublic } from '@/lib/auth/types';
 import { User } from '@/lib/models';
 import { trackedNotification } from './notifications';
@@ -72,7 +72,7 @@ export async function getRecords(request:Request){
   let valid=kinds.filter(k=>(!module||k.module===module)&&(!kindId||k.id===kindId));
   if(mode==='mine'&&!a)throw new HttpError(401,'Please sign in.');
   if(mode==='review'){if(!a)throw new HttpError(401,'Please sign in.');valid=valid.filter(k=>canModerate(k,a));}
-  const filter:any={kind:{$in:valid.map(k=>k.id)}};const recordId=cleanText(url.searchParams.get('record'),64);if(recordId)filter.id=recordId;
+  const filter:any={kind:{$in:valid.map(k=>k.id)}};const recordId=cleanText(url.searchParams.get('record'),64);if(recordId)filter.id=recordId;const quarter=url.searchParams.get('quarter');if(quarter){if(!(traditionalQuarters as readonly string[]).includes(quarter))throw new HttpError(400,'Invalid Quarter');filter['fields.quarter']=quarter;}
   if(mode==='mine')filter.ownerId=a!.id;
   else if(mode==='public')filter.status='approved';
   else if(mode!=='review')throw new HttpError(400,'Invalid scope.');

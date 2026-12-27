@@ -98,7 +98,7 @@ const actor={id:'admin',name:'Admin Test',role:'SUPER_ADMIN'};
  assert(tables.site_cms_control.some(x=>x.key==='initial-content-v2'&&x.complete));
  assert.equal((await cms.publicCmsContent()).newsItems.length,1);
  // Verify the public Hub API cannot return review/in-progress/archived records even for an admin.
- const catalog=load('lib/hub/catalog.ts');
+ const catalog=load('lib/hub/catalog.ts',{'./countries':load('lib/hub/countries.ts')});
  const makeRecord=(id,status,kind='discussion',fields={})=>({id,title:id,description:'Test',kind,status,fields,ownerId:actor.id});
  tables.hub_records=[makeRecord('published','approved'),makeRecord('pending','pending'),makeRecord('rejected','rejected'),makeRecord('archived','archived'),makeRecord('in-progress','in_progress'),makeRecord('resolved','resolved'),makeRecord('restricted','approved','artefact',{visibility:'restricted'}),makeRecord('member','approved','artefact',{visibility:'members'}),makeRecord('private','approved','audience')];
  let hubActor=null;
@@ -110,6 +110,15 @@ const actor={id:'admin',name:'Admin Test',role:'SUPER_ADMIN'};
  hubActor={...actor,membershipStatus:'APPROVED'};
  assert.deepEqual((await list('public')).map(x=>x.id),['published','member']);
  assert(!(await hub.getRecords(new Request('https://test.local/api/hub/records?record=pending'))).length);
+ // Quarter is an independent, validated field and never inferred from legacy addresses.
+ const job=catalog.getKind('vacancy'),jobFields={category:'Job',employer:'Test employer',location:'Market Street',quarter:'Ilare'};
+ assert.deepEqual(hub.validatedFields(job,jobFields),jobFields);
+ assert.throws(()=>hub.validatedFields(job,{...jobFields,quarter:'Unknown quarter'}),/Invalid Quarter/);
+ assert.deepEqual(hub.validatedFields(job,{category:'Job',employer:'Test employer',location:'Ilare Market'}),{category:'Job',employer:'Test employer',location:'Ilare Market'});
+ tables.hub_records.push(makeRecord('ilare-job','approved','vacancy',jobFields),makeRecord('iraye-job','approved','vacancy',{...jobFields,quarter:'Iraye'}),makeRecord('pending-ilare','pending','vacancy',jobFields));
+ assert.deepEqual((await hub.getRecords(new Request('https://test.local/api/hub/records?module=opportunities&quarter=Ilare'))).map(x=>x.id),['ilare-job']);
+ await assert.rejects(()=>hub.getRecords(new Request('https://test.local/api/hub/records?module=opportunities&quarter=Unknown')),/Invalid Quarter/);
+
 
  const base={operation:'create',section:'newsItems',data:{...policy.contentTemplates.newsItems,title:{en:'Verified test announcement',yo:''}},status:'draft',slug:'verified-test',richText:{'body.en':'<strong>News</strong><script>evil()</script>'},mediaIds:[],notify:true};
  const categories=await categoryService.listBusinessCategories();assert(categories.length>=10);

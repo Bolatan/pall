@@ -8,7 +8,7 @@ function load(relative,mocks={}){
  new Function('require','module','exports',output.outputText)(key=>key in mocks?mocks[key]:require(key),mod,mod.exports);
  return mod.exports;
 }
-const policy=load('lib/hub/ai-assistant.ts'),catalog=load('lib/hub/catalog.ts');
+const policy=load('lib/hub/ai-assistant.ts'),catalog=load('lib/hub/catalog.ts',{'./countries':load('lib/hub/countries.ts')});
 const returnPath=load('lib/auth/return-path.ts');
 assert.equal(returnPath.safeReturnPath('/admin/content?section=quarters'),'/admin/content?section=quarters');
 assert.equal(returnPath.safeReturnPath('//evil.example'),'/dashboard');
