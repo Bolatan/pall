@@ -1,20 +1,27 @@
 'use client';
-import { Fragment, useEffect, useState } from 'react';
-import { sections } from '@/lib/content';
-import { useAuth } from '@/components/auth-provider';
-
-/** Shows bundled content at once, then swaps in the MongoDB copy and remounts readers. */
-export function ContentGate({ children }: { children: React.ReactNode }) {
-  const { user } = useAuth();
-  const [version, setVersion] = useState(0);
-  useEffect(() => {
-    let active = true;
-    fetch('/api/content', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(r => {
-      if (!active || !r) return;
-      for (const [key, items] of Object.entries(r.content as Record<string, any[]>)) sections[key]?.splice(0, sections[key].length, ...items);
-      setVersion(v => v + 1);
-    }).catch(() => {});
-    return () => { active = false; };
-  }, [user?.id]);
-  return <Fragment key={version}>{children}</Fragment>;
+import { Fragment,useEffect,useState } from 'react';
+import {sections} from '@/lib/content';
+import {usePathname} from 'next/navigation';
+import {useAuth} from '@/components/auth-provider';
+export function ContentGate({children}:{children:React.ReactNode}){
+ const {user,isLoading}=useAuth();
+ const pathname=usePathname()||'/';
+ const bypass=pathname.startsWith('/admin')||pathname==='/content'||pathname.startsWith('/content/');
+ const identity=user?.id+':'+user?.membershipStatus;
+ const [loaded,setLoaded]=useState(''),[version,setVersion]=useState(0),[epoch,setEpoch]=useState(0),[error,setError]=useState(false);
+ const refresh=()=>setVersion(v=>v+1);
+ useEffect(()=>{
+  if(isLoading||bypass)return;
+  let active=true;setError(false);
+  fetch('/api/content',{cache:'no-store'}).then(async res=>{if(!res.ok)throw new Error('Content unavailable');return res.json();}).then(r=>{
+   if(!active)return;
+   for(const [key,items] of Object.entries(sections))items.splice(0,items.length,...(r.content[key]||[]));
+   setLoaded(identity);setEpoch(v=>v+1);
+  }).catch(()=>{if(!active)return;for(const items of Object.values(sections))items.splice(0,items.length);setError(true);setLoaded(identity);setEpoch(v=>v+1);});
+  return()=>{active=false;};
+ },[identity,isLoading,version,bypass]);
+ useEffect(()=>{window.addEventListener('cms-updated',refresh);return()=>window.removeEventListener('cms-updated',refresh);},[]);
+ if(bypass)return <>{children}</>;
+ if(isLoading||loaded!==identity)return <div className="min-h-screen grid place-items-center text-primary" role="status">Loading Ilé-Ifẹ̀ community…</div>;
+ return <Fragment key={identity+':'+epoch}>{error&&<div className="p-3 text-center bg-amber-100 text-amber-900" role="alert">Website content is temporarily unavailable. <button onClick={refresh} className="underline font-medium">Retry</button></div>}{children}</Fragment>;
 }

@@ -37,8 +37,8 @@ export interface IUser extends Document {
 
 const UserSchema = new Schema<IUser>(
   {
-    email: { type: String, unique: true, sparse: true, trim: true, lowercase: true, index: true },
-    phone: { type: String, unique: true, sparse: true, trim: true, index: true },
+    email: { type: String, trim: true, lowercase: true },
+    phone: { type: String, trim: true },
     name: { type: String, required: true },
     quarter: { type: String },
     passwordHash: { type: String, required: true },
@@ -85,7 +85,7 @@ export interface IChief extends Document {
 
 const ChiefSchema = new Schema<IChief>(
   {
-    slug: { type: String, required: true, unique: true, trim: true, lowercase: true, index: true },
+    slug: { type: String, required: true, trim: true, lowercase: true },
     name: { type: BilingualSchema, required: true },
     title: { type: BilingualSchema, required: true },
     quarter: { type: BilingualSchema, required: true },
@@ -137,7 +137,7 @@ export interface IPost extends Document {
 
 const PostSchema = new Schema<IPost>(
   {
-    slug: { type: String, required: true, unique: true, trim: true, lowercase: true, index: true },
+    slug: { type: String, required: true, trim: true, lowercase: true },
     postType: { type: String, enum: ['news', 'announcement', 'event'], required: true },
     category: {
       type: String,
@@ -214,7 +214,7 @@ export interface IHeritageItem extends Document {
 
 const HeritageItemSchema = new Schema<IHeritageItem>(
   {
-    slug: { type: String, required: true, unique: true, trim: true, lowercase: true, index: true },
+    slug: { type: String, required: true, trim: true, lowercase: true },
     type: { type: BilingualSchema, required: true },
     categoryKey: { type: String, enum: ['oriki', 'proverb', 'story', 'festival'], required: true },
     mediaType: { type: String, enum: ['text', 'image', 'audio', 'video'], required: true },
@@ -265,7 +265,7 @@ export interface ILevy extends Document {
 
 const LevySchema = new Schema<ILevy>(
   {
-    slug: { type: String, required: true, unique: true, trim: true, lowercase: true, index: true },
+    slug: { type: String, required: true, trim: true, lowercase: true },
     title: { type: BilingualSchema, required: true },
     description: { type: BilingualSchema, required: true },
     targetAmount: { type: Number, required: true, min: 0 },
@@ -308,9 +308,9 @@ export interface IPayment extends Document {
 
 const PaymentSchema = new Schema<IPayment>(
   {
-    paymentRef: { type: String, required: true, unique: true, trim: true, index: true },
+    paymentRef: { type: String, required: true, trim: true },
     payerName: { type: String, required: true },
-    payerEmail: { type: String, required: true, trim: true, lowercase: true, index: true },
+    payerEmail: { type: String, required: true, trim: true, lowercase: true },
     amount: { type: Number, required: true, min: 0 },
     currency: { type: String, required: true, default: 'NGN' },
     campaignTitle: { type: String, required: true },
@@ -376,7 +376,7 @@ export interface IProject extends Document {
 
 const ProjectSchema = new Schema<IProject>(
   {
-    slug: { type: String, required: true, unique: true, trim: true, lowercase: true, index: true },
+    slug: { type: String, required: true, trim: true, lowercase: true },
     title: { type: BilingualSchema, required: true },
     description: { type: BilingualSchema, required: true },
     budget: { type: Number, required: true, min: 0 },
@@ -412,7 +412,7 @@ export interface IProduct extends Document {
 
 const ProductSchema = new Schema<IProduct>(
   {
-    slug: { type: String, required: true, unique: true, trim: true, lowercase: true, index: true },
+    slug: { type: String, required: true, trim: true, lowercase: true },
     vendorId: { type: String, required: true },
     vendorName: { type: String, required: true },
     title: { type: BilingualSchema, required: true },
@@ -468,8 +468,8 @@ const OrderItemSchema = new Schema<IOrderItem>(
 const OrderSchema = new Schema<IOrder>(
   {
     buyerName: { type: String, required: true },
-    buyerEmail: { type: String, required: true, trim: true, lowercase: true, index: true },
-    buyerPhone: { type: String, required: true, trim: true, index: true },
+    buyerEmail: { type: String, required: true, trim: true, lowercase: true },
+    buyerPhone: { type: String, required: true, trim: true },
     items: [OrderItemSchema],
     subtotal: { type: Number, required: true, min: 0 },
     communityLevyAmount: { type: Number, required: true, min: 0 },
@@ -479,7 +479,7 @@ const OrderSchema = new Schema<IOrder>(
       enum: ['PENDING', 'PROCESSING', 'SHIPPED', 'DELIVERED', 'CANCELLED'],
       default: 'PENDING',
     },
-    paymentRef: { type: String, required: true, unique: true, trim: true, index: true },
+    paymentRef: { type: String, required: true, trim: true },
   },
   { timestamps: true }
 );
@@ -508,7 +508,7 @@ export interface ITour extends Document {
 
 const TourSchema = new Schema<ITour>(
   {
-    slug: { type: String, required: true, unique: true, trim: true, lowercase: true, index: true },
+    slug: { type: String, required: true, trim: true, lowercase: true },
     title: { type: BilingualSchema, required: true },
     description: { type: BilingualSchema, required: true },
     guideName: { type: String, required: true },
@@ -547,13 +547,13 @@ const BookingSchema = new Schema<IBooking>(
     tourId: { type: Schema.Types.ObjectId, ref: 'Tour', required: true },
     tourTitle: { type: String, required: true },
     customerName: { type: String, required: true },
-    customerEmail: { type: String, required: true, trim: true, lowercase: true, index: true },
-    customerPhone: { type: String, required: true, trim: true, index: true },
+    customerEmail: { type: String, required: true, trim: true, lowercase: true },
+    customerPhone: { type: String, required: true, trim: true },
     date: { type: Date, required: true },
     guestsCount: { type: Number, required: true, min: 1 },
     totalPrice: { type: Number, required: true, min: 0 },
     status: { type: String, enum: ['CONFIRMED', 'CANCELLED'], default: 'CONFIRMED' },
-    paymentRef: { type: String, sparse: true, trim: true, index: true },
+    paymentRef: { type: String, trim: true },
   },
   { timestamps: true }
 );
@@ -581,10 +581,10 @@ export interface IBusiness extends Document {
 
 const BusinessSchema = new Schema<IBusiness>(
   {
-    slug: { type: String, required: true, unique: true, trim: true, lowercase: true, index: true },
+    slug: { type: String, required: true, trim: true, lowercase: true },
     name: { type: String, required: true },
-    email: { type: String, sparse: true, trim: true, lowercase: true, index: true },
-    phone: { type: String, sparse: true, trim: true, index: true },
+    email: { type: String, trim: true, lowercase: true },
+    phone: { type: String, trim: true },
     category: { type: BilingualSchema, required: true },
     quarter: { type: BilingualSchema, required: true },
     address: { type: BilingualSchema, required: true },
@@ -621,7 +621,7 @@ const AuditLogSchema = new Schema<IAuditLog>(
     actorId: { type: String, required: true },
     actorName: { type: String, required: true },
     actorRole: { type: String, required: true },
-    actorEmail: { type: String, trim: true, lowercase: true, index: true },
+    actorEmail: { type: String, trim: true, lowercase: true },
     action: { type: String, required: true },
     category: {
       type: String,

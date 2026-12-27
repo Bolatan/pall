@@ -1,12 +1,12 @@
 import {randomUUID} from 'node:crypto';
 import mongoose from 'mongoose';
 import {database,cleanText,HttpError} from './db';
-import {actorFor,rateLimit} from './auth';
+import {actorFor,rateLimit,adminRoles} from './auth';
 import {canModerate,recordVisible} from './hub';
 import {getKind,type HubRecord} from '@/lib/hub/catalog';
 import type {UserPublic} from '@/lib/auth/types';
 import {allowedMime,CHUNK_BYTES,maxSize,attachmentUrl,type Attachment} from '@/lib/hub/media';
-type StoredFile=Attachment&{ownerId:string;state:'uploading'|'ready';createdAt:Date;recordId?:string;chunks:number};
+type StoredFile=Attachment&{ownerId:string;state:'uploading'|'ready';createdAt:Date;recordId?:string;chunks:number;scope?:'cms'};
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const cleanName=(s:unknown)=>cleanText(s,150).replace(/[\/\\\r\n\u0000-\u001f]/g,'_')||'attachment';
 function signature(mime:string,b:Buffer){
@@ -25,18 +25,20 @@ function signature(mime:string,b:Buffer){
  }
 }
 const dataBuffer=(data:any)=>Buffer.isBuffer(data)?data:Buffer.from(data.buffer.subarray(0,data.position??data.buffer.length));
-export async function startUpload(req:Request,body:any){
+export async function startUpload(req:Request,body:any,scope?:'cms'){
  const a=(await actorFor(req))!,db=await database();await rateLimit('upload:'+a.id,20,60);
+ if(scope==='cms'&&!adminRoles.includes(a.role))throw new HttpError(403,'Administrator access required.');
  const mime=cleanText(body.mime,60),size=Number(body.size);
+ if(scope==='cms'&&!/^(image|video)\//.test(mime))throw new HttpError(400,'Choose an image or video.');
  if(!allowedMime.includes(mime as any)||!Number.isInteger(size)||size<12||size>maxSize(mime))throw new HttpError(400,'Use a supported image, PDF, audio or video within the stated file-size limit.');
  if(body.consent!==true)throw new HttpError(400,'Confirm you are authorised to store this attachment.');
- const f:StoredFile={id:randomUUID(),name:cleanName(body.name),mime,size,private:body.private!==false,ownerId:a.id,state:'uploading',createdAt:new Date(),chunks:Math.ceil(size/CHUNK_BYTES)};
+ const f:StoredFile={id:randomUUID(),name:cleanName(body.name),mime,size,private:body.private!==false,ownerId:a.id,state:'uploading',createdAt:new Date(),chunks:Math.ceil(size/CHUNK_BYTES),...(scope?{scope}:{})};
  // All uploads are inaccessible to others until a record references the file and is approved.
  await db.collection<StoredFile>('hub_media').insertOne(f);return {id:f.id,chunkBytes:CHUNK_BYTES,chunks:f.chunks};
 }
-export async function putChunk(req:Request,id:string,index:number){
+export async function putChunk(req:Request,id:string,index:number,scope?:'cms'){
  const a=(await actorFor(req))!,db=await database();
- const f=uuid.test(id)?await db.collection<StoredFile>('hub_media').findOne({id,ownerId:a.id,state:'uploading'}):null;
+ const f=uuid.test(id)?await db.collection<StoredFile>('hub_media').findOne({id,ownerId:a.id,state:'uploading',scope:scope||{$exists:false}}):null;
  if(!f)throw new HttpError(404,'Upload not found.');
  if(!Number.isInteger(index)||index<0||index>=f.chunks)throw new HttpError(400,'Invalid chunk index.');
  const expected=Math.min(CHUNK_BYTES,f.size-index*CHUNK_BYTES);
@@ -48,8 +50,8 @@ export async function putChunk(req:Request,id:string,index:number){
  catch(e:any){if(e.code!==11000)throw e;const old=await db.collection('hub_media_chunks').findOne({fileId:id,index});if(!old||!dataBuffer(old.data).equals(data))throw new HttpError(409,'A different chunk was already uploaded. Start a new upload.');}
  return {received:index};
 }
-export async function finishUpload(req:Request,id:string){
- const a=(await actorFor(req))!,db=await database();const f=uuid.test(id)?await db.collection<StoredFile>('hub_media').findOne({id,ownerId:a.id}):null;
+export async function finishUpload(req:Request,id:string,scope?:'cms'){
+ const a=(await actorFor(req))!,db=await database();const f=uuid.test(id)?await db.collection<StoredFile>('hub_media').findOne({id,ownerId:a.id,scope:scope||{$exists:false}}):null;
  if(!f)throw new HttpError(404,'Upload not found.');
  if(f.state!=='ready'){
  const total=await db.collection('hub_media_chunks').aggregate([{$match:{fileId:id}},{$group:{_id:null,count:{$sum:1},size:{$sum:'$size'}}}]).next();
@@ -63,7 +65,7 @@ export async function prepareAttachments(raw:unknown,actor:UserPublic,recordId:s
  if(!Array.isArray(raw)||raw.length>8)throw new HttpError(400,'Attach up to eight files per record.');
  const db=await database(),out:Attachment[]=[];
  for(const item of raw){const id=cleanText(item?.id,36);if(!uuid.test(id)||out.some(x=>x.id===id))throw new HttpError(400,'Invalid attachment.');
- const f=await db.collection<StoredFile>('hub_media').findOne({id,state:'ready'},{session});
+ const f=await db.collection<StoredFile>('hub_media').findOne({id,state:'ready',scope:{$exists:false}},{session});
  if(!f||f.recordId&&f.recordId!==recordId||f.ownerId!==actor.id&&!existing.some(x=>x.id===id))throw new HttpError(403,'Attachment unavailable.');
  if(f.private&&item.private===false)throw new HttpError(400,'A private upload cannot be made public. Upload a new authorised copy.');
  const changed=await db.collection<StoredFile>('hub_media').updateOne({id,$or:[{recordId:{$exists:false}},{recordId}]},{$set:{recordId}},{session});
@@ -75,10 +77,17 @@ export async function prepareAttachments(raw:unknown,actor:UserPublic,recordId:s
 export async function mediaResponse(req:Request,id:string){
  const db=await database(),a=await actorFor(req,false),f=uuid.test(id)?await db.collection<StoredFile>('hub_media').findOne({id,state:'ready'}):null;
  if(!f)throw new HttpError(404,'File not found.');
+ if(f.scope==='cms'){
+  const {canReadCms}=await import('./cms');
+  const item=f.recordId?.startsWith('cms:')?await db.collection('site_cms_items').findOne({id:f.recordId.slice(4),'media.id':id}):null;
+  const isAdmin=!!a&&adminRoles.includes(a.role);
+  if(!isAdmin&&(!item||!canReadCms(item as any,a)))throw new HttpError(404,'File not found.');
+ }else{
  const r=f.recordId?await db.collection<HubRecord>('hub_records').findOne({id:f.recordId,'attachments.id':id}):null;
  const k=r?getKind(r.kind):undefined,attachment=r?.attachments?.find(x=>x.id===id);
  const privileged=!!a&&(a.id===f.ownerId||!!r&&!!k&&(r.ownerId===a.id||canModerate(k,a)));
  if(!privileged&&(!r||!k||!attachment||attachment.private||!recordVisible(r,a,k)))throw new HttpError(404,'File not found.');
+ }
  // Range responses support audio/video under the serverless response size limit.
  const header=req.headers.get('range');let start=0,end=f.size-1;let partial=!!header||f.size>3*CHUNK_BYTES;
  if(header){const m=/^bytes=(\d*)-(\d*)$/.exec(header);if(!m||!m[1]&&!m[2])return new Response(null,{status:416,headers:{'Content-Range':'bytes */'+f.size}});

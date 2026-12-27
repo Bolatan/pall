@@ -12,6 +12,8 @@ export async function database() {
   const db = connection.connection.db;
   if (!db) throw unavailable();
   if (!indexPromise) indexPromise = Promise.all([
+    db.collection('site_cms_items').createIndexes([{key:{id:1},unique:true},{key:{slug:1},unique:true},{key:{section:1,status:1,updatedAt:-1}},{key:{status:1,scheduledAt:1}},{key:{notifyState:1,status:1}}]),
+    db.collection('site_cms_control').createIndex({key:1},{unique:true}),
     db.collection('hub_sessions').createIndexes([{key:{accessHash:1},unique:true},{key:{refreshHash:1},unique:true},{key:{refreshUntil:1},expireAfterSeconds:0}]),
     db.collection('hub_otp').createIndexes([{key:{userId:1},unique:true},{key:{expiresAt:1},expireAfterSeconds:0}]),
     db.collection('hub_resets').createIndexes([{key:{userId:1},unique:true},{key:{digest:1},unique:true},{key:{expiresAt:1},expireAfterSeconds:0}]),

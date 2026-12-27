@@ -2,6 +2,8 @@
 import {SignedIn} from '@/components/signed-in';
 import {HubWorkspace} from '@/components/hub-workspace';
 import {LegacyPreview} from '@/components/legacy-preview';
+import {CmsRichText,CmsMediaGallery} from '@/components/cms-content-view';
+import {cmsUrl} from '@/lib/cms';
 
 import { HeroBackdrop } from '@/components/hero-backdrop';
 
@@ -703,7 +705,7 @@ export default function CommunityPage() {
               </div>
 
               <div className="text-sm leading-relaxed space-y-3 text-foreground/90 whitespace-pre-line">
-                {selectedNews.body[language]}
+                <CmsRichText html={(selectedNews as any).cmsRichText?.['body.'+language]} fallback={selectedNews.body[language]}/><CmsMediaGallery media={(selectedNews as any).cmsMedia}/>{(selectedNews as any).cmsSlug&&<Link className="text-primary underline" href={cmsUrl((selectedNews as any).cmsSlug)}>Open full article</Link>}
               </div>
 
               {/* Broadcast Dispatch History */}

@@ -1,0 +1,184 @@
+import {randomUUID} from 'node:crypto';
+import type {UserPublic} from '@/lib/auth/types';
+import {database,HttpError} from './db';
+import {contentSeeds} from '@/lib/content';
+import {type CmsItem,type CmsStatus,type CmsMedia,cmsStatuses,contentTemplates,sectionLabels,itemTitle,itemDescription,slugify,legacyStatus,publicationStatusSections,accessLevel,cmsVisible,sanitizeRichText,plainText,safeMediaUrl,cmsUrl} from '@/lib/cms';
+type DB=Awaited<ReturnType<typeof database>>;
+type Stored=CmsItem&{searchText:string};
+const collection=(db:DB)=>db.collection<Stored>('site_cms_items');
+const validSection=(section:string)=>Object.prototype.hasOwnProperty.call(contentTemplates,section);
+const searchText=(d:Record<string,any>,seoTitle='',seoDescription='')=>[itemTitle(d),itemTitle(d,'yo'),itemDescription(d),itemDescription(d,'yo'),seoTitle,seoDescription].join(' ').slice(0,20000);
+const text=(v:unknown,n:number)=>typeof v==='string'?v.trim().slice(0,n):'';
+const escapeRegex=(s:string)=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function normalSeed(section:string,raw:any,archived:boolean,origin:string,authorId:string,originalDate:string):Stored{
+ const data={...raw,id:String(raw.id||'lineage-'+raw.order)},id=section+':'+data.id;
+ const status=archived?'archived':legacyStatus(section,data),now=new Date().toISOString();
+ return {id,section,data,status,slug:slugify(itemTitle(data)).slice(0,64)+'-'+slugify(id).slice(-35),seoTitle:'',seoDescription:'',featured:false,sample:origin==='Bundled sample'||contentSeeds[section].some(x=>String(x.id)===data.id)||/demo:|sample |illustrative|àpẹẹrẹ/i.test(itemTitle(data)),media:[],richText:{},createdAt:originalDate||now,updatedAt:originalDate||now,authorId:authorId||'system',authorName:origin,revision:1,history:[{at:now,by:authorId||'system',name:origin,action:archived?'imported archived sample':'imported',status}],publishedAt:status==='published'?originalDate||now:undefined,notify:false,searchText:searchText(data)};
+}
+let synced:Promise<void>|undefined;
+export async function syncCms(db:DB){
+ // Repeated starts and concurrent invocations are safe; old site_content is preserved as a backup.
+ if(!synced)synced=(async()=>{
+  const marker=db.collection('site_cms_control');
+  if(await marker.findOne({key:'initial-content-v1',complete:true}))return;
+  const legacy=await db.collection('site_content').find({}).toArray(),byKey=new Map(legacy.map(d=>[d.key,d]));
+  for(const [section,seeds] of Object.entries(contentSeeds)){
+   const doc=byKey.get(section);
+   const existing=Array.isArray(doc?.items)?doc!.items.filter((x:any)=>x&&typeof x==='object'):[];
+   const rows=new Map<string,Stored>();
+   const date=doc?.updatedAt?new Date(doc.updatedAt).toISOString():'';
+   for(const raw of existing){const item=normalSeed(section,raw,false,doc?.updatedBy?'Legacy edited content':'Imported website content',doc?.updatedBy||'',date);rows.set(item.id,item);}
+   for(const raw of seeds){const item=normalSeed(section,raw,!!doc?.updatedBy,'Bundled sample','','');if(!rows.has(item.id))rows.set(item.id,item);}
+   if(rows.size)await collection(db).bulkWrite(Array.from(rows.values()).map(item=>({updateOne:{filter:{id:item.id},update:{$setOnInsert:item},upsert:true}})),{ordered:false});
+  }
+  await marker.updateOne({key:'initial-content-v1'},{$set:{complete:true,completedAt:new Date()}},{upsert:true});
+ })().catch(e=>{synced=undefined;throw e;});
+ await synced;
+}
+export async function cmsDatabase(){const db=await database();await syncCms(db);return db;}
+export async function publishDue(db:DB){
+ const now=new Date().toISOString(),due=await collection(db).find({status:'scheduled',deleted:{$ne:true},scheduledAt:{$lte:now}}).sort({scheduledAt:1}).limit(100).toArray();let published=0;
+ for(const row of due){
+  const canNotify=row.notify&&!row.sample&&accessLevel(row.data)==='public'&&['newsItems','palaceStatements'].includes(row.section);
+  const result=await collection(db).updateOne({id:row.id,revision:row.revision,status:'scheduled'},{$set:{status:'published',publishedAt:now,updatedAt:now,publication:randomUUID(),notifyState:canNotify?'pending':undefined,notifyCursor:''},$inc:{revision:1},$push:{history:{$each:[{at:now,by:'system',name:'Scheduler',action:'scheduled publication',status:'published'}],$slice:-50}},$unset:{scheduledAt:''}});
+  published+=result.modifiedCount;
+ }
+ return published;
+}
+export function canReadCms(row:CmsItem,actor?:UserPublic|null){return (row.section!=='heritageItems'||['public','members','restricted'].includes(row.data.access))&&cmsVisible(row,actor?.membershipStatus==='APPROVED');}
+export function cmsPublicData(row:CmsItem):Record<string,any>{
+ const data={...row.data};
+ for(const k of ['consentGiver','consentForm','contributorId','rejectionReason','rsvps','broadcastLogs','createdBy','ownerName','email'])delete data[k];
+ if(publicationStatusSections.includes(row.section))data.status='published';
+ if(row.section==='vendors')delete data.phone;
+ return {...data,cmsSlug:row.slug,cmsFeatured:row.featured,cmsSample:row.sample,cmsMedia:row.media||[],cmsRichText:row.richText||{},cmsAuthor:row.authorName,cmsPublishedAt:row.publishedAt};
+}
+export async function publicCmsContent(actor?:UserPublic|null){
+ const db=await cmsDatabase();await publishDue(db);
+ const rows=await collection(db).find({status:'published',deleted:{$ne:true}}).sort({publishedAt:-1}).toArray();
+ return Object.fromEntries(Object.keys(contentTemplates).map(section=>[section,rows.filter(x=>x.section===section&&canReadCms(x,actor)).sort((a,b)=>section==='royalLineage'||section==='chiefs'?Number(a.data.order||0)-Number(b.data.order||0):0).map(cmsPublicData)]));
+}
+export async function publicCmsArticle(slug:string,actor?:UserPublic|null){
+ const db=await cmsDatabase();await publishDue(db);
+ const row=await collection(db).findOne({slug,status:'published',deleted:{$ne:true}});
+ return row&&canReadCms(row,actor)?row:null;
+}
+export async function listCms(params:URLSearchParams){
+ const db=await cmsDatabase();await publishDue(db);
+ const query:Record<string,any>={deleted:{$ne:true}},section=params.get('section')||'',status=params.get('status')||'',q=text(params.get('q'),120);
+ if(section&&validSection(section))query.section=section;
+ if(cmsStatuses.includes(status as CmsStatus))query.status=status;
+ if(q)query.searchText={$regex:escapeRegex(q),$options:'i'};
+ const page=Math.max(1,Math.min(10000,Math.floor(Number(params.get('page'))||1))),limit=20;
+ const [items,total,counts]=await Promise.all([collection(db).find(query,{projection:{_id:0,searchText:0}}).sort({updatedAt:-1,id:1}).skip((page-1)*limit).limit(limit).toArray(),collection(db).countDocuments(query),collection(db).aggregate([{$match:{deleted:{$ne:true}}},{$group:{_id:'$section',count:{$sum:1}}}]).toArray()]);
+ return {items,total,page,limit,counts:Object.fromEntries(counts.map(c=>[c._id,c.count])),sections:sectionLabels};
+}
+function cleanValue(value:any,depth=0):any{
+ if(depth>6)throw new HttpError(400,'Content nesting is too deep.');
+ if(typeof value==='string'){if(value.length>30000)throw new HttpError(400,'A text field is too long.');return value;}
+ if(typeof value==='number'){if(!Number.isFinite(value))throw new HttpError(400,'Use a valid number.');return value;}
+ if(typeof value==='boolean'||value===null)return value;
+ if(Array.isArray(value)){if(value.length>100)throw new HttpError(400,'Too many list entries.');return value.map(v=>cleanValue(v,depth+1));}
+ if(value&&typeof value==='object'){const out:Record<string,any>={};for(const [k,v] of Object.entries(value)){if(!/^[a-zA-Z][a-zA-Z0-9_]{0,79}$/.test(k)||['constructor','prototype','__proto__'].includes(k))throw new HttpError(400,'Invalid field name.');out[k]=cleanValue(v,depth+1);}return out;}
+ throw new HttpError(400,'Invalid content field.');
+}
+function shape(template:any,value:any,path:string):any{
+ if(value===undefined)return structuredClone(template);
+ if(template===null||template===undefined)return cleanValue(value);
+ if(Array.isArray(template)){
+  if(!Array.isArray(value))throw new HttpError(400,'Use a list for '+path);
+  return cleanValue(value);
+ }
+ if(typeof template==='object'){
+  if(!value||typeof value!=='object'||Array.isArray(value))throw new HttpError(400,'Invalid field '+path);
+  const out:Record<string,any>={};for(const k of Object.keys(template))out[k]=shape(template[k],value[k],path+'.'+k);return out;
+ }
+ if(typeof template!==typeof value)throw new HttpError(400,'Invalid field '+path);
+ if(typeof value==='string'&&/(?:^|\.)(?:image|src|audioUrl|videoUrl|url|thumbnail|cover)$/i.test(path)&&value&&!safeMediaUrl(value))throw new HttpError(400,'Use HTTPS or a local media URL.');
+ return cleanValue(value);
+}
+async function getMedia(db:DB,actor:UserPublic,id:string,raw:any,old?:Stored):Promise<CmsMedia[]>{
+ if(!Array.isArray(raw)||raw.length>12)throw new HttpError(400,'Attach up to 12 images or videos.');
+ const result:CmsMedia[]=[];
+ for(const mid of raw){
+  if(typeof mid!=='string'||result.some(m=>m.id===mid))throw new HttpError(400,'Invalid attachment.');
+  const owner=await db.collection('hub_media').findOne({id:mid,scope:'cms',state:'ready'});
+  if(!owner||owner.recordId&&owner.recordId!=='cms:'+id||owner.ownerId!==actor.id&&!old?.media.some(m=>m.id===mid))throw new HttpError(403,'Attachment unavailable.');
+  const linked=await db.collection('hub_media').updateOne({id:mid,scope:'cms',$or:[{recordId:{$exists:false}},{recordId:'cms:'+id}]},{$set:{recordId:'cms:'+id}});
+  if(!linked.matchedCount)throw new HttpError(409,'Attachment already linked.');
+  result.push({id:mid,name:owner.name,mime:owner.mime,size:owner.size,url:'/api/hub/media/'+mid});
+ }
+ return result;
+}
+export async function saveCms(actor:UserPublic,body:any){
+ const db=await cmsDatabase(),col=collection(db),now=new Date().toISOString(),section=text(body?.section,50),op=body?.operation;
+ if(!validSection(section)||!['create','update','delete'].includes(op))throw new HttpError(400,'Invalid content operation.');
+ if(section==='palaceStatements'&&actor.role==='UNION_OFFICER')throw new HttpError(403,'Only palace or super administrators may edit palace statements.');
+ const old=op==='create'?undefined:await col.findOne({id:text(body.id,150),section,deleted:{$ne:true}});
+ if(op!=='create'&&(!old||old.revision!==body.revision))throw new HttpError(409,'Record changed or no longer exists. Reload before editing.');
+ if(op==='delete'&&old){
+  const result=await col.updateOne({id:old.id,revision:old.revision},{$set:{deleted:true,status:'archived',updatedAt:now,notify:false},$unset:{scheduledAt:'',notifyState:''},$inc:{revision:1},$push:{history:{$each:[{at:now,by:actor.id,name:actor.name,action:'deleted',status:'archived'}],$slice:-50}}});
+  if(!result.modifiedCount)throw new HttpError(409,'Record changed.');return {ok:true};
+ }
+ const status=body.status as CmsStatus;
+ if(!cmsStatuses.includes(status))throw new HttpError(400,'Invalid publication status.');
+ const id=old?.id||randomUUID(),template={...contentTemplates[section],...old?.data};
+ if(!body.data||typeof body.data!=='object'||Array.isArray(body.data))throw new HttpError(400,'Complete the content fields.');
+ const data:Record<string,any>={};
+ for(const key of Object.keys(template)){
+  if(['id','createdBy','rsvps','broadcastLogs','contributorId','rejectionReason'].includes(key)){if(old?.data[key]!==undefined)data[key]=old.data[key];continue;}
+  if(key==='status'&&publicationStatusSections.includes(section))continue;
+  data[key]=shape(template[key],body.data[key],key);
+ }
+ data.id=old?.data.id||id;
+ const richText:Record<string,string>={};
+ for(const [path,value] of Object.entries(body.richText||{})){
+  const [field,lang,...extra]=path.split('.');
+  if(extra.length||!['body','description','textContent','bio','responsibilities'].includes(field)||!['en','yo'].includes(lang)||!data[field]||typeof data[field][lang]!=='string')continue;
+  const html=sanitizeRichText(value);richText[path]=html;data[field][lang]=plainText(html);
+ }
+ if(JSON.stringify({data,richText}).length>300000)throw new HttpError(400,'Content exceeds the size limit.');
+ if(status==='published'||status==='scheduled'){
+  if(section==='heritageItems'&&!['public','members','restricted'].includes(data.access))throw new HttpError(400,'Choose an access level for heritage content.');
+  if(itemTitle({...data,id:''})==='Untitled'||!itemTitle({...data,id:''}).trim())throw new HttpError(400,'Enter a title or name before publication.');
+  if(section==='heritageItems'&&['audio','video'].includes(data.mediaType)&&(!data.consentGiver||!data.consentForm))throw new HttpError(400,'Record contributor consent before publishing recordings.');
+ }
+ const slug=slugify(text(body.slug,100)||itemTitle(data)+'-'+id.slice(-8));
+ if(await col.findOne({slug,id:{$ne:id}}))throw new HttpError(409,'This URL slug is already used.');
+ let scheduledAt:string|undefined;
+ if(status==='scheduled'){
+  const value=new Date(body.scheduledAt);if(!Number.isFinite(+value)||+value<=Date.now())throw new HttpError(400,'Select a future publication time.');scheduledAt=value.toISOString();
+ }
+ const media=await getMedia(db,actor,id,body.mediaIds||[],old||undefined);
+ // Unlinked or non-CMS media routes cannot be introduced through a string field.
+ const serialized=JSON.stringify(data);
+ for(const match of Array.from(serialized.matchAll(/\/api\/hub\/media\/([a-z0-9-]+)/gi)))if(!media.some(m=>m.id===match[1]))throw new HttpError(400,'Upload or attach referenced media to this item.');
+ const sample=old?.sample===true&&body.confirmReviewed!==true;
+ const notify=body.notify===true&&!sample&&accessLevel(data)==='public'&&['newsItems','palaceStatements'].includes(section);
+ const freshPublication=status==='published'&&old?.status!=='published';
+ const history=[...(old?.history||[]),{at:now,by:actor.id,name:actor.name,action:op==='create'?'created':old?.status===status?'edited':'status changed',status}].slice(-50);
+ const item:Stored={id,section,data,status,slug,seoTitle:text(body.seoTitle,160),seoDescription:text(body.seoDescription,320),featured:body.featured===true,sample,richText,media,createdAt:old?.createdAt||now,updatedAt:now,authorId:old?.authorId&&old.authorId!=='system'?old.authorId:actor.id,authorName:old?.authorId&&old.authorId!=='system'?old.authorName:actor.name,revision:(old?.revision||0)+1,history,notify,searchText:searchText(data,text(body.seoTitle,160),text(body.seoDescription,320))};
+ if(scheduledAt)item.scheduledAt=scheduledAt;
+ if(status==='published'){item.publishedAt=freshPublication?now:old?.publishedAt||now;item.publication=freshPublication?randomUUID():old?.publication||randomUUID();if(freshPublication&&notify){item.notifyState='pending';item.notifyCursor='';}else if(!freshPublication&&notify&&old?.notifyState){item.notifyState=old.notifyState;item.notifyCursor=old.notifyCursor;}}
+ try{
+  if(old){const result=await col.replaceOne({id,revision:old.revision},item);if(!result.modifiedCount)throw new HttpError(409,'Record changed. Reload before editing.');}
+  else await col.insertOne(item);
+ }catch(e:any){if(e.code===11000)throw new HttpError(409,'Slug already exists.');throw e;}
+ return {ok:true,item};
+}
+// Scheduled publications are visible on the first public / CMS request at or after their due time.
+// Emails use the existing durable notification queue and membership opt-in.
+export async function runCmsMaintenance(){
+ const db=await cmsDatabase(),published=await publishDue(db),now=new Date();
+ const row=await collection(db).findOne({status:'published',notify:true,notifyState:'pending',sample:false,deleted:{$ne:true}},{sort:{publishedAt:1}});
+ if(!row||!row.publication)return {published,queued:0};
+ if(!cmsVisible(row)||!['newsItems','palaceStatements'].includes(row.section))return {published,queued:0};
+ const recipients=await db.collection('hub_preferences').find({email:true,userId:{$gt:row.notifyCursor||''}}).sort({userId:1}).limit(100).toArray();
+ const base=(process.env.APP_BASE_URL||process.env.NEXT_PUBLIC_SITE_URL||'').replace(/\/$/,'');
+ let queued=0;for(const p of recipients){
+  const key='cms:'+row.publication+':'+p.userId;
+  const r=await db.collection('hub_notifications').updateOne({key},{$setOnInsert:{id:randomUUID(),key,recipientId:p.userId,actorId:row.authorId,ref:row.id,cmsPublication:row.publication,channel:'email',subject:itemTitle(row.data),body:itemDescription(row.data).slice(0,4000)+(base?'\n\n'+base+cmsUrl(row.slug):''),state:'queued',createdAt:now,nextAttemptAt:now}},{upsert:true});queued+=r.upsertedCount;
+ }
+ await collection(db).updateOne({id:row.id,publication:row.publication,notifyState:'pending'},{$set:{notifyCursor:recipients[recipients.length-1]?.userId||row.notifyCursor||'',notifyState:recipients.length<100?'queued':'pending'}});
+ return {published,queued};
+}

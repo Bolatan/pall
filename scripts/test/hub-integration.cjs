@@ -40,6 +40,23 @@ async function run(){
  async function officer(email,role){const salt=randomBytes(24).toString('hex'),id=new ObjectId();await db.collection('users').insertOne({_id:id,email,name:email,role,isActive:true,membershipStatus:'APPROVED',passwordSalt:salt,passwordHash:scryptSync(password,salt,64).toString('hex'),createdAt:new Date(),updatedAt:new Date()});const l=await request('/api/auth/login','POST',{identifier:email,password});assert.equal(l.data.requiresVerification,true);const v=await request('/api/auth/verify-otp','POST',{identifier:email,code:await otp(email)});return {cookie:v.cookie,user:v.data.user};}
  const admin=await officer('admin@pall.test','SUPER_ADMIN'),staff=await officer('officer@pall.test','PALACE_ADMIN');
  check('staff password + MFA');
+ const editor=await officer('editor@pall.test','CONTENT_EDITOR');
+ await request('/api/admin/content','GET',undefined,'',401);
+ await request('/api/admin/content','GET',undefined,buyer.cookie,403);
+ await request('/api/admin/content','GET',undefined,editor.cookie,403);
+ const deniedPage=await fetch(base+'/admin/content',{headers:{Cookie:buyer.cookie},redirect:'manual'});assert([307,308].includes(deniedPage.status));
+ const imported=await request('/api/admin/content?section=royalLineage','GET',undefined,admin.cookie);assert(imported.data.total>0);
+ assert(await db.collection('site_cms_items').countDocuments({sample:true})>0);
+ const cmsData={operation:'create',section:'newsItems',status:'draft',slug:'integration-cms-article',data:{title:{en:'Integration CMS article',yo:'Àpilẹ̀kọ'},body:{en:'Draft text',yo:''},category:'community'},richText:{'body.en':'<b>Article body</b><script>bad()</script>'},mediaIds:[]};
+ const draft=(await request('/api/admin/content','POST',cmsData,admin.cookie)).data.item;assert.equal(draft.status,'draft');
+ assert(!(await request('/api/content')).data.content.newsItems.some(r=>r.id===draft.data.id));
+ const pub=(await request('/api/admin/content','POST',{...cmsData,operation:'update',id:draft.id,revision:draft.revision,status:'published',featured:true},admin.cookie)).data.item;
+ assert((await request('/api/content')).data.content.newsItems.some(r=>r.id===draft.data.id&&r.cmsFeatured));
+ await request('/content/'+pub.slug);
+ await request('/api/admin/content','POST',{operation:'delete',section:'newsItems',id:pub.id,revision:pub.revision},admin.cookie);
+ assert(!(await request('/api/content')).data.content.newsItems.some(r=>r.id===draft.data.id));
+ check('CMS sample sync, admin-only access, publication and deletion');
+
  await request('/api/admin/memberships','POST',{targetUserId:buyer.user.id,action:'APPROVED'},admin.cookie);
  await request('/api/hub/membership','POST',{consent:true},buyer.cookie).then(async r=>{assert(r.data.card.qr.startsWith('data:image/png'));await request('/api/hub/membership?code='+r.data.card.code).then(x=>assert.equal(x.data.valid,true));await request('/api/hub/membership','POST',{revoke:true},buyer.cookie);await request('/api/hub/membership?code='+r.data.card.code).then(x=>assert.equal(x.data.valid,false));});
  check('approved QR membership and revocation');
