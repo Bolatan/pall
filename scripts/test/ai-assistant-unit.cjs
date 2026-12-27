@@ -9,6 +9,12 @@ function load(relative,mocks={}){
  return mod.exports;
 }
 const policy=load('lib/hub/ai-assistant.ts'),catalog=load('lib/hub/catalog.ts');
+const returnPath=load('lib/auth/return-path.ts');
+assert.equal(returnPath.safeReturnPath('/admin/content?section=quarters'),'/admin/content?section=quarters');
+assert.equal(returnPath.safeReturnPath('//evil.example'),'/dashboard');
+assert.equal(returnPath.safeReturnPath('/%2foutside.example'),'/dashboard');
+assert.equal(returnPath.safeReturnPath('/login?from=/admin'),'/dashboard');
+assert(returnPath.loginPath('/admin/content').includes('%2Fadmin%2Fcontent'));
 assert.equal(policy.normalize('Ilé-Ifẹ̀ Ọlọ́jọ́'),'ile ife olojo');
 const source={id:'1',kind:'landmark',title:'Ọlọ́jọ́ Museum',description:'Bronze and ancient sculptures',details:{location:'Ilé-Ifẹ̀'},url:'/hub/tourism?record=1'};
 assert.equal(policy.rankSources([source],'Olojo museum')[0].source.id,'1');

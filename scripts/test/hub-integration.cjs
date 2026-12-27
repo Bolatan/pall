@@ -41,6 +41,14 @@ async function run(){
  const admin=await officer('admin@pall.test','SUPER_ADMIN'),staff=await officer('officer@pall.test','PALACE_ADMIN');
  check('staff password + MFA');
  const editor=await officer('editor@pall.test','CONTENT_EDITOR');
+ const adminLogin=await fetch(base+'/admin/content?section=quarters',{redirect:'manual'});
+ assert([307,308].includes(adminLogin.status));assert(new URL(adminLogin.headers.get('location'),base).searchParams.get('from')==='/admin/content?section=quarters');
+ const refreshCookie=admin.cookie.split('; ').find(c=>c.startsWith('pall_refresh='));
+ const refreshed=await request('/api/auth/refresh','POST',{},refreshCookie);
+ assert.equal(refreshed.data.user.role,'SUPER_ADMIN');admin.cookie=refreshed.cookie;
+ await request('/api/admin/content?section=quarters','GET',undefined,admin.cookie);
+ check('expired access recovery retains administrator identity and original return page');
+
  await request('/api/admin/content','GET',undefined,'',401);
  await request('/api/admin/content','GET',undefined,buyer.cookie,403);
  await request('/api/admin/content','GET',undefined,editor.cookie,403);
