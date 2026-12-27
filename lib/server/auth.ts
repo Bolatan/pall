@@ -144,7 +144,7 @@ export async function listMembers(request:Request){await requireRole(request,adm
 export async function changeMember(request:Request,body:any){
   const a=await requireRole(request,adminRoles);const id=cleanText(body.targetUserId,32);
   if(!Types.ObjectId.isValid(id)||!['APPROVED','REJECTED'].includes(body.action)||id===a.id)throw new HttpError(400,'Invalid membership change.');
-  const u=await User.findById(id);if(!u||staffRoles.includes(u.role))throw new HttpError(403,'Cannot change administrative membership.');
+  const u=await User.findById(id);if(!u||!u.isActive||staffRoles.includes(u.role))throw new HttpError(403,'Cannot change administrative membership.');
   u.membershipStatus=body.action;u.membershipApprovedBy=a.id;u.membershipApprovedAt=new Date();
   if(u.role==='USER'&&body.action==='APPROVED')u.role='MEMBER';
   if(u.role==='MEMBER'&&body.action==='REJECTED')u.role='USER';
@@ -154,7 +154,7 @@ export async function changeMember(request:Request,body:any){
 export async function changeRole(request:Request,body:any){
   const a=await requireRole(request,['SUPER_ADMIN']);const id=cleanText(body.targetUserId,32),role=body.role as UserRole;
   if(!Types.ObjectId.isValid(id)||id===a.id||!ROLES.includes(role)||role==='SUPER_ADMIN')throw new HttpError(400,'Invalid role change.');
-  const u=await User.findById(id);if(!u||u.role==='SUPER_ADMIN')throw new HttpError(403,'Cannot change a super administrator.');
+  const u=await User.findById(id);if(!u||!u.isActive||u.role==='SUPER_ADMIN')throw new HttpError(403,'Cannot change a super administrator.');
   u.role=role;await u.save();const db=await database();await db.collection('hub_sessions').deleteMany({userId:id});await audit(a,'ROLE_CHANGED','ADMIN',id,{role});
   return publicUser(u);
 }

@@ -1,4 +1,5 @@
 'use client';
+import {HubWorkspace} from '@/components/hub-workspace';
 import {LegacyPreview} from '@/components/legacy-preview';
 
 import { HeroBackdrop } from '@/components/hero-backdrop';
@@ -321,7 +322,8 @@ export default function HeritagePage() {
   };
 
   return (
-    <div data-legacy-preview className="flex flex-col">
+    <div><HubWorkspace moduleId="museum"/><details className="container mx-auto px-4 py-6"><summary className="cursor-pointer rounded-lg border bg-muted/30 p-4 font-semibold text-primary">Explore previous cultural reference content and sample layouts</summary>
+      <div data-legacy-preview className="flex flex-col">
       <LegacyPreview module="museum"/>
       {/* Hero */}
       <section className="hero-section relative min-h-[40vh] overflow-hidden">
@@ -1239,6 +1241,6 @@ export default function HeritagePage() {
           )}
         </DialogContent>
       </Dialog>
-    </div>
+    </div></details></div>
   );
 }

@@ -39,14 +39,40 @@ export async function notifyContact(contact: {email?: string; phone?: string}, s
 }
 // Persist outcome, not secrets, and never label provider acceptance as final delivery.
 export async function trackedNotification(to: {email?:string; phone?:string}, subject:string, body:string, actorId:string, ref:string) {
-  const db = await database(); const id = randomUUID();
-  await db.collection('hub_notifications').insertOne({ id, actorId, ref, channel:to.email?'email':'sms', state:'pending', createdAt:new Date() });
-  try {
-    const providerId = await notifyContact(to,subject,body);
-    await db.collection('hub_notifications').updateOne({id},{$set:{state:'accepted',providerId,updatedAt:new Date()}});
-    return {id,state:'accepted'};
-  } catch {
-    await db.collection('hub_notifications').updateOne({id},{$set:{state:'failed',updatedAt:new Date()}});
-    return {id,state:'failed'};
-  }
+  const db=await database(),channel=to.email?'email':'sms',address=to.email||to.phone||'';
+  const {User}=await import('@/lib/models');const recipient=await User.findOne(channel==='email'?{email:address}:{phone:address}).select('_id').lean();
+  const id=randomUUID();
+  await db.collection('hub_notifications').insertOne({id,key:id,actorId,recipientId:recipient?String(recipient._id):undefined,ref,channel,to:address,subject,body,state:'queued',createdAt:new Date(),nextAttemptAt:new Date()});
+  return {id,state:await deliverNotification(id)};
+}
+
+export async function enqueueNotification({to,subject,body,actorId,ref,key,recipientId,jobId,channel='email'}:{to?:string;subject:string;body:string;actorId:string;ref:string;key:string;recipientId?:string;jobId?:string;channel?:'email'|'sms'}){
+ const db=await database(),id=randomUUID();const result=await db.collection('hub_notifications').updateOne({key},{$setOnInsert:{id,key,to,subject,body,actorId,ref,recipientId,jobId,channel,state:'queued',createdAt:new Date(),nextAttemptAt:new Date()}},{upsert:true});return result.upsertedCount?1:0;
+}
+export async function deliverNotification(id:string){
+ const db=await database(),notifications=db.collection('hub_notifications');
+ const job=await notifications.findOneAndUpdate({id,state:'queued',nextAttemptAt:{$lte:new Date()}},{$set:{state:'sending',claimedAt:new Date()}},{returnDocument:'after'});if(!job)return 'skipped';
+ if(job.jobId){
+  const source=await db.collection('hub_broadcast_jobs').findOne({id:job.jobId,state:{$in:['queued','dispatching','dispatched']}});
+  const preference=await db.collection('hub_preferences').findOne({userId:job.recipientId,[job.channel]:true});
+  const notice=source?await db.collection('hub_records').findOne({id:source.noticeRef,status:'approved'}):null;
+  const {User}=await import('@/lib/models');const user=await User.findById(job.recipientId).lean();
+  if(!source||!preference||!notice||!user?.isActive||!user[job.channel==='sms'?'phone':'email']){await notifications.updateOne({id,state:'sending'},{$set:{state:'skipped',updatedAt:new Date()}});return 'skipped';}
+  job.to=user[job.channel==='sms'?'phone':'email'];job.subject=notice.title;job.body=String(notice.description).slice(0,job.channel==='sms'?600:6000);
+ }
+ const configured=job.channel==='email'?emailConfigured():smsConfigured();
+ if(!configured){await notifications.updateOne({id,state:'sending'},{$set:{state:'queued',nextAttemptAt:new Date(Date.now()+6*3600000),note:'Provider not configured.'}});return 'queued';}
+ try{
+  const providerId=job.channel==='email'?await sendEmail(job.to,job.subject,job.body):await sendSms(job.to,job.body);
+  await notifications.updateOne({id,state:'sending'},{$set:{state:'accepted',providerId,updatedAt:new Date()},$unset:{to:''}});return 'accepted';
+ }catch(e){
+  // An ambiguous network failure might follow provider acceptance. Do not blindly resend.
+  await notifications.updateOne({id,state:'sending'},{$set:{state:'needs_review',updatedAt:new Date(),note:'Provider delivery not confirmed; inspect provider before retrying.'}});return 'needs_review';
+ }
+}
+export async function processNotificationQueue(limit=6){
+ const db=await database();
+ await db.collection('hub_notifications').updateMany({state:'sending',claimedAt:{$lt:new Date(Date.now()-10*60000)}},{$set:{state:'needs_review',note:'Previously claimed delivery was interrupted; check provider logs.'}});
+ const jobs=await db.collection('hub_notifications').find({state:'queued',nextAttemptAt:{$lte:new Date()}}).sort({createdAt:1}).limit(limit).toArray();
+ return Promise.all(jobs.map(j=>deliverNotification(j.id)));
 }

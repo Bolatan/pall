@@ -1,3 +1,5 @@
+import mongoose from 'mongoose';
+import {prepareAttachments} from './media';
 import { randomUUID } from 'node:crypto';
 import { database,HttpError,cleanText } from './db';
 import { actorFor,staffRoles,audit,rateLimit } from './auth';
@@ -34,10 +36,13 @@ export function validatedFields(kind:Kind,raw:unknown) {
     if(f.key==='options'){const choices=s.split('\n').map(x=>x.trim()).filter(Boolean);if(choices.length<2||choices.length>8||new Set(choices).size!==choices.length)throw new HttpError(400,'Polls need 2–8 distinct options.');fields[f.key]=choices.join('\n');}
     else fields[f.key]=s;
   }
+  if(kind.payment==='quantity'&&!Number.isInteger(fields.stock??fields.capacity))throw new HttpError(400,'Enter the whole-number stock or ticket capacity.');
+  if(kind.payment&&kind.payment!=='donation'&&(!Number.isFinite(fields.price)||Number(fields.price)<1))throw new HttpError(400,'Price must be at least NGN 1.');
+  if(fields.paystackPlan&&(!/^PLN_[a-zA-Z0-9]+$/.test(String(fields.paystackPlan))||!fields.billingInterval)||fields.billingInterval&&!fields.paystackPlan)throw new HttpError(400,'Enter a valid Paystack plan code and billing interval together.');
   if(kind.restricted&&fields.visibility!=='public'&&(fields.image||fields.media))throw new HttpError(400,'Do not submit public media URLs for non-public heritage records.');
   return fields;
 }
-function visible(r:HubRecord,a:UserPublic|null,kind:Kind){
+export function recordVisible(r:HubRecord,a:UserPublic|null,kind:Kind){
   if(a&&(r.ownerId===a.id||canModerate(kind,a)))return true;
   if(kind.private||!['approved','in_progress','resolved'].includes(r.status))return false;
   if(kind.restricted&&r.fields.visibility==='restricted')return false;
@@ -47,8 +52,8 @@ function visible(r:HubRecord,a:UserPublic|null,kind:Kind){
 export function publicRecord(r:HubRecord,a:UserPublic|null,kind:Kind):HubRecord{
   const privileged=!!a&&(r.ownerId===a.id||canModerate(kind,a));const fields={...r.fields};
   if(!privileged)for(const f of kind.fields)if(f.private)delete fields[f.key];
-  const out:HubRecord={id:r.id,kind:r.kind,title:r.title,titleYo:r.titleYo,description:r.description,descriptionYo:r.descriptionYo,fields,status:r.status,createdAt:r.createdAt,updatedAt:r.updatedAt,counts:r.counts,paidTotal:r.paidTotal,available:r.available,comments:r.comments,featuredUntil:r.featuredUntil};
-  if(privileged){out.ownerId=r.ownerId;out.assignment=r.assignment;out.reviewNote=r.reviewNote;out.history=r.history;}
+  const out:HubRecord={id:r.id,kind:r.kind,title:r.title,titleYo:r.titleYo,description:r.description,descriptionYo:r.descriptionYo,fields,status:r.status,createdAt:r.createdAt,updatedAt:r.updatedAt,counts:r.counts,paidTotal:r.paidTotal,available:r.available,comments:r.comments,featuredUntil:r.featuredUntil,attachments:r.attachments?.filter(x=>privileged||!x.private)};
+  if(privileged){out.ownerId=r.ownerId;out.assignment=r.assignment;out.reviewNote=r.reviewNote;out.history=r.history;out.appointmentAt=r.appointmentAt;}
   return out;
 }
 export async function getRecords(request:Request){
@@ -57,20 +62,20 @@ export async function getRecords(request:Request){
   let valid=kinds.filter(k=>(!module||k.module===module)&&(!kindId||k.id===kindId));
   if(mode==='mine'&&!a)throw new HttpError(401,'Please sign in.');
   if(mode==='review'){if(!a)throw new HttpError(401,'Please sign in.');valid=valid.filter(k=>canModerate(k,a));}
-  const filter:any={kind:{$in:valid.map(k=>k.id)}};
+  const filter:any={kind:{$in:valid.map(k=>k.id)}};const recordId=cleanText(url.searchParams.get('record'),64);if(recordId)filter.id=recordId;
   if(mode==='mine')filter.ownerId=a!.id;
   else if(mode==='public')filter.status={$in:['approved','in_progress','resolved']};
   else if(mode!=='review')throw new HttpError(400,'Invalid scope.');
   if(mode==='public')filter.kind={$in:valid.filter(k=>!k.private).map(k=>k.id)};
   const result=await db.collection<HubRecord>('hub_records').find(filter).sort({createdAt:-1}).limit(300).toArray();
-  const list=result.filter(r=>{const k=getKind(r.kind);return k&&visible(r,a,k);}).map(r=>publicRecord(r,a,getKind(r.kind)!)).filter(r=>!q||(r.title+' '+r.description+' '+JSON.stringify(r.fields)).toLowerCase().includes(q));
+  const list=result.filter(r=>{const k=getKind(r.kind);return k&&recordVisible(r,a,k);}).map(r=>publicRecord(r,a,getKind(r.kind)!)).filter(r=>!q||(r.title+' '+r.description+' '+JSON.stringify(r.fields)).toLowerCase().includes(q));
   // Totals derive from verified settled payments only, not from visitor submitted data.
   const refs=list.map(r=>r.id);
   if(refs.length){
-    const sums=await db.collection('hub_payments').aggregate([{$match:{recordId:{$in:refs},state:'paid',currency:'NGN'}},{$group:{_id:'$recordId',total:{$sum:'$amountMinor'},units:{$sum:'$quantity'}}}]).toArray();
-    const actions=await db.collection('hub_actions').aggregate([{$match:{recordId:{$in:refs},status:{$ne:'rejected'}}},{$group:{_id:{ref:'$recordId',action:'$action',selection:'$selection'},n:{$sum:1}}}]).toArray();
+    const sums=await db.collection('hub_payments').aggregate([{$match:{recordId:{$in:refs},state:'paid',currency:'NGN'}},{$group:{_id:'$recordId',total:{$sum:{$subtract:['$amountMinor',{$ifNull:['$refundedMinor',0]}]}},units:{$sum:'$quantity'}}}]).toArray();
+    const actions=await db.collection('hub_actions').aggregate([{$match:{recordId:{$in:refs},status:{$in:['approved','in_progress','resolved']}}},{$group:{_id:{ref:'$recordId',action:'$action',selection:'$selection'},n:{$sum:1}}}]).toArray();
     for(const r of list){const p=sums.find(s=>s._id===r.id);r.paidTotal=(p?.total||0)/100;
-      const cap=Number(r.fields.stock??r.fields.capacity);if(Number.isFinite(cap))r.available=Math.max(0,cap-Number(result.find(x=>x.id===r.id)?.unitsCommitted||0));
+      const cap=Number(r.fields.stock??r.fields.capacity);if(Number.isFinite(cap)){const item=result.find(x=>x.id===r.id);r.available=Math.max(0,cap-Number(item?.unitsCommitted||0)-Number(item?.actionSlots||0));}
       r.counts={};
       for(const s of actions.filter(x=>x._id.ref===r.id)){const key=s._id.action==='vote'?'vote:'+s._id.selection:s._id.action;r.counts[key]=(r.counts[key]||0)+s.n;}
     }
@@ -91,7 +96,8 @@ export async function createRecord(request:Request,body:any){
     if(await db.collection('hub_records').findOne({kind:'review',ownerId:a.id,'fields.orderRef':fields.orderRef}))throw new HttpError(409,'You already reviewed this purchase.');
   }
   const now=new Date().toISOString(),record:HubRecord={id:randomUUID(),kind:kind.id,title,titleYo:cleanText(body.titleYo,180),description,descriptionYo:cleanText(body.descriptionYo,6000),fields,status:'pending',ownerId:a.id,createdAt:now,updatedAt:now,history:[{status:'pending',at:now}]};
-  await db.collection<HubRecord>('hub_records').insertOne(record);
+  const session=await mongoose.startSession();
+  try{await session.withTransaction(async()=>{record.attachments=await prepareAttachments(body.attachments,a,record.id,[],session);await db.collection<HubRecord>('hub_records').insertOne(record,{session});});}finally{await session.endSession();}
   await audit(a,'RECORD_SUBMITTED','ADMIN',record.id,{kind:kind.id});
   if(kind.id==='audience'&&process.env.PALACE_REQUEST_EMAIL)await trackedNotification({email:process.env.PALACE_REQUEST_EMAIL},'New independent community audience request','Reference: '+record.id+'\nA request is awaiting review in the hub.',a.id,record.id);
   return publicRecord(record,a,kind);
@@ -102,34 +108,73 @@ export async function updateRecord(request:Request,body:any){
   const record=await db.collection<HubRecord>('hub_records').findOne({id});
   if(!record)throw new HttpError(404,'Record not found.');
   const k=getKind(record.kind)!;
+  if(body.operation==='assign-owner'){
+    if(a.role!=='SUPER_ADMIN'||!['pending','rejected'].includes(record.status))throw new HttpError(403,'Only a super administrator can assign a pending record to a verified account.');
+    const ownerId=cleanText(body.ownerId,32);if(!mongoose.Types.ObjectId.isValid(ownerId)||!await User.exists({_id:ownerId,isActive:true}))throw new HttpError(400,'Select an active verified account ID.');
+    if(record.attachments?.length)throw new HttpError(409,'Reassign attachments separately after obtaining consent.');
+    const updated=await db.collection('hub_records').updateOne({id,status:record.status,updatedAt:record.updatedAt},{$set:{ownerId,updatedAt:new Date().toISOString()}});
+    if(!updated.modifiedCount)throw new HttpError(409,'Record changed.');
+    await audit(a,'RECORD_OWNER_ASSIGNED','ADMIN',id,{ownerId});return {id,ownerId};
+  }
+  if(body.operation==='withdraw'){
+    if(record.ownerId!==a.id||!['audience','issue','itinerary','vendor','advertisement'].includes(k.id)||!['pending','approved','in_progress'].includes(record.status))throw new HttpError(403,'Withdrawal is not available for this record.');
+    const session=await mongoose.startSession();
+    try{await session.withTransaction(async()=>{const result=await db.collection('hub_records').updateOne({id,status:record.status,updatedAt:record.updatedAt},{$set:{status:'archived',updatedAt:new Date().toISOString(),reviewNote:'Withdrawn by submitter'}},{session});if(!result.modifiedCount)throw new HttpError(409,'Record changed.');if(k.id==='audience')await db.collection('hub_appointments').deleteOne({recordId:id},{session});});}finally{await session.endSession();}
+    await audit(a,'RECORD_WITHDRAWN','ADMIN',id);return {id,status:'archived'};
+  }
   if(body.operation==='edit'){
-    if(!canModerate(k,a)&&!(record.ownerId===a.id&&['pending','rejected'].includes(record.status)))throw new HttpError(403,'You cannot edit this record.');
+    if(k.id==='audience'&&record.status==='approved')throw new HttpError(409,'Contact an administrator to reschedule or withdraw this confirmed appointment.');
+    if(!canModerate(k,a)&&!(record.ownerId===a.id&&['pending','rejected','approved'].includes(record.status)))throw new HttpError(403,'You cannot edit this record.');
     const title=cleanText(body.title,180),description=cleanText(body.description,6000);
     if(!title||!description)throw new HttpError(400,'Title and description are required.');
     const fields=validatedFields(k,body.fields||{});
     // No changing a price or capacity after a checkout was created.
-    if(k.payment&&await db.collection('hub_payments').findOne({recordId:id,state:{$in:['pending','paid']}})&&JSON.stringify(fields)!==JSON.stringify(record.fields))throw new HttpError(409,'A payment exists. Publish a new listing to change financial terms.');
-    await db.collection<HubRecord>('hub_records').updateOne({id,status:record.status},{$set:{title,description,titleYo:cleanText(body.titleYo,180),descriptionYo:cleanText(body.descriptionYo,6000),fields,status:'pending',updatedAt:new Date().toISOString()},$push:{history:{status:'pending',at:new Date().toISOString(),note:'Updated for review'}}});
+    if(k.payment&&await db.collection('hub_subscriptions').findOne({recordId:id,activeKey:{$exists:true}})&&(fields.price!==record.fields.price||fields.paystackPlan!==record.fields.paystackPlan||fields.billingInterval!==record.fields.billingInterval))throw new HttpError(409,'Active recurring plans cannot be repriced.');
+    if(k.payment&&await db.collection('hub_payments').findOne({recordId:id,state:'pending'})&&(fields.price!==record.fields.price||fields.paystackPlan!==record.fields.paystackPlan))throw new HttpError(409,'A checkout is pending. Reconcile it before repricing.');
+    if(k.payment==='quantity'&&Number(fields.stock??fields.capacity)<Number(record.unitsCommitted||0))throw new HttpError(409,'Stock or ticket capacity cannot be lower than committed units.');
+    const session=await mongoose.startSession();
+    try{await session.withTransaction(async()=>{const attachments=await prepareAttachments(body.attachments,a,id,record.attachments||[],session);const changed=await db.collection<HubRecord>('hub_records').updateOne({id,status:record.status,updatedAt:record.updatedAt,unitsCommitted:record.unitsCommitted??{$exists:false}},{$set:{title,description,titleYo:cleanText(body.titleYo,180),descriptionYo:cleanText(body.descriptionYo,6000),fields,attachments,status:'pending',updatedAt:new Date().toISOString()},$push:{history:{status:'pending',at:new Date().toISOString(),note:'Updated for review'}}},{session});if(!changed.modifiedCount)throw new HttpError(409,'Record changed; refresh and try again.');});}finally{await session.endSession();}
     await audit(a,'RECORD_UPDATED','ADMIN',id);return {id,status:'pending'};
   }
   if(!canModerate(k,a))throw new HttpError(403,'Review requires an authorised moderator.');
   const status=cleanText(body.status,30),note=cleanText(body.note,1000),assignment=cleanText(body.assignment,120);
-  if(!transitions[record.status]?.includes(status))throw new HttpError(400,'Invalid status transition.');
+  const reschedule=k.id==='audience'&&body.operation==='reschedule'&&record.status==='approved';
+  if(!reschedule&&!transitions[record.status]?.includes(status))throw new HttpError(400,'Invalid status transition.');
+  if(reschedule&&status!=='approved')throw new HttpError(400,'Invalid reschedule status.');
   if((status==='rejected'||status==='resolved')&&!note)throw new HttpError(400,'Add a reason or resolution note.');
   if((k.id==='expense'||k.id==='vendor')&&status==='approved'&&record.ownerId===a.id)throw new HttpError(403,'A separate authorised reviewer is required.');
-  const now=new Date().toISOString();
-  const res=await db.collection<HubRecord>('hub_records').updateOne({id,status:record.status},{$set:{status,reviewNote:note,assignment,updatedAt:now},$push:{history:{status,at:now,note}}});
-  if(!res.modifiedCount)throw new HttpError(409,'Record changed. Refresh and try again.');
+  let appointmentAt:string|undefined;
+  if(k.id==='audience'&&status==='approved'){
+   const time=new Date(body.appointmentAt);
+   if(!Number.isFinite(+time)||+time<Date.now()||time.getUTCMinutes()%30!==0||time.getUTCSeconds()!==0)throw new HttpError(400,'Choose a future appointment at a 30-minute interval.');
+   appointmentAt=time.toISOString();
+  }
+  const now=new Date().toISOString(),session=await mongoose.startSession();
+  try{await session.withTransaction(async()=>{
+   if(k.id==='expense'&&status==='approved'){
+    const project=await db.collection('hub_records').findOne({id:record.fields.projectRef,kind:'project',status:{$in:['approved','in_progress','resolved']}},{session});if(!project)throw new HttpError(409,'Project is no longer available.');
+    // Serialize expense checks using the associated project document.
+    await db.collection('hub_records').updateOne({id:project.id},{$inc:{financeVersion:1}},{session});
+    const sums=await db.collection('hub_records').aggregate([{$match:{kind:'expense',status:'approved','fields.projectRef':project.id,id:{$ne:id}}},{$group:{_id:null,total:{$sum:'$fields.amount'}}}],{session}).next();
+    if(Number(sums?.total||0)+Number(record.fields.amount)>Number(project.fields.budget))throw new HttpError(409,'Approved expenses would exceed the project budget.');
+   }
+   if(k.id==='audience'){
+    if(appointmentAt){try{await db.collection('hub_appointments').updateOne({recordId:id},{$set:{slot:appointmentAt,recordId:id,state:'scheduled'}},{upsert:true,session});}catch(e:any){if(e.code===11000)throw new HttpError(409,'That appointment slot is already reserved.');throw e;}}
+    else if(['rejected','archived','resolved'].includes(status))await db.collection('hub_appointments').deleteOne({recordId:id},{session});
+   }
+   const updated=await db.collection<HubRecord>('hub_records').updateOne({id,status:record.status,updatedAt:record.updatedAt},{$set:{status,reviewNote:note,assignment,updatedAt:now,...(appointmentAt?{appointmentAt}:{})},$push:{history:{status,at:now,note}}},{session});
+   if(!updated.modifiedCount)throw new HttpError(409,'Record changed. Refresh and try again.');
+  });}finally{await session.endSession();}
   if(k.id==='vendor'&&status==='approved')await User.updateOne({_id:record.ownerId,role:{$in:['USER','MEMBER']}},{$set:{role:'VENDOR'}});
   await audit(a,'RECORD_'+status.toUpperCase(),'ADMIN',id,{kind:k.id,assignment});
-  const owner=await User.findById(record.ownerId).lean();if(owner&&(owner.email||owner.phone))await trackedNotification({email:owner.email,phone:owner.phone},'Ile-Ife community request update',`Your request ${record.title} is now ${status}. Reference: ${id}. Sign in to view details.`,a.id,id);
+  const owner=await User.findById(record.ownerId).lean();if(owner&&(owner.email||owner.phone))await trackedNotification({email:owner.email,phone:owner.phone},'Ile-Ife community request update',`Your request ${record.title} is now ${status}.${appointmentAt?' Appointment: '+appointmentAt+'.':''} Reference: ${id}. Sign in to view details.`,a.id,id);
   return {id,status};
 }
 export async function createAction(request:Request,body:any){
   const a=(await actorFor(request))!,db=await database(),id=cleanText(body.recordId,64),action=cleanText(body.action,20) as ActionType;
   const r=await db.collection<HubRecord>('hub_records').findOne({id,status:'approved'});
   if(!r)throw new HttpError(404,'Listing not available.');
-  const k=getKind(r.kind)!;if(!visible(r,a,k)||!k.actions?.includes(action))throw new HttpError(403,'Action is not available.');
+  const k=getKind(r.kind)!;if(!recordVisible(r,a,k)||!k.actions?.includes(action))throw new HttpError(403,'Action is not available.');
   if(r.fields.endDate&&Date.parse(String(r.fields.endDate)+'T23:59:59Z')<Date.now())throw new HttpError(400,'The closing date has passed.');
   await rateLimit('action:'+a.id,60,60);
   const message=cleanText(body.message,3000),selection=cleanText(body.selection,500);
@@ -143,20 +188,34 @@ export async function createAction(request:Request,body:any){
 }
 export async function getActions(request:Request){
   const a=(await actorFor(request))!,db=await database(),scope=new URL(request.url).searchParams.get('scope');
-  const query=scope==='review'?{kind:{$in:kinds.filter(k=>canModerate(k,a)).map(k=>k.id)}}:{actorId:a.id};
+  const ids=scope==='review'?(await db.collection<HubRecord>('hub_records').find({ownerId:a.id},{projection:{id:1}}).toArray()).map(r=>r.id):[];
+  const query=scope==='review'?{$or:[{kind:{$in:kinds.filter(k=>canModerate(k,a)).map(k=>k.id)}},{recordId:{$in:ids},action:{$nin:['vote','comment'] as ActionType[]}}]}:{actorId:a.id};
   return await db.collection<HubAction>('hub_actions').find(query,{projection:{_id:0,dedupeKey:0}}).sort({createdAt:-1}).limit(200).toArray();
 }
 export async function reviewAction(request:Request,body:any){
-  const a=(await actorFor(request))!,db=await database(),id=cleanText(body.id,64),note=cleanText(body.note,1000),status=cleanText(body.status,20);
-  if(!['approved','rejected','in_progress','resolved'].includes(status))throw new HttpError(400,'Invalid status.');
-  const x=await db.collection<HubAction>('hub_actions').findOne({id});
-  if(!x||!canModerate(getKind(x.kind)!,a)||x.action==='vote')throw new HttpError(403,'Action review not permitted.');
-  if(x.status===status) return {id,status};
-  if(!transitions[x.status]?.includes(status))throw new HttpError(400,'Invalid action transition.');
-  const change=await db.collection('hub_actions').updateOne({id,status:x.status},{$set:{status,reviewNote:note}});
-  if(!change.modifiedCount)throw new HttpError(409,'Action changed. Refresh and try again.');
-  if(x.action==='comment'&&status==='approved'){
-    await db.collection<HubRecord>('hub_records').updateOne({id:x.recordId},{$push:{comments:{$each:[{message:x.message,createdAt:x.createdAt}],$slice:-50}} as any});
+ const a=(await actorFor(request))!,db=await database(),id=cleanText(body.id,64),note=cleanText(body.note,1000),status=cleanText(body.status,20);
+ const x=await db.collection<HubAction>('hub_actions').findOne({id});
+ if(!x||x.action==='vote')throw new HttpError(403,'Action review not permitted.');
+ const record=await db.collection<HubRecord>('hub_records').findOne({id:x.recordId});if(!record)throw new HttpError(404,'Record not found.');
+ const withdraw=body.operation==='withdraw'&&x.actorId===a.id;
+ if(!withdraw&&!canModerate(getKind(x.kind)!,a)&&!(record.ownerId===a.id&&x.action!=='comment'))throw new HttpError(403,'Action review not permitted.');
+ const newStatus=withdraw?'withdrawn':status;
+ if(x.status===newStatus)return {id,status:newStatus};
+ if(withdraw&&!['pending','approved','in_progress'].includes(x.status)||!withdraw&&!transitions[x.status]?.includes(status))throw new HttpError(400,'Invalid action transition.');
+ const session=await mongoose.startSession();
+ try{await session.withTransaction(async()=>{
+  const changed=await db.collection<HubAction>('hub_actions').updateOne({id,status:x.status},{$set:{status:newStatus,reviewNote:note}},{session});if(!changed.modifiedCount)throw new HttpError(409,'Action changed. Refresh.');
+  const cap=Number(record.fields.capacity),active=['approved','in_progress','resolved'];
+  if(['rsvp','volunteer'].includes(x.action)&&Number.isInteger(cap)){
+   if(!active.includes(x.status)&&active.includes(newStatus)){
+    const reserved=await db.collection<HubRecord>('hub_records').updateOne({id:record.id,$expr:{$lt:[{$ifNull:['$actionSlots',0]},cap]}},{$inc:{actionSlots:1}},{session});if(!reserved.matchedCount)throw new HttpError(409,'No event places remaining.');
+   }else if(active.includes(x.status)&&!active.includes(newStatus))await db.collection('hub_records').updateOne({id:record.id},[{$set:{actionSlots:{$max:[0,{$subtract:[{$ifNull:['$actionSlots',0]},1]}]}}}],{session});
   }
-  await audit(a,'ACTION_REVIEWED','ADMIN',id,{status});return {id,status};
+  if(x.action==='comment'){if(newStatus==='approved')await db.collection<HubRecord>('hub_records').updateOne({id:record.id},{$push:{comments:{$each:[{id:x.id,message:x.message,createdAt:x.createdAt}],$slice:-50}}},{session});
+    else if(['rejected','withdrawn','archived'].includes(newStatus))await db.collection<HubRecord>('hub_records').updateOne({id:record.id},{$pull:{comments:{id:x.id}}},{session});
+  }
+ });}finally{await session.endSession();}
+ await audit(a,withdraw?'ACTION_WITHDRAWN':'ACTION_REVIEWED','ADMIN',id,{status:newStatus});
+ if(!withdraw&&x.actorId){const owner=await User.findById(x.actorId).lean();if(owner)await trackedNotification({email:owner.email,phone:owner.phone},'Ile-Ife application update',`Your ${x.action} for ${record.title} is now ${newStatus}. Sign in to view details.`,a.id,id);}
+ return {id,status:newStatus};
 }

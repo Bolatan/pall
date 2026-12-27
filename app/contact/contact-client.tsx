@@ -49,11 +49,7 @@ export function ContactPageClient() {
   };
 
   const handleSubmit = (ev: React.FormEvent) => {
-    ev.preventDefault();
-    if (!validate()) return;
-    const ref = `PAL-SEC-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
-    setReference(ref);
-    setSubmitted(true);
+    ev.preventDefault();window.location.assign('/hub/palace');
   };
 
   const reset = () => {

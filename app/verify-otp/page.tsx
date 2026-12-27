@@ -37,7 +37,7 @@ export default function VerifyOtpPage() {
 
     try {
       await verifyOtp(identifier, code);
-      setSuccessMsg('Email OTP verified! Your account is now active.');
+      setSuccessMsg('Verification successful. Your account is active.');
       setTimeout(() => {
         router.push('/dashboard');
       }, 1200);
@@ -78,6 +78,7 @@ export default function VerifyOtpPage() {
               </Alert>
             )}
 
+            <Button type="button" variant="outline" className="mb-4 w-full" disabled={loading||!identifier} onClick={async()=>{setError(null);setSuccessMsg(null);try{const r=await fetch('/api/auth/resend-otp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identifier})});const j=await r.json();if(!r.ok)throw new Error(j.error);setSuccessMsg(j.message);}catch(e:any){setError(e.message||'Unable to resend');}}}>Resend account activation code</Button>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="identifier">Email / Phone</Label>
