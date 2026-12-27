@@ -3,6 +3,15 @@ const original=global.fetch.bind(global),charges=new Map(),refunds=new Map(),sub
 const ok=data=>Response.json({status:true,data});
 global.fetch=async function(resource,init={}){
  const url=new URL(typeof resource==='string'?resource:resource.url||resource.href);
+ if(url.hostname==='api.groq.com'){
+  const body=JSON.parse(init.body||'{}'),context=JSON.parse(body.messages?.[1]?.content||'{}');
+  if(url.pathname!=='/openai/v1/chat/completions'||init.method!=='POST'||init.headers.Authorization!=='Bearer test-groq-secret'||body.model!=='openai/gpt-oss-20b'||body.include_reasoning!==false||body.messages?.[0]?.role!=='system'||body.messages?.[1]?.role!=='user'||!context.sources?.length||context.sources.some(s=>s.title==='Test artefact'))throw new Error('Unexpected Groq request or restricted source');
+  if(context.question.includes('provider-error'))return Response.json({error:{message:'Mock rate limit'}},{status:429});
+  if(context.question.includes('provider-network'))throw new Error('Mock network failure');
+  if(context.question.includes('provider-empty'))return Response.json({choices:[{message:{content:null}}]});
+  if(context.language!=='Yoruba'||!context.sources.some(s=>s.title==='Test community bulletin'))throw new Error('Unexpected Groq grounding or language');
+  return Response.json({choices:[{message:{content:'Mock Groq grounded answer'}}]});
+ }
  if(!['api.paystack.co','api.flutterwave.com'].includes(url.hostname))return original(resource,init);
  const paystack=url.hostname==='api.paystack.co',path=url.pathname.replace(/^\/v3/,'');
  const body=init.body?JSON.parse(init.body):{};

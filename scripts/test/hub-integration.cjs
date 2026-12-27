@@ -1,4 +1,4 @@
-// Runs only against an isolated local MongoDB replica set and mock payment endpoints.
+// Runs only against an isolated local MongoDB replica set and mock payment and Groq endpoints.
 const assert=require('node:assert/strict');
 const {spawn,execFileSync}=require('node:child_process');
 const {mkdtempSync,readFileSync,rmSync}=require('node:fs');
@@ -27,7 +27,7 @@ async function run(){
  smtp=new SMTPServer({key:readFileSync(path.join(dir,'key.pem')),cert:readFileSync(path.join(dir,'cert.pem')),onAuth:(_auth,_session,cb)=>cb(null,{user:'test'}),onData:(stream,session,cb)=>{let text='';stream.on('data',c=>text+=c.toString());stream.on('end',()=>{allMail.push({to:session.envelope.rcptTo.map(t=>t.address),text});cb();});}});
  await new Promise((resolve,reject)=>{smtp.on('error',reject);smtp.listen(2526,'127.0.0.1',resolve);});
  client=await MongoClient.connect(url.href,{serverSelectionTimeoutMS:15000});const db=client.db(name);await db.command({ping:1});
- server=spawn(process.execPath,['--require',path.resolve('scripts/test/mock-providers.cjs'),'node_modules/next/dist/bin/next','start','-p','3188','-H','127.0.0.1'],{env:{...process.env,MONGODB_URI:url.href,AUTH_CODE_SECRET:'test-code-secret-123456789012345678901234567890',APP_BASE_URL:'https://pall.test',NEXT_PUBLIC_SITE_URL:'https://pall.test',CRON_SECRET:cron,SMTP_HOST:'127.0.0.1',SMTP_PORT:'2526',SMTP_USER:'test',SMTP_PASSWORD:'test',SMTP_FROM:'community@pall.test',NODE_EXTRA_CA_CERTS:path.join(dir,'cert.pem'),PAYSTACK_SECRET_KEY:secret,FLUTTERWAVE_SECRET_KEY:secret,FLUTTERWAVE_WEBHOOK_SECRET:'test-flw-secret',OPENAI_API_KEY:'',OPENAI_MODEL:'',TWILIO_ACCOUNT_SID:'',TWILIO_AUTH_TOKEN:'',TWILIO_FROM:''},stdio:['ignore','pipe','pipe']});
+ server=spawn(process.execPath,['--require',path.resolve('scripts/test/mock-providers.cjs'),'node_modules/next/dist/bin/next','start','-p','3188','-H','127.0.0.1'],{env:{...process.env,MONGODB_URI:url.href,AUTH_CODE_SECRET:'test-code-secret-123456789012345678901234567890',APP_BASE_URL:'https://pall.test',NEXT_PUBLIC_SITE_URL:'https://pall.test',CRON_SECRET:cron,SMTP_HOST:'127.0.0.1',SMTP_PORT:'2526',SMTP_USER:'test',SMTP_PASSWORD:'test',SMTP_FROM:'community@pall.test',NODE_EXTRA_CA_CERTS:path.join(dir,'cert.pem'),PAYSTACK_SECRET_KEY:secret,FLUTTERWAVE_SECRET_KEY:secret,FLUTTERWAVE_WEBHOOK_SECRET:'test-flw-secret',GROQ_API_KEY:'test-groq-secret',GROQ_MODEL:'openai/gpt-oss-20b',TWILIO_ACCOUNT_SID:'',TWILIO_AUTH_TOKEN:'',TWILIO_FROM:''},stdio:['ignore','pipe','pipe']});
  server.stdout.on('data',b=>process.stdout.write(b));server.stderr.on('data',b=>process.stderr.write(b));
  for(let i=0;i<60;i++){try{if((await fetch(base+'/hub')).ok)break;}catch{}await sleep(500);}
  await request('/api/hub/records');await request('/api/hub/payments','GET',undefined,'',401);
@@ -91,7 +91,15 @@ async function run(){
  await request('/api/hub/maintenance','GET',undefined,'',200,{Authorization:'Bearer '+cron});assert.equal(await db.collection('hub_notifications').countDocuments({ref:notice.id,recipientId:buyer.user.id}),1);check('scheduled opt-in notification delivery and deduplication');
  const legacy={newsItems:[{id:'legacy-x',title:{en:'Actual historic notice'},body:{en:'Review me'},date:'2026-01-01'},{id:'demo-x',title:{en:'Demo: fake'}}],payments:[{id:'old-money',paymentRef:'legacy-payment',amount:5000,status:'SUCCESSFUL'}]};
  const preview=(await request('/api/hub/migration','POST',{source:'browser',operation:'preview',records:legacy},admin.cookie)).data;assert.equal(preview.candidates.length,2);await request('/api/hub/migration','POST',{source:'browser',operation:'import',records:legacy,keys:preview.candidates.map(c=>c.key),confirm:true},admin.cookie).then(r=>assert.equal(r.data.imported,2));assert.equal((await db.collection('hub_payments').countDocuments({reference:'legacy-payment'})),0);check('legacy migration excludes sample and historical unverifiable payment balances');
- await request('/api/hub/summary');await request('/api/hub/assistant','POST',{question:'Test community bulletin'});await request('/hub/payments');await request('/marketplace');await request('/admin');check('public reports, grounded search and page routes');
+ await request('/api/hub/summary');
+ const ai=await request('/api/hub/assistant','POST',{question:'Test community bulletin',language:'yo'});assert.equal(ai.data.mode,'ai');assert.equal(ai.data.answer,'Mock Groq grounded answer');assert(ai.data.sources.some(s=>s.title===notice.title));
+ for(const question of ['Test community bulletin provider-error','Test community bulletin provider-network','Test community bulletin provider-empty']){
+   const fallback=await request('/api/hub/assistant','POST',{question});assert.equal(fallback.data.mode,'search');assert(fallback.data.sources.some(s=>s.title===notice.title));
+ }
+ const absent=await request('/api/hub/assistant','POST',{question:'zzqnotfoundabcxyz'});assert.equal(absent.data.mode,'search');assert.deepEqual(absent.data.sources,[]);
+ const restricted=await request('/api/hub/assistant','POST',{question:'artefact'});assert(!restricted.data.sources.some(s=>s.title===art.title));
+ check('Groq GPT-OSS 20B request, public-record grounding and provider failure fallbacks');
+ await request('/hub/payments');await request('/marketplace');await request('/admin');check('public reports and page routes');
  console.log('ALL INTEGRATION TESTS PASSED');
 }
 run().catch(e=>{console.error(e);process.exitCode=1;}).finally(async()=>{if(server)server.kill();if(smtp)await new Promise(r=>smtp.close(r));if(client){await client.db(name).dropDatabase();await client.close();}if(dir)rmSync(dir,{recursive:true,force:true});});
