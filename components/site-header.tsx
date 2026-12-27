@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, X, Languages, User, LogOut, LogIn, UserPlus, ShieldAlert, LayoutDashboard } from '@/components/icons';
+import { WebsiteSearch } from '@/components/site-search';
 import { Button } from '@/components/ui/button';
 import { IfeWordmark } from '@/components/ife-wordmark';
 import { RouteIcon } from '@/components/route-icon';
@@ -80,6 +81,7 @@ export function SiteHeader() {
             <Link
               key={link.href}
               href={link.href}
+              aria-current={isActive(link.href)?'page':undefined}
               className={cn(
                 'relative flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-2 text-xs font-medium transition-colors 2xl:px-3 2xl:text-sm',
                 isActive(link.href)
@@ -113,7 +115,7 @@ export function SiteHeader() {
         </nav>
 
         {/* Actions */}
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2"><WebsiteSearch/>
           <Button
             variant="outline"
             size="sm"

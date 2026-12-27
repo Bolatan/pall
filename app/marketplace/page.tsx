@@ -490,7 +490,7 @@ export default function MarketplacePage() {
             </TabsContent>
 
             {/* TAB 3: LOCAL BUSINESS DIRECTORY (FR-MKT-07) */}
-            <TabsContent value="directory" className="space-y-6">
+            <TabsContent value="directory" className="space-y-6"><Link href="/explore" className="inline-flex items-center gap-2 rounded-md border bg-card px-4 py-2 font-semibold text-primary"><MapPin className="h-5 w-5"/>Explore businesses on the map</Link>
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div className="relative max-w-md w-full">
                   <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -638,7 +638,7 @@ export default function MarketplacePage() {
             </TabsContent>
 
             {/* TAB 4: SACRED LANDMARKS & SHRINES (FR-MKT-08) */}
-            <TabsContent value="landmarks" className="space-y-6">
+            <TabsContent value="landmarks" className="space-y-6"><Link href="/explore" className="inline-flex items-center gap-2 rounded-md border bg-card px-4 py-2 font-semibold text-primary"><MapPin className="h-5 w-5"/>Explore landmarks on the map</Link>
               <div>
                 <h2 className="font-display text-2xl font-bold">{t('mkt.landmarks.title')}</h2>
                 <p className="text-sm text-muted-foreground">

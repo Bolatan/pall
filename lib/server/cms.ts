@@ -151,6 +151,7 @@ export async function saveCms(actor:UserPublic,body:any){
   data[key]=shape(template[key],body.data[key],key);
  }
  data.id=old?.data.id||id;
+ if(['businesses','landmarks'].includes(section)&&data.coordinates){const {lat,lng}=data.coordinates;if(!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>85.05112878||Math.abs(lng)>180)throw new HttpError(400,'Enter valid map coordinates or leave both at zero.');}
  if(section==='businesses'){const c=(await listBusinessCategories()).find(c=>c.id===data.categoryId);if(c)data.category=c.name;else if(!old||data.categoryId||!old.data.category?.en)throw new HttpError(400,'Select a local business category.');else data.category=old.data.category;if(status==='published'||status==='scheduled')data.approved=true;}
  const richText:Record<string,string>={};
  for(const [path,value] of Object.entries(body.richText||{})){
