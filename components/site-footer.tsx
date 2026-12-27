@@ -59,7 +59,6 @@ export function SiteFooter() {
                 { href: '/development', key: 'nav.development' },
                 { href: '/marketplace', key: 'nav.marketplace' },
                 { href: '/hub', key: 'nav.hub' },
-                { href: '/roles', key: 'footer.links.roles' },
                 { href: '/contact', key: 'footer.links.contact' },
               ].map((l) => (
                 <li key={l.href}>
