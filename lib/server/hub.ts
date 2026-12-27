@@ -60,6 +60,7 @@ export function publishedHubRecord(r:HubRecord,a:UserPublic|null,kind:Kind){
 export function publicRecord(r:HubRecord,a:UserPublic|null,kind:Kind):HubRecord{
   const privileged=!!a&&(r.ownerId===a.id||canModerate(kind,a));const fields={...r.fields};
   if(!privileged)for(const f of kind.fields)if(f.private)delete fields[f.key];
+  if(!privileged&&r.kind==='townhall')delete fields.meeting;
   const out:HubRecord={id:r.id,kind:r.kind,title:r.title,titleYo:r.titleYo,description:r.description,descriptionYo:r.descriptionYo,fields,status:r.status,createdAt:r.createdAt,updatedAt:r.updatedAt,counts:r.counts,paidTotal:r.paidTotal,available:r.available,comments:r.comments,featuredUntil:r.featuredUntil,attachments:r.attachments?.filter(x=>privileged||!x.private)};
   if(r.kind==='product'&&r.status==='approved'&&r.ownerId)out.storefrontId=createHash('sha256').update('ife-storefront:'+r.ownerId).digest('hex').slice(0,24);
   if(privileged){out.ownerId=r.ownerId;out.assignment=r.assignment;out.reviewNote=r.reviewNote;out.history=r.history;out.appointmentAt=r.appointmentAt;}
@@ -78,6 +79,11 @@ export async function getRecords(request:Request){
   if(mode==='public')filter.kind={$in:valid.filter(k=>!k.private).map(k=>k.id)};
   const result=await db.collection<HubRecord>('hub_records').find(filter).sort({createdAt:-1}).limit(300).toArray();
   const list=result.filter(r=>{const k=getKind(r.kind);return k&&(mode==='public'?publishedHubRecord(r,a,k):recordVisible(r,a,k));}).map(r=>publicRecord(r,a,getKind(r.kind)!)).filter(r=>!q||(r.title+' '+r.description+' '+JSON.stringify(r.fields)).toLowerCase().includes(q));
+  if(a){
+    const ids=list.filter(r=>r.kind==='townhall').map(r=>r.id);
+    const mine=ids.length?await db.collection('hub_actions').find({recordId:{$in:ids},actorId:a.id,action:'rsvp',status:{$in:['approved','in_progress','resolved']}}).toArray():[];
+    for(const r of list)if(mine.some(x=>x.recordId===r.id)){const full=result.find(x=>x.id===r.id);if(full?.fields.meeting)r.fields.meeting=full.fields.meeting;}
+  }
   // Totals derive from verified settled payments only, not from visitor submitted data.
   const refs=list.map(r=>r.id);
   if(refs.length){
