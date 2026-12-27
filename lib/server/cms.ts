@@ -1,3 +1,4 @@
+import {CMS_BULK_LIMIT,bulkCategoryField,bulkDateField,bulkUrgentField,bulkCategoryLabel,enumFields,type CmsBulkChanges,type CmsBulkResult} from '@/lib/cms';
 import {randomUUID} from 'node:crypto';
 import type {UserPublic} from '@/lib/auth/types';
 import {database,HttpError} from './db';
@@ -186,6 +187,12 @@ async function getMedia(db:DB,actor:UserPublic,id:string,raw:any,old?:Stored,new
  }
  return result;
 }
+function validatePublication(section:string,data:Record<string,any>,sample:boolean,confirmed:boolean){
+ if(sample&&!confirmed)throw new HttpError(400,'Review and correct the imported content, then confirm review before publishing.');
+ if(section==='heritageItems'&&!['public','members','restricted'].includes(data.access))throw new HttpError(400,'Choose an access level for heritage content.');
+ if(itemTitle({...data,id:''})==='Untitled'||!itemTitle({...data,id:''}).trim())throw new HttpError(400,'Enter a title or name before publication.');
+ if(section==='heritageItems'&&(['audio','video'].includes(data.mediaType)||data.audioUrl||data.videoUrl||data.pronunciationAudioUrl||data.pronunciationAudioUrlYo||data.documentaryUrl)&&(!data.consentGiver||!data.consentForm))throw new HttpError(400,'Record contributor consent before publishing recordings.');
+}
 export async function saveCms(actor:UserPublic,body:any){
  const db=await cmsDatabase(),col=collection(db),now=new Date().toISOString(),section=text(body?.section,50),op=body?.operation;
  if(!validSection(section)||!['create','update','delete'].includes(op))throw new HttpError(400,'Invalid content operation.');
@@ -217,12 +224,7 @@ export async function saveCms(actor:UserPublic,body:any){
   const html=sanitizeRichText(value);richText[path]=html;data[field][lang]=plainText(html);
  }
  if(JSON.stringify({data,richText}).length>300000)throw new HttpError(400,'Content exceeds the size limit.');
- if(status==='published'||status==='scheduled'){
-  if(old?.sample&&body.confirmReviewed!==true)throw new HttpError(400,'Review and correct the imported content, then confirm review before publishing.');
-  if(section==='heritageItems'&&!['public','members','restricted'].includes(data.access))throw new HttpError(400,'Choose an access level for heritage content.');
-  if(itemTitle({...data,id:''})==='Untitled'||!itemTitle({...data,id:''}).trim())throw new HttpError(400,'Enter a title or name before publication.');
-  if(section==='heritageItems'&&(['audio','video'].includes(data.mediaType)||data.audioUrl||data.videoUrl||data.pronunciationAudioUrl||data.pronunciationAudioUrlYo||data.documentaryUrl)&&(!data.consentGiver||!data.consentForm))throw new HttpError(400,'Record contributor consent before publishing recordings.');
- }
+ if(status==='published'||status==='scheduled')validatePublication(section,data,old?.sample===true,body.confirmReviewed===true);
  const slug=slugify(text(body.slug,100)||itemTitle(data)+'-'+id.slice(-8));
  if(await col.findOne({slug,id:{$ne:id}}))throw new HttpError(409,'This URL slug is already used.');
  let scheduledAt:string|undefined;
@@ -248,6 +250,104 @@ export async function saveCms(actor:UserPublic,body:any){
  }catch(e:any){if(e.code===11000)throw new HttpError(409,'Slug already exists.');throw e;}
  return {ok:true,item};
 }
+// Only the explicitly selected shared fields are patched; existing content, rich text,
+// media, author, slug, SEO details and unrelated metadata never round-trip via the client.
+export async function bulkEditCms(actor:UserPublic,body:any){
+ if(!['SUPER_ADMIN','PALACE_ADMIN','UNION_OFFICER'].includes(actor.role))throw new HttpError(403,'You do not have permission.');
+ const section=text(body?.section,50);
+ if(!validSection(section))throw new HttpError(400,'Select a valid section.');
+ if(section==='palaceStatements'&&actor.role==='UNION_OFFICER')throw new HttpError(403,'Only palace or super administrators may edit palace statements.');
+ if(!Array.isArray(body.items)||!body.items.length||body.items.length>CMS_BULK_LIMIT)throw new HttpError(400,'Select 1–'+CMS_BULK_LIMIT+' records.');
+ const ids=new Set<string>();
+ const items:{id:string;revision:number}[]=body.items.map((item:any)=>{
+  if(typeof item?.id!=='string'||!item.id||item.id.length>150||ids.has(item.id)||!Number.isSafeInteger(item.revision)||item.revision<1)throw new HttpError(400,'Invalid or duplicate selected record.');
+  ids.add(item.id);return {id:item.id,revision:item.revision};
+ });
+ const raw=body.changes;
+ if(!raw||typeof raw!=='object'||Array.isArray(raw)||!Object.keys(raw).length||Object.keys(raw).some(k=>!['status','scheduledAt','featured','category','date','urgent'].includes(k)))throw new HttpError(400,'Choose valid bulk changes.');
+ const changes=raw as CmsBulkChanges;
+ const categoryField=bulkCategoryField(section),dateField=bulkDateField(section);
+ if(changes.status!==undefined&&!cmsStatuses.includes(changes.status))throw new HttpError(400,'Invalid publication status.');
+ if(changes.featured!==undefined&&typeof changes.featured!=='boolean')throw new HttpError(400,'Invalid featured selection.');
+ if(changes.urgent!==undefined&&(!bulkUrgentField(section)||typeof changes.urgent!=='boolean'))throw new HttpError(400,'Urgency is not available for this section.');
+ let scheduledAt:string|undefined;
+ if(changes.status==='scheduled'){
+  if(typeof changes.scheduledAt!=='string')throw new HttpError(400,'Select a future publication time.');
+  const date=new Date(changes.scheduledAt);if(!Number.isFinite(+date)||+date<=Date.now())throw new HttpError(400,'Select a future publication time.');
+  scheduledAt=date.toISOString();
+ }else if(changes.scheduledAt!==undefined)throw new HttpError(400,'Choose Scheduled before changing publication time.');
+ if(changes.date!==undefined){
+  if(!dateField||typeof changes.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(changes.date))throw new HttpError(400,'Select a valid content date.');
+  const date=new Date(changes.date+'T00:00:00Z');if(!Number.isFinite(+date)||date.toISOString().slice(0,10)!==changes.date)throw new HttpError(400,'Select a valid content date.');
+ }
+ let businessCategory:Awaited<ReturnType<typeof listBusinessCategories>>[number]|undefined;
+ const businessCategories=section==='businesses'&&(changes.category!==undefined||changes.status==='published'||changes.status==='scheduled')?await listBusinessCategories():[];
+ if(changes.category!==undefined){
+  if(!categoryField||typeof changes.category!=='string'||!changes.category)throw new HttpError(400,'Category is not available for this section.');
+  if(section==='businesses'){
+   businessCategory=businessCategories.find(c=>c.id===changes.category);
+   if(!businessCategory)throw new HttpError(400,'Select an available business category.');
+  }else if(!enumFields[section+'.'+categoryField]?.includes(changes.category))throw new HttpError(400,'Select an available category.');
+ }
+ const db=await cmsDatabase(),col=collection(db),results:CmsBulkResult[]=[];
+ let notifyPending=false;
+ for(const target of items){
+  let title=target.id;
+  try{
+   const row=await col.findOne({id:target.id,section,deleted:{$ne:true}});
+   if(!row)throw new HttpError(409,'Record is no longer available in this section.');
+   title=itemTitle(row.data);
+   if(row.revision!==target.revision)throw new HttpError(409,'Record changed. Refresh and select it again.');
+   const status=changes.status??row.status,now=new Date().toISOString(),data={...row.data};
+   if(changes.category!==undefined&&categoryField){
+    data[categoryField]=changes.category;
+    if(businessCategory)data.category=businessCategory.name;
+    const bilingual=bulkCategoryLabel(section,changes.category);
+    if(bilingual&&row.data[categoryField]!==changes.category)data[bilingual.field]=bilingual.name;
+   }
+   if(changes.date!==undefined&&dateField)data[dateField]=changes.date;
+   if(changes.urgent!==undefined)data.urgent=changes.urgent;
+   const publishing=changes.status==='published'||changes.status==='scheduled';
+   if(publishing){
+    validatePublication(section,data,row.sample===true,body.confirmReviewed===true);
+    if(section==='businesses'){
+     if(!businessCategory&&!data.categoryId&&!data.category?.en)throw new HttpError(400,'Select a local business category.');
+     if(data.categoryId&&!businessCategory&&!businessCategories.some(c=>c.id===data.categoryId))throw new HttpError(400,'Select an available business category.');
+     data.approved=true;
+    }
+   }
+   const set:Record<string,any>={},unset:Record<string,''>={};
+   if(JSON.stringify(data)!==JSON.stringify(row.data)){set.data=data;set.searchText=searchText(data,row.seoTitle,row.seoDescription);}
+   if(changes.featured!==undefined&&changes.featured!==row.featured)set.featured=changes.featured;
+   if(changes.status!==undefined){
+    if(status!==row.status)set.status=status;
+    if(publishing&&row.sample===true&&body.confirmReviewed===true)set.sample=false;
+    if(status==='scheduled'&&scheduledAt!==row.scheduledAt)set.scheduledAt=scheduledAt;
+    if(status!=='scheduled'&&row.scheduledAt!==undefined)unset.scheduledAt='';
+    if(status==='published'&&(row.status!=='published'||row.sample===true)){
+     set.publishedAt=now;set.publication=randomUUID();
+     const canNotify=row.notify===true&&accessLevel(data)==='public'&&['newsItems','palaceStatements'].includes(section);
+     if(canNotify){set.notifyState='pending';set.notifyCursor='';}
+     else{unset.notifyState='';unset.notifyCursor='';}
+    }else if(status!=='published'){
+     for(const key of ['publishedAt','publication','notifyState','notifyCursor'] as const)if(row[key]!==undefined)unset[key]='';
+    }
+   }
+   if(!Object.keys(set).length&&!Object.keys(unset).length){results.push({id:row.id,title,outcome:'unchanged'});continue;}
+   const update:any={$set:{...set,updatedAt:now},$inc:{revision:1},$push:{history:{$each:[{at:now,by:actor.id,name:actor.name,action:'bulk edited',status}],$slice:-50}}};
+   if(Object.keys(unset).length)update.$unset=unset;
+   const result=await col.updateOne({id:row.id,section,revision:target.revision,deleted:{$ne:true}},update);
+   if(!result.modifiedCount)throw new HttpError(409,'Record changed. Refresh and select it again.');
+   if(set.notifyState==='pending')notifyPending=true;
+   results.push({id:row.id,title,outcome:'updated'});
+  }catch(e){
+   if(!(e instanceof HttpError))console.error('CMS bulk record update failed',target.id,e);
+   results.push({id:target.id,title,outcome:'failed',error:e instanceof HttpError?e.message:'The record could not be updated. Please retry.'});
+  }
+ }
+ return {ok:results.every(r=>r.outcome!=='failed'),results,updated:results.filter(r=>r.outcome==='updated').length,unchanged:results.filter(r=>r.outcome==='unchanged').length,failed:results.filter(r=>r.outcome==='failed').length,notifyPending};
+}
+
 // Scheduled publications are visible on the first public / CMS request at or after their due time.
 // Emails use the existing durable notification queue and membership opt-in.
 export async function runCmsMaintenance(){
