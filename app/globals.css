@@ -273,3 +273,18 @@ main .hero-section:not(.ife-home-hero) > div.container { padding-top: 2rem; padd
 /* Compact but readable content banners; leave the home hero unchanged. */
 main .hero-section:not(.ife-home-hero) > div.container { padding-top: 1.5rem; padding-bottom: 1.5rem; }
 main .hero-section:not(.ife-home-hero) h1 + p { margin-top: .5rem; }
+
+/* Keyboard, touch and accessible-motion defaults. */
+:where(a,button,input,textarea,select,[role="button"],[tabindex]):focus-visible {
+  outline: 2px solid hsl(var(--primary));
+  outline-offset: 3px;
+}
+#main-content { scroll-margin-top: 8rem; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
+@media (max-width: 639px) {
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px; }
+  button, [role="button"] { touch-action: manipulation; }
+  .container { min-width: 0; }
+}

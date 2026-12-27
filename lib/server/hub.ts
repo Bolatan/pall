@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import {prepareAttachments} from './media';
-import { randomUUID } from 'node:crypto';
+import {createHash, randomUUID } from 'node:crypto';
 import { database,HttpError,cleanText } from './db';
 import { actorFor,staffRoles,audit,rateLimit } from './auth';
 import { getKind,getModule,kinds,statuses,type Kind,type HubRecord,type HubAction,type ActionType } from '@/lib/hub/catalog';
@@ -37,6 +37,7 @@ export function validatedFields(kind:Kind,raw:unknown) {
     if(f.key==='options'){const choices=s.split('\n').map(x=>x.trim()).filter(Boolean);if(choices.length<2||choices.length>8||new Set(choices).size!==choices.length)throw new HttpError(400,'Polls need 2–8 distinct options.');fields[f.key]=choices.join('\n');}
     else fields[f.key]=s;
   }
+  if(kind.id==='vendor'&&fields.storefrontPublic===true&&!fields.storefrontName)throw new HttpError(400,'Enter a public storefront name or leave the public profile unchecked.');
   if(kind.payment==='quantity'&&!Number.isInteger(fields.stock??fields.capacity))throw new HttpError(400,'Enter the whole-number stock or ticket capacity.');
   if(kind.payment&&kind.payment!=='donation'&&(!Number.isFinite(fields.price)||Number(fields.price)<1))throw new HttpError(400,'Price must be at least NGN 1.');
   if(fields.paystackPlan&&(!/^PLN_[a-zA-Z0-9]+$/.test(String(fields.paystackPlan))||!fields.billingInterval)||fields.billingInterval&&!fields.paystackPlan)throw new HttpError(400,'Enter a valid Paystack plan code and billing interval together.');
@@ -60,6 +61,7 @@ export function publicRecord(r:HubRecord,a:UserPublic|null,kind:Kind):HubRecord{
   const privileged=!!a&&(r.ownerId===a.id||canModerate(kind,a));const fields={...r.fields};
   if(!privileged)for(const f of kind.fields)if(f.private)delete fields[f.key];
   const out:HubRecord={id:r.id,kind:r.kind,title:r.title,titleYo:r.titleYo,description:r.description,descriptionYo:r.descriptionYo,fields,status:r.status,createdAt:r.createdAt,updatedAt:r.updatedAt,counts:r.counts,paidTotal:r.paidTotal,available:r.available,comments:r.comments,featuredUntil:r.featuredUntil,attachments:r.attachments?.filter(x=>privileged||!x.private)};
+  if(r.kind==='product'&&r.status==='approved'&&r.ownerId)out.storefrontId=createHash('sha256').update('ife-storefront:'+r.ownerId).digest('hex').slice(0,24);
   if(privileged){out.ownerId=r.ownerId;out.assignment=r.assignment;out.reviewNote=r.reviewNote;out.history=r.history;out.appointmentAt=r.appointmentAt;}
   return out;
 }

@@ -1,4 +1,5 @@
 'use client';
+import {GalleryLightbox,type GalleryAsset} from '@/components/gallery-lightbox';
 import {RoyalAudienceForm} from '@/components/royal-audience-form';
 
 import { HeroBackdrop } from '@/components/hero-backdrop';
@@ -580,15 +581,11 @@ export function PalacePageClient() {
                 <Card
                   key={item.id}
                   onClick={() => setSelectedGalleryItem(item)}
+                  role="button" tabIndex={0} aria-label={'Open '+item.title[language]} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setSelectedGalleryItem(item);}}}
                   className="group relative cursor-pointer overflow-hidden border-border/60 shadow-md transition-all hover:-translate-y-1 hover:border-gold/40 hover:shadow-xl"
                 >
                   <div className="relative aspect-video overflow-hidden bg-black">
-                    <img
-                      src={item.src}
-                      alt={item.title[language]}
-                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105 opacity-90"
-                      loading="lazy"
-                    />
+                    {item.src?<img src={item.src} alt={item.title[language]} className="h-full w-full object-cover group-hover:scale-105" loading="lazy"/>:<div className="h-full grid place-items-center text-white"><Video className="h-12 w-12"/></div>}
 
                     {/* Media Type Badge */}
                     <div className="absolute left-3 top-3">
@@ -630,48 +627,7 @@ export function PalacePageClient() {
               ))}
             </div>
 
-            {/* Gallery Item Modal */}
-            <Dialog open={!!selectedGalleryItem} onOpenChange={(open) => !open && setSelectedGalleryItem(null)}>
-              {selectedGalleryItem && (
-                <DialogContent className="max-w-3xl">
-                  <DialogHeader>
-                    <Badge className="w-fit mb-1 bg-gold/15 text-primary border-gold/30">
-                      {selectedGalleryItem.eventName[language]}
-                    </Badge>
-                    <DialogTitle className="font-display text-xl font-bold">
-                      {selectedGalleryItem.title[language]}
-                    </DialogTitle>
-                  </DialogHeader>
-
-                  <div className="mt-2 space-y-4">
-                    {selectedGalleryItem.type === 'video' ? (
-                      <div className="relative aspect-video overflow-hidden rounded-xl bg-black shadow-lg">
-                        <iframe
-                          src={selectedGalleryItem.videoUrl || 'https://www.youtube.com/embed/dQw4w9WgXcQ'}
-                          title={selectedGalleryItem.title[language]}
-                          className="h-full w-full border-0"
-                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                          allowFullScreen
-                        />
-                      </div>
-                    ) : (
-                      <div className="relative aspect-video overflow-hidden rounded-xl bg-muted">
-                        <img
-                          src={selectedGalleryItem.src}
-                          alt={selectedGalleryItem.title[language]}
-                          className="h-full w-full object-cover"
-                          loading="lazy"
-                        />
-                      </div>
-                    )}
-
-                    {selectedGalleryItem.description && (
-                      <p className="text-sm text-muted-foreground">{selectedGalleryItem.description[language]}</p>
-                    )}
-                  </div>
-                </DialogContent>
-              )}
-            </Dialog>
+            <GalleryLightbox items={filteredGallery.map<GalleryAsset>(item=>({id:item.id,title:item.title[language],description:item.description?.[language],url:item.type==='video'?item.videoUrl||'':item.src,type:item.type==='video'?'video':'image',poster:item.src}))} selected={selectedGalleryItem?.id||null} onChange={id=>setSelectedGalleryItem(filteredGallery.find(item=>item.id===id)||null)}/>
           </div>
         )}
 

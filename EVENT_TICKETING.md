@@ -19,3 +19,8 @@ Existing approved, paid, unrefunded, unfulfilled event purchases may receive tic
 
 ## Validation
 `node scripts/test/ticketing-unit.cjs` uses isolated mocked repositories to exercise code-level issuance, role checks, admission rules and PDF output. `npm run test:integration` additionally exercises a production build, disposable local MongoDB replica set, mock gateways, PDF authorization, event categories and refund/check-in flows. Run the integration suite with PALL_TEST_MONGODB_URI targeting only a local disposable replica set.
+
+### Calendar and administration workspace
+- Public Events → Event calendar offers a month grid and list of published ticketed and community events with date/type filters and links to the relevant event.
+- Admin → Event management → select event → Ticket categories & sales displays net verified collections by category and allocated capacity; check-in counts exclude void tickets. Existing attendee exports, QR validation, payments and approvals remain intact.
+- The administration sidebar groups content, events, revenue, membership, moderation, operations and system settings; the server-side role checks still apply.

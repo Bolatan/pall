@@ -43,7 +43,7 @@ export const contentTemplates:Record<string,Record<string,any>>={
  scholarshipRecords:{title:bi(),fieldOfStudy:bi(),amountPerAward:0,deadline:'',status:'open',description:bi()},
  products:{vendorId:'',vendorName:'',title:bi(),description:bi(),price:0,currency:'NGN',category:'souvenir',image:'',stock:0,featured:false},
  tours:{title:bi(),description:bi(),guideName:'',duration:bi(),pricePerPerson:0,currency:'NGN',capacityPerSlot:0,bookedCount:0,meetingPoint:bi(),image:'',availableDates:[]},
- businesses:{name:'',categoryId:'',category:bi(),quarter:bi(),address:bi(),phone:'',hours:bi(),approved:false,description:bi(),image:''},
+ businesses:{name:'',categoryId:'',category:bi(),quarter:bi(),address:bi(),phone:'',hours:bi(),approved:false,description:bi(),image:'',coordinates:{lat:0,lng:0}},
  landmarks:{name:bi(),quarter:bi(),category:bi(),description:bi(),image:'',coordinates:{lat:0,lng:0},mapQuery:''},
  vendors:{businessName:bi(),ownerName:'',email:'',phone:'',quarter:bi(),category:'services',approved:false,rating:0,image:'',createdAt:''},
 };
