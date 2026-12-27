@@ -1,4 +1,6 @@
 'use client';
+import Link from 'next/link';
+import {CulturalLineage} from '@/components/cultural-lineage';
 import {GalleryLightbox,type GalleryAsset} from '@/components/gallery-lightbox';
 import {RoyalAudienceForm} from '@/components/royal-audience-form';
 
@@ -8,6 +10,7 @@ import { ifeImages } from '@/lib/ife-theme';
 import React, { useState, useMemo, useEffect } from 'react';
 import {
   Crown,
+  ArrowRight,
   Sparkles,
   MapPin,
   BookOpen,
@@ -260,53 +263,7 @@ export function PalacePageClient() {
               />
             </div>
 
-            {/* Lineage Timeline / Grid */}
-            <div className="relative mx-auto max-w-3xl pt-4">
-              <div className="absolute left-4 top-0 h-full w-0.5 bg-gradient-to-b from-gold via-primary to-gold/30 sm:left-6" />
-
-              {filteredLineage.length === 0 ? (
-                <div className="text-center py-12 text-muted-foreground border border-dashed rounded-xl">
-                  {language === 'en' ? 'No monarchs found matching your search.' : 'Kò sí ọba tí ó bá ìbéèrè rẹ.'}
-                </div>
-              ) : (
-                filteredLineage.map((entry) => (
-                  <div key={entry.order} className="relative mb-8 flex items-start gap-4 sm:gap-6">
-                    <div
-                      className={`relative z-10 flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-xs font-bold shadow-lg sm:h-12 sm:w-12 sm:text-sm ${
-                        entry.isCurrent
-                          ? 'bg-gold text-black ring-4 ring-gold/30 animate-pulse'
-                          : 'bg-gradient-to-br from-primary to-gold text-primary-foreground'
-                      }`}
-                    >
-                      {entry.order}
-                    </div>
-
-                    <Card className={`flex-1 border-border/60 p-5 shadow-sm transition-all hover:border-gold/40 hover:shadow-md ${entry.isCurrent ? 'border-gold/60 bg-gold/5' : ''}`}>
-                      <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-                        <div>
-                          <h3 className="font-display text-lg font-bold flex items-center gap-2">
-                            {entry.name}
-                            {entry.isCurrent && (
-                              <Badge className="bg-gold text-black text-[10px] uppercase font-bold">
-                                {t('home.oni.current')}
-                              </Badge>
-                            )}
-                          </h3>
-                          {entry.dynasty && (
-                            <p className="text-xs text-primary font-medium">{entry.dynasty}</p>
-                          )}
-                        </div>
-                        <span className="flex-shrink-0 text-xs font-semibold text-gold sm:text-sm">{entry.reign}</span>
-                      </div>
-                      {entry.note && (
-                        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{entry.note}</p>
-                      )}
-                    </Card>
-                  </div>
-                ))
-              )}
-            </div>
-
+            <div className="mx-auto max-w-4xl">{filteredLineage.length?<CulturalLineage rows={filteredLineage as any[]}/>:<div className="culture-empty">No published monarchs match your search.</div>}</div>
             <p className="mx-auto max-w-2xl rounded-lg bg-gold/5 p-4 text-center text-xs text-muted-foreground border border-gold/20">
               {t('palace.lineage.note')}
             </p>
@@ -370,15 +327,16 @@ export function PalacePageClient() {
               <p className="mt-2 text-muted-foreground">{t('palace.quarters.subtitle')}</p>
             </div>
 
+            <div className="flex justify-end"><Link className="culture-link" href="/explore">Explore quarters on the map<ArrowRight className="h-4 w-4"/></Link></div>
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {quarters.map((q, i) => (
+              {!quarters.length&&<div className="culture-empty">No traditional quarter profiles have been published yet.</div>}{quarters.map((q, i) => (
                 <Card
                   key={q.id}
-                  className="group border-border/60 p-6 shadow-sm transition-all hover:-translate-y-1 hover:border-gold/40 hover:shadow-lg"
+                  className="culture-panel group p-6 transition-all hover:shadow-lg"
                 >
-                  <div className="flex items-start gap-4">
+                  {(q as any).image&&<img src={(q as any).image} alt="" className="mb-4 aspect-video w-full rounded-lg object-cover" loading="lazy"/>}<div className="flex items-start gap-4">
                     <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-primary/10 to-gold/10 font-display text-lg font-bold text-primary transition-all group-hover:from-primary group-hover:to-gold group-hover:text-primary-foreground">
-                      {i + 1}
+                      <MapPin className="h-5 w-5"/>
                     </div>
                     <div className="space-y-2">
                       <h3 className="font-display text-xl font-bold">{q.name[language]}</h3>
@@ -390,7 +348,7 @@ export function PalacePageClient() {
                         <MapPin className="h-3 w-3 flex-shrink-0" />
                         <span>{q.landmark[language]}</span>
                       </div>
-                      <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{q.description[language]}</p>
+                      <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{q.description[language]}</p>{(q as any).cmsSlug&&<Link className="culture-link text-sm" href={'/content/'+encodeURIComponent((q as any).cmsSlug)}>Quarter profile</Link>}
                     </div>
                   </div>
                 </Card>

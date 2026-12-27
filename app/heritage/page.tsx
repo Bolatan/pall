@@ -1,4 +1,6 @@
 'use client';
+import {CulturalMedia} from '@/components/cultural-media';
+import {safeMediaUrl} from '@/lib/cms';
 import {CmsRichText,CmsMediaGallery} from '@/components/cms-content-view';
 import {SignedIn} from '@/components/signed-in';
 import {HubWorkspace} from '@/components/hub-workspace';
@@ -235,6 +237,7 @@ export default function HeritagePage() {
       return;
     }
 
+    if (['audio','video'].includes(formMediaType)&&!safeMediaUrl(formMediaUrl)){setSubmitError('Provide a HTTPS URL for the authorised recording.');return;}
     const newCategoryBilingual = {
       oriki: { en: 'Oriki', yo: 'Oríkì' },
       proverb: { en: 'Proverb', yo: 'Òwe' },
@@ -261,11 +264,11 @@ export default function HeritagePage() {
           : undefined,
       audioUrl:
         formMediaType === 'audio'
-          ? formMediaUrl || 'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3'
+          ? formMediaUrl
           : undefined,
       videoUrl:
         formMediaType === 'video'
-          ? formMediaUrl || 'https://www.youtube.com/embed/dQw4w9WgXcQ'
+          ? formMediaUrl
           : undefined,
       contributor: user?.name || 'Member Contributor',
       contributorId: user?.id,
@@ -569,7 +572,7 @@ export default function HeritagePage() {
                 <Card
                   key={item.id}
                   onClick={() => setSelectedItem(item)}
-                  className="group cursor-pointer flex flex-col overflow-hidden border-border/60 shadow-md transition-all hover:-translate-y-1 hover:border-gold/40 hover:shadow-xl relative"
+                  className="culture-editorial-card group cursor-pointer flex flex-col relative"
                 >
                   <div className="relative aspect-video overflow-hidden bg-muted">
                     <img
@@ -703,51 +706,8 @@ export default function HeritagePage() {
             </DialogHeader>
 
             <div className="space-y-4 py-2">
-              {/* Media Player or Cover Image */}
-              {selectedItem.mediaType === 'video' && selectedItem.videoUrl ? (
-                <div className="aspect-video w-full overflow-hidden rounded-lg bg-black">
-                  <iframe
-                    src={selectedItem.videoUrl}
-                    title={selectedItem.title[language]}
-                    className="h-full w-full border-0"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                  />
-                </div>
-              ) : selectedItem.mediaType === 'audio' && selectedItem.audioUrl ? (
-                <div className="space-y-2">
-                  <div className="relative aspect-video overflow-hidden rounded-lg">
-                    <img
-                      src={selectedItem.image}
-                      alt={selectedItem.title[language]}
-                      className="h-full w-full object-cover"
-                      loading="lazy"
-                    />
-                    <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-                      <Music className="h-12 w-12 text-gold animate-pulse" />
-                    </div>
-                  </div>
-                  <div className="rounded-lg bg-muted p-3">
-                    <p className="mb-2 text-xs font-semibold text-muted-foreground flex items-center gap-1.5">
-                      <Music className="h-4 w-4 text-primary" />
-                      {t('heritage.detail.audioPlay')}
-                    </p>
-                    <audio controls className="w-full">
-                      <source src={selectedItem.audioUrl} type="audio/mpeg" />
-                      Your browser does not support the audio element.
-                    </audio>
-                  </div>
-                </div>
-              ) : (
-                <div className="relative aspect-video overflow-hidden rounded-lg">
-                  <img
-                    src={selectedItem.image}
-                    alt={selectedItem.title[language]}
-                    className="h-full w-full object-cover"
-                    loading="lazy"
-                  />
-                </div>
-              )}
+              {safeMediaUrl(selectedItem.image)&&<img src={safeMediaUrl(selectedItem.image)} alt={selectedItem.title[language]} className="aspect-video w-full rounded-lg object-cover" loading="lazy"/>}
+              <CulturalMedia data={selectedItem as any} title={selectedItem.title[language]}/>
 
               {/* Description */}
               <div>

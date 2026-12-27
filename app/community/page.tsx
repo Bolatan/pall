@@ -440,11 +440,11 @@ export default function CommunityPage() {
             <p className="text-muted-foreground">{publishedNews.length?t('community.news.noResults'):'No news has been published yet.'}</p><Link href="/palace" className="mt-3 inline-block text-primary underline">Explore the palace</Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {filteredNews.map((news) => (
+          <div className="culture-news-grid grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {filteredNews.map((news,index) => (
               <Card
                 key={news.id}
-                className="group flex flex-col overflow-hidden border-border/60 shadow-md transition-all hover:-translate-y-1 hover:border-gold/40 hover:shadow-xl cursor-pointer"
+                className={'culture-editorial-card group flex flex-col cursor-pointer '+(index===0?'culture-news-lead md:col-span-2':'')}
                 onClick={() => setSelectedNews(news)}
               >
                 <div className="relative aspect-video overflow-hidden">

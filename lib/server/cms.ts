@@ -114,16 +114,17 @@ function shape(template:any,value:any,path:string):any{
   const out:Record<string,any>={};for(const k of Object.keys(template))out[k]=shape(template[k],value[k],path+'.'+k);return out;
  }
  if(typeof template!==typeof value)throw new HttpError(400,'Invalid field '+path);
- if(typeof value==='string'&&/(?:^|\.)(?:image|src|audioUrl|videoUrl|url|thumbnail|cover)$/i.test(path)&&value&&!safeMediaUrl(value))throw new HttpError(400,'Use HTTPS or a local media URL.');
+ if(typeof value==='string'&&/(?:^|\.)(?:image|src|audioUrl|videoUrl|url|thumbnail|cover|beforeImage|afterImage|panoramaUrl|virtualTourUrl|documentaryUrl|pronunciationAudioUrl|pronunciationAudioUrlYo)$/i.test(path)&&value&&!safeMediaUrl(value))throw new HttpError(400,'Use HTTPS or a local media URL.');
  return cleanValue(value);
 }
-async function getMedia(db:DB,actor:UserPublic,id:string,raw:any,old?:Stored):Promise<CmsMedia[]>{
- if(!Array.isArray(raw)||raw.length>12)throw new HttpError(400,'Attach up to 12 images or videos.');
+async function getMedia(db:DB,actor:UserPublic,id:string,raw:any,old?:Stored,newsOnly=false):Promise<CmsMedia[]>{
+ if(!Array.isArray(raw)||raw.length>12)throw new HttpError(400,'Attach up to 12 images, audio files or videos.');
  const result:CmsMedia[]=[];
  for(const mid of raw){
   if(typeof mid!=='string'||result.some(m=>m.id===mid))throw new HttpError(400,'Invalid attachment.');
   const owner=await db.collection('hub_media').findOne({id:mid,scope:'cms',state:'ready'});
   if(!owner||owner.recordId&&owner.recordId!=='cms:'+id||owner.ownerId!==actor.id&&!old?.media.some(m=>m.id===mid))throw new HttpError(403,'Attachment unavailable.');
+  if(newsOnly&&!/^(image|video)\//.test(owner.mime))throw new HttpError(400,'News attachments must be images or videos.');
   const linked=await db.collection('hub_media').updateOne({id:mid,scope:'cms',$or:[{recordId:{$exists:false}},{recordId:'cms:'+id}]},{$set:{recordId:'cms:'+id}});
   if(!linked.matchedCount)throw new HttpError(409,'Attachment already linked.');
   result.push({id:mid,name:owner.name,mime:owner.mime,size:owner.size,url:'/api/hub/media/'+mid});
@@ -151,7 +152,8 @@ export async function saveCms(actor:UserPublic,body:any){
   data[key]=shape(template[key],body.data[key],key);
  }
  data.id=old?.data.id||id;
- if(['businesses','landmarks'].includes(section)&&data.coordinates){const {lat,lng}=data.coordinates;if(!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>85.05112878||Math.abs(lng)>180)throw new HttpError(400,'Enter valid map coordinates or leave both at zero.');}
+ if(['businesses','landmarks','quarters'].includes(section)&&data.coordinates){const {lat,lng}=data.coordinates;if(!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>85.05112878||Math.abs(lng)>180)throw new HttpError(400,'Enter valid map coordinates or leave both at zero.');}
+ if(section==='developmentProjects'&&(!Number.isFinite(data.completionPercent)||data.completionPercent<0||data.completionPercent>100))throw new HttpError(400,'Physical completion must be between 0 and 100 percent.');
  if(section==='businesses'){const c=(await listBusinessCategories()).find(c=>c.id===data.categoryId);if(c)data.category=c.name;else if(!old||data.categoryId||!old.data.category?.en)throw new HttpError(400,'Select a local business category.');else data.category=old.data.category;if(status==='published'||status==='scheduled')data.approved=true;}
  const richText:Record<string,string>={};
  for(const [path,value] of Object.entries(body.richText||{})){
@@ -164,7 +166,7 @@ export async function saveCms(actor:UserPublic,body:any){
   if(old?.sample&&body.confirmReviewed!==true)throw new HttpError(400,'Review and correct the imported content, then confirm review before publishing.');
   if(section==='heritageItems'&&!['public','members','restricted'].includes(data.access))throw new HttpError(400,'Choose an access level for heritage content.');
   if(itemTitle({...data,id:''})==='Untitled'||!itemTitle({...data,id:''}).trim())throw new HttpError(400,'Enter a title or name before publication.');
-  if(section==='heritageItems'&&['audio','video'].includes(data.mediaType)&&(!data.consentGiver||!data.consentForm))throw new HttpError(400,'Record contributor consent before publishing recordings.');
+  if(section==='heritageItems'&&(['audio','video'].includes(data.mediaType)||data.audioUrl||data.videoUrl||data.pronunciationAudioUrl||data.pronunciationAudioUrlYo||data.documentaryUrl)&&(!data.consentGiver||!data.consentForm))throw new HttpError(400,'Record contributor consent before publishing recordings.');
  }
  const slug=slugify(text(body.slug,100)||itemTitle(data)+'-'+id.slice(-8));
  if(await col.findOne({slug,id:{$ne:id}}))throw new HttpError(409,'This URL slug is already used.');
@@ -173,7 +175,7 @@ export async function saveCms(actor:UserPublic,body:any){
   const value=new Date(body.scheduledAt);if(!Number.isFinite(+value)||+value<=Date.now())throw new HttpError(400,'Select a future publication time.');scheduledAt=value.toISOString();
  }
  if(section==='newsItems'&&data.featuredMediaId&&(!Array.isArray(body.mediaIds)||!body.mediaIds.includes(data.featuredMediaId)))throw new HttpError(400,'Featured media must be an attached image or video.');
- const media=await getMedia(db,actor,id,body.mediaIds||[],old||undefined);
+ const media=await getMedia(db,actor,id,body.mediaIds||[],old||undefined,section==='newsItems');
  if(section==='newsItems'){const main=featuredNewsMedia(data,media);data.featuredMediaId=main?.id||'';if(main?.mime.startsWith('image/'))data.image=main.url;else if(main&&media.some(m=>m.url===data.image))data.image='';}
  // Unlinked or non-CMS media routes cannot be introduced through a string field.
  const serialized=JSON.stringify(data);

@@ -34,17 +34,17 @@ export const contentTemplates:Record<string,Record<string,any>>={
  eventItems:{title:bi(),description:bi(),date:'',time:bi(),location:bi(),category:bi(),categoryKey:'community',image:'',attending:0,capacity:0,free:true,rsvpEnabled:false},
  chiefs:{name:bi(),title:bi(),quarter:bi(),order:1,image:'',bio:bi(),responsibilities:bi()},
  palaceStatements:{title:bi(),excerpt:bi(),body:bi(),category:'announcement',issuedBy:bi(),date:'',urgent:false,refNumber:''},
- heritageItems:{title:bi(),type:bi(),categoryKey:'story',mediaType:'text',description:bi(),textContent:bi(),audioUrl:'',videoUrl:'',contributor:'',language:bi(),clan:bi(),date:'',image:'',access:'public',consentStatus:'contributor_approved',consentGiver:'',consentForm:'',tags:[]},
- royalLineage:{name:'',order:1,reign:'',dynasty:'',note:'',isCurrent:false},
- quarters:{name:bi(),chief:bi(),landmark:bi(),description:bi()},
- galleryItems:{type:'photo',title:bi(),event:'heritage',eventName:bi(),src:'',videoUrl:'',alt:'',date:'',description:bi()},
+ heritageItems:{title:bi(),type:bi(),categoryKey:'story',mediaType:'text',description:bi(),textContent:bi(),audioUrl:'',videoUrl:'',pronunciationText:'',pronunciationAudioUrl:'',pronunciationTextYo:'',pronunciationAudioUrlYo:'',documentaryUrl:'',contributor:'',language:bi(),clan:bi(),date:'',image:'',access:'public',consentStatus:'contributor_approved',consentGiver:'',consentForm:'',tags:[]},
+ royalLineage:{name:'',order:1,reign:'',dynasty:'',note:'',isCurrent:false,image:'',parentName:''},
+ quarters:{name:bi(),chief:bi(),landmark:bi(),description:bi(),image:'',coordinates:{lat:0,lng:0},mapQuery:''},
+ galleryItems:{documentary:false,type:'photo',title:bi(),event:'heritage',eventName:bi(),src:'',videoUrl:'',alt:'',date:'',description:bi()},
  campaigns:{title:bi(),description:bi(),targetAmount:0,raisedAmount:0,currency:'NGN',deadline:'',category:'culture',status:'active',donorsCount:0,linkedProjectId:''},
- developmentProjects:{title:bi(),description:bi(),budget:0,spentToDate:0,location:bi(),startDate:'',status:'planned',image:'',linkedCampaignId:'',updates:[]},
+ developmentProjects:{title:bi(),description:bi(),budget:0,spentToDate:0,location:bi(),startDate:'',status:'planned',image:'',linkedCampaignId:'',beforeImage:'',afterImage:'',impact:bi(),progressKnown:false,completionPercent:0,updates:[]},
  scholarshipRecords:{title:bi(),fieldOfStudy:bi(),amountPerAward:0,deadline:'',status:'open',description:bi()},
  products:{vendorId:'',vendorName:'',title:bi(),description:bi(),price:0,currency:'NGN',category:'souvenir',image:'',stock:0,featured:false},
  tours:{title:bi(),description:bi(),guideName:'',duration:bi(),pricePerPerson:0,currency:'NGN',capacityPerSlot:0,bookedCount:0,meetingPoint:bi(),image:'',availableDates:[]},
  businesses:{name:'',categoryId:'',category:bi(),quarter:bi(),address:bi(),phone:'',hours:bi(),approved:false,description:bi(),image:'',coordinates:{lat:0,lng:0}},
- landmarks:{name:bi(),quarter:bi(),category:bi(),description:bi(),image:'',coordinates:{lat:0,lng:0},mapQuery:''},
+ landmarks:{name:bi(),quarter:bi(),category:bi(),description:bi(),image:'',coordinates:{lat:0,lng:0},mapQuery:'',virtualTourUrl:'',panoramaUrl:'',panoramaIs360:false,documentaryUrl:''},
  vendors:{businessName:bi(),ownerName:'',email:'',phone:'',quarter:bi(),category:'services',approved:false,rating:0,image:'',createdAt:''},
 };
 export const enumFields:Record<string,string[]>={
@@ -69,4 +69,4 @@ export function legacyStatus(section:string,data:Record<string,any>):CmsStatus{
  return 'published';
 }
 
-export function featuredNewsMedia(data:Record<string,any>,media:CmsMedia[]=[]){return media.find(m=>m.id===data.featuredMediaId)||media.find(m=>m.url===data.image)||media[0];}
+export function featuredNewsMedia(data:Record<string,any>,media:CmsMedia[]=[]){return media.find(m=>m.id===data.featuredMediaId&&/^(image|video)\//.test(m.mime))||media.find(m=>m.url===data.image&&/^(image|video)\//.test(m.mime))||media.find(m=>/^(image|video)\//.test(m.mime));}

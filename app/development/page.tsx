@@ -1,4 +1,6 @@
 'use client';
+import {CulturalMedia} from '@/components/cultural-media';
+import {asText} from '@/lib/cms';
 import {SignedIn} from '@/components/signed-in';
 import {HubWorkspace} from '@/components/hub-workspace';
 import {LegacyPreview} from '@/components/legacy-preview';
@@ -589,7 +591,7 @@ export default function DevelopmentPage() {
                 </Card>
               ) : (
                 filteredProjects.map((project) => {
-                  const percentSpent = Math.min(Math.round((project.spentToDate / project.budget) * 100), 100);
+                  const percentSpent = project.budget>0?Math.round((project.spentToDate / project.budget)*100):0;
                   const remainingBudget = Math.max(0, project.budget - project.spentToDate);
                   const linkedCampaign = activeCampaignList.find((c) => c.id === project.linkedCampaignId);
 
@@ -609,7 +611,7 @@ export default function DevelopmentPage() {
                               {project.status === 'in_progress' ? 'IN PROGRESS' : project.status.toUpperCase()}
                             </Badge>
                             <Badge className="bg-gold/90 text-primary font-mono text-[10px]">
-                              {percentSpent}% COMPLETE
+                              {percentSpent}% OF BUDGET SPENT
                             </Badge>
                           </div>
                         </div>
@@ -687,7 +689,7 @@ export default function DevelopmentPage() {
                               </div>
                             )}
 
-                            {/* FR-PRJ-04: Public Transparency Metrics (Budget vs Spent vs Remaining & Percent Complete) */}
+                            {/* FR-PRJ-04: Public Transparency Metrics (Budget vs Spent vs Remaining & Budget Spent) */}
                             <div className="mt-6 grid grid-cols-3 gap-3 rounded-xl border border-border/60 bg-muted/30 p-4">
                               <div>
                                 <p className="text-[11px] text-muted-foreground uppercase font-semibold">Total Budget</p>
@@ -711,10 +713,10 @@ export default function DevelopmentPage() {
 
                             <div className="mt-4 space-y-1.5">
                               <div className="flex justify-between text-xs font-semibold">
-                                <span>Project Percent Complete / Financial Execution</span>
+                                <span>Project Budget Spent / Financial Execution</span>
                                 <span className="text-primary font-mono">{percentSpent}%</span>
                               </div>
-                              <Progress value={percentSpent} className="h-2.5 bg-muted" />
+                              <Progress value={Math.min(100,percentSpent)} className="h-2.5 bg-muted" />
                             </div>
                           </div>
 
@@ -1128,7 +1130,7 @@ export default function DevelopmentPage() {
                   {selectedProjectForView.status === 'in_progress' ? 'IN PROGRESS' : selectedProjectForView.status.toUpperCase()}
                 </Badge>
                 <Badge className="bg-gold/20 text-gold border-gold/30 font-mono text-xs">
-                  {Math.min(Math.round((selectedProjectForView.spentToDate / selectedProjectForView.budget) * 100), 100)}% COMPLETE
+                  {(selectedProjectForView.budget>0?Math.round((selectedProjectForView.spentToDate / selectedProjectForView.budget) * 100):0)}% OF BUDGET SPENT
                 </Badge>
               </div>
 
@@ -1151,6 +1153,7 @@ export default function DevelopmentPage() {
             </p>
 
             {/* Main Project Photo */}
+            {(selectedProjectForView as any).progressKnown===true&&<div className="culture-panel p-4 space-y-2"><h3 className="font-semibold">Verified physical completion</h3><p className="font-semibold text-xl">{(selectedProjectForView as any).completionPercent}%</p><Progress value={(selectedProjectForView as any).completionPercent}/></div>}{asText((selectedProjectForView as any).impact,language)&&<div className="culture-panel p-4"><h3 className="font-semibold">Community impact</h3><p className="text-sm mt-2">{asText((selectedProjectForView as any).impact,language)}</p></div>}<CulturalMedia data={selectedProjectForView as any} title={selectedProjectForView.title[language]}/>
             {selectedProjectForView.image && (
               <div className="relative aspect-video rounded-xl overflow-hidden border border-border/60">
                 <img
@@ -1161,7 +1164,7 @@ export default function DevelopmentPage() {
               </div>
             )}
 
-            {/* Financial Overview Cards: Budget, Spent to Date, Percent Complete */}
+            {/* Financial Overview Cards: Budget, Spent to Date, Budget Spent */}
             <div className="grid grid-cols-3 gap-4 rounded-xl border border-border/60 bg-muted/30 p-4">
               <div>
                 <p className="text-xs text-muted-foreground uppercase font-semibold">Total Budget</p>
@@ -1176,22 +1179,22 @@ export default function DevelopmentPage() {
                 </p>
               </div>
               <div>
-                <p className="text-xs text-muted-foreground uppercase font-semibold">Percent Complete</p>
+                <p className="text-xs text-muted-foreground uppercase font-semibold">Budget Spent</p>
                 <p className="font-display text-base sm:text-lg font-bold text-gold">
-                  {Math.min(Math.round((selectedProjectForView.spentToDate / selectedProjectForView.budget) * 100), 100)}%
+                  {(selectedProjectForView.budget>0?Math.round((selectedProjectForView.spentToDate / selectedProjectForView.budget) * 100):0)}%
                 </p>
               </div>
             </div>
 
             <div className="space-y-1.5">
               <div className="flex justify-between text-xs font-semibold">
-                <span>Progress Execution vs Budget</span>
+                <span>Expenditure vs Budget</span>
                 <span className="text-primary font-mono">
-                  {Math.min(Math.round((selectedProjectForView.spentToDate / selectedProjectForView.budget) * 100), 100)}%
+                  {(selectedProjectForView.budget>0?Math.round((selectedProjectForView.spentToDate / selectedProjectForView.budget) * 100):0)}%
                 </span>
               </div>
               <Progress
-                value={Math.min(Math.round((selectedProjectForView.spentToDate / selectedProjectForView.budget) * 100), 100)}
+                value={(selectedProjectForView.budget>0?Math.min(Math.round((selectedProjectForView.spentToDate / selectedProjectForView.budget) * 100), 100):0)}
                 className="h-2.5 bg-muted"
               />
             </div>

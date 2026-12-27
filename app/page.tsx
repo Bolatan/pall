@@ -1,4 +1,9 @@
 'use client';
+import {ExploreMap} from '@/components/explore-map';
+import {validCoordinates,type MapPoint} from '@/lib/explore-map';
+import {asText,itemTitle,itemDescription,cmsUrl} from '@/lib/cms';
+import type {Storefront} from '@/lib/server/storefronts';
+import {CultureHeading,CultureEmpty,EditorialCard} from '@/components/culture-section';
 import {FeaturedNewsMedia} from '@/components/cms-content-view';
 
 import { UpcomingEvents } from '@/components/upcoming-events';
@@ -52,6 +57,9 @@ export default function HomePage() {
   const [published,setPublished]=useState<HubRecord[]>([]);
   const [updatesUnavailable,setUpdatesUnavailable]=useState(false);
   useEffect(()=>{let active=true;fetch('/api/hub/records?scope=public',{cache:'no-store'}).then(async r=>{if(!r.ok)throw new Error('Unavailable');return r.json()}).then(r=>{if(active)setPublished(r.records.filter((x:HubRecord)=>x.status==='approved'));}).catch(()=>{if(active)setUpdatesUnavailable(true);});return()=>{active=false;};},[]);
+  const [stores,setStores]=useState<Storefront[]>([]);
+  useEffect(()=>{let active=true;fetch('/api/storefronts',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(r=>{if(active)setStores((r.stores||[]).slice(0,3));}).catch(()=>{});return()=>{active=false;};},[]);
+  const mapPoints:MapPoint[]=(['landmarks','businesses','quarters'] as const).flatMap(section=>sections[section].map(r=>({id:section+':'+r.id,name:itemTitle(r,language),category:section==='businesses'?'business' as const:'landmark' as const,description:itemDescription(r,language),address:asText(r.address||r.quarter,language),href:cmsUrl(r.cmsSlug),...(validCoordinates(r.coordinates?.lat,r.coordinates?.lng)||{latitude:null,longitude:null})})));
   const localized=(en:string,yo?:string)=>({en,yo:yo||en});
   const photo=(r:HubRecord,fallback:string)=>{const a=r.attachments?.find(x=>!x.private&&x.mime.startsWith('image/'));return a?attachmentUrl(a.id):typeof r.fields.image==='string'?r.fields.image:fallback;};
   const notices=published.filter(x=>['notice','palace-notice'].includes(x.kind)).map(r=>({id:r.id,title:localized(r.title,r.titleYo),excerpt:localized(r.description,r.descriptionYo),image:photo(r,ifeImages.palace),date:String(r.fields.date||r.createdAt),category:'announcement',urgent:['Urgent','Emergency'].includes(String(r.fields.severity)),author:'Reviewed community notice'}));
@@ -122,12 +130,12 @@ export default function HomePage() {
                 <Link href="/contact">{t('cta.audience')}<ArrowRight className="ml-2 h-4 w-4" /></Link>
               </Button>
               <Button asChild size="lg" variant="outline" className="w-full border-[#d6b86e] bg-[#10382a] text-white hover:bg-[#1c4b39] hover:text-white sm:w-auto">
-                <Link href="/palace">{t('cta.explore')}</Link>
+                <Link href="/discover">{t('cta.explore')}</Link>
               </Button>
             </div>
           </div>
 
-          <figure className="ife-hero-figure relative mx-auto hidden w-full max-w-[26rem] lg:block">
+          <figure className="ife-hero-figure relative mx-auto w-full max-w-[19rem] lg:max-w-[26rem]">
             <div className="ife-photo-frame p-2">
               <img src={ifeImages.ooni} alt={t('palace.oni.title')} className="aspect-[5/6] w-full rounded-t-[8rem] object-cover object-center" loading="eager" />
               <figcaption className="bg-[#102c23] px-5 py-4 text-left text-white">
@@ -139,7 +147,6 @@ export default function HomePage() {
         </div>
       </section>
 
-      <CmsFeatured/>
       {/* Quick Links */}
       <section className="container relative z-10 mx-auto -mt-8 px-4 lg:px-8">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -164,7 +171,21 @@ export default function HomePage() {
       </section>
 
       {/* About / Stats */}
+      <section className="culture-collection">
+        <CultureHeading title={language==='en'?'Discover Ilé-Ifẹ̀':'Ṣàwárí Ilé-Ifẹ̀'} description={language==='en'?'Explore the people, places and living traditions of the city.':'Ṣàwárí àwọn ènìyàn, ibi àti àṣà ìbílẹ̀.'} href="/discover" linkLabel={language==='en'?'All cultural experiences':'Gbogbo àṣà'}/>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{[
+          {href:'/discover#landmarks',image:ifeImages.oranmiyan,title:language==='en'?'Sacred landmarks':'Àwọn ibi mímọ́'},
+          {href:'/discover#museum',image:ifeImages.bronze,title:language==='en'?'Digital museum':'Ilé ìkóhun ìṣẹ̀ǹbáyé'},
+          {href:'/discover#festivals',image:ifeImages.olojo,title:language==='en'?'Festivals & tickets':'Àwọn ayẹyẹ'},
+          {href:'/discover#royal-history',image:ifeImages.palace,title:language==='en'?'Royal history':'Ìtàn ọba'}
+        ].map(entry=><Link className="culture-hero-tile" href={entry.href} key={entry.href}><img src={entry.image} alt="" loading="lazy"/><h3 className="text-xl font-bold">{entry.title}</h3><span className="mt-2 inline-flex items-center gap-2 text-sm font-medium">{language==='en'?'Explore':'Ṣàwárí'}<ArrowRight className="h-4 w-4"/></span></Link>)}</div>
+      </section>
       <UpcomingEvents />
+      <CmsFeatured/>
+      <section className="culture-collection">
+        <CultureHeading title={language==='en'?'Local enterprise & artisans':'Àwọn oníṣòwò àti oníṣẹ́ ọwọ́'} href="/marketplace/vendors" linkLabel={language==='en'?'Explore storefronts':'Wo ilé ìtajà'}/>
+        {stores.length?<div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{stores.map(store=><Link key={store.id} href={"/marketplace/vendors/"+store.id} className="culture-editorial-card">{store.products.find(p=>p.image)?.image&&<img src={store.products.find(p=>p.image)?.image} alt="" loading="lazy" className="aspect-video w-full object-cover"/>}<div className="p-5 space-y-2"><h3 className="font-semibold text-lg">{store.name}</h3><p className="text-sm text-muted-foreground line-clamp-3">{store.description||store.category}</p><span className="culture-link text-sm">Visit storefront<ArrowRight className="h-4 w-4"/></span></div></Link>)}</div>:sections.businesses.length?<div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{[...sections.businesses].sort((a,b)=>Number(!!b.cmsFeatured)-Number(!!a.cmsFeatured)).slice(0,3).map(r=><EditorialCard data={r} key={r.id} language={language}/>)}</div>:<CultureEmpty href="/marketplace/vendors" label="Visit vendor storefronts">Explore approved vendor listings and local businesses as they are published.</CultureEmpty>}
+      </section>
 
       <section className="container mx-auto px-4 py-20 lg:px-8">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
@@ -400,6 +421,7 @@ export default function HomePage() {
         </div>
       </section>
 
+      <section className="culture-collection"><CultureHeading title={language==='en'?'Explore the city':'Ṣàwárí ìlú'} href="/explore" linkLabel={language==='en'?'Open interactive map':'Ṣí máàpù'}/><ExploreMap points={mapPoints}/></section>
       {/* Heritage Preview */}
       <section className="container mx-auto px-4 py-20 lg:px-8">
         <div className="mb-10 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">

@@ -6,12 +6,12 @@ const ascii=(s:unknown)=>String(s??'').normalize('NFD').replace(/[\u0300-\u036f]
 const literal=(s:unknown)=>ascii(s).replace(/[\\()]/g,'\\$&');
 export function ticketPdf(t:EventTicket){
   const qr=QRCode.create(t.code,{errorCorrectionLevel:'M'}).modules, scale=3, size=(qr.size+8)*scale;
-  const x=48,y=114, commands:string[]=['0.06 0.22 0.16 rg 0 319 432 113 re f','1 1 1 rg'];
+  const x=48,y=114, commands:string[]=['0.063 0.22 0.165 rg 0 319 432 113 re f','0.788 0.643 0.361 rg 0 315 432 4 re f','1 1 1 rg'];
   const text=(v:unknown,xx:number,yy:number,points=12)=>commands.push(`BT /F1 ${points} Tf ${xx} ${yy} Td (${literal(v)}) Tj ET`);
   const wrap=(v:string,limit=43)=>{const lines:string[]=[];let line='';for(const word of ascii(v).split(/\s+/)){if(line.length+word.length+1>limit&&line){lines.push(line);line='';}line+=(line?' ':'')+word;}if(line)lines.push(line);return lines.slice(0,2).map(l=>l.slice(0,limit));};
-  text('ILE-IFE COMMUNITY PLATFORM',24,399,16);text('EVENT ADMISSION TICKET',24,377,12);
+  text('ILE-IFE | COMMUNITY PLATFORM',24,399,16);text('EVENT ADMISSION TICKET',24,377,12);
   wrap(t.title).forEach((l,i)=>text(l,24,354-i*17,14));
-  commands.push('0 0 0 rg');text(t.category+' | Ticket '+t.sequence,24,293,16);
+  commands.push('0.973 0.957 0.922 rg 0 0 432 315 re f','0.788 0.643 0.361 rg 14 17 404 2 re f','0.145 0.149 0.129 rg');text(t.category+' | Ticket '+t.sequence,24,293,16);
   text('Event date: '+(t.date||'See programme'),24,271);
   wrap('Venue: '+(t.venue||'See programme'),55).forEach((l,i)=>text(l,24,251-i*15,11));
   commands.push('1 1 1 rg',`${x} ${y} ${size} ${size} re f`,'0 0 0 rg');
