@@ -43,3 +43,18 @@ Public Hub modules always show approved records. The former Published toggle is 
 - Website search (magnifying glass or Ctrl/Cmd+K) indexes relevant public CMS records, navigation, approved Hub listings and public storefronts; private/member-only and unpublished records are deliberately omitted.
 - Publish a Local business or Sacred landmark with verified latitude/longitude to show a map pin on /explore. Coordinates of 0/0 mean no pin; never invent coordinates. The map uses online OpenStreetMap tiles with visible attribution; the directory and links do not require a map key.
 - Storefronts group approved product listings by a public opaque seller handle. Vendor registrations remain private. A merchant can edit the registration, enter the optional explicitly public storefront name, description, category and location, check the consent box, and submit it for approval. Without an approved public profile the store uses a neutral identifier. No account IDs, private contact information or registration evidence are sent to the public store page.
+
+## Cultural experience editor (Discover Ilé-Ifẹ̀)
+
+The public `/discover` experience uses published, non-sample, public CMS records. No additional environment variable, collection or third-party media service is needed. New fields are optional and appear when editing existing records; save edited data normally. The public Discover page does not show members-only heritage, drafts or internal records.
+
+- **Royal lineage:** enter verified succession order, reign, dynasty, notes and an authorised portrait. Use **Parent name** only for documented genealogy; the entered name must match exactly one published monarch. A succession entry does not imply a family relationship. Unknown, ambiguous and cyclic relationships remain independent.
+- **Traditional quarters:** add profiles, an authorised photograph, and verified coordinates for the map. Leave coordinates at zero when unknown.
+- **Sacred landmarks:** add a verified map query or coordinates, a panorama, documentary and/or authorised external virtual-tour URL. Select **Panorama is 360** only for an equirectangular 2:1 image; the viewer supports drag, keyboard rotation and zoom. Non-WebGL browsers or unsuitable images show the panoramic photo. External photos require CORS for spherical rendering; use the MongoDB upload for a same-origin photo.
+- **Heritage:** upload oral histories, documentaries, and separate English and Yorùbá pronunciation recordings; assign each file with the media buttons and record contributor consent. Upload only recordings for which publication consent was received. MP3, WAV, OGG and M4A supported (30 MB maximum per audio file).
+- **Gallery:** mark an authorised video as a documentary and select its event category; published festival and documentary media appear in Discover.
+- **Development projects:** add verified impact, before and after photos, and enable Progress Known if a measured physical completion percentage is available. Budget expenditure is not a measure of physical project completion.
+- **Local businesses and artisans:** use approved CMS business listings and public vendor storefront profiles; products and checkout continue to use the existing live Marketplace workflow.
+- **Festival and event management:** continue managing events, programmes, categories and ticket sales in Admin → Event management. The public countdown uses the event date in Africa/Lagos (midnight for date-only events, not a claimed start time).
+
+All uploaded media continues to use MongoDB chunk storage and the existing published-record permission checks. News attachments remain image/video-only, with a selected main media item. The site's photographs and provenance remain on the Credits page.

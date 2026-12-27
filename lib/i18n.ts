@@ -4,7 +4,7 @@ export type TranslationKey = keyof typeof translations.en;
 
 export const translations = {
   en: {
-    'site.name': "Ile-Ife",
+    'site.name': "Ilé-Ifẹ̀",
     'site.tagline': "Cradle of Yoruba Heritage",
     'site.description':
       "Explore the history, culture, community and development of Ile-Ife, Osun State.",
@@ -18,6 +18,7 @@ export const translations = {
     'nav.marketplace': 'Marketplace & Tourism',
     'nav.events': 'Events',
     'nav.explore': 'Explore map',
+    'nav.discover': 'Discover Ilé-Ifẹ̀',
     'nav.hub': 'Community Hub',
     'nav.roles': 'User Roles',
     'nav.contact': 'Contact',
@@ -38,7 +39,7 @@ export const translations = {
     'cta.contribute': 'Contribute',
     'cta.book': 'Book a Tour',
 
-    'home.hero.title': "Ile-Ife, Cradle of Yoruba Heritage",
+    'home.hero.title': "Ilé-Ifẹ̀ — The Cradle of Yoruba Civilisation",
     'home.hero.subtitle':
       "Discover the ancient city of Ile-Ife, its royal traditions, renowned artistry and thriving community in Osun State, Nigeria.",
     'home.hero.badge': "Ilé-Ifẹ̀ • Osun State",
@@ -442,6 +443,7 @@ export const translations = {
     'nav.marketplace': 'Ọjà & Ìrìn-Àjò',
     'nav.events': 'Àjọyọ̀',
     'nav.explore': 'Máàpù Ilé-Ifẹ̀',
+    'nav.discover': 'Ṣàwárí Ilé-Ifẹ̀',
     'nav.hub': 'Àgbègbè',
     'nav.roles': 'Ipò Oníṣe',
     'nav.contact': 'Ìkànnà',
@@ -462,7 +464,7 @@ export const translations = {
     'cta.contribute': 'Dàpọ̀',
     'cta.book': 'Ṣàtẹ́jú Ìrìn-àjò',
 
-    'home.hero.title': "Ilé-Ifẹ̀, Orísun Àṣà Yorùbá",
+    'home.hero.title': "Ilé-Ifẹ̀ — Orísun Ọ̀làjú Yorùbá",
     'home.hero.subtitle':
       "Ṣàwárí ìlú àtijọ́ Ilé-Ifẹ̀, àṣà ọba, iṣẹ́ ọnà àti àgbègbè rẹ̀ ní Ìpínlẹ̀ Ọ̀ṣun, Nàìjíríà.",
     'home.hero.badge': "Ilé-Ifẹ̀ • Ìpínlẹ̀ Ọ̀ṣun",

@@ -26,7 +26,7 @@ export function SiteFooter() {
   };
 
   return (
-    <footer className="relative mt-12 bg-secondary text-secondary-foreground">
+    <footer className="culture-footer relative mt-12 text-secondary-foreground">
       <div className="h-2 w-full bg-aso-oke" />
 
       <div className="container mx-auto px-4 py-8 lg:px-8 lg:py-10">
@@ -52,6 +52,7 @@ export function SiteFooter() {
             </h3>
             <ul className="space-y-2.5 text-sm">
               {[
+                { href: '/discover', key: 'nav.discover' },
                 { href: '/heritage', key: 'footer.links.heritage' },
                 { href: '/hub', key: 'nav.hub' },
                 { href: '/contact', key: 'footer.links.contact' },
@@ -111,7 +112,7 @@ export function SiteFooter() {
           <p className="text-xs text-secondary-foreground/60">
             &copy; {new Date().getFullYear()} {t('site.name')}. {t('footer.rights')}
           </p>
-          <p className="text-xs text-secondary-foreground/50">{t('footer.disclaimer')}</p>
+          <div className="text-xs space-y-1"><p className="text-secondary-foreground/80">{t('footer.disclaimer')}</p><a href="https://opensourcenet.com.ng" className="font-semibold text-gold hover:underline" target="_blank" rel="noopener noreferrer">Powered by Tech Trends</a></div>
         </div>
       </div>
     </footer>

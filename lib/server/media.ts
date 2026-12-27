@@ -29,7 +29,7 @@ export async function startUpload(req:Request,body:any,scope?:'cms'){
  const a=(await actorFor(req))!,db=await database();await rateLimit('upload:'+a.id,20,60);
  if(scope==='cms'&&!adminRoles.includes(a.role))throw new HttpError(403,'Administrator access required.');
  const mime=cleanText(body.mime,60),size=Number(body.size);
- if(scope==='cms'&&!/^(image|video)\//.test(mime))throw new HttpError(400,'Choose an image or video.');
+ if(scope==='cms'&&!/^(image|audio|video)\//.test(mime))throw new HttpError(400,'Choose an image, audio file or video.');
  if(!allowedMime.includes(mime as any)||!Number.isInteger(size)||size<12||size>maxSize(mime))throw new HttpError(400,'Use a supported image, PDF, audio or video within the stated file-size limit.');
  if(body.consent!==true)throw new HttpError(400,'Confirm you are authorised to store this attachment.');
  const f:StoredFile={id:randomUUID(),name:cleanName(body.name),mime,size,private:body.private!==false,ownerId:a.id,state:'uploading',createdAt:new Date(),chunks:Math.ceil(size/CHUNK_BYTES),...(scope?{scope}:{})};

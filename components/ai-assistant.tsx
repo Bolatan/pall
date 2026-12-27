@@ -6,7 +6,7 @@ import {useLanguage} from '@/components/language-provider';
 import {type AiResponse,type AiHistory,modeLabel} from '@/lib/hub/ai-assistant';
 type Turn={question:string;result:AiResponse};
 const labels:Record<string,string>={date:'Published date',endDate:'Closing date',location:'Location',traditionalTitle:'Traditional title',period:'Period',category:'Category',price:'Published price (NGN)',ticketCategory:'Ticket category',programme:'Programme',source:'Published source',organisation:'Organisation',employer:'Employer',requirements:'Requirements',country:'Country',city:'City',languages:'Languages',itinerary:'Itinerary',durationDays:'Duration (days)',benefits:'Benefits',severity:'Notice type',progress:'Progress (%)',budget:'Budget (NGN)',target:'Target (NGN)',capacity:'Published capacity'};
-const examples=['What is the history of Ilé-Ifẹ̀?','What is the significance of the Olojo Festival?','Which approved community events are coming up?','Tell me about sacred landmarks in Ilé-Ifẹ̀.'];
+const examples=['What is the history of Ilé-Ifẹ̀?','What is the significance of the Olojo Festival?','Which approved community events are coming up?','Tell me about sacred landmarks in Ilé-Ifẹ̀.','Where can I explore published oral histories and traditional quarters?','How can I discover local artisan storefronts?'];
 export default function AiAssistant(){
  const {language}=useLanguage(),[question,setQuestion]=useState(''),[turns,setTurns]=useState<Turn[]>([]),[error,setError]=useState(''),[busy,setBusy]=useState(false);
  async function ask(e:FormEvent){
@@ -21,9 +21,9 @@ export default function AiAssistant(){
   }catch(e){setError(e instanceof Error?e.message:'The guide could not complete your request.');}
   finally{setBusy(false);}
  }
- return <section className="rounded-xl border bg-card p-4 shadow-sm sm:p-6" aria-label="Ife community guide">
+ return <section className="culture-panel p-4 sm:p-6" aria-label="Ife community guide">
   <div className="flex flex-wrap items-start justify-between gap-3"><div className="max-w-3xl"><h2 className="text-xl font-semibold">Ask the Ilé-Ifẹ̀ guide</h2><p className="mt-2 text-muted-foreground">Ask about Ilé-Ifẹ̀ and the platform. The guide checks approved community records and published website content first, then Groq knowledge and, if needed, Google Search. Source labels distinguish internal information from external results.</p></div><Button variant="outline" disabled={busy||!turns.length} onClick={()=>{setTurns([]);setQuestion('');setError('');}}>New conversation</Button></div>
-  {!turns.length&&<div className="mt-5 grid gap-2 sm:grid-cols-2">{examples.map(q=><button type="button" className="rounded-lg border px-4 py-3 text-left text-sm hover:border-primary hover:bg-muted" key={q} disabled={busy} onClick={()=>setQuestion(q)}>{q}</button>)}</div>}
+  {!turns.length&&<div className="mt-5 grid gap-2 sm:grid-cols-2">{examples.map(q=><button type="button" className="rounded-lg border border-gold/40 bg-muted/30 px-4 py-3 text-left text-sm hover:border-primary hover:bg-muted" key={q} disabled={busy} onClick={()=>setQuestion(q)}>{q}</button>)}</div>}
   <div className="mt-5 space-y-5" aria-live="polite">
    {turns.map(({question:asked,result},i)=><article className="space-y-3" key={i}>
     <p className="ml-auto w-fit max-w-full rounded-xl bg-primary px-4 py-3 text-primary-foreground sm:max-w-[85%]"><span className="sr-only">Your question: </span>{asked}</p>
