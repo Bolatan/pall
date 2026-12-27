@@ -112,13 +112,23 @@ async function run(){
  const legacy={newsItems:[{id:'legacy-x',title:{en:'Actual historic notice'},body:{en:'Review me'},date:'2026-01-01'},{id:'demo-x',title:{en:'Demo: fake'}}],payments:[{id:'old-money',paymentRef:'legacy-payment',amount:5000,status:'SUCCESSFUL'}]};
  const preview=(await request('/api/hub/migration','POST',{source:'browser',operation:'preview',records:legacy},admin.cookie)).data;assert.equal(preview.candidates.length,2);await request('/api/hub/migration','POST',{source:'browser',operation:'import',records:legacy,keys:preview.candidates.map(c=>c.key),confirm:true},admin.cookie).then(r=>assert.equal(r.data.imported,2));assert.equal((await db.collection('hub_payments').countDocuments({reference:'legacy-payment'})),0);check('legacy migration excludes sample and historical unverifiable payment balances');
  await request('/api/hub/summary');
- const ai=await request('/api/hub/assistant','POST',{question:'Test community bulletin',language:'yo'});assert.equal(ai.data.mode,'ai');assert.equal(ai.data.answer,'Mock Groq grounded answer');assert(ai.data.sources.some(s=>s.title===notice.title));
- for(const question of ['Test community bulletin provider-error','Test community bulletin provider-network','Test community bulletin provider-empty']){
-   const fallback=await request('/api/hub/assistant','POST',{question});assert.equal(fallback.data.mode,'search');assert(fallback.data.sources.some(s=>s.title===notice.title));
+ const historyRecord=await record('quarter-history',{consent:true},staff,'Test heritage traditions');await approve(historyRecord);
+ const ai=await request('/api/hub/assistant','POST',{question:'Test heritage traditions',language:'yo'});assert.equal(ai.data.mode,'ai');assert.equal(ai.data.answer,'Mock Groq grounded answer');assert(ai.data.sources.some(s=>s.title===historyRecord.title));
+ const followup=await request('/api/hub/assistant','POST',{question:'Tell me more about it',history:[{question:'Test heritage traditions',answer:ai.data.answer}]});assert.equal(followup.data.mode,'ai');assert(followup.data.sources.some(s=>s.id===historyRecord.id));
+ for(const question of ['Test heritage traditions provider-error','Test heritage traditions provider-network','Test heritage traditions provider-empty']){
+   const fallback=await request('/api/hub/assistant','POST',{question});assert.equal(fallback.data.mode,'search');assert(fallback.data.sources.some(s=>s.title===historyRecord.title));
  }
- const absent=await request('/api/hub/assistant','POST',{question:'zzqnotfoundabcxyz'});assert.equal(absent.data.mode,'search');assert.deepEqual(absent.data.sources,[]);
+ const absent=await request('/api/hub/assistant','POST',{question:'zzqnotfoundabcxyz'});assert.equal(absent.data.mode,'general');assert.deepEqual(absent.data.sources,[]);
+ const official=await request('/api/hub/assistant','POST',{question:'Test community bulletin'});assert.equal(official.data.mode,'unverified');assert(official.data.sources.some(s=>s.id===notice.id));
+ const unverified=await request('/api/hub/assistant','POST',{question:'What is the current ticket price for zzqnotfoundabcxyz?'});assert.equal(unverified.data.mode,'unverified');assert(!unverified.data.answer.includes('Mock Groq general answer'));
  const restricted=await request('/api/hub/assistant','POST',{question:'artefact'});assert(!restricted.data.sources.some(s=>s.title===art.title));
- check('Groq GPT-OSS 20B request, public-record grounding and provider failure fallbacks');
+ await request('/api/admin/ai','GET',undefined,'',401);await request('/api/admin/ai','GET',undefined,buyer.cookie,403);
+ await request('/api/admin/ai','POST',undefined,buyer.cookie,403);
+ const test=await request('/api/admin/ai','POST',undefined,admin.cookie);assert.equal(test.data.connected,true);
+ const diagnostics=await request('/api/admin/ai','GET',undefined,admin.cookie);assert.equal(diagnostics.data.configured,true);assert(diagnostics.data.metrics.calls>0);assert(diagnostics.data.metrics.failures>0);assert(!JSON.stringify(diagnostics.data).includes('test-groq-secret'));
+ assert.equal(await db.collection('hub_ai_usage').countDocuments({question:{$exists:true}}),0);
+ check('Groq hybrid assistant, follow-ups, public-record grounding, official safeguards, errors and authorised diagnostics');
+
  await request('/hub/payments');await request('/marketplace');await request('/admin');check('public reports and page routes');
  console.log('ALL INTEGRATION TESTS PASSED');
 }
