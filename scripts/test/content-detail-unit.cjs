@@ -78,3 +78,19 @@ const sponsor=load('lib/server/sponsored-listings.ts',{'./db':{database:async()=
  assert.deepEqual(hub.validatedFields(vendor,registration),registration);
  console.log('PASS: vendor name validation, renaming, opt-in publication, and legacy registration compatibility.');
 }
+
+{
+ const vendor=catalog.getKind('vendor'), fields=vendor.fields;
+ assert.equal(fields.find(f=>f.key==='location').label,'Location');
+ for(const key of ['quarter','storefrontQuarter']){
+  const field=fields.find(f=>f.key===key);assert.equal(field.type,'select');assert.deepEqual(field.options,[...catalog.traditionalQuarters]);
+ }
+ const registration={businessCategory:'Crafts',contact:'private contact',verification:'private evidence'};
+ const separate={...registration,location:'Private address',quarter:'Iremo',storefrontName:'Ife store',storefrontPublic:true,storefrontLocation:'Public address',storefrontQuarter:'Ilare'};
+ assert.deepEqual(hub.validatedFields(vendor,separate),separate);
+ assert.throws(()=>hub.validatedFields(vendor,{...separate,quarter:'Unknown'}),/Invalid Quarter/);
+ assert.throws(()=>hub.validatedFields(vendor,{...separate,storefrontQuarter:'Unknown'}),/Invalid Public storefront quarter/);
+ const legacy={...registration,location:'Old Road, Ilare Quarter',storefrontLocation:'Old Road, Ilare Quarter'};
+ assert.deepEqual(hub.validatedFields(vendor,legacy),legacy);
+ console.log('PASS: store location and quarter are separate validated fields, legacy combined location text retained.');
+}

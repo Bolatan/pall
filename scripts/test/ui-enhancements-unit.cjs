@@ -22,7 +22,8 @@ const fit=map.fitMapPoints([{latitude:7.49,longitude:4.55},{latitude:7.5,longitu
 const point=map.validCoordinates(7.49,4.55);assert(point);for(const zoom of [9,13,18]){const projected=map.project(point.latitude,point.longitude,zoom),roundtrip=map.unproject(projected.x,projected.y,zoom);assert(Math.abs(roundtrip.latitude-point.latitude)<1e-9);assert(Math.abs(roundtrip.longitude-point.longitude)<1e-9);}
 const media=load('lib/cms-media-editor.ts');const m=[{id:'1',mime:'image/jpeg'},{id:'2',mime:'video/mp4'},{id:'3',mime:'image/png'}];assert.deepEqual(media.mediaReorder(m,'1','3').map(x=>x.id),['2','3','1']);assert.deepEqual(media.mediaReorder(m,'unknown','1'),m);assert.equal(media.validateMediaBatch([{name:'ok.mp4',type:'video/mp4',size:20}],11),'');assert(media.validateMediaBatch([{name:'bad.svg',type:'image/svg+xml',size:10}],0));assert(media.validateMediaBatch([{name:'ok.jpg',type:'image/jpeg',size:4*1024*1024}],0));assert(media.validateMediaBatch([{name:'ok.jpg',type:'image/jpeg',size:10}],12));
 const cms=load('lib/cms.ts'),mediaLib=load('lib/hub/media.ts');
-const storefront=load('lib/server/storefronts.ts',{'@/lib/product-media':load('lib/product-media.ts'),'./db':{},'@/lib/cms':cms,'@/lib/hub/media':mediaLib});
+const catalog=load('lib/hub/catalog.ts',{'./countries':load('lib/hub/countries.ts')});
+const storefront=load('lib/server/storefronts.ts',{'@/lib/hub/catalog':catalog,'@/lib/product-media':load('lib/product-media.ts'),'./db':{},'@/lib/cms':cms,'@/lib/hub/media':mediaLib});
 const record=(id,ownerId,status='approved')=>({id,ownerId,kind:'product',title:'Craft '+id,description:'description',status,fields:{price:5000,stock:5},unitsCommitted:2,attachments:[{id:'private-photo',private:true,mime:'image/jpeg'},{id:'public-photo',private:false,mime:'image/png'}]});
 const products=[record('p1','private-owner-1'),record('p2','private-owner-1'),record('p3','private-owner-2'),record('p4','private-owner-2','pending')];
 const profiles=[{kind:'vendor',status:'approved',ownerId:'private-owner-1',title:'Secret legal name',description:'Secret application',fields:{contact:'PRIVATE CONTACT',verification:'PRIVATE EVIDENCE',storefrontPublic:true,storefrontName:'Ifẹ̀ Crafts',storefrontCategory:'Crafts'}},{kind:'vendor',status:'approved',ownerId:'private-owner-2',fields:{storefrontPublic:false,storefrontName:'PRIVATE STORE NAME'}}];
@@ -31,7 +32,6 @@ const featuredVideo={id:'video-cover',mime:'video/mp4',name:'Product demonstrati
 const sampleProduct={...products[0],fields:{...products[0].fields,featuredMediaId:featuredVideo.id,quarter:'Iremo'},attachments:[...products[0].attachments,featuredVideo]};
 const storeVideo=storefront.buildStorefronts([sampleProduct],profiles)[0].products[0];
 assert.equal(storeVideo.featuredMediaId,'video-cover');assert.equal(storeVideo.media[0].id,'video-cover');assert.equal(storeVideo.quarter,'Iremo');assert(!storeVideo.media.some(m=>m.private));
-const catalog=load('lib/hub/catalog.ts',{'./countries':load('lib/hub/countries.ts')});
 const published=(r,a,k)=>!k.private&&r.status==='approved'&&(!k.restricted||r.fields.visibility==='public');
 let queried=false;
 const hubRows=[{id:'public',kind:'notice',title:'Ife festival',description:'Community update',status:'approved',fields:{}},{id:'private',kind:'audience',title:'Ife private',description:'secret',status:'approved',fields:{}},{id:'restricted',kind:'artefact',title:'Ife restricted',description:'secret',status:'approved',fields:{visibility:'restricted'}},{id:'pending',kind:'notice',title:'Ife pending',description:'secret',status:'pending',fields:{}}];
@@ -217,4 +217,32 @@ console.log('PASS: event calendar and WhatsApp links, public link safety, iCalen
  const dashboard=fs.readFileSync(path.join(root,'components/vendor-dashboard.tsx'),'utf8');
  assert(dashboard.includes("['profile','Store profile',Store]"));
  console.log('PASS: user-selected names, stable storefront links, non-public profile filtering, dedicated store profile controls.');
+}
+
+// Store quarters are separately published with explicit consent; private registration
+// quarters and existing combined address strings are never used to infer a public quarter.
+{
+ const legacy=profiles[0], ownerProduct=products[0];
+ const approved={...legacy,fields:{...legacy.fields,location:'Private street address',quarter:'Iraye',storefrontLocation:'Market Road',storefrontQuarter:'Ilare'}};
+ const visible=storefront.buildStorefronts([ownerProduct],[approved])[0];
+ assert.equal(visible.location,'Market Road');assert.equal(visible.quarter,'Ilare');
+ const hidden=storefront.buildStorefronts([ownerProduct],[{...approved,fields:{...approved.fields,storefrontPublic:false}}])[0];
+ assert.equal(hidden.location,'');assert.equal(hidden.quarter,undefined);
+ const unknown=storefront.buildStorefronts([ownerProduct],[{...approved,fields:{...approved.fields,storefrontQuarter:'Unknown'}}])[0];
+ assert.equal(unknown.quarter,undefined);
+ const old=storefront.buildStorefronts([ownerProduct],[{...approved,fields:{...approved.fields,storefrontLocation:'Market Road, Ilare Quarter',storefrontQuarter:undefined}}])[0];
+ assert.equal(old.location,'Market Road, Ilare Quarter');assert.equal(old.quarter,undefined);
+ assert(fs.readFileSync(path.join(root,'components/hub-workspace.tsx'),'utf8').includes('name="storefrontQuarter"'));
+ assert(fs.readFileSync(path.join(root,'app/marketplace/vendors/page.tsx'),'utf8').includes('Quarter: {s.quarter}'));
+ assert(fs.readFileSync(path.join(root,'app/marketplace/vendors/[id]/page.tsx'),'utf8').includes('Quarter: {store.quarter}'));
+ console.log('PASS: separate storefront-quarter display, privacy, invalid-quarter protection and legacy addresses.');
+}
+
+{
+ const ownerProduct=products[0],cover={id:'store-cover',mime:'image/png',name:'Front of shop',size:40,private:false},evidence={id:'secret-evidence',mime:'image/png',name:'Private licence',size:40,private:true};
+ const profile={...profiles[0],attachments:[cover,evidence],fields:{...profiles[0].fields,storefrontImageId:cover.id}};
+ const published=storefront.buildStorefronts([ownerProduct],[profile])[0];
+ assert.equal(published.image,mediaLib.attachmentUrl(cover.id));assert(!JSON.stringify(published).includes('secret-evidence'));
+ for(const unauthorized of [{...profile,status:'pending'},{...profile,fields:{...profile.fields,storefrontPublic:false}},{...profile,fields:{...profile.fields,storefrontImageId:evidence.id}},{...profile,fields:{...profile.fields,storefrontImageId:'unknown'}},{...profile,internal:true}])assert.equal(storefront.buildStorefronts([ownerProduct],[unauthorized])[0].image,undefined);
+ console.log('PASS: explicit approved storefront cover, no accidental publication of verification images, and product-cover fallback.');
 }

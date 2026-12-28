@@ -46,4 +46,31 @@ const request=new Request('https://test.local/api/hub/media/'+id,{headers:{Range
  record.attachments[0].private=false;record.internal=true;await assert.rejects(()=>handler.mediaResponse(request,id),e=>e.status===404);
  actor={id:'vendor',role:'VENDOR'};assert.equal((await handler.mediaResponse(request,id)).status,206);
  console.log('PASS: owner preview before attachment/approval, ranged video response, approved public playback, private and internal media restrictions.');
+ // Dedicated store image must be selected, uploaded as non-private and approved
+ // with storefront consent. A private vendor record's other attachments never
+ // become public, even when their individual attachment flag is unchecked.
+ stored.mime='image/png';stored.private=false;
+ record={id:'store-a',kind:'vendor',ownerId:'vendor',status:'pending',fields:{storefrontPublic:true,storefrontName:'Test shop',storefrontImageId:id},attachments:[asset(id,'image/png')]};
+ actor={id:'vendor',role:'VENDOR'};attached=false;
+ assert.equal((await handler.mediaResponse(request,id)).status,206);
+ actor=null;await assert.rejects(()=>handler.mediaResponse(request,id),e=>e.status===404);
+ attached=true;await assert.rejects(()=>handler.mediaResponse(request,id),e=>e.status===404);
+ record.status='approved';assert.equal((await handler.mediaResponse(request,id)).status,206);
+ record.fields.storefrontPublic=false;await assert.rejects(()=>handler.mediaResponse(request,id),e=>e.status===404);
+ record.fields.storefrontPublic=true;record.fields.storefrontImageId='';await assert.rejects(()=>handler.mediaResponse(request,id),e=>e.status===404);
+ record.fields.storefrontImageId=id;record.attachments[0].private=true;await assert.rejects(()=>handler.mediaResponse(request,id),e=>e.status===404);
+ record.attachments[0].private=false;record.interview=true;await assert.rejects(()=>handler.mediaResponse(request,id),e=>e.status===404);
+ actor={id:'vendor',role:'VENDOR'};assert.equal((await handler.mediaResponse(request,id)).status,206);
+ console.log('PASS: vendor image owner preview, selected approved public cover, opt-in, private evidence and unselected-file access restrictions.');
 })().catch(e=>{console.error(e);process.exitCode=1});
+
+assert(catalog.validStorefrontImage([photo],'1'));assert(catalog.validStorefrontImage([],undefined));
+for(const id of ['2','3','4','foreign'])assert(!catalog.validStorefrontImage(files,id));
+assert(server.includes('validStorefrontImage(record.attachments,fields.storefrontImageId)'));
+assert(server.includes('validStorefrontImage(attachments,fields.storefrontImageId)'));
+const storeEditor=fs.readFileSync('components/store-image-editor.tsx','utf8'),workspace=fs.readFileSync('components/hub-workspace.tsx','utf8');
+assert(storeEditor.includes('URL.createObjectURL(pending)'));assert(storeEditor.includes('URL.revokeObjectURL(href)'));
+assert(storeEditor.includes('attachmentUrl(asset.id)'));assert(storeEditor.includes('Remove image'));
+assert(workspace.includes('checked={privateUpload} disabled={busy}'));assert(workspace.includes('private:storeImage?false:!productMedia&&privateUpload'));
+assert(!workspace.includes('checked={kind.private||privateUpload}'));
+console.log('PASS: selected image validation, upload preview lifecycle, replace/remove controls and user-selectable privacy for new attachments.');
