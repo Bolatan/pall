@@ -2,7 +2,7 @@ import {randomUUID} from 'node:crypto';
 import mongoose from 'mongoose';
 import {database,cleanText,HttpError} from './db';
 import {actorFor,rateLimit,adminRoles} from './auth';
-import {canModerate,recordVisible} from './hub';
+import {canModerate,recordVisible,publishedHubRecord} from './hub';
 import {getKind,type HubRecord} from '@/lib/hub/catalog';
 import type {UserPublic} from '@/lib/auth/types';
 import {allowedMime,CHUNK_BYTES,maxSize,attachmentUrl,type Attachment} from '@/lib/hub/media';
@@ -86,7 +86,7 @@ export async function mediaResponse(req:Request,id:string){
  const r=f.recordId?await db.collection<HubRecord>('hub_records').findOne({id:f.recordId,'attachments.id':id}):null;
  const k=r?getKind(r.kind):undefined,attachment=r?.attachments?.find(x=>x.id===id);
  const privileged=!!a&&(a.id===f.ownerId||!!r&&!!k&&(r.ownerId===a.id||canModerate(k,a)));
- if(!privileged&&(!r||!k||!attachment||attachment.private||!recordVisible(r,a,k)))throw new HttpError(404,'File not found.');
+ if(!privileged&&(!r||!k||!attachment||attachment.private||!(r.kind==='product'?publishedHubRecord(r,null,k):recordVisible(r,a,k))))throw new HttpError(404,'File not found.');
  }
  // Range responses support audio/video under the serverless response size limit.
  const header=req.headers.get('range');let start=0,end=f.size-1;let partial=!!header||f.size>3*CHUNK_BYTES;

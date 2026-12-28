@@ -1,4 +1,5 @@
 import {linkedCmsKinds} from '@/lib/commerce-routes';
+import {traditionalQuarters} from '@/lib/hub/catalog';
 import {CMS_BULK_LIMIT,bulkCategoryField,bulkDateField,bulkUrgentField,bulkCategoryLabel,enumFields,type CmsBulkChanges,type CmsBulkResult} from '@/lib/cms';
 import {randomUUID} from 'node:crypto';
 import type {UserPublic} from '@/lib/auth/types';
@@ -484,6 +485,11 @@ export async function saveCms(actor:UserPublic,body:any){
   if(['id','createdBy','rsvps','broadcastLogs','contributorId','rejectionReason','discoveryImported'].includes(key)){if(old?.data[key]!==undefined)data[key]=old.data[key];continue;}
   if(key==='status'&&publicationStatusSections.includes(section))continue;
   data[key]=shape(template[key],body.data[key],key);
+ }
+ if(section==='products'){
+  if(body.data.quarter===undefined&&old?.data.quarter!==undefined)data.quarter=old.data.quarter;
+  if(body.data.location===undefined&&old?.data.location!==undefined)data.location=old.data.location;
+  if(data.quarter&&!(traditionalQuarters as readonly string[]).includes(data.quarter))throw new HttpError(400,'Select a valid traditional quarter or leave it unspecified.');
  }
  data.id=old?.data.id||id;
  if((linkedCmsKinds[section]||section==='eventItems')&&body.data.liveRecordId===undefined&&old?.data.liveRecordId)data.liveRecordId=old.data.liveRecordId;
