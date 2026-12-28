@@ -136,7 +136,7 @@ console.log('PASS: event calendar and WhatsApp links, public link safety, iCalen
  const react={useState(initial){const n=si++;if(!(n in cells))cells[n]=initial;return [cells[n],v=>{cells[n]=typeof v==='function'?v(cells[n]):v;}];},useRef(initial){const n=ri++;return refs[n]||(refs[n]={current:initial});},useEffect(fn,deps){const n=ei++;if(!effects[n]||deps.some((d,i)=>d!==effects[n].deps[i])){effects[n]?.cleanup?.();effects[n]={deps,cleanup:fn()};}}};
  const node=(type,props)=>({type,props:props||{}}),jsx={jsx:node,jsxs:node,Fragment:'fragment'};
  const stubs=new Proxy({}, {get:(_,k)=>String(k)});
- const guide=load('components/landmark-guide.tsx',{'react':react,'react/jsx-runtime':jsx,'next/link':{default:'Link'},'@/components/icons':stubs,'@/components/ui/button':stubs,'@/components/ui/dialog':stubs,'@/components/cultural-media':stubs,'@/components/royal-portrait':stubs,'@/lib/cms':cms,'@/lib/explore-map':map});
+ const guide=load('components/landmark-guide.tsx',{'react':react,'react/jsx-runtime':jsx,'next/link':{default:'Link'},'@/components/icons':stubs,'@/components/ui/button':stubs,'@/components/ui/dialog':stubs,'@/components/cultural-media':stubs,'@/components/royal-portrait':stubs,'@/components/royal-experience':stubs,'@/lib/cms':cms,'@/lib/explore-map':map});
  const oldDocument=global.document;
  const doc={fullscreenEnabled:true,fullscreenElement:null,addEventListener:(k,fn)=>listeners.set(k,fn),removeEventListener:k=>listeners.delete(k),exitFullscreen(){exits++;this.fullscreenElement=null;listeners.get('fullscreenchange')?.();return Promise.resolve();}};
  const el={requestFullscreen(){requests++;doc.fullscreenElement=this;listeners.get('fullscreenchange')?.();return Promise.resolve();}};

@@ -1,5 +1,5 @@
 import {findQuarterReference,locationText,matchesReferenceCoordinates} from './quarter-locations';
-export type MapPoint={id:string;name:string;category:'landmark'|'business';description:string;address:string;href:string;latitude:number|null;longitude:number|null;referenceNote?:string;referenceSource?:string};
+export type MapPoint={id:string;name:string;category:'landmark'|'business'|'quarter';description:string;address:string;href:string;latitude:number|null;longitude:number|null;quarter?:string;referenceNote?:string;referenceSource?:string};
 export function validCoordinates(lat:unknown,lng:unknown):{latitude:number;longitude:number}|null{
  if((typeof lat!=='number'&&typeof lat!=='string')||(typeof lng!=='number'&&typeof lng!=='string')||String(lat).trim()===''||String(lng).trim()==='')return null;
  const latitude=Number(lat),longitude=Number(lng);

@@ -1,0 +1,42 @@
+/* A restrained bronze/gold accent layer. Keep layout, contrast and typography intact. */
+:root{--royal-bronze:#97652e;--royal-gold:#d5b56b}
+.ife-quick-tools{position:fixed;right:max(12px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:45;display:grid;gap:.5rem;justify-items:end;max-width:calc(100vw - 24px)}
+.ife-quick-tools>div{width: min(245px,calc(100vw - 24px));max-height:65dvh;overflow-y:auto}
+.ife-tool-link{display:flex;align-items:center;gap:.65rem;padding:.45rem .6rem;border-radius:.5rem;font-weight:500;font-size:.875rem}
+.ife-tool-link:hover,.ife-tool-link:focus-visible{background:hsl(var(--muted))}
+.ife-reading-progress{position:fixed;top:0;left:0;right:0;width:100%;height:4px;z-index:110;appearance:none;background:transparent;color:var(--royal-gold);border:0}
+.ife-reading-progress::-webkit-progress-bar{background:transparent}.ife-reading-progress::-webkit-progress-value{background:var(--royal-gold)}.ife-reading-progress::-moz-progress-bar{background:var(--royal-gold)}
+.ife-route-indicator{position:fixed;top:0;left:0;height:3px;background:var(--royal-gold);z-index:109;pointer-events:none;opacity:0}
+.royal-heading h2,.culture-heading h2{position:relative;display:inline-block;padding-bottom:.35em}
+.royal-heading h2::after,.culture-heading h2::after{content:"";position:absolute;left:0;bottom:0;width:min(65px,65%);height:3px;border-radius:3px;background:linear-gradient(90deg,var(--royal-bronze),var(--royal-gold))}
+.royal-bronze,.culture-lineage-node{border-image:none;border-color:color-mix(in srgb,var(--royal-bronze) 35%,hsl(var(--border)))}
+.royal-festival .ife-photo-frame{border-color:var(--royal-gold);box-shadow:0 0 0 3px #d5b56b33,0 18px 50px #120d064d}
+.royal-festival{--royal-bronze:#b27a3c}
+.royal-image-wash{animation:royal-img-arrive .65s ease-out both}
+.royal-tab-enter{animation:royal-tab-arrive .24s ease-out both}
+.royal-map-marker[aria-pressed=true]{animation:royal-map-select .45s ease-out both}
+.royal-success{animation:royal-tab-arrive .25s ease-out both}
+@keyframes royal-img-arrive{from{opacity:0;transform:scale(1.045)}to{opacity:1;transform:scale(1)}}
+@keyframes royal-tab-arrive{from{opacity:.64;translate:0 4px}to{opacity:1;translate:0 0}}
+@keyframes royal-map-select{0%{scale:.88}65%{scale:1.14}100%{scale:1}}
+@keyframes royal-route{0%{width:0;opacity:1}90%{width:100%;opacity:1}100%{width:100%;opacity:0}}
+@keyframes royal-line{from{scale:0 1}to{scale:1 1}}
+@media(prefers-reduced-motion:no-preference){
+ .ife-route-indicator{animation:royal-route .55s ease-out forwards}
+ .culture-heading h2::after{transform-origin:left;animation:royal-line .7s ease-out both}
+}
+html[data-ife-text=large]{font-size:112.5%}html[data-ife-text=larger]{font-size:125%}
+html[data-ife-contrast=true]{--muted-foreground:215 30% 20%;--border:220 14% 40%}
+html.dark[data-ife-contrast=true]{--muted-foreground:45 30% 90%;--border:45 18% 60%}
+html[data-ife-contrast=true] :focus-visible{outline:3px solid #b88627;outline-offset:3px}
+html[data-ife-reduce=true] *,html[data-ife-reduce=true] *::before,html[data-ife-reduce=true] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+@media(prefers-reduced-motion:reduce){.royal-image-wash,.royal-tab-enter,.royal-map-marker,.royal-success,.ife-route-indicator{animation:none!important}}
+@media(max-width:640px){.ife-quick-tools{bottom:max(10px,env(safe-area-inset-bottom));right:10px}.ife-quick-tools>button{font-size:.75rem}}
+@media print{.ife-quick-tools,.ife-reading-progress,.ife-route-indicator{display:none}}
+@media(prefers-reduced-motion:no-preference){
+ [data-ife-motion=public] .hero-backdrop>img.royal-image-wash{animation:royal-img-arrive .65s ease-out both,ife-hero-drift 4.6s ease-out both}
+ [data-ife-motion=public] [role=status].rounded,[data-ife-motion=public] [role=status].rounded-lg{animation:royal-tab-arrive .24s ease-out both}
+ header a[aria-current=page]>span:last-child{transform-origin:center;animation:royal-line .35s ease-out both}
+ .royal-timeline .culture-lineage-node{transition:border-color .25s,box-shadow .25s}
+ .royal-timeline .culture-lineage-node:has(details[open]){border-color:var(--royal-gold);box-shadow:0 6px 18px #97652e12}
+}

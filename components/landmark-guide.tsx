@@ -1,6 +1,7 @@
 'use client';
 import {useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
+import {SavePlace} from '@/components/royal-experience';
 import {ArrowRight,BookOpen,ChevronLeft,ChevronRight,Compass,MapPin,Maximize,Minimize} from '@/components/icons';
 import {Button} from '@/components/ui/button';
 import {Dialog,DialogTrigger,DialogContent,DialogHeader,DialogTitle,DialogDescription,DialogClose} from '@/components/ui/dialog';
@@ -41,7 +42,7 @@ export function LandmarkCard({data,language='en'}:{data:CultureRecord;language?:
    <p className="text-sm leading-relaxed text-muted-foreground">{itemDescription(data,language)}</p>
    <LandmarkDetails data={data} language={language}/>
    <CulturalMedia data={data} title={title}/>
-   {data.cmsSlug&&<Link href={cmsUrl(data.cmsSlug)} className="culture-link mt-auto text-sm">Read full profile<ArrowRight className="h-4 w-4"/></Link>}
+   {data.cmsSlug&&<div className="mt-auto flex flex-wrap items-center gap-2"><Link href={cmsUrl(data.cmsSlug)} className="culture-link text-sm">Read full profile<ArrowRight className="h-4 w-4"/></Link><SavePlace item={{href:cmsUrl(data.cmsSlug),title,kind:"landmark"}}/></div>}
   </div>
  </article>;
 }

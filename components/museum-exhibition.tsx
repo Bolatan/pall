@@ -1,0 +1,14 @@
+'use client';
+import {useState,useEffect} from 'react';
+import Link from 'next/link';
+import {Button} from '@/components/ui/button';
+import {MapPin,Search,ChevronLeft,ChevronRight,BookOpen} from '@/components/icons';
+import {itemTitle,asText,safeMediaUrl,cmsUrl} from '@/lib/cms';
+import {EditorialCard} from '@/components/culture-section';
+import {CulturalMedia} from '@/components/cultural-media';
+import type {CultureRecord} from '@/lib/culture';
+export function MuseumExhibition({rows,language}:{rows:CultureRecord[];language:string}){
+ const [query,setQuery]=useState(''),[category,setCategory]=useState('all'),[page,setPage]=useState(1);
+ const categories=Array.from(new Set(rows.map(r=>String(r.categoryKey||'other')))),list=rows.filter(r=>(category==='all'||String(r.categoryKey||'other')===category)&&(itemTitle(r,language)+' '+asText(r.description,language)+' '+asText(r.contributor)).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(query.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase())),pages=Math.max(1,Math.ceil(list.length/9)),current=Math.min(page,pages);
+ return <div className="space-y-4"><div className="culture-panel p-4 flex flex-wrap gap-3 items-center"><label className="flex-1 min-w-[180px]"><span className="sr-only">Search exhibits</span><input className="w-full border rounded-lg bg-background p-2" placeholder="Search exhibits and oral histories" value={query} onChange={e=>{setQuery(e.target.value);setPage(1);}}/></label><select aria-label="Exhibit type" className="border bg-background rounded-lg p-2" value={category} onChange={e=>{setCategory(e.target.value);setPage(1);}}><option value="all">All exhibits</option>{categories.map(c=><option key={c} value={c}>{c.charAt(0).toUpperCase()+c.slice(1)}</option>)}</select><span className="text-sm text-muted-foreground" role="status">{list.length} exhibits</span></div>{list.length?<div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3 royal-tab-enter" key={category+':'+current}>{list.slice((current-1)*9,current*9).map(r=><EditorialCard key={r.id} data={r} language={language}>{asText(r.type,language)&&<p className="text-sm text-primary font-medium">{asText(r.type,language)}</p>}{r.contributor&&<p className="text-xs text-muted-foreground">Contributor: {r.contributor}</p>}<CulturalMedia data={r} title={itemTitle(r,language)}/></EditorialCard>)}</div>:<p className="rounded-lg border p-4 text-muted-foreground">No matching exhibits. Try another search or category.</p>}{pages>1&&<div className="flex gap-3 items-center justify-center"><Button size="sm" variant="outline" disabled={current===1} onClick={()=>setPage(current-1)}><ChevronLeft className="h-4 w-4"/>Previous</Button><span className="text-sm">Page {current} of {pages}</span><Button size="sm" variant="outline" disabled={current===pages} onClick={()=>setPage(current+1)}>Next<ChevronRight className="h-4 w-4"/></Button></div>}</div>;
+}

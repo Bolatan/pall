@@ -1,4 +1,5 @@
 'use client';
+import {AnimatedNumber} from '@/components/royal-metrics';
 import {useEffect,useRef,useState} from 'react';
 import Link from 'next/link';
 import {ArrowRight,BookOpen,ChevronLeft,ChevronRight,RefreshCw,Users} from '@/components/icons';
@@ -33,7 +34,7 @@ export function PublicationBreakdown({publication}:{publication:PublicationInsig
   return <section className={panel+' space-y-3'}>
    <div className="flex justify-between items-start gap-3">
     <div className="flex gap-3 items-center"><span className="rounded-lg bg-primary/10 p-2.5 text-primary"><Icon className="h-5 w-5"/></span><div><h3 className="text-base sm:text-lg font-semibold">{title}</h3><p className="text-xs text-muted-foreground">{source==='hub'?'Approved public services and listings':'Published editorial and cultural content'}</p></div></div>
-    <span className="rounded-full bg-gold/15 px-3 py-1 text-sm text-primary font-bold tabular-nums">{format(count)}</span>
+    <span className="rounded-full bg-gold/15 px-3 py-1 text-sm text-primary font-bold tabular-nums">{<AnimatedNumber value={count}/>}</span>
    </div>
    <div className="divide-y divide-border rounded-lg border">
     {items.map(item=><button key={item.id} type="button" onClick={()=>select(source,item)} aria-controls="insight-record-list" aria-pressed={selection?.source===source&&selection.module.id===item.id} className={'group flex w-full items-center gap-3 px-3 py-3 text-left transition-colors first:rounded-t-lg last:rounded-b-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset '+(selection?.source===source&&selection.module.id===item.id?'bg-primary/10 text-primary':'hover:bg-muted/60')}>
