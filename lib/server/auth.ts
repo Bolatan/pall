@@ -41,12 +41,12 @@ function setCookies(res:NextResponse,access:string,refresh:string) {
   res.cookies.set(ACCESS,access,{...opts,maxAge:access?ACCESS_MS/1000:0});
   res.cookies.set(REFRESH,refresh,{...opts,maxAge:refresh?REFRESH_MS/1000:0});
 }
-export async function makeSession(u:any){
+export async function makeSession(u:any,verificationPurpose?:'activation'|'mfa'){
   const db=await database(),access=randomBytes(32).toString('hex'),refresh=randomBytes(32).toString('hex');
   const accessUntil=new Date(Date.now()+ACCESS_MS),refreshUntil=new Date(Date.now()+REFRESH_MS);
   await db.collection('hub_sessions').insertOne({accessHash:sha(access),refreshHash:sha(refresh),userId:String(u._id),authVersion:versionOf(u),accessUntil,refreshUntil,createdAt:new Date()});
   const session={accessToken:'',refreshToken:'',accessTokenExpiresAt:+accessUntil,refreshTokenExpiresAt:+refreshUntil,user:publicUser(u)};
-  const res=NextResponse.json({user:session.user,session});setCookies(res,access,refresh);return res;
+  const res=NextResponse.json({user:session.user,session,...(verificationPurpose?{verificationPurpose}:{})});setCookies(res,access,refresh);return res;
 }
 export async function actorFor(request:Request, required=true):Promise<UserPublic|null> {
   const token=cookie(request,ACCESS);if(!token){if(required)throw new HttpError(401,'Please sign in.');return null;}
@@ -92,7 +92,7 @@ export async function register(body:any){
   const salt=randomBytes(24).toString('hex');
   const u=await User.create({...(email?{email}:{}),...(!email&&phone?{phone}:{}),name,quarter,passwordSalt:salt,passwordHash:passwordHash(password,salt),role:'USER',isActive:false,membershipStatus:'PENDING'});
   await issueOtp(u,'activation');
-  return NextResponse.json({message:'Verification code sent.',requiresVerification:true},{status:201});
+  return NextResponse.json({message:'Verification code sent.',requiresVerification:true,verificationPurpose:'activation'},{status:201});
 }
 export async function login(body:any){
   const identifier=normalizeIdentifier(body.identifier),password=typeof body.password==='string'?body.password:'';
@@ -101,8 +101,8 @@ export async function login(body:any){
   const u=await User.findOne(userFilter(identifier));
   // Existing PBKDF2 legacy hashes cannot be used as scrypt hashes; use password recovery for legacy accounts.
   if(!u||!accountEnabled(u)||!equal(passwordHash(password,u.passwordSalt),u.passwordHash))throw new HttpError(401,'Invalid credentials. Use password recovery if your account predates this upgrade.');
-  if(!u.isActive){await issueOtp(u,'activation');return NextResponse.json({requiresVerification:true,message:'Verification code sent.'});}
-  if(staffRoles.includes(u.role)){await issueOtp(u,'mfa');return NextResponse.json({requiresVerification:true,message:'Administrative sign-in requires a second verification code.'});}
+  if(!u.isActive){await issueOtp(u,'activation');return NextResponse.json({requiresVerification:true,verificationPurpose:'activation',message:'Verification code sent.'});}
+  if(staffRoles.includes(u.role)){await issueOtp(u,'mfa');return NextResponse.json({requiresVerification:true,verificationPurpose:'mfa',message:'Administrative sign-in requires a second verification code.'});}
   await audit(publicUser(u),'LOGIN','AUTH');
   return makeSession(u);
 }
@@ -118,15 +118,17 @@ export async function verify(body:any){
   if(!/^\d{6}$/.test(code))throw new HttpError(400,'Enter a six-digit code.');
   const db=await database();await rateLimit('verify:'+identifier,6,15);
   const u=await User.findOne(userFilter(identifier));if(!u||!accountEnabled(u))throw new HttpError(400,'Invalid or expired code.');
-  const challenge=await db.collection('hub_otp').findOneAndDelete({userId:String(u._id),digest:otpDigest(code),expiresAt:{$gt:new Date()},purpose:u.isActive?'mfa':'activation'});
+  const verificationPurpose=u.isActive?'mfa':'activation';
+  const challenge=await db.collection('hub_otp').findOneAndDelete({userId:String(u._id),digest:otpDigest(code),expiresAt:{$gt:new Date()},purpose:verificationPurpose});
   if(!challenge||versionOf(challenge)!==versionOf(u))throw new HttpError(400,'Invalid or expired code.');
-  if(!u.isActive){
+  let verifiedUser=u;
+  if(verificationPurpose==='activation'){
    const activated=await User.findOneAndUpdate({_id:u._id,...enabledFilter,...versionFilter(versionOf(u))},{$set:{isActive:true}},{new:true});
    if(!activated)throw new HttpError(400,'Invalid or expired code.');
-   u.isActive=true;
+   verifiedUser=activated;
   }
-  await audit(publicUser(u),'VERIFIED_SIGN_IN','AUTH');
-  return makeSession(u);
+  await audit(publicUser(verifiedUser),'VERIFIED_SIGN_IN','AUTH',undefined,{verificationPurpose});
+  return makeSession(verifiedUser,verificationPurpose);
 }
 export async function forgot(body:any){
   const identifier=normalizeIdentifier(body.identifier);const db=await database();await rateLimit('reset:'+identifier,3,60);
