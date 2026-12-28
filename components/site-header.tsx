@@ -59,8 +59,15 @@ export function SiteHeader() {
     >
       {/* Top aso-oke-inspired accent bar */}
       <div className="h-2 w-full bg-aso-oke" />
-      <div className="bg-secondary px-3 py-1.5 text-center text-xs text-secondary-foreground">
-        {language === 'en' ? 'Independent Ilé-Ifẹ̀ community platform' : 'Ojú-òpó àgbègbè Ilé-Ifẹ̀ aládàáni'}
+      <div className="bg-secondary text-xs text-secondary-foreground">
+        <div className="container mx-auto grid min-h-8 grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-3 py-0.5 text-center sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:px-8">
+          <span className="min-w-0 break-words leading-snug sm:col-start-2">
+            {language === 'en' ? 'Independent Ilé-Ifẹ̀ community platform' : 'Ojú-òpó àgbègbè Ilé-Ifẹ̀ aládàáni'}
+          </span>
+          <div className="justify-self-end sm:col-start-3">
+            <WebsiteSearch />
+          </div>
+        </div>
       </div>
 
       <div className="container mx-auto flex min-h-[4rem] items-center justify-between gap-2 px-4 py-2 lg:min-h-[5rem] lg:gap-3 lg:px-8">
@@ -119,7 +126,7 @@ export function SiteHeader() {
         </nav>
 
         {/* Actions */}
-        <div className="flex shrink-0 items-center gap-1 sm:gap-2"><WebsiteSearch/><ApprovalNotificationBell/>
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2"><ApprovalNotificationBell/>
           <Button
             variant="outline"
             size="sm"
