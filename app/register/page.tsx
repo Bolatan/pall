@@ -54,7 +54,7 @@ export default function RegisterPage() {
       await register(regData);
       const identifier = regMethod === 'email' ? email : phone;
       // Redirect to OTP verification page with prefilled query
-      router.push(`/verify-otp?identifier=${encodeURIComponent(identifier)}`);
+      router.push(`/verify-otp?identifier=${encodeURIComponent(identifier)}&purpose=activation`);
     } catch (err: any) {
       setError(err.message || 'Registration failed.');
     } finally {
