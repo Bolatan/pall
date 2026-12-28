@@ -123,8 +123,8 @@ assert(ics.includes('DTSTART;VALUE=DATE:20280229\r\n'));assert(ics.includes('DTE
 assert(ics.includes('SUMMARY:Ọlọ́jọ́ Festival\\, Ilé-Ifẹ̀'));
 assert(ics.split('\r\n').every(x=>Buffer.byteLength(x)<=75));
 assert.deepEqual(catalog.traditionalQuarters,['Iremo','Okerewe','Moore','Ilode','Ilare','Iraye']);
-for(const id of ['vacancy','scholarship','grant','classified','lost-found']){
- const fields=catalog.getKind(id).fields;assert.deepEqual(fields.find(f=>f.key==='quarter').options,catalog.traditionalQuarters);assert.equal(fields.find(f=>f.key==='location').label,'Location');assert.equal(fields.find(f=>f.key==='location').type,'text');
+for(const id of ['vacancy','scholarship','grant','classified','lost-found','product']){
+ const fields=catalog.getKind(id).fields;assert.deepEqual(fields.find(f=>f.key==='quarter').options,catalog.traditionalQuarters);assert.equal(fields.find(f=>f.key==='quarter').type,'select');assert.equal(fields.find(f=>f.key==='location').label,'Location');assert.equal(fields.find(f=>f.key==='location').type,'text');
 }
 console.log('PASS: event calendar and WhatsApp links, public link safety, iCalendar export, six-quarter dropdowns and separate locations.');
 

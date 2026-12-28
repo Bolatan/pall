@@ -305,6 +305,20 @@ const actor={id:'admin',name:'Admin Test',role:'SUPER_ADMIN'};
  hubActor={...actor,membershipStatus:'APPROVED'};
  assert.deepEqual((await list('public')).map(x=>x.id),['published','member']);
  assert(!(await hub.getRecords(new Request('https://test.local/api/hub/records?record=pending'))).length);
+ // Products and inventory use independent location and quarter fields with the same
+ // server-side allow-list as the other Hub forms; old listings need no migration.
+ const product=catalog.getKind('product'),productFields={category:'adire',price:1200,stock:7,location:'Market Street, Ilare',consent:true};
+ assert.deepEqual(hub.validatedFields(product,productFields),productFields);
+ for(const quarter of catalog.traditionalQuarters){
+   const data={...productFields,quarter};
+   assert.deepEqual(hub.validatedFields(product,data),data);
+   assert.deepEqual(hub.validatedFields(product,data,productFields),data);
+ }
+ assert.throws(()=>hub.validatedFields(product,{...productFields,quarter:'Unknown quarter'}),/Invalid Quarter/);
+ assert.deepEqual(hub.validatedFields(product,{...productFields,quarter:''}),productFields);
+ const productWithQuarter={...productFields,quarter:'Iraye'};
+ assert.deepEqual(hub.validatedFields(product,{...productWithQuarter,location:'Updated market address'},productWithQuarter),{...productWithQuarter,location:'Updated market address'});
+ assert.deepEqual(hub.validatedFields(product,{...productFields,quarter:''},productWithQuarter),productFields);
  // Quarter is an independent, validated field and never inferred from legacy addresses.
  const job=catalog.getKind('vacancy'),jobFields={category:'Job',employer:'Test employer',location:'Market Street',quarter:'Ilare'};
  assert.deepEqual(hub.validatedFields(job,jobFields),jobFields);
