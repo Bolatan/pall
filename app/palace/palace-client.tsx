@@ -199,8 +199,8 @@ export function PalacePageClient({initialTab='profile'}:{initialTab?:PalaceTab})
         {/* TAB 1: OONI PROFILE (FR-PAL-01) */}
         {activeTab === 'profile' && (
           <div className="ife-section-enter space-y-12">
-            <div className="grid grid-cols-1 gap-12 lg:grid-cols-5 items-center">
-              <div className="lg:col-span-2">
+            <div className="flow-root px-4">
+              <div className="mx-auto mb-8 w-full max-w-[280px] sm:float-left sm:mr-10 sm:mb-6 sm:w-[36%]">
                 <div className="relative">
                   <div className="relative aspect-[4/5] overflow-hidden rounded-2xl shadow-2xl">
                     <img
@@ -215,7 +215,7 @@ export function PalacePageClient({initialTab='profile'}:{initialTab?:PalaceTab})
                 </div>
               </div>
 
-              <div className="lg:col-span-3">
+              <div>
                 <Badge variant="outline" className="mb-3 border-gold/30 text-primary">
                   <Crown className="mr-1.5 h-3.5 w-3.5" />
                   {t('home.oni.current')}
@@ -224,7 +224,7 @@ export function PalacePageClient({initialTab='profile'}:{initialTab?:PalaceTab})
                 <p className="mt-1 text-sm font-medium uppercase tracking-wider text-gold/80">{t('palace.oni.role')}</p>
                 <p className="mt-6 text-base leading-relaxed text-muted-foreground">{t('palace.oni.bio')}</p>
 
-                <div className="mt-8 grid grid-cols-2 gap-4">
+                <div className="clear-both mt-8 grid grid-cols-2 gap-4">
                   <div className="rounded-xl border border-border/60 bg-muted/30 p-4">
                     <div className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
                       {t('palace.oni.reignLabel')}
