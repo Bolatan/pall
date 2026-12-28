@@ -15,6 +15,9 @@ assert.equal(policy.cmsVisible({status:'published',data:{access:'members'}},true
 assert.equal(policy.cmsVisible({status:'published',data:{access:'restricted'}},true),false);
 assert.equal(policy.cmsVisible({status:'published',data:{},deleted:true}),false);
 assert.equal(policy.cmsVisible({status:'published',data:{},sample:true}),false);
+assert.equal(policy.cmsVisible({status:'published',data:{access:'public',internal:true}}),false);
+assert.equal(policy.cmsVisible({status:'published',data:{access:'public',interview:true}}),false);
+assert.equal(policy.cmsVisible({status:'published',data:{},internal:true}),false);
 assert.equal(policy.legacyStatus('vendors',{approved:false}),'pending_review');
 assert.equal(policy.legacyStatus('businesses',{approved:false,status:'archived'}),'archived');
 assert.equal(policy.legacyStatus('newsItems',{status:'scheduled'}),'pending_review');
