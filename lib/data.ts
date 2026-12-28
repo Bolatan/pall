@@ -575,6 +575,7 @@ export const quarters: Quarter[] = [
 
 export type GalleryItem = {
   id: string;
+  cmsSlug?: string;
   type: 'photo' | 'video';
   title: Bilingual;
   event: 'olojo' | 'edi' | 'coronation' | 'audience' | 'youth' | 'heritage';

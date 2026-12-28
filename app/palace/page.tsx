@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { ifeImages } from '@/lib/ife-theme';
 import { PalacePageClient } from './palace-client';
+import {palaceTab} from '@/lib/palace-tabs';
 
 export const metadata: Metadata = {
   title: "The Palace of the Ooni of Ife",
@@ -16,6 +17,6 @@ export const metadata: Metadata = {
   twitter: { card: 'summary_large_image', images: [ifeImages.palace] },
 };
 
-export default function PalacePage() {
-  return <PalacePageClient />;
+export default function PalacePage({searchParams}:{searchParams:{tab?:string|string[]}}) {
+  return <PalacePageClient initialTab={palaceTab(searchParams.tab)} />;
 }

@@ -5,7 +5,7 @@ import {prepareAttachments} from './media';
 import {createHash, randomUUID } from 'node:crypto';
 import { database,HttpError,cleanText } from './db';
 import { actorFor,staffRoles,audit,rateLimit } from './auth';
-import { getKind,getModule,kinds,statuses,traditionalQuarters,type Kind,type HubRecord,type HubAction,type ActionType } from '@/lib/hub/catalog';
+import { getKind,getModule,kinds,statuses,traditionalQuarters,legacyDiscussionTopic,quarterForDiscussionTopic,type Kind,type HubRecord,type HubAction,type ActionType } from '@/lib/hub/catalog';
 import type { UserPublic } from '@/lib/auth/types';
 import { User } from '@/lib/models';
 import { trackedNotification } from './notifications';
@@ -17,7 +17,7 @@ import {queueApprovalAlerts,dispatchApprovalAlerts} from './approval-alerts';
 export const canModerate=(kind:Kind,a:UserPublic|null)=>!!a&&approvalRolesForKind(kind).includes(a.role);
 const safeUrl=(v:string)=>{try{const u=new URL(v);return u.protocol==='https:'&&!u.username&&!u.password;}catch{return false;}};
 const validNumber=(x:unknown)=>typeof x==='number'||(typeof x==='string'&&x.trim()!==''&&!isNaN(Number(x)));
-export function validatedFields(kind:Kind,raw:unknown) {
+export function validatedFields(kind:Kind,raw:unknown,existing?:HubRecord['fields']) {
   if(!raw||typeof raw!=='object'||Array.isArray(raw))throw new HttpError(400,'Invalid record fields.');
   const fields:Record<string,string|number|boolean>={};
   for(const f of kind.fields){
@@ -36,12 +36,13 @@ export function validatedFields(kind:Kind,raw:unknown) {
     }
     const s=cleanText(v,f.type==='textarea'?4000:500);
     if(f.required&&!s)throw new HttpError(400,f.label+' is required.');
-    if(f.type==='select'&&!f.options?.includes(s))throw new HttpError(400,'Invalid '+f.label);
+    if(f.type==='select'&&!f.options?.includes(s)&&!(kind.id==='discussion'&&f.key==='category'&&s===legacyDiscussionTopic&&existing?.category===legacyDiscussionTopic))throw new HttpError(400,'Invalid '+f.label);
     if(f.type==='url'&&!safeUrl(s))throw new HttpError(400,'Only HTTPS links are allowed.');
     if(f.type==='date'&&(!/^\d{4}-\d{2}-\d{2}$/.test(s)||isNaN(Date.parse(s))))throw new HttpError(400,'Invalid date.');
     if(f.key==='options'){const choices=s.split('\n').map(x=>x.trim()).filter(Boolean);if(choices.length<2||choices.length>8||new Set(choices).size!==choices.length)throw new HttpError(400,'Polls need 2–8 distinct options.');fields[f.key]=choices.join('\n');}
     else fields[f.key]=s;
   }
+  if(kind.id==='discussion'){const quarter=quarterForDiscussionTopic(fields.category);if(quarter)fields.quarter=quarter;}
   if(kind.id==='vendor'&&fields.storefrontPublic===true&&!fields.storefrontName)throw new HttpError(400,'Enter a public storefront name or leave the public profile unchecked.');
   if(kind.payment==='quantity'&&!Number.isInteger(fields.stock??fields.capacity))throw new HttpError(400,'Enter the whole-number stock or ticket capacity.');
   if(kind.payment&&kind.payment!=='donation'&&(!Number.isFinite(fields.price)||Number(fields.price)<1))throw new HttpError(400,'Price must be at least NGN 1.');
@@ -172,7 +173,7 @@ export async function updateRecord(request:Request,body:any){
     if(!canModerate(k,a)&&!(record.ownerId===a.id&&['pending','rejected','approved'].includes(record.status)))throw new HttpError(403,'You cannot edit this record.');
     const title=cleanText(body.title,180),description=cleanText(body.description,6000);
     if(!title||!description)throw new HttpError(400,'Title and description are required.');
-    const fields=validatedFields(k,body.fields||{});
+    const fields=validatedFields(k,body.fields||{},record.fields);
     await normaliseListingCategory(k.id,fields,record.fields);
     if(k.id==='festival-event'){
       await validateEventTier(fields,record);
