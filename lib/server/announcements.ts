@@ -2,7 +2,7 @@ import {randomUUID} from 'node:crypto';
 import {database,HttpError,cleanText} from './db';
 import {requireRole,rateLimit,audit} from './auth';
 import {createRecord,updateRecord} from './hub';
-import {broadcastRoles,allowedNoticeKinds,broadcastJobs,scheduleBroadcast,cancelBroadcast,rescheduleBroadcast} from './broadcasts';
+import {broadcastRoles,allowedNoticeKinds,broadcastJobs,scheduleBroadcast,cancelBroadcast,rescheduleBroadcast,sendNewsletterNow,runNewsletterDeliveryNow} from './broadcasts';
 import {requireAudience,requireChannels,recipientPreview} from './broadcast-audience';
 import {generateNewsletterEntries,newsletterSourcesCurrent,newsletterBody,siteOrigin} from './broadcast-content';
 import {newsletterMaxEntries,type Newsletter} from '@/lib/announcements';
@@ -107,6 +107,8 @@ export async function manageAnnouncements(req:Request,body:any){
   }
   case 'preview-audience':return recipientPreview(await database(),requireAudience(body.audience),requireChannels(body.channels,body.sourceType==='newsletter'),'',1,false);
   case 'schedule':return scheduleBroadcast(actor,body);
+  case 'send-now':return sendNewsletterNow(actor,body);
+  case 'continue-now':return runNewsletterDeliveryNow(actor,body.id,body.expedite===true);
   case 'cancel':return cancelBroadcast(actor,body.id);
   case 'reschedule':return rescheduleBroadcast(actor,body);
   default:throw new HttpError(400,'Invalid announcement operation.');
