@@ -11,6 +11,7 @@ import {useAuth} from '@/components/auth-provider';
 import {isContentAdmin} from '@/lib/content';
 import {type CmsItem,type CmsStatus,type CmsMedia,contentTemplates,sectionLabels,cmsStatuses,itemTitle,itemDescription,slugify,cmsUrl,enumFields,publicationStatusSections,safeMediaUrl,plainText} from '@/lib/cms';
 import {type BusinessCategory} from '@/lib/business-categories';
+import {traditionalQuarters} from '@/lib/hub/catalog';
 import {BusinessCategoryManager} from '@/components/business-category-manager';
 import {featuredNewsMedia} from '@/lib/cms';
 import {RichEditor} from '@/components/cms-rich-editor';
@@ -45,6 +46,7 @@ function Field({name,value,section,onChange,rich,onRich,path=name}:{name:string;
  }
  if(value&&typeof value==='object')return <fieldset className="grid gap-2 border rounded-lg p-3"><legend className="text-sm font-medium px-1">{label}</legend>{Object.entries(value).map(([key,v])=><Field key={key} name={key} path={path+'.'+key} value={v} section={section} rich={rich} onRich={onRich} onChange={x=>onChange({...value,[key]:x})}/>)}</fieldset>;
  if(['newsItems','heritageItems','palaceStatements','eventItems','galleryItems'].includes(section)&&(name==='date'&&path==='date'||section==='eventItems'&&['endDate','sourceCheckedAt'].includes(name)&&path===name))return <label className="grid gap-1 text-sm font-medium">{label}<input type="date" className={input} value={typeof value==='string'?value.slice(0,10):''} onChange={e=>onChange(e.target.value)}/></label>;
+ if(section==='products'&&name==='quarter')return <label className="grid gap-1 text-sm font-medium">Quarter<select className={input} value={value||''} onChange={e=>onChange(e.target.value)}><option value="">Not specified</option>{traditionalQuarters.map(q=><option key={q}>{q}</option>)}</select></label>;
  const choices=enumFields[section+'.'+name]||(name==='currency'?['NGN','USD','GBP','EUR']:undefined);
  return <label className="grid gap-1 text-sm font-medium">{label}{typeof value==='boolean'?<input type="checkbox" className="h-5 w-5" checked={value} onChange={e=>onChange(e.target.checked)}/>:choices?<select className={input} value={value} onChange={e=>onChange(e.target.value)}>{!choices.includes(value)&&<option>{value}</option>}{choices.map(v=><option key={v} value={v}>{fieldLabel(v.replace(/_/g,' '))}</option>)}</select>:typeof value==='number'?<input className={input} type="number" step="any" value={value} onChange={e=>onChange(Number(e.target.value))}/>:<textarea className={input} rows={String(value||'').length>100?3:1} value={value??''} onChange={e=>onChange(e.target.value)}/>}</label>;
 }

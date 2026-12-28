@@ -7,7 +7,7 @@ function load(path,mocks={}){
 }
 const cms=load('lib/cms.ts'),routes=load('lib/commerce-routes.ts'),tabs=load('lib/palace-tabs.ts');
 const catalog=load('lib/hub/catalog.ts',{'./countries':load('lib/hub/countries.ts')});
-const hub=load('lib/server/hub.ts',{'./business-categories':{},'@/lib/auth/account-state':{},'./media':{},'./db':{HttpError:class HttpError extends Error{constructor(status,message){super(message);this.status=status;}},cleanText:(v,n)=>typeof v==='string'?v.trim().slice(0,n):''},'./auth':{},'@/lib/hub/catalog':catalog,'@/lib/models':{},'./notifications':{},'@/lib/hub/request-notifications':{},'./ticketing':{},'@/lib/hub/approval-alerts':{},'./approval-alerts':{}});
+const hub=load('lib/server/hub.ts',{'@/lib/product-media':load('lib/product-media.ts'),'./business-categories':{},'@/lib/auth/account-state':{},'./media':{},'./db':{HttpError:class HttpError extends Error{constructor(status,message){super(message);this.status=status;}},cleanText:(v,n)=>typeof v==='string'?v.trim().slice(0,n):''},'./auth':{},'@/lib/hub/catalog':catalog,'@/lib/models':{},'./notifications':{},'@/lib/hub/request-notifications':{},'./ticketing':{},'@/lib/hub/approval-alerts':{},'./approval-alerts':{}});
 for(const [section,tab] of Object.entries({galleryItems:'gallery',royalLineage:'lineage',quarters:'quarters',palaceStatements:'announcements'})){
  assert.equal(cms.sectionRoutes[section],'/palace?tab='+tab);
  assert.equal(tabs.palaceTab(tab),tab);

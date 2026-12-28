@@ -50,7 +50,7 @@ const photos=load('lib/reference-photos.ts'),heritageRefs=load('lib/heritage-ref
 const marketRefs=load('lib/marketplace-references.ts',{'./reference-photos':photos,'./business-categories':load('lib/business-categories.ts')});
 const chiefRefs=load('lib/chief-references.ts');
 const experience=load('lib/royal-experience.ts',{'./cms':policy,'./event-calendar':calendar});
-const cmsMocks={'@/lib/commerce-routes':load('lib/commerce-routes.ts'),'./approval-alerts':{notifyApproval:async()=>{}},'@/lib/royal-experience':experience,'@/lib/chief-references':chiefRefs,'@/lib/marketplace-references':marketRefs,'@/lib/reference-photos':photos,'@/lib/heritage-references':heritageRefs,'@/lib/event-references':eventRefs,'@/lib/event-calendar':calendar,'@/lib/landmark-references':landmarks,'@/lib/royal-lineage-references':royal,'@/lib/quarter-locations':quarterReferences,'@/lib/explore-map':map,'./business-categories':categoryService,'./db':{database:async()=>db,HttpError},'@/lib/content':cfg,'@/lib/cms':policy};
+const cmsMocks={'@/lib/hub/catalog':load('lib/hub/catalog.ts',{'./countries':load('lib/hub/countries.ts')}),'@/lib/commerce-routes':load('lib/commerce-routes.ts'),'./approval-alerts':{notifyApproval:async()=>{}},'@/lib/royal-experience':experience,'@/lib/chief-references':chiefRefs,'@/lib/marketplace-references':marketRefs,'@/lib/reference-photos':photos,'@/lib/heritage-references':heritageRefs,'@/lib/event-references':eventRefs,'@/lib/event-calendar':calendar,'@/lib/landmark-references':landmarks,'@/lib/royal-lineage-references':royal,'@/lib/quarter-locations':quarterReferences,'@/lib/explore-map':map,'./business-categories':categoryService,'./db':{database:async()=>db,HttpError},'@/lib/content':cfg,'@/lib/cms':policy};
 let cms=load('lib/server/cms.ts',cmsMocks);
 const actor={id:'admin',name:'Admin Test',role:'SUPER_ADMIN'};
 (async()=>{
@@ -297,7 +297,7 @@ const actor={id:'admin',name:'Admin Test',role:'SUPER_ADMIN'};
  const makeRecord=(id,status,kind='discussion',fields={})=>({id,title:id,description:'Test',kind,status,fields,ownerId:actor.id});
  tables.hub_records=[makeRecord('published','approved'),makeRecord('pending','pending'),makeRecord('rejected','rejected'),makeRecord('archived','archived'),makeRecord('in-progress','in_progress'),makeRecord('resolved','resolved'),makeRecord('restricted','approved','artefact',{visibility:'restricted'}),makeRecord('member','approved','artefact',{visibility:'members'}),makeRecord('private','approved','audience')];
  let hubActor=null;
- const hub=load('lib/server/hub.ts',{'./business-categories':{normaliseListingCategory:async()=>{}},'@/lib/hub/approval-alerts':load('lib/hub/approval-alerts.ts'),'./approval-alerts':{},'./db':{database:async()=>db,HttpError,cleanText:v=>typeof v==='string'?v:''},'./auth':{actorFor:async()=>hubActor},'./media':{},'@/lib/hub/catalog':catalog,'@/lib/hub/request-notifications':load('lib/hub/request-notifications.ts',{'./catalog':catalog}),'@/lib/auth/account-state':load('lib/auth/account-state.ts'),'@/lib/models':{},'./notifications':{},'./ticketing':{}});
+ const hub=load('lib/server/hub.ts',{'@/lib/product-media':load('lib/product-media.ts'),'./business-categories':{normaliseListingCategory:async()=>{}},'@/lib/hub/approval-alerts':load('lib/hub/approval-alerts.ts'),'./approval-alerts':{},'./db':{database:async()=>db,HttpError,cleanText:v=>typeof v==='string'?v:''},'./auth':{actorFor:async()=>hubActor},'./media':{},'@/lib/hub/catalog':catalog,'@/lib/hub/request-notifications':load('lib/hub/request-notifications.ts',{'./catalog':catalog}),'@/lib/auth/account-state':load('lib/auth/account-state.ts'),'@/lib/models':{},'./notifications':{},'./ticketing':{}});
  const list=scope=>hub.getRecords(new Request('https://test.local/api/hub/records?scope='+scope));
  assert.deepEqual((await list('public')).map(x=>x.id),['published']);
  hubActor=actor;assert.deepEqual((await list('public')).map(x=>x.id),['published']);
@@ -320,6 +320,16 @@ const actor={id:'admin',name:'Admin Test',role:'SUPER_ADMIN'};
  assert.deepEqual(hub.validatedFields(product,{...productWithQuarter,location:'Updated market address'},productWithQuarter),{...productWithQuarter,location:'Updated market address'});
  assert.deepEqual(hub.validatedFields(product,{...productFields,quarter:''},productWithQuarter),productFields);
  // Quarter is an independent, validated field and never inferred from legacy addresses.
+ const previewAsset={id:'cover-image',mime:'image/png',private:false,name:'Product cover',size:30};
+ assert.deepEqual(hub.validatedFields(product,{...productFields,featuredMediaId:previewAsset.id}),{...productFields,featuredMediaId:previewAsset.id});
+ tables.hub_records.push(makeRecord('ilare-product','approved','product',{...productFields,quarter:'Ilare'}),makeRecord('iraye-product','approved','product',{...productFields,quarter:'Iraye'}),makeRecord('not-approved-product','pending','product',{...productFields,quarter:'Ilare'}),{...makeRecord('other-vendor','approved','product',{...productFields,quarter:'Ilare'}),ownerId:'another-vendor'});
+ assert.deepEqual((await hub.getRecords(new Request('https://test.local/api/hub/records?module=marketplace&kind=product&scope=public&quarter=Ilare'))).map(x=>x.id),['ilare-product','other-vendor']);
+ assert.deepEqual((await hub.getRecords(new Request('https://test.local/api/hub/records?module=marketplace&kind=product&scope=mine&quarter=Ilare'))).map(x=>x.id),['ilare-product','not-approved-product']);
+ await assert.rejects(()=>hub.getRecords(new Request('https://test.local/api/hub/records?module=marketplace&kind=product&quarter=Unknown')),/Invalid Quarter/);
+ const cmsProduct={operation:'create',section:'products',data:{...policy.contentTemplates.products,title:{en:'Test product by quarter',yo:''},quarter:'Moore',location:'Market street'},status:'draft',mediaIds:[]};
+ const quarterProduct=(await cms.saveCms(actor,cmsProduct)).item;
+ assert.equal(quarterProduct.data.quarter,'Moore');assert.equal(quarterProduct.data.location,'Market street');
+ await assert.rejects(()=>cms.saveCms(actor,{...cmsProduct,data:{...cmsProduct.data,quarter:'bad'}}),/valid traditional quarter/);
  const job=catalog.getKind('vacancy'),jobFields={category:'Job',employer:'Test employer',location:'Market Street',quarter:'Ilare'};
  assert.deepEqual(hub.validatedFields(job,jobFields),jobFields);
  assert.throws(()=>hub.validatedFields(job,{...jobFields,quarter:'Unknown quarter'}),/Invalid Quarter/);
