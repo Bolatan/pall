@@ -15,7 +15,7 @@ import {eventReferencePhotos} from '@/lib/reference-photos';
 import {heritageReferences,heritageReferenceData,heritageReferenceMatches} from '@/lib/heritage-references';
 import {isCalendarDate} from '@/lib/event-calendar';
 import {marketplaceReferences,marketplaceReferenceMatches} from '@/lib/marketplace-references';
-import {chiefReferences,chiefReferenceData,chiefReferenceMatches} from '@/lib/chief-references';
+import {chiefReferences,chiefReferenceData,chiefReferenceMatches,chiefPhotoForExistingRecord} from '@/lib/chief-references';
 type DB=Awaited<ReturnType<typeof database>>;
 type Stored=CmsItem&{searchText:string};
 const collection=(db:DB)=>db.collection<Stored>('site_cms_items');
@@ -344,7 +344,27 @@ export async function syncChiefReferences(db:DB){
  })().catch(e=>{chiefSync=undefined;throw e;});
  await chiefSync;
 }
-export async function cmsDatabase(){const db=await database();await syncCms(db);await syncQuarterLocations(db);await syncRoyalLineage(db);await syncSacredLandmarks(db);await syncEventReferences(db);await syncEventPhotos(db);await syncHeritageReferences(db);await syncMarketplaceReferences(db);await syncChiefReferences(db);return db;}
+// Separate migration for databases that already imported the chief profiles.
+// Preserve edited photos, deliberately removed photos, non-public records, and
+// existing CMS identity and publication metadata.
+let chiefPhotoSync:Promise<void>|undefined;
+export async function syncChiefPhotos(db:DB){
+ if(!chiefPhotoSync)chiefPhotoSync=(async()=>{
+  const col=collection(db),marker=db.collection('site_cms_control'),key='sourced-ife-chief-photos-v1';
+  if(await marker.findOne({key,complete:true}))return;
+  const existing=await col.find({section:'chiefs'}).toArray();
+  for(const row of existing){
+   const photo=chiefPhotoForExistingRecord(row);
+   if(!photo||accessLevel(row.data)!=='public')continue;
+   const data={...row.data,...photo},now=new Date().toISOString();
+   const result=await col.updateOne({id:row.id,revision:row.revision,status:'published',deleted:{$ne:true}},{$set:{data,updatedAt:now,searchText:searchText(data,row.seoTitle,row.seoDescription)},$inc:{revision:1},$push:{history:{$each:[{at:now,by:'system',name:'Sourced chief photo reference',action:'added attributed publisher-hosted photograph',status:'published'}],$slice:-50}}});
+   if(!result.modifiedCount)throw new Error('Chief profile changed during photo migration; retry on next CMS request.');
+  }
+  await marker.updateOne({key},{$set:{complete:true,completedAt:new Date()}},{upsert:true});
+ })().catch(e=>{chiefPhotoSync=undefined;throw e;});
+ await chiefPhotoSync;
+}
+export async function cmsDatabase(){const db=await database();await syncCms(db);await syncQuarterLocations(db);await syncRoyalLineage(db);await syncSacredLandmarks(db);await syncEventReferences(db);await syncEventPhotos(db);await syncHeritageReferences(db);await syncMarketplaceReferences(db);await syncChiefReferences(db);await syncChiefPhotos(db);return db;}
 export async function publishDue(db:DB){
  const now=new Date().toISOString(),due=await collection(db).find({status:'scheduled',deleted:{$ne:true},scheduledAt:{$lte:now}}).sort({scheduledAt:1}).limit(100).toArray();let published=0;
  for(const row of due){

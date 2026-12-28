@@ -33,6 +33,16 @@ function Sources({chief,yo}:{chief:ChiefExt;yo:boolean}){
   {chief.sourceCheckedAt&&<p className="text-xs text-muted-foreground">{yo?'Ọjọ́ àyẹ̀wò':'Sources reviewed'}: {chief.sourceCheckedAt}</p>}
  </div>;
 }
+function ChiefImage({chief,language}:{chief:ChiefExt;language:string}){
+ const image=safeMediaUrl(chief.image),source=safeSource(chief.imageSourceUrl),[failed,setFailed]=useState('');
+ const show=image&&failed!==image;
+ return <figure className="overflow-hidden rounded-xl border border-gold/20 bg-primary/5">
+  <div className="relative grid h-44 place-items-center overflow-hidden sm:h-48">
+   {show?<img src={image} alt={chief.imageCaption||asText(chief.name,language)} loading="lazy" referrerPolicy="no-referrer" onError={()=>setFailed(image)} className="h-full w-full object-contain"/>:<div className="flex flex-col items-center gap-2 text-primary/60"><Crown className="h-10 w-10" weight="thin"/><span className="text-xs">{image?'Photograph temporarily unavailable':'No verified photograph available'}</span></div>}
+  </div>
+  {source&&<figcaption className="border-t border-gold/20 px-3 py-2 text-xs text-muted-foreground">{chief.imageCaption&&<span className="block leading-snug">{chief.imageCaption}</span>}<a className="mt-1 inline-block underline underline-offset-2" href={source} target="_blank" rel="noopener noreferrer">{chief.imageCredit||'Photo source'}</a></figcaption>}
+ </figure>;
+}
 export default function ChiefsPage(){
  const {t,language}=useLanguage(),yo=language==='yo';
  const {user}=useAuth(),{publishedChiefs}=useCommunity();
@@ -59,11 +69,11 @@ export default function ChiefsPage(){
    </div>
    {filtered.length===0?<div className="culture-panel p-10 text-center"><Crown className="mx-auto mb-3 h-8 w-8 text-primary/60"/><p className="text-muted-foreground">{publishedChiefs.length? (yo?'Kò sí àbájáde.':'No matching profiles. Try a different search.'): (yo?'Kò sí àkọsílẹ̀ tí a tẹ̀ jáde.':'No chief profiles have been published yet.')}</p>{publishedChiefs.length===0&&<Link href="/palace" className="mt-3 inline-block text-primary underline">Explore the palace</Link>}</div>:<div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
     {filtered.map(chief=><Card key={chief.id} className="flex flex-col gap-4 border-gold/20 p-5 shadow-sm transition-shadow hover:shadow-md">
-     <div className="flex gap-4 items-start"><RoyalPortrait row={{...chief,name:asText(chief.name,language)}}/><div className="min-w-0 flex-1 space-y-1.5">
+     <ChiefImage chief={chief} language={language}/><div className="min-w-0 space-y-1.5">
       {evidenceLabel(chief,yo)&&<Badge variant="outline" className="whitespace-normal text-xs border-gold/40">{evidenceLabel(chief,yo)}</Badge>}
       <h3 className="font-display text-lg font-bold leading-snug">{asText(chief.name,language)}</h3><p className="text-sm font-semibold text-primary">{asText(chief.title,language)}</p>
       <p className="flex items-center gap-1.5 text-xs text-muted-foreground"><MapPin className="h-4 w-4 shrink-0"/>{asText(chief.quarter,language)}</p>
-     </div></div>
+     </div>
      <p className="text-sm text-muted-foreground line-clamp-3 leading-relaxed">{asText(chief.bio,language)}</p>
      <div className="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
       <span className="text-xs text-muted-foreground">{chief.referenceDate||''}</span><Button variant="outline" size="sm" onClick={()=>setSelected(chief)}>{yo?'Wo àkọsílẹ̀':'View profile'}<ArrowRight className="ml-1.5 h-4 w-4"/></Button>
