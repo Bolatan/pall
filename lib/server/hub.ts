@@ -55,9 +55,11 @@ export function recordVisible(r:HubRecord,a:UserPublic|null,kind:Kind){
 }
 // Public browsing is always a publication-only view, even for owners and moderators.
 export function publishedHubRecord(r:HubRecord,a:UserPublic|null,kind:Kind){
-  if(kind.private||r.status!=='approved')return false;
-  if(kind.restricted)return r.fields.visibility==='public'||r.fields.visibility==='members'&&a?.membershipStatus==='APPROVED';
-  return true;
+  const flags=r as HubRecord&{sample?:boolean;deleted?:boolean;internal?:boolean;interview?:boolean};
+  if(kind.private||r.status!=='approved'||flags.sample===true||flags.deleted===true||flags.internal===true||flags.interview===true||!r.fields||typeof r.fields!=='object'||Array.isArray(r.fields)||r.fields.internal===true||r.fields.interview===true)return false;
+  const visibility=r.fields.visibility;
+  if(kind.restricted)return visibility==='public'||visibility==='members'&&a?.membershipStatus==='APPROVED';
+  return visibility==null||visibility===''||visibility==='public';
 }
 export function publicRecord(r:HubRecord,a:UserPublic|null,kind:Kind):HubRecord{
   const privileged=!!a&&(r.ownerId===a.id||canModerate(kind,a));const fields={...r.fields};
