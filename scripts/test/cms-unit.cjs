@@ -45,7 +45,8 @@ const royal=load('lib/royal-lineage-references.ts');
 const landmarks=load('lib/landmark-references.ts');
 const photos=load('lib/reference-photos.ts'),heritageRefs=load('lib/heritage-references.ts',{'./reference-photos':photos}),eventRefs=load('lib/event-references.ts',{'./reference-photos':photos}),calendar=load('lib/event-calendar.ts'),discovery=load('lib/event-discovery.ts',{'./event-calendar':calendar});
 const marketRefs=load('lib/marketplace-references.ts',{'./reference-photos':photos,'./business-categories':load('lib/business-categories.ts')});
-const cmsMocks={'@/lib/marketplace-references':marketRefs,'@/lib/reference-photos':photos,'@/lib/heritage-references':heritageRefs,'@/lib/event-references':eventRefs,'@/lib/event-calendar':calendar,'@/lib/landmark-references':landmarks,'@/lib/royal-lineage-references':royal,'@/lib/quarter-locations':quarterReferences,'@/lib/explore-map':map,'./business-categories':categoryService,'./db':{database:async()=>db,HttpError},'@/lib/content':cfg,'@/lib/cms':policy};
+const chiefRefs=load('lib/chief-references.ts');
+const cmsMocks={'@/lib/chief-references':chiefRefs,'@/lib/marketplace-references':marketRefs,'@/lib/reference-photos':photos,'@/lib/heritage-references':heritageRefs,'@/lib/event-references':eventRefs,'@/lib/event-calendar':calendar,'@/lib/landmark-references':landmarks,'@/lib/royal-lineage-references':royal,'@/lib/quarter-locations':quarterReferences,'@/lib/explore-map':map,'./business-categories':categoryService,'./db':{database:async()=>db,HttpError},'@/lib/content':cfg,'@/lib/cms':policy};
 let cms=load('lib/server/cms.ts',cmsMocks);
 const actor={id:'admin',name:'Admin Test',role:'SUPER_ADMIN'};
 (async()=>{
@@ -57,6 +58,21 @@ const actor={id:'admin',name:'Admin Test',role:'SUPER_ADMIN'};
  // Every bundled content item is persisted under its deterministic ID, without public exposure.
  for(const [section,rows] of Object.entries(cfg.contentSeeds))for(const raw of rows)assert(tables.site_cms_items.some(x=>x.id===section+':'+raw.id),section+':'+raw.id);
  assert(tables.site_cms_items.filter(x=>x.sample).every(x=>x.status!=='published'));
+ // Dated public office references are independent of drafts and editorial changes.
+ await cms.syncChiefReferences(db);
+ const chiefs=tables.site_cms_items.filter(x=>x.section==='chiefs');
+ assert.equal(chiefs.length,8);
+ assert(chiefs.every(x=>x.status==='published'&&!x.sample&&x.data.sourceUrl.startsWith('https://')&&x.data.referenceDate&&x.data.image===''));
+ assert.equal(new Set(chiefs.filter(x=>x.data.quarter.en!=='Palace council').map(x=>x.data.quarter.en)).size,6);
+ assert.equal(chiefs.filter(x=>x.data.evidence==='historical').length,2);
+ const preservedChief=chiefs.find(x=>x.data.id==='sourced-wasin');preservedChief.status='archived';preservedChief.deleted=true;
+ const editedChief=chiefs.find(x=>x.data.id==='sourced-obalufe');editedChief.data.bio.en='Administrator supplied biography';
+ tables.site_cms_control=tables.site_cms_control.filter(x=>x.key!=='sourced-ife-chiefs-v1');
+ cms=load('lib/server/cms.ts',cmsMocks);await cms.syncChiefReferences(db);
+ assert.equal(tables.site_cms_items.filter(x=>x.section==='chiefs').length,8);
+ assert.equal(editedChief.data.bio.en,'Administrator supplied biography');assert(preservedChief.deleted);
+ assert(!cms.canReadCms(preservedChief));assert(chiefRefs.chiefReferenceMatches(chiefRefs.chiefReferences[0],{data:{title:{en:'Obalufe of Ife'}}}));
+ console.log('PASS: sourced chiefs, six quarters, dated evidence, no fabricated portraits or precedence, idempotent import and editorial preservation.');
  // The user-requested historical catalogue is migrated into MongoDB, not exposed as a sample.
  const oldAderemi=tables.site_cms_items.find(x=>x.id==='royalLineage:lineage-2'),oldSlug=oldAderemi.slug;
  await cms.syncRoyalLineage(db);n=tables.site_cms_items.length;
