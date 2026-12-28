@@ -7,6 +7,9 @@ export type Kind = {id:string;module:string;label:string;yo:string;description:s
 const f=(key:string,label:string,type:Field['type']='text',required=false,options?:string[],isPrivate=false):Field=>({key,label,type,required,options,private:isPrivate});
 const location=f('location','Location / quarter'),date=f('date','Date','date'),endDate=f('endDate','Closing date','date'),source=f('source','Verified source / website','url'),photo=f('image','Public image URL','url'),amount=f('price','Price (NGN)','number',true),contact=f('contact','Authorised public contact'),consent=f('consent','I have permission to publish this information','checkbox',true);
 export const traditionalQuarters=['Iremo','Okerewe','Moore','Ilode','Ilare','Iraye'] as const;
+export const legacyDiscussionTopic='Quarter matters';
+export const discussionTopics=['General',...traditionalQuarters.map(quarter=>quarter+' Quarter'),'Culture','Development','Education','Business'];
+export const quarterForDiscussionTopic=(topic:unknown)=>traditionalQuarters.find(quarter=>topic===quarter+' Quarter');
 const quarter:Field={...f('quarter','Quarter','select',false,[...traditionalQuarters]),hint:'Select the traditional quarter if applicable.'};
 const localLocation:Field={...f('location','Location'),hint:'Street, landmark, address, city or remote location.'};
 const privateContact=f('contact','Contact details (private)','text',true,undefined,true);
@@ -33,7 +36,7 @@ export const modules=[
 export const kinds:Kind[]=[
  {id:'audience',module:'palace',label:'Audience / appointment request',yo:'Ìbéèrè ìpàdé',description:'Request a courtesy visit or meeting; an approval is required before a date is confirmed.',fields:[privateContact,date,f('delegation','Name / delegation / organisation'),f('titleRole','Title / rank'),f('category','Purpose category','select',false,['Cultural Courtesy Call','Academic / Heritage Research','Diplomatic / Official Delegation','Community Governance / Chieftaincy']),f('purpose','Purpose','textarea',true)],private:true,moderators:['PALACE_ADMIN']},
  {id:'palace-notice',module:'palace',label:'Verified palace announcement',yo:'Ìkéde ààfin',description:'Publish only with documented approval from the relevant authority.',fields:[date,source,consent],staffOnly:true,moderators:['PALACE_ADMIN']},
- {id:'discussion',module:'community',label:'Community discussion',yo:'Ìjíròrò àgbègbè',description:'Start a moderated community conversation.',fields:[f('category','Topic','select',true,['General','Quarter matters','Culture','Development','Education','Business'])],actions:['comment']},
+ {id:'discussion',module:'community',label:'Community discussion',yo:'Ìjíròrò àgbègbè',description:'Start a moderated community conversation.',fields:[f('category','Topic','select',true,discussionTopics)],actions:['comment']},
  {id:'poll',module:'community',label:'Community poll',yo:'Ìdìbò',description:'Ask the community a question; verified accounts may vote once.',fields:[f('options','Options (one per line)','textarea',true),endDate],actions:['vote']},
  {id:'community-event',module:'community',label:'Community event',yo:'Ìṣẹ̀lẹ̀',description:'Submit an event for review and enable RSVP.',fields:eventFields,actions:['rsvp']},
  {id:'notice',module:'community',label:'Community / emergency notice',yo:'Ìkéde pàtàkì',description:'Approved announcements with administrator-controlled broadcast delivery.',fields:[f('severity','Notice type','select',true,['Community','Urgent','Emergency']),location,date,source],staffOnly:true},

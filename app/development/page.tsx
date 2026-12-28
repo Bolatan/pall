@@ -75,10 +75,8 @@ export default function DevelopmentPage() {
   const { t, language } = useLanguage();
   const { user } = useAuth();
 
-  // Role check & override toggle for Union Officers
-  const isUserOfficer = user?.role === 'UNION_OFFICER' || user?.role === 'PALACE_ADMIN';
-  const [officerOverride, setOfficerOverride] = useState(false);
-  const isOfficer = isUserOfficer || officerOverride;
+  // Officer controls are restricted to the user's actual role.
+  const isOfficer = user?.role === 'UNION_OFFICER' || user?.role === 'PALACE_ADMIN';
 
   // Primary state for interactive features
   const [activeTab, setActiveTab] = useState('campaigns');
@@ -368,30 +366,6 @@ export default function DevelopmentPage() {
               <p className="mt-4 max-w-2xl text-lg text-white">{t('dev.subtitle')}</p>
             </div>
 
-            {/* Officer Mode Banner Toggle */}
-            <div className="rounded-xl border border-gold/40 bg-background p-4 backdrop-blur-md shadow-lg max-w-xs">
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
-                  <ShieldCheck className="h-5 w-5 text-gold" />
-                  <div>
-                    <p className="text-xs font-bold uppercase tracking-wider">Union Officer Mode</p>
-                    <p className="text-[11px] text-muted-foreground">
-                      {isOfficer ? 'Officer Controls Active' : 'Public Viewer Mode'}
-                    </p>
-                  </div>
-                </div>
-                {!isUserOfficer && (
-                  <Button
-                    size="sm"
-                    variant={officerOverride ? 'default' : 'outline'}
-                    className="text-xs h-8"
-                    onClick={() => setOfficerOverride(!officerOverride)}
-                  >
-                    {officerOverride ? 'Switch to Member' : 'Test as Officer'}
-                  </Button>
-                )}
-              </div>
-            </div>
           </div>
         </div>
       </section>

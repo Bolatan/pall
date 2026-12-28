@@ -1,6 +1,9 @@
 'use client';
 import {QuarterLocationDetails} from '@/components/quarter-location-details';
 import Link from 'next/link';
+import {useRouter} from 'next/navigation';
+import {palaceTab,type PalaceTab} from '@/lib/palace-tabs';
+import {cmsUrl} from '@/lib/cms';
 import {CulturalLineage} from '@/components/cultural-lineage';
 import {GalleryLightbox,type GalleryAsset} from '@/components/gallery-lightbox';
 import {RoyalAudienceForm} from '@/components/royal-audience-form';
@@ -56,9 +59,17 @@ function formatDate(dateStr: string, lang: string) {
   });
 }
 
-export function PalacePageClient() {
+export function PalacePageClient({initialTab='profile'}:{initialTab?:PalaceTab}) {
   const { t, language } = useLanguage();
-  const [activeTab, setActiveTab] = useState('profile');
+  const router=useRouter();
+  const [activeTab, setActiveTab] = useState<PalaceTab>(initialTab);
+  useEffect(()=>setActiveTab(initialTab),[initialTab]);
+  function selectTab(value:string){
+    const tab=palaceTab(value);setActiveTab(tab);
+    const query=new URLSearchParams(window.location.search);
+    if(tab==='profile')query.delete('tab');else query.set('tab',tab);
+    router.replace('/palace'+(query.size?'?'+query.toString():''),{scroll:false});
+  }
 
   // Lineage search
   const [lineageSearch, setLineageSearch] = useState('');
@@ -72,7 +83,6 @@ export function PalacePageClient() {
   const [galleryMediaType, setGalleryMediaType] = useState<'all' | 'photo' | 'video'>('all');
   const [selectedGalleryItem, setSelectedGalleryItem] = useState<GalleryItem | null>(null);
 
-  useEffect(()=>{if(new URLSearchParams(window.location.search).get('tab')==='audience')setActiveTab('audience');},[]);
 
   // Lineage filtered list
   const filteredLineage = useMemo(() => {
@@ -127,7 +137,7 @@ export function PalacePageClient() {
       <section className="sticky top-16 z-30 border-b border-border bg-background/95 backdrop-blur-md">
         <div className="container mx-auto px-4 lg:px-8">
           <div className="flex overflow-x-auto py-3 no-scrollbar">
-            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+            <Tabs value={activeTab} onValueChange={selectTab} className="w-full">
               <TabsList className="h-auto bg-transparent p-0 gap-1 sm:gap-2 flex-nowrap">
                 <TabsTrigger
                   value="profile"
@@ -230,11 +240,11 @@ export function PalacePageClient() {
                 </div>
 
                 <div className="mt-8 flex flex-wrap gap-4">
-                  <Button onClick={() => setActiveTab('audience')} size="lg" className="bg-gradient-to-r from-primary to-gold text-white">
+                  <Button onClick={() => selectTab('audience')} size="lg" className="bg-gradient-to-r from-primary to-gold text-white">
                     <Send className="mr-2 h-4 w-4" />
                     {t('cta.audience')}
                   </Button>
-                  <Button onClick={() => setActiveTab('lineage')} variant="outline" size="lg" className="border-primary/30">
+                  <Button onClick={() => selectTab('lineage')} variant="outline" size="lg" className="border-primary/30">
                     <Sparkles className="mr-2 h-4 w-4" />
                     {t('palace.lineage.title')}
                   </Button>
@@ -539,14 +549,13 @@ export function PalacePageClient() {
 
             {/* Gallery Grid */}
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {!filteredGallery.length&&<div className="culture-empty col-span-full">No published media matches these filters.</div>}
               {filteredGallery.map((item) => (
                 <Card
                   key={item.id}
-                  onClick={() => setSelectedGalleryItem(item)}
-                  role="button" tabIndex={0} aria-label={'Open '+item.title[language]} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setSelectedGalleryItem(item);}}}
-                  className="group relative cursor-pointer overflow-hidden border-border/60 shadow-md transition-all hover:-translate-y-1 hover:border-gold/40 hover:shadow-xl"
+                  className="group relative overflow-hidden border-border/60 shadow-md transition-all hover:-translate-y-1 hover:border-gold/40 hover:shadow-xl"
                 >
-                  <div className="relative aspect-video overflow-hidden bg-black">
+                  <button type="button" onClick={() => setSelectedGalleryItem(item)} aria-label={'Open media: '+item.title[language]} className="relative block w-full aspect-video overflow-hidden bg-black focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gold">
                     {item.src?<img src={item.src} alt={item.title[language]} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.025]" loading="lazy"/>:<div className="h-full grid place-items-center text-white"><Video className="h-12 w-12"/></div>}
 
                     {/* Media Type Badge */}
@@ -574,16 +583,17 @@ export function PalacePageClient() {
                         </div>
                       </div>
                     )}
-                  </div>
+                  </button>
 
                   <div className="p-4 space-y-1">
                     <Badge variant="outline" className="text-[10px] border-primary/30 text-primary">
                       {item.eventName[language]}
                     </Badge>
                     <h3 className="font-display text-base font-bold leading-snug transition-colors group-hover:text-primary">
-                      {item.title[language]}
+                      {item.cmsSlug?<Link href={cmsUrl(item.cmsSlug)} className="hover:underline">{item.title[language]}</Link>:item.title[language]}
                     </h3>
                     <p className="text-xs text-muted-foreground">{formatDate(item.date, language)}</p>
+                    {item.cmsSlug&&<Button asChild variant="outline" size="sm" className="mt-2"><Link href={cmsUrl(item.cmsSlug)}>{language==='yo'?'Àlàyé':'View details'}<ChevronRight className="ml-1 h-4 w-4"/></Link></Button>}
                   </div>
                 </Card>
               ))}
