@@ -1,4 +1,5 @@
 'use client';
+import {HistoricalComparison,ImageHotspots} from '@/components/heritage-interactions';
 import {SphericalTour} from '@/components/spherical-tour';
 import {useState,useEffect,useRef} from 'react';
 import {ChevronLeft,ChevronRight,Play,MapPin} from '@/components/icons';
@@ -23,7 +24,7 @@ export function CulturalMedia({data,title}:{data:CultureRecord;title:string}){
  return <>{primaryAudio&&<div className="culture-panel p-4 space-y-2"><h3 className="font-semibold">Listen to the recording</h3><audio className="w-full" controls preload="none" src={primaryAudio}/></div>}{englishAudio&&<div className="culture-panel p-4 space-y-2"><h3 className="font-semibold">Listen in English</h3>{data.pronunciationText&&<p lang="en" className="text-sm">{data.pronunciationText}</p>}<audio className="w-full" controls preload="none" src={englishAudio}/></div>}{documentary&&<div className="culture-panel p-4 flex flex-wrap gap-3 justify-between items-center"><span className="font-semibold">Watch {data.documentaryUrl?'the documentary':'the recording'}</span><Button onClick={()=>setSelected('documentary')}><Play className="mr-2 h-4 w-4" weight="fill"/>Play video</Button><GalleryLightbox items={assets} selected={selected} onChange={setSelected}/></div>}{panorama&&(data.panoramaIs360?<SphericalTour src={panorama} title={title} fallback={<Panorama src={panorama} title={title}/>}/>:<Panorama src={panorama} title={title}/>)}
  {safeMediaUrl(data.pronunciationAudioUrlYo)&&<div className="culture-panel p-4 space-y-2"><h3 className="font-semibold">Listen in Yorùbá</h3>{data.pronunciationTextYo&&<p lang="yo" className="text-sm">{data.pronunciationTextYo}</p>}<audio controls className="w-full" preload="none" src={safeMediaUrl(data.pronunciationAudioUrlYo)}/></div>}
  {tour&&<a className="culture-link inline-flex items-center gap-2" href={tour} target="_blank" rel="noopener noreferrer"><MapPin className="h-5 w-5"/>Open virtual tour</a>}
- {(before||after)&&<div className="grid gap-3 sm:grid-cols-2">{[[before,'Before'],[after,'After']].map(([src,label])=>src&&<figure className="culture-panel overflow-hidden" key={label}><img src={src} alt={title+' — '+label} className="w-full aspect-video object-cover" loading="lazy"/><figcaption className="p-3 font-semibold">{label}</figcaption></figure>)}</div>}</>;
+ {panorama&&<ImageHotspots image={panorama} title={title} hotspots={data.hotspots}/>}{(before||after)&&<HistoricalComparison before={before} after={after} title={title}/>}</>;
 }
 export function EventCountdown({date}:{date?:string}){
  const [now,setNow]=useState<number|null>(null);

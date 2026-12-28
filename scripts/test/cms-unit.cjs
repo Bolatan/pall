@@ -49,7 +49,8 @@ const landmarks=load('lib/landmark-references.ts');
 const photos=load('lib/reference-photos.ts'),heritageRefs=load('lib/heritage-references.ts',{'./reference-photos':photos}),eventRefs=load('lib/event-references.ts',{'./reference-photos':photos}),calendar=load('lib/event-calendar.ts'),discovery=load('lib/event-discovery.ts',{'./event-calendar':calendar});
 const marketRefs=load('lib/marketplace-references.ts',{'./reference-photos':photos,'./business-categories':load('lib/business-categories.ts')});
 const chiefRefs=load('lib/chief-references.ts');
-const cmsMocks={'@/lib/chief-references':chiefRefs,'@/lib/marketplace-references':marketRefs,'@/lib/reference-photos':photos,'@/lib/heritage-references':heritageRefs,'@/lib/event-references':eventRefs,'@/lib/event-calendar':calendar,'@/lib/landmark-references':landmarks,'@/lib/royal-lineage-references':royal,'@/lib/quarter-locations':quarterReferences,'@/lib/explore-map':map,'./business-categories':categoryService,'./db':{database:async()=>db,HttpError},'@/lib/content':cfg,'@/lib/cms':policy};
+const experience=load('lib/royal-experience.ts',{'./cms':policy,'./event-calendar':calendar});
+const cmsMocks={'@/lib/royal-experience':experience,'@/lib/chief-references':chiefRefs,'@/lib/marketplace-references':marketRefs,'@/lib/reference-photos':photos,'@/lib/heritage-references':heritageRefs,'@/lib/event-references':eventRefs,'@/lib/event-calendar':calendar,'@/lib/landmark-references':landmarks,'@/lib/royal-lineage-references':royal,'@/lib/quarter-locations':quarterReferences,'@/lib/explore-map':map,'./business-categories':categoryService,'./db':{database:async()=>db,HttpError},'@/lib/content':cfg,'@/lib/cms':policy};
 let cms=load('lib/server/cms.ts',cmsMocks);
 const actor={id:'admin',name:'Admin Test',role:'SUPER_ADMIN'};
 (async()=>{

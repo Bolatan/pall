@@ -26,6 +26,9 @@ import '@fontsource/noto-sans/latin-ext-400-italic.css';
 import '@fontsource/noto-sans/vietnamese-400-italic.css';
 import './globals.css';
 import './motion.css';
+import './royal-experience.css';
+import {RoyalExperience} from '@/components/royal-experience';
+import {PublicBreadcrumbs} from '@/components/public-breadcrumbs';
 import { SiteMotion } from '@/components/site-motion';
 import { ifeImages } from '@/lib/ife-theme';
 import type { Metadata } from 'next';
@@ -68,19 +71,21 @@ export default function RootLayout({
       <body className="font-body">
         <AuthProvider>
           <LanguageProvider>
+           <RoyalExperience>
             <ContentGate>
             <CommunityProvider>
               <MarketplaceProvider>
                 <div className="relative flex min-h-screen flex-col">
                   <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[120] focus:rounded focus:bg-primary focus:px-4 focus:py-3 focus:text-primary-foreground">Skip to main content</a>
                   <SiteHeader />
-                  <main id="main-content" tabIndex={-1} className="flex-1 min-w-0"><SiteMotion />{children}</main>
+                  <main id="main-content" tabIndex={-1} className="flex-1 min-w-0"><SiteMotion /><PublicBreadcrumbs/>{children}</main>
                   <SiteFooter />
                 </div>
                 <Toaster />
               </MarketplaceProvider>
             </CommunityProvider>
             </ContentGate>
+          </RoyalExperience>
           </LanguageProvider>
         </AuthProvider>
       </body>

@@ -1,11 +1,14 @@
 'use client';
 import {ExploreMap} from '@/components/explore-map';
 import {cmsMapLocation,type MapPoint} from '@/lib/explore-map';
-import {itemTitle,itemDescription,cmsUrl,safeMediaUrl} from '@/lib/cms';
+import {itemTitle,itemDescription,asText,cmsUrl,safeMediaUrl} from '@/lib/cms';
 import type {Storefront} from '@/lib/server/storefronts';
 import {CultureHeading,CultureEmpty,EditorialCard} from '@/components/culture-section';
 import {FeaturedNewsMedia} from '@/components/cms-content-view';
 
+import {FestivalHero} from '@/components/festival-hero';
+import {featuredFestival,publishedBackground} from '@/lib/royal-experience';
+import {lagosDate} from '@/lib/hub/ticketing';
 import { UpcomingEvents } from '@/components/upcoming-events';
 import {CmsFeatured} from '@/components/cms-featured';
 import { HeroBackdrop } from '@/components/hero-backdrop';
@@ -60,7 +63,7 @@ export default function HomePage() {
   useEffect(()=>{let active=true;fetch('/api/hub/records?scope=public',{cache:'no-store'}).then(async r=>{if(!r.ok)throw new Error('Unavailable');return r.json()}).then(r=>{if(active)setPublished(r.records.filter((x:HubRecord)=>x.status==='approved'));}).catch(()=>{if(active)setUpdatesUnavailable(true);});return()=>{active=false;};},[]);
   const [stores,setStores]=useState<Storefront[]>([]);
   useEffect(()=>{let active=true;fetch('/api/storefronts',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(r=>{if(active)setStores((r.stores||[]).slice(0,3));}).catch(()=>{});return()=>{active=false;};},[]);
-  const mapPoints:MapPoint[]=(['landmarks','businesses','quarters'] as const).flatMap(section=>sections[section].map(r=>({id:section+':'+r.id,name:itemTitle(r,language),category:section==='businesses'?'business' as const:'landmark' as const,description:itemDescription(r,language),href:cmsUrl(r.cmsSlug),...cmsMapLocation(section,r,language)})));
+  const mapPoints:MapPoint[]=(['landmarks','businesses','quarters'] as const).flatMap(section=>sections[section].map(r=>({id:section+':'+r.id,name:itemTitle(r,language),category:section==='businesses'?'business' as const:section==='quarters'?'quarter' as const:'landmark' as const,quarter:asText(r.quarter),description:itemDescription(r,language),href:cmsUrl(r.cmsSlug),...cmsMapLocation(section,r,language)})));
   const localized=(en:string,yo?:string)=>({en,yo:yo||en});
   const photo=(r:HubRecord,fallback:string)=>{const a=r.attachments?.find(x=>!x.private&&x.mime.startsWith('image/'));return a?attachmentUrl(a.id):typeof r.fields.image==='string'?r.fields.image:fallback;};
   const notices=published.filter(x=>['notice','palace-notice'].includes(x.kind)).map(r=>({id:r.id,title:localized(r.title,r.titleYo),excerpt:localized(r.description,r.descriptionYo),image:photo(r,ifeImages.palace),date:String(r.fields.date||r.createdAt),category:'announcement',urgent:['Urgent','Emergency'].includes(String(r.fields.severity)),author:'Reviewed community notice'}));
@@ -80,6 +83,7 @@ export default function HomePage() {
   const upcomingEvents = publishedEvents.slice(0, 4);
   const featuredHeritage = sections.heritageItems.filter(h=>h.access==='public').sort((a,b)=>Number(!!b.cmsFeatured)-Number(!!a.cmsFeatured)).slice(0,3);
 
+  const festival=featuredFestival(sections.eventItems,lagosDate()),background=publishedBackground(sections.galleryItems);
   return (
     <div className="flex flex-col">
       <div className="bg-primary text-primary-foreground px-4 py-3"><div className="container mx-auto flex flex-wrap items-center justify-between gap-2 text-sm"><span>Explore the new community hub: heritage, local business, diaspora and opportunities.</span><Link className="rounded bg-gold px-4 py-2 font-semibold text-black" href="/hub">Open Community Hub</Link></div></div>
@@ -111,11 +115,12 @@ export default function HomePage() {
       )}
 
       {/* Hero */}
-      <section className="hero-section ife-home-hero relative w-full overflow-hidden">
-        <HeroBackdrop src={ifeImages.olojo} alt="The 2020 Ọlọ́jọ́ Festival celebration in Ilé-Ifẹ̀" />
+      <section className={"hero-section ife-home-hero relative w-full overflow-hidden "+(festival?"royal-festival":"")}>
+        <FestivalHero src={safeMediaUrl(festival?.image)||ifeImages.olojo} alt={festival?.image?itemTitle(festival,language):"The 2020 Ọlọ́jọ́ Festival celebration in Ilé-Ifẹ̀"} video={festival?.heroVideoUrl||background?.videoUrl||background?.src}/>
 
         <div className="container relative z-10 mx-auto grid min-h-[76vh] items-center gap-10 px-4 pb-24 pt-16 text-center text-white sm:px-8 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14 lg:py-20 lg:text-left">
           <div className="min-w-0">
+            {festival&&festival.cmsSlug&&<Link href={cmsUrl(festival.cmsSlug)} className="mb-4 inline-flex rounded-full border border-gold bg-black/45 px-4 py-2 text-sm font-semibold text-white">{itemTitle(festival,language)} · Festival programme</Link>}
             <p lang="yo" className="ife-welcome animate-fade-up mb-4 text-base font-semibold tracking-wide sm:text-lg">
               Ẹ káàbọ̀ sí Ilé-Ifẹ̀
             </p>

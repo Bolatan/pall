@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import {SavePlace} from '@/components/royal-experience';
 import {Calendar,MapPin,Clock} from '@/components/icons';
 import {EventCountdown} from '@/components/cultural-media';
 import {EventShare} from '@/components/event-share';
@@ -19,12 +20,12 @@ export function PublicEventCard({event,compact=false}:{event:CalendarEvent;compa
    {event.time&&!compact&&<p className="flex gap-2 items-start text-sm"><Clock className="h-4 w-4 shrink-0 mt-0.5 text-primary"/>{event.time}</p>}
    {!compact&&event.description&&<p className="text-sm leading-relaxed text-muted-foreground">{event.description}</p>}
    {compact&&!event.provisional&&<EventCountdown date={event.date}/>}
-   {event.organizer&&<p className="text-xs text-muted-foreground">Organiser: {event.organizer}</p>}
+   {!compact&&event.programme&&<details className="rounded-lg border p-3"><summary className="cursor-pointer font-medium text-sm">Festival programme</summary><p className="whitespace-pre-line text-sm mt-2">{event.programme}</p></details>}{event.organizer&&<p className="text-xs text-muted-foreground">Organiser: {event.organizer}</p>}
    {event.admissionNote&&<p className="text-xs text-muted-foreground">{event.admissionNote}</p>}
    <div className="mt-auto flex flex-wrap items-center gap-3">
     <Link href={event.href} className="text-sm font-semibold text-primary underline">{event.kind==='ticketed'?'View event & tickets':'View event details'}</Link>
     {source&&<a href={source} target="_blank" rel="noopener noreferrer" className="text-sm text-primary underline">{event.sourceLabel||'Organiser announcement'}</a>}
-    <EventShare event={event}/>
+    <SavePlace item={{href:event.href,title:event.title,kind:"event"}}/><EventShare event={event}/>
    </div>
   </div>
  </article>;

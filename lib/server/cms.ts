@@ -14,6 +14,7 @@ import {eventReferences,eventReferenceData,eventReferenceMatches} from '@/lib/ev
 import {eventReferencePhotos} from '@/lib/reference-photos';
 import {heritageReferences,heritageReferenceData,heritageReferenceMatches} from '@/lib/heritage-references';
 import {isCalendarDate} from '@/lib/event-calendar';
+import {imageHotspots,safeHeroVideo} from '@/lib/royal-experience';
 import {marketplaceReferences,marketplaceReferenceMatches} from '@/lib/marketplace-references';
 import {chiefReferences,chiefReferenceData,chiefReferenceMatches,chiefPhotoForExistingRecord} from '@/lib/chief-references';
 type DB=Awaited<ReturnType<typeof database>>;
@@ -389,7 +390,9 @@ export async function publicCmsContent(actor?:UserPublic|null){
  const rows=await collection(db).find({status:'published',sample:{$ne:true},deleted:{$ne:true}}).sort({publishedAt:-1}).toArray();
  const categories=rows.some(r=>r.section==='businesses'&&r.data.categoryId)?await listBusinessCategories():[];
  for(const row of rows)if(row.section==='businesses'){const c=categories.find(c=>c.id===row.data.categoryId);if(c)row.data.category=c.name;}
- return Object.fromEntries(Object.keys(contentTemplates).map(section=>[section,rows.filter(x=>x.section===section&&canReadCms(x,actor)).sort((a,b)=>section==='royalLineage'?compareRoyalProfiles(a.data,b.data):section==='chiefs'?Number(a.data.order||0)-Number(b.data.order||0):0).map(cmsPublicData)]));
+ const featuredControl=await db.collection('site_cms_control').findOne({key:'homepage_featured_order'});
+ const featuredIds=Array.isArray(featuredControl?.ids)?featuredControl!.ids as string[]:[];
+ return Object.fromEntries(Object.keys(contentTemplates).map(section=>[section,rows.filter(x=>x.section===section&&canReadCms(x,actor)).sort((a,b)=>section==='royalLineage'?compareRoyalProfiles(a.data,b.data):section==='chiefs'?Number(a.data.order||0)-Number(b.data.order||0):0).map((row):Record<string,any>=>({...cmsPublicData(row),cmsHomepageOrder:featuredIds.includes(row.id)?featuredIds.indexOf(row.id):9999}))]));
 }
 export async function publicCmsArticle(slug:string,actor?:UserPublic|null){
  const db=await cmsDatabase();await publishDue(db);
@@ -402,6 +405,7 @@ export async function listCms(params:URLSearchParams){
  const query:Record<string,any>={deleted:{$ne:true}},section=params.get('section')||'',status=params.get('status')||'',q=text(params.get('q'),120);
  if(section&&validSection(section))query.section=section;
  if(cmsStatuses.includes(status as CmsStatus))query.status=status;
+ const id=text(params.get('id'),180);if(id)query.id=id;
  if(q)query.searchText={$regex:escapeRegex(q),$options:'i'};
  const page=Math.max(1,Math.min(10000,Math.floor(Number(params.get('page'))||1))),limit=20;
  const [items,total,counts]=await Promise.all([collection(db).find(query,{projection:{_id:0,searchText:0}}).sort({updatedAt:-1,id:1}).skip((page-1)*limit).limit(limit).toArray(),collection(db).countDocuments(query),collection(db).aggregate([{$match:{deleted:{$ne:true}}},{$group:{_id:'$section',count:{$sum:1}}}]).toArray()]);
@@ -428,7 +432,7 @@ function shape(template:any,value:any,path:string):any{
   const out:Record<string,any>={};for(const k of Object.keys(template))out[k]=shape(template[k],value[k],path+'.'+k);return out;
  }
  if(typeof template!==typeof value)throw new HttpError(400,'Invalid field '+path);
- if(typeof value==='string'&&/(?:^|\.)(?:image|src|audioUrl|videoUrl|url|thumbnail|cover|beforeImage|afterImage|panoramaUrl|virtualTourUrl|documentaryUrl|pronunciationAudioUrl|pronunciationAudioUrlYo|descriptionSource|mapReferenceSource|sourceUrl|contactUrl|additionalSourceUrl|imageSourceUrl|imageLicenseUrl)$/i.test(path)&&value&&!safeMediaUrl(value))throw new HttpError(400,'Use HTTPS or a local media URL.');
+ if(typeof value==='string'&&/(?:^|\.)(?:image|src|audioUrl|videoUrl|url|thumbnail|cover|beforeImage|afterImage|panoramaUrl|heroVideoUrl|virtualTourUrl|documentaryUrl|pronunciationAudioUrl|pronunciationAudioUrlYo|descriptionSource|mapReferenceSource|sourceUrl|contactUrl|additionalSourceUrl|imageSourceUrl|imageLicenseUrl)$/i.test(path)&&value&&!safeMediaUrl(value))throw new HttpError(400,'Use HTTPS or a local media URL.');
  return cleanValue(value);
 }
 async function getMedia(db:DB,actor:UserPublic,id:string,raw:any,old?:Stored,newsOnly=false):Promise<CmsMedia[]>{
@@ -446,6 +450,10 @@ async function getMedia(db:DB,actor:UserPublic,id:string,raw:any,old?:Stored,new
  return result;
 }
 function validatePublication(section:string,data:Record<string,any>,sample:boolean,confirmed:boolean){
+ if(section==='eventItems'&&data.homepageTheme&&(data.categoryKey!=='festival'||data.provisional||!isCalendarDate(data.date)||data.endDate&&(!isCalendarDate(data.endDate)||data.endDate<data.date)))throw new HttpError(400,'Homepage festival themes require confirmed festival dates.');
+ if(section==='eventItems'&&data.heroVideoUrl&&!safeHeroVideo(data.heroVideoUrl))throw new HttpError(400,'Use an uploaded MP4/WebM video or a secure direct video URL.');
+ if(section==='galleryItems'&&data.homepageBackground&&(data.type!=='video'||!safeHeroVideo(data.videoUrl||data.src)))throw new HttpError(400,'Choose a published gallery video with an uploaded or direct MP4/WebM source for the homepage film.');
+ if(section==='landmarks'&&Array.isArray(data.hotspots)&&data.hotspots.length&&(data.hotspots.length>20||imageHotspots(data.hotspots).length!==data.hotspots.length||!safeMediaUrl(data.panoramaUrl)))throw new HttpError(400,'Add a panorama and up to 20 complete hotspots using coordinates from 0 to 100.');
  if(['products','tours','businesses'].includes(section)&&data.referenceOnly&&(!/^https:\/\//i.test(data.sourceUrl||'')||!data.sourceLabel||data.contactUrl&&!/^https:\/\//i.test(data.contactUrl)))throw new HttpError(400,'Informational marketplace listings need a public HTTPS source and source label.');
  if(sample&&!confirmed)throw new HttpError(400,'Review and correct the imported content, then confirm review before publishing.');
  if(section==='eventItems'&&data.discoveryImported===true&&(!data.sourceVerified||!data.sourceUrl||!/^https:\/\//i.test(data.sourceUrl)))throw new HttpError(400,'Verify the discovered event against its source before publishing.');

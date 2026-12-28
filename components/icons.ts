@@ -106,3 +106,5 @@ export { DownloadSimpleIcon as Download } from '@phosphor-icons/react/dist/ssr/D
 
 export { ArrowsOutIcon as Maximize } from '@phosphor-icons/react/dist/ssr/ArrowsOut';
 export { ArrowsInIcon as Minimize } from '@phosphor-icons/react/dist/ssr/ArrowsIn';
+export { BookmarkSimpleIcon as Bookmark } from '@phosphor-icons/react/dist/ssr/BookmarkSimple';
+export { GearIcon as Settings } from '@phosphor-icons/react/dist/ssr/Gear';

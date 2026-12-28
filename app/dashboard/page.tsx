@@ -1,4 +1,5 @@
 'use client';
+import {SavedPlaces} from '@/components/royal-experience';
 
 import React, { useEffect } from 'react';
 import Link from 'next/link';
@@ -84,6 +85,7 @@ export default function DashboardPage() {
         </div>
       </div>
 
+      <SavedPlaces/>
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">{[{href:'/hub/my',label:'My submissions & applications'},{href:'/hub/payments',label:'Payments & refunds'},{href:'/hub/membership',label:'Membership card'},{href:'/hub/notifications',label:'Notifications'}].map(x=><Link key={x.href} href={x.href} className="rounded-xl border p-4 font-semibold text-primary hover:bg-muted">{x.label}</Link>)}</div>
       {/* Main Grid */}
       <div className="grid gap-6 md:grid-cols-3">
