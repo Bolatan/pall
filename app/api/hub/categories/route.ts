@@ -1,23 +1,24 @@
+// Compatibility adapter for older Hub clients. All category management now uses
+// site_business_categories; the legacy hub_options list is preserved as seed history.
 import {NextResponse} from 'next/server';
 import {database,failure,sameOrigin,cleanText,HttpError} from '@/lib/server/db';
 import {actorFor,audit} from '@/lib/server/auth';
+import {listBusinessCategories,saveBusinessCategory} from '@/lib/server/business-categories';
+import {legacyDirectoryCategoryId} from '@/lib/business-categories';
 export const dynamic='force-dynamic';
 const managers=['SUPER_ADMIN','PALACE_ADMIN','UNION_OFFICER','CONTENT_EDITOR'];
-const defaults=['Arts and crafts','Textiles and fashion','Food and drinks','Agriculture','Beauty and wellness','Technology','Professional services','Tourism and hospitality','Other'];
-type Doc={key:string;items:string[]};
-async function options(){const col=(await database()).collection<Doc>('hub_options');await col.createIndex({key:1},{unique:true});await col.updateOne({key:'businessCategory'},{$setOnInsert:{items:defaults}},{upsert:true});return col;}
-const list=async()=>(await (await options()).findOne({key:'businessCategory'}))!.items;
+const list=async()=>(await listBusinessCategories()).map(c=>c.name.en);
 export async function GET(){try{return NextResponse.json({categories:await list()});}catch(e){return failure(e);}}
 export async function POST(request:Request){try{
  sameOrigin(request);const a=await actorFor(request);
  if(!a||!managers.includes(a.role))throw new HttpError(403,'You do not have permission to manage categories.');
- const body=await request.json(),name=cleanText(body.name,60),previous=cleanText(body.previous,60),items=await list();
+ const body=await request.json(),name=cleanText(body.name,60),previous=cleanText(body.previous,60);
  if(name.length<2)throw new HttpError(400,'Enter a category name.');
- if(items.some(x=>x!==previous&&x.toLowerCase()===name.toLowerCase()))throw new HttpError(409,'That category already exists.');
- if(previous&&!items.includes(previous))throw new HttpError(404,'Category not found. Refresh and try again.');
- await (await options()).updateOne({key:'businessCategory'},{$set:{items:previous?items.map(x=>x===previous?name:x):[...items,name]}});
- // Keep vendors already registered under the old name in step.
- if(previous)await (await database()).collection('hub_records').updateMany({kind:'vendor','fields.businessCategory':previous},{$set:{'fields.businessCategory':name}});
+ const categories=await listBusinessCategories(),old=previous?categories.find(c=>c.name.en===previous||c.id===legacyDirectoryCategoryId(previous)):undefined;
+ if(previous&&!old)throw new HttpError(404,'Category not found. Refresh and try again.');
+ const saved=await saveBusinessCategory({id:old?.id,name:{en:name,yo:old?.name.yo||name}});
+ // Link old string-only listings to the canonical renamed category without changing their history.
+ if(previous&&old){const db=await database();for(const [kind,key] of [['vendor','businessCategory'],['service','category']])await db.collection('hub_records').updateMany({kind,['fields.'+key]:previous,['fields.'+key+'Id']:{$in:[null,'']}},{$set:{['fields.'+key+'Id']:saved.id}});}
  await audit(a,'CATEGORY_SAVED','CONTENT','businessCategory',{name,previous});
  return NextResponse.json({categories:await list()});
 }catch(e){return failure(e);}}

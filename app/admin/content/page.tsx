@@ -1,4 +1,5 @@
 'use client';
+import {LiveListingLink} from '@/components/live-listing-link';
 import {EventDiscoveryPanel} from '@/components/event-discovery-panel';
 import {useEffect,useState,useCallback,useRef} from 'react';
 import Link from 'next/link';
@@ -33,6 +34,7 @@ function makeDraft(section:string,row?:CmsItem):Draft{
  return {id:row?.id,revision:row?.revision,section,data,status:row?.status||'draft',slug:row?.slug||'',seoTitle:row?.seoTitle||'',seoDescription:row?.seoDescription||'',featured:!!row?.featured,sample:!!row?.sample,notify:!!row?.notify,confirmReviewed:false,scheduledAt:dateInput(row?.scheduledAt),media:row?.media||[],richText:row?.richText||{},history:row?.history||[]};
 }
 function Field({name,value,section,onChange,rich,onRich,path=name}:{name:string;value:any;section:string;onChange:(v:any)=>void;rich:Record<string,string>;onRich:(key:string,html:string)=>void;path?:string}){
+ if(name==='liveRecordId')return <LiveListingLink section={section} value={String(value||'')} onChange={onChange}/>;
  const label=fieldLabel(name);
  if(value&&typeof value==='object'&&!Array.isArray(value)&&'en' in value){
   return <fieldset className="grid gap-3 rounded-lg border p-3"><legend className="px-1 font-semibold text-sm">{label}</legend>{['en','yo'].map(lang=><div key={lang}><label className="mb-1 block text-xs font-medium">{lang==='en'?'English':'Yorùbá'}</label>{richFields.includes(name)&&path===name?<RichEditor label={label+' '+lang} value={rich[name+'.'+lang]??String(value[lang]||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>')} onChange={html=>{onRich(name+'.'+lang,html);onChange({...value,[lang]:plainText(html)});}}/>:<textarea aria-label={label+' '+lang} rows={String(value[lang]||'').length>80?3:1} className={input} value={value[lang]||''} onChange={e=>onChange({...value,[lang]:e.target.value})}/>}</div>)}</fieldset>;

@@ -106,7 +106,7 @@ const groq=load('lib/server/groq-assistant.ts');
 const cms=load('lib/cms.ts'),i18n=load('lib/i18n.ts'),theme=load('lib/ife-theme.ts');
 const appKnowledge=load('lib/server/application-knowledge.ts',{'@/lib/cms':cms,'@/lib/i18n':i18n,'@/lib/ife-theme':theme,'@/lib/hub/catalog':catalog,'@/lib/hub/ai-assistant':policy});
 const search=load('lib/server/google-search.ts');
-const assistant=load('lib/server/community-assistant.ts',{'@/lib/hub/catalog':catalog,'@/lib/hub/ai-assistant':policy,'./groq-assistant':groq,'./application-knowledge':appKnowledge,'./google-search':search});
+const assistant=load('lib/server/community-assistant.ts',{'@/lib/commerce-routes':load('lib/commerce-routes.ts'),'@/lib/hub/catalog':catalog,'@/lib/hub/ai-assistant':policy,'./groq-assistant':groq,'./application-knowledge':appKnowledge,'./google-search':search});
 // MongoDB serializes RegExp.source to PCRE2, which rejects escaped JavaScript Unicode sequences.
 assert(!assistant.tokenRegex('olojo').source.includes('\\u'));
 assert(assistant.tokenRegex('olojo').test('Ọlọ́jọ́'));

@@ -22,7 +22,8 @@ import { useAuth } from '@/components/auth-provider';
 import { navLinks } from '@/lib/data';
 import { cn } from '@/lib/utils';
 
-const primaryNav = ['/', '/palace', '/community', '/marketplace', '/hub/ticketing'];
+const primaryNav = ['/', '/palace', '/hub', '/marketplace', '/hub/ticketing'];
+const commerceNav=[{href:'/marketplace',en:'Crafts & textiles',yo:'Iṣẹ́ ọnà àti aṣọ'},{href:'/marketplace/vendors',en:'Vendor storefronts',yo:'Àwọn olùtajà'},{href:'/directory',en:'Local business directory',yo:'Àwọn ilé iṣẹ́'},{href:'/tourism',en:'Tourism & heritage',yo:'Ìrìn-àjò àti àṣà'},{href:'/vendor/dashboard?tab=profile',en:'Become a vendor',yo:'Di olùtajà'},{href:'/vendor/dashboard',en:'Vendor & visitor workspace',yo:'Ibi iṣẹ́ olùtajà àti àlejò'}];
 
 export function SiteHeader() {
   const { t, language, toggleLanguage } = useLanguage();
@@ -43,7 +44,7 @@ export function SiteHeader() {
   }, [pathname]);
 
   const isActive = (href: string) =>
-    href === '/' ? pathname === '/' : pathname.startsWith(href);
+    href==='/'?pathname==='/':href==='/hub'?pathname.startsWith('/hub')&&!pathname.startsWith('/hub/ticketing'):pathname.startsWith(href);
 
   const isOfficerOrAdmin = !!user && ['UNION_OFFICER','PALACE_ADMIN','SUPER_ADMIN'].includes(user.role);
 
@@ -78,7 +79,9 @@ export function SiteHeader() {
 
         {/* Desktop nav */}
         <nav className="hidden min-w-0 flex-1 flex-nowrap items-center justify-center gap-0.5 xl:flex">
-          {navLinks.filter((l) => primaryNav.includes(l.href)).map((link) => (
+          {primaryNav.map(href=>navLinks.find(l=>l.href===href)!).map((link) => link.href==='/marketplace'?(
+            <DropdownMenu key={link.href}><DropdownMenuTrigger className={cn('flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-2 text-xs font-medium 2xl:text-sm',(['/marketplace','/directory','/tourism','/vendor'].some(p=>pathname.startsWith(p)))?'text-primary':'text-foreground/70 hover:text-primary')}><RouteIcon href="/marketplace" className="h-3.5 w-3.5"/>{language==='en'?'Marketplace':'Ọjà'} ▾</DropdownMenuTrigger><DropdownMenuContent align="start" className="w-64">{commerceNav.map(l=><DropdownMenuItem key={l.href} asChild><Link href={l.href} className="flex items-center gap-2 py-3"><RouteIcon href={l.href.split('?')[0]}/>{language==='en'?l.en:l.yo}</Link></DropdownMenuItem>)}</DropdownMenuContent></DropdownMenu>
+          ):(
             <Link
               key={link.href}
               href={link.href}
@@ -91,7 +94,7 @@ export function SiteHeader() {
               )}
             >
               <RouteIcon href={link.href} className="hidden h-3.5 w-3.5 shrink-0 xl:block" />
-              {link.href==='/marketplace'?(language==='en'?'Marketplace':'Ọjà'):t(link.key as never)}
+              {link.href==='/hub'?(language==='en'?'Community Hub':'Àgbègbè'):t(link.key as never)}
               {isActive(link.href) && (
                 <span className="absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full bg-gradient-to-r from-gold to-primary" />
               )}
@@ -100,7 +103,7 @@ export function SiteHeader() {
           <DropdownMenu>
             <DropdownMenuTrigger className="whitespace-nowrap rounded-md px-2 py-2 text-sm font-medium text-foreground/70 hover:text-primary">{language === 'en' ? 'More' : 'Sí i'} ▾</DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              {navLinks.filter((l) => !primaryNav.includes(l.href)).map((l) => <DropdownMenuItem key={l.href} asChild><Link href={l.href} className="flex cursor-pointer items-center gap-2"><RouteIcon href={l.href} className="h-4 w-4" />{t(l.key as never)}</Link></DropdownMenuItem>)}
+              {navLinks.filter((l) => !primaryNav.includes(l.href)).map((l) => <DropdownMenuItem key={l.href} asChild><Link href={l.href} className="flex cursor-pointer items-center gap-2"><RouteIcon href={l.href} className="h-4 w-4" />{l.href==='/community'?(language==='en'?'News & announcements':'Ìròyìn àti ìkéde'):t(l.key as never)}</Link></DropdownMenuItem>)}
             </DropdownMenuContent>
           </DropdownMenu>
           {isOfficerOrAdmin && <Link
@@ -147,6 +150,7 @@ export function SiteHeader() {
                     </div>
                   </div>
                 </DropdownMenuLabel>
+                <DropdownMenuItem asChild><Link href="/vendor/dashboard" className="cursor-pointer">Vendor &amp; visitor workspace</Link></DropdownMenuItem>
                 <DropdownMenuItem asChild><Link href="/revenue" className="cursor-pointer">Adverts and earnings</Link></DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
@@ -207,7 +211,7 @@ export function SiteHeader() {
       {mobileOpen && (
         <div id="site-mobile-menu" className="ife-mobile-menu border-t border-gold/10 bg-background xl:hidden">
           <nav className="container mx-auto flex flex-col gap-1 px-4 py-4">
-            {navLinks.map((link) => (
+            {[...primaryNav.map(href=>navLinks.find(l=>l.href===href)!),...navLinks.filter(l=>!primaryNav.includes(l.href))].map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
@@ -222,6 +226,7 @@ export function SiteHeader() {
                 {t(link.key as never)}
               </Link>
             ))}
+            <div className="grid gap-1 border-t pt-2">{commerceNav.slice(1).map(l=><Link key={l.href} href={l.href} className="flex items-center gap-3 rounded-lg px-4 py-2 text-sm hover:bg-muted"><RouteIcon href={l.href.split('?')[0]}/>{language==='en'?l.en:l.yo}</Link>)}</div>
             {isOfficerOrAdmin && <Link
               href="/admin"
               className="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-semibold text-amber-700 hover:bg-muted"

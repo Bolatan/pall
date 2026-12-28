@@ -35,7 +35,6 @@ import type { Metadata } from 'next';
 import { LanguageProvider } from '@/components/language-provider';
 import { AuthProvider } from '@/components/auth-provider';
 import { CommunityProvider } from '@/components/community-provider';
-import { MarketplaceProvider } from '@/components/marketplace-provider';
 import { ContentGate } from '@/components/content-gate';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
@@ -74,7 +73,6 @@ export default function RootLayout({
            <RoyalExperience>
             <ContentGate>
             <CommunityProvider>
-              <MarketplaceProvider>
                 <div className="relative flex min-h-screen flex-col">
                   <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[120] focus:rounded focus:bg-primary focus:px-4 focus:py-3 focus:text-primary-foreground">Skip to main content</a>
                   <SiteHeader />
@@ -82,7 +80,6 @@ export default function RootLayout({
                   <SiteFooter />
                 </div>
                 <Toaster />
-              </MarketplaceProvider>
             </CommunityProvider>
             </ContentGate>
           </RoyalExperience>

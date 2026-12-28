@@ -50,7 +50,7 @@ export async function revenueView(request:Request){
   const totals=Object.fromEntries(['gross','platform','community','vendor','expenditure'].map(k=>[k,sum(report,r=>r[k])]));
   return {totals,report,vendors,rates:await rates(),canManage:a.role==='SUPER_ADMIN'};
  }
- const listings=await records.find({ownerId:a.id,status:'approved',kind:{$in:['product','classified','service','guide']}},{projection:{_id:0,id:1,title:1,featuredUntil:1}}).toArray();
+ const listings=await records.find({ownerId:a.id,status:'approved',kind:{$in:['product','classified','service','guide','tour']}},{projection:{_id:0,id:1,title:1,featuredUntil:1}}).toArray();
  const plans=await records.find({kind:'promotion',status:'approved'},{projection:{_id:0,id:1,title:1,description:1,'fields.price':1,'fields.durationDays':1}}).toArray();
  const documents=await payments.find({actorId:a.id},{projection:{_id:0,reference:1,recordTitle:1,amountMinor:1,state:1,createdAt:1}}).sort({createdAt:-1}).limit(100).toArray();
  return {listings,plans,documents,earnings:await balance(a.id)};
