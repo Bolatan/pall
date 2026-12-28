@@ -87,9 +87,9 @@ export async function deliverNotification(id:string){
   await notifications.updateOne({id,state:'sending'},{$set:{state:'needs_review',updatedAt:new Date(),note:'Provider delivery not confirmed; inspect provider before retrying.'}});return 'needs_review';
  }
 }
-export async function processNotificationQueue(limit=6){
- const db=await database();
- await db.collection('hub_notifications').updateMany({state:'sending',claimedAt:{$lt:new Date(Date.now()-10*60000)}},{$set:{state:'needs_review',note:'Previously claimed delivery was interrupted; check provider logs.'}});
- const jobs=await db.collection('hub_notifications').find({state:'queued',nextAttemptAt:{$lte:new Date()}}).sort({createdAt:1}).limit(limit).toArray();
+export async function processNotificationQueue(limit=6,broadcastJobId?:string){
+ const db=await database(),scope=broadcastJobId?{jobId:broadcastJobId}:{};
+ await db.collection('hub_notifications').updateMany({...scope,state:'sending',claimedAt:{$lt:new Date(Date.now()-10*60000)}},{$set:{state:'needs_review',note:'Previously claimed delivery was interrupted; check provider logs.'}});
+ const jobs=await db.collection('hub_notifications').find({...scope,state:'queued',nextAttemptAt:{$lte:new Date()}}).sort({createdAt:1}).limit(limit).toArray();
  return Promise.all(jobs.map(j=>deliverNotification(j.id)));
 }
