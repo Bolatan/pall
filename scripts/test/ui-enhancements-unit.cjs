@@ -163,3 +163,33 @@ console.log('PASS: event calendar and WhatsApp links, public link safety, iCalen
  }finally{if(oldDocument===undefined)delete global.document;else global.document=oldDocument;}
  console.log('PASS: native tour fullscreen, viewport fallback, Escape, selected-stop preservation and cleanup.');
 }
+
+// Compact submission rows: verify lazy detail mounting, accessibility, Lagos
+// date display, retained detail tree after collapse and shared route wiring.
+{
+ const cells=[],effects=[];let si=0,ei=0;
+ const react={
+  useId:()=>':submission:',
+  useState(initial){const i=si++;if(!(i in cells))cells[i]=initial;return [cells[i],v=>{cells[i]=typeof v==='function'?v(cells[i]):v;}]},
+  useEffect(fn,deps){const i=ei++;if(!effects[i]||deps.some((d,j)=>d!==effects[i][j])){effects[i]=deps;fn();}}
+ };
+ const node=(type,props)=>({type,props:props||{}}),jsx={jsx:node,jsxs:node,Fragment:'fragment'};
+ const {SubmissionDisclosure}=load('components/submission-disclosure.tsx',{'react':react,'react/jsx-runtime':jsx,'@/components/icons':{ChevronDown:'ChevronDown'}});
+ const walk=n=>!n||typeof n!=='object'?[]:Array.isArray(n)?n.flatMap(walk):[n,...walk(n.props?.children)];
+ const find=(tree,type,match=()=>true)=>walk(tree).find(n=>n.type===type&&match(n.props));
+ let expanded=false;const details=node('article',{children:[node('img',{src:'/test.jpg'}),node('textarea',{defaultValue:'Draft note'})]});
+ const render=(createdAt='2026-12-27T23:45:00Z')=>{si=ei=0;return SubmissionDisclosure({id:'row-1',title:'Ife product',category:'Products',status:'pending',createdAt,expanded,onToggle:()=>{expanded=!expanded},children:details})};
+ let tree=render();const button=find(tree,'button'),panel=find(tree,'div',p=>p.id===':submission:');
+ assert.equal(tree.props.id,'row-1');assert.equal(button.props['aria-expanded'],false);
+ assert.equal(button.props['aria-controls'],panel.props.id);assert.equal(panel.props.hidden,true);
+ assert(!find(tree,'img'));assert(!find(tree,'textarea'));assert.match(find(tree,'time').props.children,/28/);
+ button.props.onClick();tree=render();assert.equal(find(tree,'button').props['aria-expanded'],true);
+ assert.equal(find(tree,'div',p=>p.id===':submission:').props.hidden,false);assert(find(tree,'img'));assert(find(tree,'textarea'));
+ find(tree,'button').props.onClick();tree=render();assert.equal(find(tree,'div',p=>p.id===':submission:').props.hidden,true);assert(find(tree,'textarea'));assert(!find(render('bad-date'),'time'));
+ const source=fs.readFileSync(path.join(root,'components/hub-workspace.tsx'),'utf8');
+ assert(source.includes('<Records key="mine" scope="mine" compactView/>'));
+ assert(source.includes('<Records key="review" scope="review" compactView/>'));
+ assert(source.includes('linkedRow=actionParam?\'action-\'+actionParam:recordParam'));
+ assert(source.includes('inDisclosure={compactView}'));assert(source.includes("id={inDisclosure?undefined:record.id}"));
+ console.log('PASS: collapsible submission and review rows, lazy media, retained details, accessible disclosure, Lagos dates, and shared route wiring.');
+}
