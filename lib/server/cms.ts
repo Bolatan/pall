@@ -15,6 +15,7 @@ import {eventReferencePhotos} from '@/lib/reference-photos';
 import {heritageReferences,heritageReferenceData,heritageReferenceMatches} from '@/lib/heritage-references';
 import {isCalendarDate} from '@/lib/event-calendar';
 import {marketplaceReferences,marketplaceReferenceMatches} from '@/lib/marketplace-references';
+import {chiefReferences,chiefReferenceData,chiefReferenceMatches} from '@/lib/chief-references';
 type DB=Awaited<ReturnType<typeof database>>;
 type Stored=CmsItem&{searchText:string};
 const collection=(db:DB)=>db.collection<Stored>('site_cms_items');
@@ -323,7 +324,27 @@ export async function syncMarketplaceReferences(db:DB){
  })().catch(e=>{marketplaceSync=undefined;throw e;});
  await marketplaceSync;
 }
-export async function cmsDatabase(){const db=await database();await syncCms(db);await syncQuarterLocations(db);await syncRoyalLineage(db);await syncSacredLandmarks(db);await syncEventReferences(db);await syncEventPhotos(db);await syncHeritageReferences(db);await syncMarketplaceReferences(db);return db;}
+// One-time sourced directory import. Existing profiles (including archived or
+// deleted ones) remain authoritative; administrators control future changes.
+let chiefSync:Promise<void>|undefined;
+export async function syncChiefReferences(db:DB){
+ if(!chiefSync)chiefSync=(async()=>{
+  const col=collection(db),marker=db.collection('site_cms_control'),key='sourced-ife-chiefs-v1',name='Sourced traditional council reference';
+  if(await marker.findOne({key,complete:true}))return;
+  const existing=await col.find({section:'chiefs'}).toArray();
+  for(let index=0;index<chiefReferences.length;index++){
+   const ref=chiefReferences[index];
+   if(existing.some(row=>chiefReferenceMatches(ref,row)))continue;
+   const item=normalSeed('chiefs',chiefReferenceData(ref,index),false,name,'',''),now=new Date().toISOString();
+   item.sample=false;item.status='published';item.publishedAt=now;item.notify=false;
+   item.history[0]={...item.history[0],action:'published dated sourced chief or traditional office reference',status:'published'};
+   try{await col.updateOne({id:item.id},{$setOnInsert:item},{upsert:true});}catch(e:any){if(e.code!==11000||!await col.findOne({id:item.id}))throw e;}
+  }
+  await marker.updateOne({key},{$set:{complete:true,completedAt:new Date()}},{upsert:true});
+ })().catch(e=>{chiefSync=undefined;throw e;});
+ await chiefSync;
+}
+export async function cmsDatabase(){const db=await database();await syncCms(db);await syncQuarterLocations(db);await syncRoyalLineage(db);await syncSacredLandmarks(db);await syncEventReferences(db);await syncEventPhotos(db);await syncHeritageReferences(db);await syncMarketplaceReferences(db);await syncChiefReferences(db);return db;}
 export async function publishDue(db:DB){
  const now=new Date().toISOString(),due=await collection(db).find({status:'scheduled',deleted:{$ne:true},scheduledAt:{$lte:now}}).sort({scheduledAt:1}).limit(100).toArray();let published=0;
  for(const row of due){

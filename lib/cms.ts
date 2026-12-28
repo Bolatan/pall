@@ -33,7 +33,7 @@ const marketplaceSource=()=>({referenceOnly:false,sourceUrl:'',sourceLabel:'',so
 export const contentTemplates:Record<string,Record<string,any>>={
  newsItems:{title:bi(),excerpt:bi(),body:bi(),category:'community',author:'',date:'',image:'',featuredMediaId:'',urgent:false},
  eventItems:{title:bi(),description:bi(),date:'',endDate:'',time:bi(),location:bi(),category:bi(),categoryKey:'community',image:'',attending:0,capacity:0,free:false,rsvpEnabled:false,organizer:'',sourceUrl:'',sourceLabel:'',sourceCheckedAt:'',admissionNote:'',provisional:false,imageCaption:'',imageCredit:'',imageSourceUrl:'',imageLicenseUrl:'',discoveryImported:false,sourceEvidence:'',sourceVerified:false},
- chiefs:{name:bi(),title:bi(),quarter:bi(),order:1,image:'',bio:bi(),responsibilities:bi()},
+ chiefs:{name:bi(),title:bi(),quarter:bi(),order:1,image:'',bio:bi(),responsibilities:bi(),evidence:'',referenceDate:'',sourceCheckedAt:'',sourceUrl:'',sourceLabel:'',additionalSourceUrl:'',additionalSourceLabel:'',imageCaption:'',imageCredit:'',imageSourceUrl:'',imageLicenseUrl:''},
  palaceStatements:{title:bi(),excerpt:bi(),body:bi(),category:'announcement',issuedBy:bi(),date:'',urgent:false,refNumber:''},
  heritageItems:{title:bi(),type:bi(),categoryKey:'story',mediaType:'text',description:bi(),textContent:bi(),audioUrl:'',videoUrl:'',pronunciationText:'',pronunciationAudioUrl:'',pronunciationTextYo:'',pronunciationAudioUrlYo:'',documentaryUrl:'',contributor:'',language:bi(),clan:bi(),date:'',image:'',access:'public',sourceUrl:'',sourceLabel:'',additionalSourceUrl:'',additionalSourceLabel:'',imageCaption:'',imageCredit:'',imageSourceUrl:'',imageLicenseUrl:'',consentStatus:'contributor_approved',consentGiver:'',consentForm:'',tags:[]},
  royalLineage:{name:'',order:1,successionNumber:0,reign:'',dynasty:'',note:'',isCurrent:false,image:'',imageCaption:'',imageCredit:'',imageSourceUrl:'',imageLicenseUrl:'',parentName:'',referenceType:'',sourceLabel:'',sourceUrl:'',additionalSourceLabel:'',additionalSourceUrl:''},
@@ -49,6 +49,7 @@ export const contentTemplates:Record<string,Record<string,any>>={
  vendors:{businessName:bi(),ownerName:'',email:'',phone:'',quarter:bi(),category:'services',approved:false,rating:0,image:'',createdAt:''},
 };
 export const enumFields:Record<string,string[]>={
+ 'chiefs.evidence':['recent','appointment','historical'],
  'newsItems.category':['announcement','event','festival','community','development','security','emergency'],
  'eventItems.categoryKey':['festival','meeting','funeral','ceremony','community'],
  'palaceStatements.category':['decree','statement','announcement','press_release'],

@@ -77,6 +77,18 @@ export type ChiefExt = {
   image: string;
   bio: Bilingual;
   responsibilities: Bilingual;
+  evidence?: 'recent' | 'appointment' | 'historical' | '';
+  referenceDate?: string;
+  sourceCheckedAt?: string;
+  sourceUrl?: string;
+  sourceLabel?: string;
+  additionalSourceUrl?: string;
+  additionalSourceLabel?: string;
+  cmsRichText?: Record<string,string>;
+  imageCredit?: string;
+  imageSourceUrl?: string;
+  imageLicenseUrl?: string;
+  imageCaption?: string;
   status: ContentStatus;
   createdBy?: string;
 };
