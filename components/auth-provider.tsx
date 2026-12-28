@@ -1,7 +1,8 @@
 'use client';
 import React,{createContext,useContext,useState,useEffect,useCallback,useRef} from 'react';
 import type { UserPublic,Session } from '@/lib/auth/types';
-interface AuthContextType {user:UserPublic|null;session:Session|null;isLoading:boolean;login:(identifier:string,password:string)=>Promise<{requiresVerification:boolean}>;register:(data:{email?:string;phone?:string;password:string;name:string;quarter?:string})=>Promise<void>;verifyOtp:(identifier:string,code:string)=>Promise<void>;logout:()=>Promise<void>;refreshAuth:()=>Promise<boolean>;getAuthHeader:()=>Record<string,string>;}
+type VerificationPurpose='activation'|'mfa';
+interface AuthContextType {user:UserPublic|null;session:Session|null;isLoading:boolean;login:(identifier:string,password:string)=>Promise<{requiresVerification:boolean;verificationPurpose?:VerificationPurpose}>;register:(data:{email?:string;phone?:string;password:string;name:string;quarter?:string})=>Promise<void>;verifyOtp:(identifier:string,code:string)=>Promise<VerificationPurpose|undefined>;logout:()=>Promise<void>;refreshAuth:()=>Promise<boolean>;getAuthHeader:()=>Record<string,string>;}
 const AuthContext=createContext<AuthContextType|undefined>(undefined);
 async function post(path:string,body:object={}){const res=await fetch('/api/auth/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store'});const json=await res.json();if(!res.ok)throw new Error(json.error||'Request failed');return json;}
 export function AuthProvider({children}:{children:React.ReactNode}){
@@ -12,7 +13,8 @@ export function AuthProvider({children}:{children:React.ReactNode}){
   if(flight.current)return flight.current;
   const epoch=generation.current;
   const me=()=>fetch('/api/auth/me',{cache:'no-store',credentials:'same-origin'});
-  const task=(async()=>{
+  const restore=async()=>{
+   if(epoch!==generation.current)return false;
    try{
     const res=await me();
     if(res.ok){const data=await res.json();if(epoch===generation.current){setUser(data.user);return !!data.user;}return false;}
@@ -21,14 +23,21 @@ export function AuthProvider({children}:{children:React.ReactNode}){
     if(renewal.ok){const data=await renewal.json();if(epoch===generation.current){save(data);return !!(data.user||data.session?.user);}return false;}
     if(renewal.status!==401)return false;
     // A second browser tab may have rotated the shared refresh cookie.
-    await new Promise(resolve=>setTimeout(resolve,350));
-    const retry=await me();
-    if(epoch!==generation.current)return false;
-    if(retry.ok){const data=await retry.json();if(epoch===generation.current){setUser(data.user);return !!data.user;}return false;}
-    if(retry.status===401)save({});
+    for(const delay of [250,500,1000]){
+     await new Promise(resolve=>setTimeout(resolve,delay));
+     const retry=await me();
+     if(epoch!==generation.current)return false;
+     if(retry.ok){const data=await retry.json();if(epoch===generation.current){setUser(data.user);return !!data.user;}return false;}
+     if(retry.status!==401)return false;
+    }
+    if(epoch===generation.current)save({});
     return false;
    }catch{/* Keep the last known user during transient network failures. */return false;}
-  })();
+  };
+  // Tabs share the cookie session. Serialize rotations, then recheck /me inside
+  // the lock; a second tab should not consume the same refresh token.
+  const locks=typeof navigator!=='undefined'?navigator.locks:undefined;
+  const task=typeof locks?.request==='function'?locks.request('pall-auth-refresh',restore).catch(()=>restore()):restore();
   flight.current=task;void task.finally(()=>{if(flight.current===task)flight.current=null;});return task;
  },[save]);
  useEffect(()=>{try{localStorage.removeItem('igbe_laara_ikorodu_auth_session');}catch{}void refreshAuth().finally(()=>setIsLoading(false));},[refreshAuth]);
@@ -38,9 +47,9 @@ export function AuthProvider({children}:{children:React.ReactNode}){
   window.addEventListener('focus',active);document.addEventListener('visibilitychange',active);
   return()=>{clearInterval(timer);window.removeEventListener('focus',active);document.removeEventListener('visibilitychange',active);};
  },[user?.id,refreshAuth]);
- const login=async(identifier:string,password:string)=>{const data=await post('login',{identifier,password});if(!data.requiresVerification)save(data);return {requiresVerification:!!data.requiresVerification};};
+ const login=async(identifier:string,password:string)=>{const data=await post('login',{identifier,password});if(!data.requiresVerification)save(data);return {requiresVerification:!!data.requiresVerification,verificationPurpose:data.verificationPurpose==='activation'||data.verificationPurpose==='mfa'?data.verificationPurpose:undefined};};
  const register=async(data:{email?:string;phone?:string;password:string;name:string;quarter?:string})=>{await post('register',data);};
- const verifyOtp=async(identifier:string,code:string)=>{save(await post('verify-otp',{identifier,code}));};
+ const verifyOtp=async(identifier:string,code:string)=>{const data=await post('verify-otp',{identifier,code});save(data);return data.verificationPurpose==='activation'||data.verificationPurpose==='mfa'?data.verificationPurpose:undefined;};
  const logout=async()=>{try{await post('logout');}finally{save({});}};
  const getAuthHeader=useCallback(()=>({}),[]);
  return <AuthContext.Provider value={{user,session,isLoading,login,register,verifyOtp,logout,refreshAuth,getAuthHeader}}>{children}</AuthContext.Provider>;
