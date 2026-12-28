@@ -33,7 +33,7 @@ export default function LoginPage() {
 
     try {
       const result = await login(identifier, password);
-      if(result.requiresVerification)router.push('/verify-otp?identifier='+encodeURIComponent(identifier)+'&from='+encodeURIComponent(redirectedFrom));
+      if(result.requiresVerification)router.push('/verify-otp?identifier='+encodeURIComponent(identifier)+'&from='+encodeURIComponent(redirectedFrom)+'&purpose='+encodeURIComponent(result.verificationPurpose||'verification'));
       else window.location.replace(redirectedFrom);
     } catch (err: any) {
       setError(err.message || 'Login failed. Please check your credentials.');
@@ -70,7 +70,7 @@ export default function LoginPage() {
                         variant="outline"
                         size="sm"
                         className="mt-1 border-destructive/50 text-destructive hover:bg-destructive/10"
-                        onClick={() => router.push(`/verify-otp?identifier=${encodeURIComponent(identifier)}&from=${encodeURIComponent(redirectedFrom)}`)}
+                        onClick={() => router.push(`/verify-otp?identifier=${encodeURIComponent(identifier)}&from=${encodeURIComponent(redirectedFrom)}&purpose=activation`)}
                       >
                         Complete OTP Verification
                       </Button>
