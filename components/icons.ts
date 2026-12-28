@@ -103,3 +103,6 @@ export { ShareNetworkIcon as Share2 } from '@phosphor-icons/react/dist/ssr/Share
 export { LinkIcon as Link2 } from '@phosphor-icons/react/dist/ssr/Link';
 export { WhatsappLogoIcon as WhatsApp } from '@phosphor-icons/react/dist/ssr/WhatsappLogo';
 export { DownloadSimpleIcon as Download } from '@phosphor-icons/react/dist/ssr/DownloadSimple';
+
+export { ArrowsOutIcon as Maximize } from '@phosphor-icons/react/dist/ssr/ArrowsOut';
+export { ArrowsInIcon as Minimize } from '@phosphor-icons/react/dist/ssr/ArrowsIn';
