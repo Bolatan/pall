@@ -1,4 +1,4 @@
-export type CalendarEvent={id:string;title:string;date:string;endDate?:string;venue?:string;time?:string;href:string;kind:'ticketed'|'community';description?:string;programme?:string;image?:string;imageCaption?:string;imageCredit?:string;imageSourceUrl?:string;imageLicenseUrl?:string;organizer?:string;admissionNote?:string;sourceUrl?:string;sourceLabel?:string;provisional?:boolean};
+export type CalendarEvent={id:string;title:string;date:string;endDate?:string;venue?:string;time?:string;href:string;kind:'ticketed'|'community';description?:string;programme?:string;image?:string;imageCaption?:string;imageCredit?:string;imageSourceUrl?:string;imageLicenseUrl?:string;organizer?:string;admissionNote?:string;sourceUrl?:string;sourceLabel?:string;provisional?:boolean;registrationOpen?:boolean};
 export const dateKey=(d:Date)=>d.toISOString().slice(0,10);
 export function isCalendarDate(s:unknown):s is string{
  if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;

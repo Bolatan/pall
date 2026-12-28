@@ -85,7 +85,7 @@ export function publicPageSources(language:AiLanguage):AiSource[]{
   page('marketplace','/marketplace','mkt.title',['mkt.subtitle'],language),
   page('development','/development','dev.title',['dev.subtitle'],language),
   page('community','/community','community.title',['community.subtitle'],language),
-  ...modules.map(m=>({id:'page:module:'+m.id,kind:'page',origin:'application' as const,title:language==='yo'?m.yo:m.title,description:m.description,url:'/hub/'+m.id,details:{}}))
+  ...modules.filter(m=>m.id!=='festival').map(m=>({id:'page:module:'+m.id,kind:'page',origin:'application' as const,title:language==='yo'?m.yo:m.title,description:m.description,url:'/hub/'+m.id,details:{}}))
  ];
 }
 export async function retrieveApplication(db:Db,query:string,expanded:string[],language:AiLanguage,official:boolean,regex:RegExp[]){

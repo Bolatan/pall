@@ -42,6 +42,7 @@ export function validatedFields(kind:Kind,raw:unknown,existing?:HubRecord['field
     if(f.key==='options'){const choices=s.split('\n').map(x=>x.trim()).filter(Boolean);if(choices.length<2||choices.length>8||new Set(choices).size!==choices.length)throw new HttpError(400,'Polls need 2–8 distinct options.');fields[f.key]=choices.join('\n');}
     else fields[f.key]=s;
   }
+  if(['community-event','festival-event','townhall'].includes(kind.id)&&fields.eventEndDate&&(!fields.date||String(fields.eventEndDate)<String(fields.date)))throw new HttpError(400,'Event end date must be on or after the start date.');
   if(kind.id==='discussion'){const quarter=quarterForDiscussionTopic(fields.category);if(quarter)fields.quarter=quarter;}
   if(kind.id==='vendor'&&fields.storefrontPublic===true&&!fields.storefrontName)throw new HttpError(400,'Enter a public storefront name or leave the public profile unchecked.');
   if(kind.payment==='quantity'&&!Number.isInteger(fields.stock??fields.capacity))throw new HttpError(400,'Enter the whole-number stock or ticket capacity.');
@@ -193,6 +194,8 @@ export async function updateRecord(request:Request,body:any){
   }
   if(!canModerate(k,a))throw new HttpError(403,'Review requires an authorised moderator.');
   const status=cleanText(body.status,30),note=cleanText(body.note,1000),assignment=cleanText(body.assignment,120);
+  const closeEvent=body.operation==='close-event';
+  if(closeEvent&&(!['festival-event','community-event','townhall'].includes(k.id)||record.fields.eventRef||status!=='archived'))throw new HttpError(400,'Select a main event to close.');
   const reschedule=k.id==='audience'&&body.operation==='reschedule'&&record.status==='approved';
   if(!reschedule&&!transitions[record.status]?.includes(status))throw new HttpError(400,'Invalid status transition.');
   if(reschedule&&status!=='approved')throw new HttpError(400,'Invalid reschedule status.');
@@ -219,6 +222,7 @@ export async function updateRecord(request:Request,body:any){
    }
    const updated=await db.collection<HubRecord>('hub_records').updateOne({id,status:record.status,updatedAt:record.updatedAt},{$set:{status,reviewNote:note,assignment,updatedAt:now,...(appointmentAt?{appointmentAt}:{})},$push:{history:{status,at:now,note}}},{session});
    if(!updated.modifiedCount)throw new HttpError(409,'Record changed. Refresh and try again.');
+   if(closeEvent){const {queueEventClosure}=await import('./event-closure');await queueEventClosure(db,record,a.id,session);}
    if(status==='pending')alerts=await queueApprovalAlerts(db,a,{target:{type:'record',id},label:k.label,roles:approvalRolesForKind(k),revision:now,excludeIds:['expense','vendor'].includes(k.id)&&record.ownerId?[record.ownerId]:[]},session);
   });}finally{await session.endSession();}
   await dispatchApprovalAlerts(alerts);
@@ -235,7 +239,13 @@ export async function createAction(request:Request,body:any){
   const a=(await actorFor(request))!,db=await database(),id=cleanText(body.recordId,64),action=cleanText(body.action,20) as ActionType;
   const r=await db.collection<HubRecord>('hub_records').findOne({id,status:'approved'});
   if(!r)throw new HttpError(404,'Listing not available.');
-  const k=getKind(r.kind)!;if(!recordVisible(r,a,k)||!k.actions?.includes(action))throw new HttpError(403,'Action is not available.');
+  const k=getKind(r.kind)!;if(!k||!recordVisible(r,a,k)||!k.actions?.includes(action))throw new HttpError(403,'Action is not available.');
+  if(action==='rsvp'&&['community-event','townhall'].includes(r.kind)){
+   const today=new Date(Date.now()+3600000).toISOString().slice(0,10);
+   const end=String(r.fields.eventEndDate||r.fields.date||'');
+   if(!publishedHubRecord(r,a,k)||end&&end<today||r.fields.endDate&&String(r.fields.endDate)<today)throw new HttpError(400,'Registration is closed or the event is not published.');
+   if(typeof r.fields.capacity==='number'&&Number(r.actionSlots||0)>=r.fields.capacity)throw new HttpError(409,'No event places remaining.');
+  }
   if(r.fields.endDate&&Date.parse(String(r.fields.endDate)+'T23:59:59Z')<Date.now())throw new HttpError(400,'The closing date has passed.');
   await rateLimit('action:'+a.id,60,60);
   const message=cleanText(body.message,3000),selection=cleanText(body.selection,500);
@@ -255,7 +265,7 @@ export async function getActions(request:Request){
   const a=(await actorFor(request))!,db=await database(),params=new URL(request.url).searchParams,scope=params.get('scope');
   const ids=scope==='review'?(await db.collection<HubRecord>('hub_records').find({ownerId:a.id},{projection:{id:1}}).toArray()).map(r=>r.id):[];
   const query=scope==='review'?{$or:[{kind:{$in:kinds.filter(k=>canModerate(k,a)).map(k=>k.id)}},{recordId:{$in:ids},action:{$nin:['vote','comment'] as ActionType[]}}]}:{actorId:a.id};
-  return await db.collection<HubAction>('hub_actions').find({...query,...(params.get('action')?{id:cleanText(params.get('action'),64)}:{})},{projection:{_id:0,dedupeKey:0}}).sort({createdAt:-1}).limit(200).toArray();
+  return await db.collection<HubAction>('hub_actions').find({...query,...(params.get('action')?{id:cleanText(params.get('action'),64)}:{}),...(params.get('record')?{recordId:cleanText(params.get('record'),64)}:{}),...(params.get('kinds')?{kind:{$in:params.get('kinds')!.split(',').filter(id=>!!getKind(id))}}:{})},{projection:{_id:0,dedupeKey:0}}).sort({createdAt:-1}).limit(200).toArray();
 }
 export async function reviewAction(request:Request,body:any){
  const a=(await actorFor(request))!,db=await database(),id=cleanText(body.id,64),note=cleanText(body.note,1000),status=cleanText(body.status,20);
@@ -270,6 +280,7 @@ export async function reviewAction(request:Request,body:any){
  const session=await mongoose.startSession(),revision=new Date().toISOString();let alerts:string[]=[];
  try{await session.withTransaction(async()=>{
   const changed=await db.collection<HubAction>('hub_actions').updateOne({id,status:x.status},{$set:{status:newStatus,reviewNote:note}},{session});if(!changed.modifiedCount)throw new HttpError(409,'Action changed. Refresh.');
+  if(x.action==='rsvp'&&newStatus==='approved'&&['community-event','townhall'].includes(record.kind)&&record.status!=='approved')throw new HttpError(409,'This event is no longer open for registration.');
   const cap=Number(record.fields.capacity),active=['approved','in_progress','resolved'];
   if(['rsvp','volunteer'].includes(x.action)&&Number.isInteger(cap)){
    if(!active.includes(x.status)&&active.includes(newStatus)){

@@ -2,7 +2,7 @@ import {isCalendarDate,eventEndDate} from './event-calendar';
 import {asText,safeMediaUrl,accessLevel} from './cms';
 export type SavedPlace={href:string;title:string;kind:'article'|'landmark'|'event'|'heritage';updatedAt?:string};
 export function safeExperienceHref(value:unknown):value is string{
- return typeof value==='string'&&value.length<=350&&(/^\/content\/[a-z0-9-]{1,120}$/i.test(value)||/^\/hub\/(ticketing|community|heritage|palace|marketplace|festival)(?:\?(?:record|event)=[a-z0-9_-]{1,120}|#[a-z0-9_-]{1,120})?$/i.test(value));
+ return typeof value==='string'&&value.length<=350&&(/^\/content\/[a-z0-9-]{1,120}$/i.test(value)||/^\/hub\/(ticketing|community|heritage|palace|marketplace|festival)(?:\?(?:record|event)=(?:(?:cms|hub)%3a)?[a-z0-9_-]{1,120}|#[a-z0-9_-]{1,120})?$/i.test(value));
 }
 export function readMinutes(text:string){return Math.max(1,Math.ceil(text.trim().split(/\s+/).filter(Boolean).length/220));}
 export function featuredFestival(rows:Record<string,any>[],today:string){
