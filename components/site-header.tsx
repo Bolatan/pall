@@ -59,7 +59,7 @@ export function SiteHeader() {
     >
       {/* Top aso-oke-inspired accent bar */}
       <div className="h-2 w-full bg-aso-oke" />
-      <div className="bg-secondary px-3 py-1.5 text-center text-xs text-secondary-foreground">
+      <div className="flex items-center justify-center bg-secondary px-3 py-1.5 text-center text-xs text-secondary-foreground lg:min-h-[2.25rem] lg:px-32">
         {language === 'en' ? 'Independent Ilé-Ifẹ̀ community platform' : 'Ojú-òpó àgbègbè Ilé-Ifẹ̀ aládàáni'}
       </div>
 
@@ -119,7 +119,14 @@ export function SiteHeader() {
         </nav>
 
         {/* Actions */}
-        <div className="flex shrink-0 items-center gap-1 sm:gap-2"><WebsiteSearch/><ApprovalNotificationBell/>
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
+          {/* Keep one search dialog and keyboard shortcut: on desktop the trigger is
+              positioned in the ticker above, leaving the navigation row free. */}
+          <WebsiteSearch
+            desktopLabel={language === 'en' ? 'Search' : 'Wá'}
+            triggerClassName="lg:absolute lg:right-8 lg:top-2.5 lg:h-8 lg:w-auto lg:gap-1.5 lg:px-3 lg:text-secondary-foreground lg:hover:bg-secondary-foreground/10 lg:hover:text-secondary-foreground lg:focus-visible:ring-secondary-foreground lg:focus-visible:ring-offset-secondary"
+          />
+          <ApprovalNotificationBell/>
           <Button
             variant="outline"
             size="sm"
