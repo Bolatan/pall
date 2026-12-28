@@ -133,6 +133,7 @@ export async function updateRecord(request:Request,body:any){
   const a=(await actorFor(request))!,db=await database(),id=cleanText(body.id,64);
   const record=await db.collection<HubRecord>('hub_records').findOne({id});
   if(!record)throw new HttpError(404,'Record not found.');
+  if(body.expectedUpdatedAt!==undefined&&body.expectedUpdatedAt!==(record.updatedAt||record.createdAt))throw new HttpError(409,'Record changed. Refresh and try again.');
   const k=getKind(record.kind)!;
   if(body.operation==='assign-owner'){
     if(a.role!=='SUPER_ADMIN'||!['pending','rejected'].includes(record.status))throw new HttpError(403,'Only a super administrator can assign a pending record to a verified account.');
