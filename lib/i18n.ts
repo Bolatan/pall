@@ -116,7 +116,7 @@ export const translations = {
     'palace.tab.gallery': 'Photos & Videos',
     'palace.tab.audience': 'Audience Request',
 
-    'palace.oni.title': "His Imperial Majesty, Ooni Adeyeye Enitan Ogunwusi (Ojaja II)",
+    'palace.oni.title': "Arole Odua; Olofin Adimula, Ooni Adeyeye Enitan Ogunwusi (Ojaja II)",
     'palace.oni.role': "Ooni of Ife • Arole Oduduwa",
     'palace.oni.bio':
       "Ooni Adeyeye Enitan Ogunwusi, Ojaja II, belongs to the Giesi ruling house and was crowned in December 2015. His office is associated with the spirituality, and the cultural heritage of the Yoruba race starting from Ile-Ife.",
