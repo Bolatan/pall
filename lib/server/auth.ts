@@ -126,6 +126,10 @@ export async function verify(body:any){
    const activated=await User.findOneAndUpdate({_id:u._id,...enabledFilter,...versionFilter(versionOf(u))},{$set:{isActive:true}},{new:true});
    if(!activated)throw new HttpError(400,'Invalid or expired code.');
    verifiedUser=activated;
+   if(activated.membershipStatus==='PENDING'&&!staffRoles.includes(activated.role)){
+    const {notifyApproval}=await import('./approval-alerts');
+    await notifyApproval(db,publicUser(activated),{target:{type:'membership',id:String(activated._id)},label:'New verified membership application',roles:adminRoles,revision:'activation'});
+   }
   }
   await audit(publicUser(verifiedUser),'VERIFIED_SIGN_IN','AUTH',undefined,{verificationPurpose});
   return makeSession(verifiedUser,verificationPurpose);

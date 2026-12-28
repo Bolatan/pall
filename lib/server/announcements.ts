@@ -89,6 +89,10 @@ async function newsletterOperation(actor:UserPublic,body:any){
  change.status=status;
  const result=await collection.updateOne({id,revision:row.revision,...ownNewsletter(actor)},{$set:change,$inc:{revision:1},$push:{history:{$each:[{at:now,by:actor.id,status}],$slice:-50}}});
  if(!result.modifiedCount)throw new HttpError(409,'Newsletter changed. Refresh and try again.');
+ if(status==='pending'){
+  const {notifyApproval}=await import('./approval-alerts');
+  await notifyApproval(db,actor,{target:{type:'newsletter',id},label:'Community newsletter',roles:['SUPER_ADMIN'],revision:String(row.revision+1)});
+ }
  await audit(actor,'NEWSLETTER_'+status.toUpperCase(),'ADMIN',id);
  return {id,status};
 }

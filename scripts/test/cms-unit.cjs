@@ -50,7 +50,7 @@ const photos=load('lib/reference-photos.ts'),heritageRefs=load('lib/heritage-ref
 const marketRefs=load('lib/marketplace-references.ts',{'./reference-photos':photos,'./business-categories':load('lib/business-categories.ts')});
 const chiefRefs=load('lib/chief-references.ts');
 const experience=load('lib/royal-experience.ts',{'./cms':policy,'./event-calendar':calendar});
-const cmsMocks={'@/lib/royal-experience':experience,'@/lib/chief-references':chiefRefs,'@/lib/marketplace-references':marketRefs,'@/lib/reference-photos':photos,'@/lib/heritage-references':heritageRefs,'@/lib/event-references':eventRefs,'@/lib/event-calendar':calendar,'@/lib/landmark-references':landmarks,'@/lib/royal-lineage-references':royal,'@/lib/quarter-locations':quarterReferences,'@/lib/explore-map':map,'./business-categories':categoryService,'./db':{database:async()=>db,HttpError},'@/lib/content':cfg,'@/lib/cms':policy};
+const cmsMocks={'./approval-alerts':{notifyApproval:async()=>{}},'@/lib/royal-experience':experience,'@/lib/chief-references':chiefRefs,'@/lib/marketplace-references':marketRefs,'@/lib/reference-photos':photos,'@/lib/heritage-references':heritageRefs,'@/lib/event-references':eventRefs,'@/lib/event-calendar':calendar,'@/lib/landmark-references':landmarks,'@/lib/royal-lineage-references':royal,'@/lib/quarter-locations':quarterReferences,'@/lib/explore-map':map,'./business-categories':categoryService,'./db':{database:async()=>db,HttpError},'@/lib/content':cfg,'@/lib/cms':policy};
 let cms=load('lib/server/cms.ts',cmsMocks);
 const actor={id:'admin',name:'Admin Test',role:'SUPER_ADMIN'};
 (async()=>{
@@ -297,7 +297,7 @@ const actor={id:'admin',name:'Admin Test',role:'SUPER_ADMIN'};
  const makeRecord=(id,status,kind='discussion',fields={})=>({id,title:id,description:'Test',kind,status,fields,ownerId:actor.id});
  tables.hub_records=[makeRecord('published','approved'),makeRecord('pending','pending'),makeRecord('rejected','rejected'),makeRecord('archived','archived'),makeRecord('in-progress','in_progress'),makeRecord('resolved','resolved'),makeRecord('restricted','approved','artefact',{visibility:'restricted'}),makeRecord('member','approved','artefact',{visibility:'members'}),makeRecord('private','approved','audience')];
  let hubActor=null;
- const hub=load('lib/server/hub.ts',{'./db':{database:async()=>db,HttpError,cleanText:v=>typeof v==='string'?v:''},'./auth':{actorFor:async()=>hubActor},'./media':{},'@/lib/hub/catalog':catalog,'@/lib/hub/request-notifications':load('lib/hub/request-notifications.ts',{'./catalog':catalog}),'@/lib/auth/account-state':load('lib/auth/account-state.ts'),'@/lib/models':{},'./notifications':{},'./ticketing':{}});
+ const hub=load('lib/server/hub.ts',{'@/lib/hub/approval-alerts':load('lib/hub/approval-alerts.ts'),'./approval-alerts':{},'./db':{database:async()=>db,HttpError,cleanText:v=>typeof v==='string'?v:''},'./auth':{actorFor:async()=>hubActor},'./media':{},'@/lib/hub/catalog':catalog,'@/lib/hub/request-notifications':load('lib/hub/request-notifications.ts',{'./catalog':catalog}),'@/lib/auth/account-state':load('lib/auth/account-state.ts'),'@/lib/models':{},'./notifications':{},'./ticketing':{}});
  const list=scope=>hub.getRecords(new Request('https://test.local/api/hub/records?scope='+scope));
  assert.deepEqual((await list('public')).map(x=>x.id),['published']);
  hubActor=actor;assert.deepEqual((await list('public')).map(x=>x.id),['published']);

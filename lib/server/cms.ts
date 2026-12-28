@@ -521,6 +521,10 @@ export async function saveCms(actor:UserPublic,body:any){
   if(old){const result=await col.replaceOne({id,revision:old.revision},item);if(!result.modifiedCount)throw new HttpError(409,'Record changed. Reload before editing.');}
   else await col.insertOne(item);
  }catch(e:any){if(e.code===11000)throw new HttpError(409,'Slug already exists.');throw e;}
+ if(item.status==='pending_review'){
+  const {notifyApproval}=await import('./approval-alerts');
+  await notifyApproval(db,actor,{target:{type:'cms',id,section},label:'Website content — '+sectionLabels[section],roles:section==='palaceStatements'?['SUPER_ADMIN','PALACE_ADMIN']:['SUPER_ADMIN','PALACE_ADMIN','UNION_OFFICER'],revision:String(item.revision)});
+ }
  return {ok:true,item};
 }
 // Only the explicitly selected shared fields are patched; existing content, rich text,
@@ -612,6 +616,10 @@ export async function bulkEditCms(actor:UserPublic,body:any){
    if(Object.keys(unset).length)update.$unset=unset;
    const result=await col.updateOne({id:row.id,section,revision:target.revision,deleted:{$ne:true}},update);
    if(!result.modifiedCount)throw new HttpError(409,'Record changed. Refresh and select it again.');
+   if(row.status!=='pending_review'&&status==='pending_review'){
+    const {notifyApproval}=await import('./approval-alerts');
+    await notifyApproval(db,actor,{target:{type:'cms',id:row.id,section},label:'Website content — '+sectionLabels[section],roles:section==='palaceStatements'?['SUPER_ADMIN','PALACE_ADMIN']:['SUPER_ADMIN','PALACE_ADMIN','UNION_OFFICER'],revision:String(row.revision+1)});
+   }
    if(set.notifyState==='pending')notifyPending=true;
    results.push({id:row.id,title,outcome:'updated'});
   }catch(e){

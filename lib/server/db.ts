@@ -36,7 +36,7 @@ export async function database() {
     db.collection('hub_newsletters').createIndexes([{key:{id:1},unique:true},{key:{ownerId:1,createdAt:-1}},{key:{status:1,createdAt:-1}}]),
     db.collection('hub_broadcast_jobs').createIndexes([{key:{id:1},unique:true},{key:{noticeRef:1},unique:true},{key:{state:1,scheduledAt:1}}]),
     db.collection('hub_email_tests').createIndexes([{key:{id:1},unique:true},{key:{actorId:1,createdAt:-1}},{key:{expiresAt:1},expireAfterSeconds:0}]),
-    db.collection('hub_notifications').createIndexes([{key:{id:1},unique:true},{key:{key:1},unique:true,sparse:true},{key:{state:1,nextAttemptAt:1}},{key:{recipientId:1,createdAt:-1}},{key:{jobId:1,state:1}}]),
+    db.collection('hub_notifications').createIndexes([{key:{id:1},unique:true},{key:{key:1},unique:true,sparse:true},{key:{state:1,nextAttemptAt:1}},{key:{recipientId:1,createdAt:-1}},{key:{recipientId:1,approvalAlert:1,readAt:1}},{key:{jobId:1,state:1}}]),
     db.collection('hub_preferences').createIndex({userId:1},{unique:true}),
     db.collection('hub_broadcasts').createIndex({key:1},{unique:true}),
   ]).catch(e=>{indexPromise=undefined;throw e;});

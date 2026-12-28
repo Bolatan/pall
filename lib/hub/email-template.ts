@@ -6,7 +6,7 @@ const escape = (value:string) => value.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'
 const font = "Poppins, 'Segoe UI', Arial, sans-serif";
 const paragraph = 'margin:0 0 16px;font-size:15px;line-height:1.7;overflow-wrap:anywhere;word-break:break-word;';
 const labels = new Set(['Request type','Module','Request title','Purpose category','Category','Type','Related listing type','Related listing','Status','Update','Confirmed appointment','Reference','Listing reference','Item','Amount','Amount paid','Refund reference','Quantity','Ticket category','Event']);
-const statusColors:Record<string,string>={'Approved':'#176143','Resolved':'#176143','Paid':'#176143','Confirmed':'#176143','Pending review':'#8a5a13','In progress':'#8a5a13','Rejected':'#a12626','Withdrawn':'#65564c','Archived':'#65564c'};
+const statusColors:Record<string,string>={'Approved':'#176143','Resolved':'#176143','Paid':'#176143','Confirmed':'#176143','Pending review':'#8a5a13','Pending approval':'#8a5a13','In progress':'#8a5a13','Rejected':'#a12626','Withdrawn':'#65564c','Archived':'#65564c'};
 
 function originOf(site?:string){
  try{const url=new URL(site||'');return url.protocol==='https:'&&!url.username&&!url.password?url.origin:'';}catch{return '';}
@@ -17,7 +17,7 @@ function platformLink(raw:string,origin:string,presentation:EmailPresentation){
   const url=new URL(raw);
   if(url.origin!==origin||url.protocol!=='https:'||url.username||url.password)return null;
   if(url.pathname==='/reset-password')return presentation==='password-reset'&&/^[a-f0-9]{64}$/.test(url.searchParams.get('token')||'')?{href:url.href,label:'Reset your password'}:null;
-  const names:Record<string,string>={'/hub/my':'View my submissions','/hub/review':'Review request','/admin/operations/review':'Open moderation queue','/revenue/invoice':'View payment receipt','/hub/ticketing':'View my tickets','/login':'Sign in','/hub/notifications':'Manage notification preferences'};
+  const names:Record<string,string>={'/hub/my':'View my submissions','/hub/review':'Review request','/admin/operations/review':'Open moderation queue','/admin/content':'Review website content','/admin/operations/payments':'Review refund request','/admin/announcements':'Review newsletter','/admin':'Open administration dashboard','/revenue/invoice':'View payment receipt','/hub/ticketing':'View my tickets','/login':'Sign in','/hub/notifications':'Manage notification preferences'};
   const label=names[url.pathname]||(/^\/content\/[a-z0-9-]+$/i.test(url.pathname)?(presentation==='newsletter'?'Read the full story':'Read the full announcement'):/^\/hub\/(community|palace|festival|chiefs|development|opportunities)$/.test(url.pathname)&&/^[a-z0-9-]{1,64}$/i.test(url.searchParams.get('record')||'')?'Read the community update':'');
   return label?{href:url.href,label}:null;
  }catch{return null;}

@@ -10,8 +10,10 @@ import { User } from '@/lib/models';
 import { trackedNotification } from './notifications';
 import {requestStatusNotification,audienceReceiptNotification,actionStatusNotification} from '@/lib/hub/request-notifications';
 import {validateEventTier} from './ticketing';
+import {approvalRolesForKind} from '@/lib/hub/approval-alerts';
+import {queueApprovalAlerts,dispatchApprovalAlerts} from './approval-alerts';
 
-export const canModerate=(kind:Kind,a:UserPublic|null)=>!!a&&(a.role==='SUPER_ADMIN'||(kind.moderators?kind.moderators.includes(a.role):['PALACE_ADMIN','UNION_OFFICER','CONTENT_EDITOR'].includes(a.role)));
+export const canModerate=(kind:Kind,a:UserPublic|null)=>!!a&&approvalRolesForKind(kind).includes(a.role);
 const safeUrl=(v:string)=>{try{const u=new URL(v);return u.protocol==='https:'&&!u.username&&!u.password;}catch{return false;}};
 const validNumber=(x:unknown)=>typeof x==='number'||(typeof x==='string'&&x.trim()!==''&&!isNaN(Number(x)));
 export function validatedFields(kind:Kind,raw:unknown) {
@@ -117,8 +119,10 @@ export async function createRecord(request:Request,body:any){
     if(await db.collection('hub_records').findOne({kind:'review',ownerId:a.id,'fields.orderRef':fields.orderRef}))throw new HttpError(409,'You already reviewed this purchase.');
   }
   const now=new Date().toISOString(),record:HubRecord={id:randomUUID(),kind:kind.id,title,titleYo:cleanText(body.titleYo,180),description,descriptionYo:cleanText(body.descriptionYo,6000),fields,status:'pending',ownerId:a.id,createdAt:now,updatedAt:now,history:[{status:'pending',at:now}]};
+  let alerts:string[]=[];
   const session=await mongoose.startSession();
-  try{await session.withTransaction(async()=>{record.attachments=await prepareAttachments(body.attachments,a,record.id,[],session);await db.collection<HubRecord>('hub_records').insertOne(record,{session});});}catch(e:any){if(e?.code===11000&&kind.id==='festival-event')throw new HttpError(409,'This ticket category already exists.');throw e;}finally{await session.endSession();}
+  try{await session.withTransaction(async()=>{record.attachments=await prepareAttachments(body.attachments,a,record.id,[],session);await db.collection<HubRecord>('hub_records').insertOne(record,{session});alerts=await queueApprovalAlerts(db,a,{target:{type:'record',id:record.id},label:kind.label,roles:approvalRolesForKind(kind),revision:now},session);});}catch(e:any){if(e?.code===11000&&kind.id==='festival-event')throw new HttpError(409,'This ticket category already exists.');throw e;}finally{await session.endSession();}
+  await dispatchApprovalAlerts(alerts);
   await audit(a,'RECORD_SUBMITTED','ADMIN',record.id,{kind:kind.id});
   if(kind.id==='audience'){
     const site=(process.env.APP_BASE_URL||process.env.NEXT_PUBLIC_SITE_URL||'').replace(/\/$/,'');
@@ -168,8 +172,9 @@ export async function updateRecord(request:Request,body:any){
     if(k.payment&&await db.collection('hub_subscriptions').findOne({recordId:id,activeKey:{$exists:true}})&&(fields.price!==record.fields.price||fields.paystackPlan!==record.fields.paystackPlan||fields.billingInterval!==record.fields.billingInterval))throw new HttpError(409,'Active recurring plans cannot be repriced.');
     if(k.payment&&await db.collection('hub_payments').findOne({recordId:id,state:'pending'})&&(fields.price!==record.fields.price||fields.paystackPlan!==record.fields.paystackPlan))throw new HttpError(409,'A checkout is pending. Reconcile it before repricing.');
     if(k.payment==='quantity'&&Number(fields.stock??fields.capacity)<Number(record.unitsCommitted||0))throw new HttpError(409,'Stock or ticket capacity cannot be lower than committed units.');
-    const session=await mongoose.startSession();
-    try{await session.withTransaction(async()=>{const attachments=await prepareAttachments(body.attachments,a,id,record.attachments||[],session);const changed=await db.collection<HubRecord>('hub_records').updateOne({id,status:record.status,updatedAt:record.updatedAt,unitsCommitted:record.unitsCommitted??{$exists:false},...(k.id==='festival-event'?{ticketVersion:record.ticketVersion??{$exists:false}}:{})},{$set:{title,description,titleYo:cleanText(body.titleYo,180),descriptionYo:cleanText(body.descriptionYo,6000),fields,attachments,status:'pending',updatedAt:new Date().toISOString()},$push:{history:{status:'pending',at:new Date().toISOString(),note:'Updated for review'}}},{session});if(!changed.modifiedCount)throw new HttpError(409,'Record changed; refresh and try again.');});}finally{await session.endSession();}
+    const now=new Date().toISOString(),session=await mongoose.startSession();let alerts:string[]=[];
+    try{await session.withTransaction(async()=>{const attachments=await prepareAttachments(body.attachments,a,id,record.attachments||[],session);const changed=await db.collection<HubRecord>('hub_records').updateOne({id,status:record.status,updatedAt:record.updatedAt,unitsCommitted:record.unitsCommitted??{$exists:false},...(k.id==='festival-event'?{ticketVersion:record.ticketVersion??{$exists:false}}:{})},{$set:{title,description,titleYo:cleanText(body.titleYo,180),descriptionYo:cleanText(body.descriptionYo,6000),fields,attachments,status:'pending',updatedAt:now},$push:{history:{status:'pending',at:now,note:'Updated for review'}}},{session});if(!changed.modifiedCount)throw new HttpError(409,'Record changed; refresh and try again.');alerts=await queueApprovalAlerts(db,a,{target:{type:'record',id},label:k.label,roles:approvalRolesForKind(k),revision:now,excludeIds:['expense','vendor'].includes(k.id)&&record.ownerId?[record.ownerId]:[]},session);});}finally{await session.endSession();}
+    await dispatchApprovalAlerts(alerts);
     await audit(a,'RECORD_UPDATED','ADMIN',id);return {id,status:'pending'};
   }
   if(!canModerate(k,a))throw new HttpError(403,'Review requires an authorised moderator.');
@@ -185,7 +190,7 @@ export async function updateRecord(request:Request,body:any){
    if(!Number.isFinite(+time)||+time<Date.now()||time.getUTCMinutes()%30!==0||time.getUTCSeconds()!==0)throw new HttpError(400,'Choose a future appointment at a 30-minute interval.');
    appointmentAt=time.toISOString();
   }
-  const now=new Date().toISOString(),session=await mongoose.startSession();
+  const now=new Date().toISOString(),session=await mongoose.startSession();let alerts:string[]=[];
   try{await session.withTransaction(async()=>{
    if(k.id==='expense'&&status==='approved'){
     const project=await db.collection('hub_records').findOne({id:record.fields.projectRef,kind:'project',status:{$in:['approved','in_progress','resolved']}},{session});if(!project)throw new HttpError(409,'Project is no longer available.');
@@ -200,7 +205,9 @@ export async function updateRecord(request:Request,body:any){
    }
    const updated=await db.collection<HubRecord>('hub_records').updateOne({id,status:record.status,updatedAt:record.updatedAt},{$set:{status,reviewNote:note,assignment,updatedAt:now,...(appointmentAt?{appointmentAt}:{})},$push:{history:{status,at:now,note}}},{session});
    if(!updated.modifiedCount)throw new HttpError(409,'Record changed. Refresh and try again.');
+   if(status==='pending')alerts=await queueApprovalAlerts(db,a,{target:{type:'record',id},label:k.label,roles:approvalRolesForKind(k),revision:now,excludeIds:['expense','vendor'].includes(k.id)&&record.ownerId?[record.ownerId]:[]},session);
   });}finally{await session.endSession();}
+  await dispatchApprovalAlerts(alerts);
   if(k.id==='vendor'&&status==='approved')await User.updateOne({_id:record.ownerId,role:{$in:['USER','MEMBER']}},{$set:{role:'VENDOR'}});
   await audit(a,'RECORD_'+status.toUpperCase(),'ADMIN',id,{kind:k.id,assignment});
   const owner=await User.findById(record.ownerId).lean();
@@ -222,15 +229,19 @@ export async function createAction(request:Request,body:any){
   if(['apply','enquire','comment'].includes(action)&&!message)throw new HttpError(400,'Please enter your message.');
   const key=action==='comment'||action==='enquire'?randomUUID():a.id+':'+id+':'+action;
   const entry={id:randomUUID(),dedupeKey:key,recordId:id,recordTitle:r.title,kind:r.kind,actorId:a.id,action,message,selection,status:action==='vote'?'approved':'pending',createdAt:new Date().toISOString()};
-  try{await db.collection('hub_actions').insertOne(entry);}catch(e:any){if(e?.code===11000)throw new HttpError(409,'You have already registered this action.');throw e;}
+  let alerts:string[]=[];const session=await mongoose.startSession();
+  try{await session.withTransaction(async()=>{await db.collection('hub_actions').insertOne(entry,{session});
+    if(entry.status==='pending')alerts=await queueApprovalAlerts(db,a,{target:{type:'action',id:entry.id,recordId:id},label:k.label+' — '+action,roles:approvalRolesForKind(k),revision:entry.createdAt},session);
+  });}catch(e:any){if(e?.code===11000)throw new HttpError(409,'You have already registered this action.');throw e;}finally{await session.endSession();}
+  await dispatchApprovalAlerts(alerts);
   await audit(a,'ACTION_'+action.toUpperCase(),'ADMIN',id);
   return {id:entry.id,status:entry.status};
 }
 export async function getActions(request:Request){
-  const a=(await actorFor(request))!,db=await database(),scope=new URL(request.url).searchParams.get('scope');
+  const a=(await actorFor(request))!,db=await database(),params=new URL(request.url).searchParams,scope=params.get('scope');
   const ids=scope==='review'?(await db.collection<HubRecord>('hub_records').find({ownerId:a.id},{projection:{id:1}}).toArray()).map(r=>r.id):[];
   const query=scope==='review'?{$or:[{kind:{$in:kinds.filter(k=>canModerate(k,a)).map(k=>k.id)}},{recordId:{$in:ids},action:{$nin:['vote','comment'] as ActionType[]}}]}:{actorId:a.id};
-  return await db.collection<HubAction>('hub_actions').find(query,{projection:{_id:0,dedupeKey:0}}).sort({createdAt:-1}).limit(200).toArray();
+  return await db.collection<HubAction>('hub_actions').find({...query,...(params.get('action')?{id:cleanText(params.get('action'),64)}:{})},{projection:{_id:0,dedupeKey:0}}).sort({createdAt:-1}).limit(200).toArray();
 }
 export async function reviewAction(request:Request,body:any){
  const a=(await actorFor(request))!,db=await database(),id=cleanText(body.id,64),note=cleanText(body.note,1000),status=cleanText(body.status,20);
@@ -242,7 +253,7 @@ export async function reviewAction(request:Request,body:any){
  const newStatus=withdraw?'withdrawn':status;
  if(x.status===newStatus)return {id,status:newStatus};
  if(withdraw&&!['pending','approved','in_progress'].includes(x.status)||!withdraw&&!transitions[x.status]?.includes(status))throw new HttpError(400,'Invalid action transition.');
- const session=await mongoose.startSession();
+ const session=await mongoose.startSession(),revision=new Date().toISOString();let alerts:string[]=[];
  try{await session.withTransaction(async()=>{
   const changed=await db.collection<HubAction>('hub_actions').updateOne({id,status:x.status},{$set:{status:newStatus,reviewNote:note}},{session});if(!changed.modifiedCount)throw new HttpError(409,'Action changed. Refresh.');
   const cap=Number(record.fields.capacity),active=['approved','in_progress','resolved'];
@@ -254,7 +265,9 @@ export async function reviewAction(request:Request,body:any){
   if(x.action==='comment'){if(newStatus==='approved')await db.collection<HubRecord>('hub_records').updateOne({id:record.id},{$push:{comments:{$each:[{id:x.id,message:x.message,createdAt:x.createdAt}],$slice:-50}}},{session});
     else if(['rejected','withdrawn','archived'].includes(newStatus))await db.collection<HubRecord>('hub_records').updateOne({id:record.id},{$pull:{comments:{id:x.id}}},{session});
   }
+  if(newStatus==='pending')alerts=await queueApprovalAlerts(db,a,{target:{type:'action',id,recordId:record.id},label:getKind(x.kind)!.label+' — '+x.action,roles:approvalRolesForKind(getKind(x.kind)!),revision},session);
  });}finally{await session.endSession();}
+ await dispatchApprovalAlerts(alerts);
  await audit(a,withdraw?'ACTION_WITHDRAWN':'ACTION_REVIEWED','ADMIN',id,{status:newStatus});
  if(!withdraw&&x.actorId){
   const owner=await User.findById(x.actorId).lean();

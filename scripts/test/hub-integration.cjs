@@ -109,6 +109,24 @@ async function run(){
  assert(!(await request('/api/hub/records?scope=mine&kind=audience','GET',undefined,other.cookie)).data.records.some(x=>x.id===aud.id));
  assert((await request('/api/hub/records?scope=review&kind=audience','GET',undefined,staff.cookie)).data.records.some(x=>x.id===aud.id));
  assert(allMail.some(m=>m.to.includes('palace@pall.test')&&m.text.includes(aud.id)));
+ // Approval notifications are independent of marketing preferences and visible only
+ // to the individually authorised reviewer accounts.
+ const adminAlerts=(await request('/api/hub/approval-alerts','GET',undefined,admin.cookie)).data;
+ const staffAlerts=(await request('/api/hub/approval-alerts','GET',undefined,staff.cookie)).data;
+ const approvalHref='/admin/operations/review?record='+aud.id;
+ const adminAlert=adminAlerts.items.find(x=>x.href===approvalHref);
+ const staffAlert=staffAlerts.items.find(x=>x.href===approvalHref);
+ assert(adminAlert&&!adminAlert.readAt&&staffAlert&&!staffAlert.readAt);
+ assert(allMail.some(m=>m.to.includes('admin@pall.test')&&m.text.includes(aud.id)));
+ assert(allMail.some(m=>m.to.includes('officer@pall.test')&&m.text.includes(aud.id)));
+ assert.equal((await request('/api/hub/approval-alerts','GET',undefined,buyer.cookie)).data.unread,0);
+ await request('/api/hub/approval-alerts','PATCH',{id:staffAlert.id},admin.cookie);
+ assert(!(await request('/api/hub/approval-alerts','GET',undefined,staff.cookie)).data.items.find(x=>x.id===staffAlert.id).readAt);
+ await request('/api/hub/approval-alerts','PATCH',{id:adminAlert.id},admin.cookie);
+ assert((await request('/api/hub/approval-alerts','GET',undefined,admin.cookie)).data.items.find(x=>x.id===adminAlert.id).readAt);
+ await request('/api/hub/approval-alerts','GET',undefined,'',401);
+ check('approval email and inbox, private recipient scope, unread updates and authentication');
+
  assert(allMail.some(m=>m.to.includes('buyer@pall.test')&&m.text.includes(aud.id)));
  await approve(aud,admin,{appointmentAt:slot.toISOString()});
  const aud2=await record('audience',{contact:'other@pall.test',purpose:'Second appointment'},other);await request('/api/hub/records','PATCH',{id:aud2.id,status:'approved',appointmentAt:slot.toISOString()},admin.cookie,409);
