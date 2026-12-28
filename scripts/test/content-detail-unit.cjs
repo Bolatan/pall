@@ -94,3 +94,48 @@ const sponsor=load('lib/server/sponsored-listings.ts',{'./db':{database:async()=
  assert.deepEqual(hub.validatedFields(vendor,legacy),legacy);
  console.log('PASS: store location and quarter are separate validated fields, legacy combined location text retained.');
 }
+
+// An existing vendor reviewer can approve their own vendor profile without
+// gaining a new role or weakening the independent expense approval control.
+(async()=>{
+ const policy=load('lib/hub/approval-alerts.ts');
+ const request=new Request('https://test.local/api/hub/records');
+ const HttpError=class extends Error{constructor(status,message){super(message);this.status=status;}};
+ let actor,record,owner,history=[],audits=[],notifications=[],transactions=0;
+ const db={collection(name){
+  assert.equal(name,'hub_records');
+  return {
+   findOne:async filter=>filter.id===record.id?{...record}:null,
+   updateOne:async (filter,update)=>{assert.equal(filter.id,record.id);assert.equal(filter.status,record.status);assert.equal(filter.updatedAt,record.updatedAt);Object.assign(record,update.$set);history.push(update.$push.history);return {modifiedCount:1};}
+  };
+ }};
+ const User={
+  updateOne:async (filter,update)=>{assert.equal(filter._id,owner.id);assert.deepEqual(filter.role.$in,['USER','MEMBER']);if(filter.role.$in.includes(owner.role))owner.role=update.$set.role;},
+  findById:id=>({lean:async()=>id===owner.id?owner:null})
+ };
+ const service=load('lib/server/hub.ts',{
+  mongoose:{startSession:async()=>({withTransaction:async fn=>{transactions++;return fn();},endSession:async()=>{}})},
+  './business-categories':{},'@/lib/auth/account-state':{},'./media':{},'./db':{database:async()=>db,HttpError,cleanText:(v,n)=>typeof v==='string'?v.trim().slice(0,n):''},
+  './auth':{actorFor:async()=>actor,audit:async (a,action,category,id,details)=>audits.push({actor:a.id,action,category,id,details})},
+  '@/lib/hub/catalog':catalog,'@/lib/models':{User},'./notifications':{trackedNotification:async (...args)=>notifications.push(args)},
+  '@/lib/hub/request-notifications':{requestStatusNotification:()=>({subject:'Approval',body:'Approved'})},'./ticketing':{},
+  '@/lib/product-media':load('lib/product-media.ts'),'@/lib/hub/approval-alerts':policy,'./approval-alerts':{dispatchApprovalAlerts:async()=>{}}
+ });
+ function setup(role,kind='vendor',ownerRole=role,self=true){
+  actor={id:'reviewer',role};owner={id:self?actor.id:'vendor-owner',role:ownerRole,email:'owner@example.test'};
+  record={id:'store-test',kind,title:'Test store',description:'Test store profile',ownerId:owner.id,status:'pending',fields:{},createdAt:'2026-01-01T00:00:00Z',updatedAt:'2026-01-01T00:00:00Z'};
+  history=[];audits=[];notifications=[];transactions=0;
+ }
+ const approve=()=>service.updateRecord(request,{id:record.id,status:'approved',expectedUpdatedAt:record.updatedAt,note:'Reviewed'});
+ for(const role of ['SUPER_ADMIN','PALACE_ADMIN']){
+  setup(role);assert.deepEqual(await approve(),{id:record.id,status:'approved'});assert.equal(owner.role,role);assert.equal(record.status,'approved');assert.equal(history[0].status,'approved');assert.equal(audits[0].actor,owner.id);assert.equal(audits[0].details.selfApproved,true);assert.equal(notifications.length,1);
+ }
+ for(const role of ['VENDOR','USER','MEMBER','UNION_OFFICER','CONTENT_EDITOR']){
+  setup(role);await assert.rejects(approve,e=>e.status===403);assert.equal(record.status,'pending');assert.equal(transactions,0);
+ }
+ setup('SUPER_ADMIN','vendor','USER',false);await approve();assert.equal(owner.role,'VENDOR');assert(!audits[0].details.selfApproved);
+ setup('PALACE_ADMIN','expense');await assert.rejects(approve,e=>e.status===403&&/separate authorised reviewer/.test(e.message));assert.equal(transactions,0);
+ setup('SUPER_ADMIN');record.status='archived';await assert.rejects(approve,e=>e.status===400);assert.equal(transactions,0);
+ const workspace=fs.readFileSync('components/hub-workspace.tsx','utf8');assert(workspace.includes('Approve my store'));assert(workspace.includes('record.ownerId===user.id&&approvalRolesForKind(k).includes(user.role)'));
+ console.log('PASS: Super Admin and Palace Admin self-store approval, retained roles, audit/notification, ordinary-user denial, unchanged independent expense review.');
+})().catch(e=>{console.error(e);process.exitCode=1});
