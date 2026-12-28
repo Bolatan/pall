@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const root=path.resolve(__dirname,'../..');
 function load(relative,mocks={}){
  const filename=path.join(root,relative),mod={exports:{}};
- const out=ts.transpileModule(fs.readFileSync(filename,'utf8'),{fileName:filename,reportDiagnostics:true,compilerOptions:{target:ts.ScriptTarget.ES2020,module:ts.ModuleKind.CommonJS}});
+ const out=ts.transpileModule(fs.readFileSync(filename,'utf8'),{fileName:filename,reportDiagnostics:true,compilerOptions:{target:ts.ScriptTarget.ES2020,module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}});
  assert(!out.diagnostics.some(d=>d.category===ts.DiagnosticCategory.Error),relative);
  new Function('require','module','exports',out.outputText)(key=>key in mocks?mocks[key]:require(key),mod,mod.exports);return mod.exports;
 }
@@ -127,3 +127,35 @@ for(const id of ['vacancy','scholarship','grant','classified','lost-found']){
  const fields=catalog.getKind(id).fields;assert.deepEqual(fields.find(f=>f.key==='quarter').options,catalog.traditionalQuarters);assert.equal(fields.find(f=>f.key==='location').label,'Location');assert.equal(fields.find(f=>f.key==='location').type,'text');
 }
 console.log('PASS: event calendar and WhatsApp links, public link safety, iCalendar export, six-quarter dropdowns and separate locations.');
+
+
+// Run the actual tour component with deterministic hooks and a browser fullscreen
+// stub; verify native entry, exit, viewport fallback and retained navigation.
+{
+ const cells=[],refs=[],effects=[],listeners=new Map();let si=0,ri=0,ei=0,requests=0,exits=0;
+ const react={useState(initial){const n=si++;if(!(n in cells))cells[n]=initial;return [cells[n],v=>{cells[n]=typeof v==='function'?v(cells[n]):v;}];},useRef(initial){const n=ri++;return refs[n]||(refs[n]={current:initial});},useEffect(fn,deps){const n=ei++;if(!effects[n]||deps.some((d,i)=>d!==effects[n].deps[i])){effects[n]?.cleanup?.();effects[n]={deps,cleanup:fn()};}}};
+ const node=(type,props)=>({type,props:props||{}}),jsx={jsx:node,jsxs:node,Fragment:'fragment'};
+ const stubs=new Proxy({}, {get:(_,k)=>String(k)});
+ const guide=load('components/landmark-guide.tsx',{'react':react,'react/jsx-runtime':jsx,'next/link':{default:'Link'},'@/components/icons':stubs,'@/components/ui/button':stubs,'@/components/ui/dialog':stubs,'@/components/cultural-media':stubs,'@/components/royal-portrait':stubs,'@/lib/cms':cms,'@/lib/explore-map':map});
+ const oldDocument=global.document;
+ const doc={fullscreenEnabled:true,fullscreenElement:null,addEventListener:(k,fn)=>listeners.set(k,fn),removeEventListener:k=>listeners.delete(k),exitFullscreen(){exits++;this.fullscreenElement=null;listeners.get('fullscreenchange')?.();return Promise.resolve();}};
+ const el={requestFullscreen(){requests++;doc.fullscreenElement=this;listeners.get('fullscreenchange')?.();return Promise.resolve();}};
+ const render=()=>{si=ri=ei=0;return guide.LandmarkGuide({rows:[{id:'a',name:'Palace'},{id:'b',name:'Shrine'}]});};
+ const walk=(n)=>!n||typeof n!=='object'?[]:Array.isArray(n)?n.flatMap(walk):[n,...walk(n.props?.children)];
+ const find=(tree,type,match=()=>true)=>walk(tree).find(n=>n.type===type&&match(n.props));
+ try{
+  global.document=doc;let tree=render();refs[0].current=el;
+  find(tree,'select').props.onChange({target:{value:'1'}});tree=render();
+  find(tree,'Button',p=>p['aria-pressed']===false).props.onClick();tree=render();
+  assert.equal(requests,1);assert(find(tree,'DialogContent').props.className.includes('!h-[100dvh]'));assert.equal(find(tree,'select').props.value,1);
+  find(tree,'Button',p=>p['aria-pressed']===true).props.onClick();tree=render();
+  assert.equal(exits,1);assert.equal(find(tree,'select').props.value,1);assert(!find(tree,'DialogContent').props.className.includes('!h-[100dvh]'));
+  doc.fullscreenEnabled=false;find(tree,'Button',p=>p['aria-pressed']===false).props.onClick();tree=render();
+  assert.equal(requests,1);assert(find(tree,'Button',p=>p['aria-pressed']===true));let prevented=false;
+  find(tree,'DialogContent').props.onEscapeKeyDown({preventDefault(){prevented=true;}});tree=render();assert(prevented);assert(find(tree,'Button',p=>p['aria-pressed']===false));assert.equal(find(tree,'select').props.value,1);
+  doc.fullscreenEnabled=true;find(tree,'Button',p=>p['aria-pressed']===false).props.onClick();doc.fullscreenElement=null;listeners.get('fullscreenchange')();tree=render();assert(find(tree,'Button',p=>p['aria-pressed']===false));
+  find(tree,'Dialog').props.onOpenChange(false);tree=render();find(tree,'Dialog').props.onOpenChange(true);tree=render();assert.equal(find(tree,'select').props.value,0);
+  effects.forEach(e=>e.cleanup?.());assert(!listeners.has('fullscreenchange'));
+ }finally{if(oldDocument===undefined)delete global.document;else global.document=oldDocument;}
+ console.log('PASS: native tour fullscreen, viewport fallback, Escape, selected-stop preservation and cleanup.');
+}
