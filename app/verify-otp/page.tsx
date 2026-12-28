@@ -16,19 +16,26 @@ export default function VerifyOtpPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const initialIdentifier = searchParams.get('identifier') || '';
-
-
-  const { verifyOtp } = useAuth();
+  const purpose=searchParams.get('purpose'), activation=purpose==='activation', mfa=purpose==='mfa';
+  const returnPath=safeReturnPath(searchParams.get('from'));
+  const back='/login?from='+encodeURIComponent(returnPath);
+  const { verifyOtp,user,isLoading } = useAuth();
   const [identifier, setIdentifier] = useState(initialIdentifier);
   const [code, setCode] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [resending,setResending]=useState(false);
 
   useEffect(() => {
     if (initialIdentifier) setIdentifier(initialIdentifier);
 
   }, [initialIdentifier]);
+
+  // A verified session for this account should never be sent through activation again.
+  useEffect(()=>{
+    if(!isLoading&&user?.isActive&&initialIdentifier&&[user.email,user.phone].some(v=>v?.toLowerCase()===initialIdentifier.trim().toLowerCase()))window.location.replace(returnPath);
+  },[isLoading,user,initialIdentifier,returnPath]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -37,11 +44,9 @@ export default function VerifyOtpPage() {
     setLoading(true);
 
     try {
-      await verifyOtp(identifier, code);
-      setSuccessMsg('Verification successful. Your account is active.');
-      setTimeout(() => {
-        window.location.replace(safeReturnPath(searchParams.get('from')));
-      }, 1200);
+      const verifiedPurpose=await verifyOtp(identifier, code);
+      setSuccessMsg(verifiedPurpose==='activation'?'Account activated successfully.':'Sign-in verified successfully.');
+      window.location.replace(returnPath);
     } catch (err: any) {
       setError(err.message || 'Verification failed. Please check your OTP code.');
     } finally {
@@ -57,9 +62,9 @@ export default function VerifyOtpPage() {
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
               <ShieldCheck className="h-6 w-6" />
             </div>
-            <CardTitle className="font-display text-2xl font-bold">Account Verification</CardTitle>
+            <CardTitle className="font-display text-2xl font-bold">{activation?'Activate your account':mfa?'Verify administrator sign-in':'Verify your identity'}</CardTitle>
             <CardDescription>
-              Enter the code sent to your registered email or phone.
+              {mfa?'Your account is already active. Enter the security code sent to your registered contact to complete this sign-in.':activation?'Enter the one-time code sent to your registered contact to activate your account.':'Enter the security code sent to your registered email or phone.'}
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -79,7 +84,7 @@ export default function VerifyOtpPage() {
               </Alert>
             )}
 
-            <Button type="button" variant="outline" className="mb-4 w-full" disabled={loading||!identifier} onClick={async()=>{setError(null);setSuccessMsg(null);try{const r=await fetch('/api/auth/resend-otp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identifier})});const j=await r.json();if(!r.ok)throw new Error(j.error);setSuccessMsg(j.message);}catch(e:any){setError(e.message||'Unable to resend');}}}>Resend account activation code</Button>
+            {activation?<Button type="button" variant="outline" className="mb-4 w-full" disabled={loading||resending||!identifier} onClick={async()=>{setResending(true);setError(null);setSuccessMsg(null);try{const r=await fetch('/api/auth/resend-otp',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({identifier})});const j=await r.json();if(!r.ok)throw new Error(j.error);setSuccessMsg(j.message);}catch(e:any){setError(e.message||'Unable to resend');}finally{setResending(false);}}}>{resending?'Sending…':'Resend activation code'}</Button>:<p className="mb-4 text-sm text-muted-foreground">Code expired or not received? <Link href={back} className="font-semibold text-primary underline">Return to sign-in to request a new security code.</Link></p>}
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="identifier">Email / Phone</Label>
@@ -103,6 +108,8 @@ export default function VerifyOtpPage() {
                   id="code"
                   type="text"
                   maxLength={6}
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
                   placeholder="123456"
                   value={code}
                   onChange={(e) => setCode(e.target.value)}
@@ -114,15 +121,15 @@ export default function VerifyOtpPage() {
               <Button
                 type="submit"
                 className="w-full bg-gradient-to-r from-primary to-gold font-semibold shadow-md"
-                disabled={loading}
+                disabled={loading||resending||isLoading}
               >
-                {loading ? 'Verifying OTP...' : 'Activate Account'}
+                {loading?'Verifying code…':activation?'Activate account':mfa?'Complete sign-in':'Verify code'}
               </Button>
             </form>
           </CardContent>
           <CardFooter className="flex justify-center text-sm text-muted-foreground">
             Back to{' '}
-            <Link href="/login" className="ml-1 font-semibold text-primary hover:underline">
+            <Link href={back} className="ml-1 font-semibold text-primary hover:underline">
               Log in page
             </Link>
           </CardFooter>
