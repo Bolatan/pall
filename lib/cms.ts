@@ -6,7 +6,21 @@ export type CmsHistory={at:string;by:string;name:string;action:string;status:Cms
 export type CmsItem={id:string;section:string;data:Record<string,any>;status:CmsStatus;slug:string;seoTitle:string;seoDescription:string;featured:boolean;sample:boolean;richText:Record<string,string>;media:CmsMedia[];createdAt:string;updatedAt:string;authorName:string;authorId:string;revision:number;history:CmsHistory[];scheduledAt?:string;publishedAt?:string;notify:boolean;publication?:string;notifyCursor?:string;notifyState?:'pending'|'queued';deleted?:boolean;internal?:boolean;interview?:boolean};
 export const sectionLabels:Record<string,string>={newsItems:'News & announcements',eventItems:'Events & festivals',chiefs:'Chiefs',palaceStatements:'Palace statements',heritageItems:'Heritage',royalLineage:'Royal lineage',quarters:'Traditional quarters',galleryItems:'Gallery',campaigns:'Campaigns',developmentProjects:'Development projects',scholarshipRecords:'Scholarships',products:'Marketplace products',tours:'Tours',businesses:'Local businesses',landmarks:'Sacred landmarks',vendors:'Vendors'};
 export const sectionRoutes:Record<string,string>={newsItems:'/community',eventItems:'/hub/ticketing',chiefs:'/chiefs',palaceStatements:'/palace?tab=announcements',heritageItems:'/heritage',royalLineage:'/palace?tab=lineage',quarters:'/palace?tab=quarters',galleryItems:'/palace?tab=gallery',campaigns:'/development',developmentProjects:'/development',scholarshipRecords:'/development',products:'/marketplace',tours:'/tourism',businesses:'/directory',landmarks:'/tourism#landmarks',vendors:'/marketplace/vendors'};
-export const asText=(v:any,language='en'):string=>typeof v==='string'?v:v&&typeof v[language]==='string'?v[language]:v&&typeof v.en==='string'?v.en:'';
+export const ROYAL_HONORIFIC='Arole Odua; Olofin Adimula';
+export const normalizeRoyalHonorific=(value:string)=>value.replace(/\bHis\s+Imperial\s+Majesty\b/gi,ROYAL_HONORIFIC);
+// Apply the title only to editorial text, leaving record identities, URLs,
+// status, dates and other machine-readable values untouched.
+const editorialFields=new Set(['title','name','traditionalTitle','excerpt','description','body','bio','note','textContent','responsibilities','issuedBy','author','organizer','programme','imageCaption','alt','sourceLabel','additionalSourceLabel','imageCredit','referenceNote','admissionNote','visitNote','impact','parentName','chief','landmark','contributor','guideName','businessName','vendorName','eventName','pronunciationText','pronunciationTextYo','label','summary','text','tags']);
+export function normalizeCmsEditorial(data:Record<string,any>):Record<string,any>{
+ const visit=(value:any,editorial=false):any=>{
+  if(typeof value==='string')return editorial?normalizeRoyalHonorific(value):value;
+  if(Array.isArray(value))return value.map(v=>visit(v,editorial));
+  if(value&&typeof value==='object'&&Object.getPrototypeOf(value)===Object.prototype)return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,visit(v,editorialFields.has(k)||editorial&&['en','yo'].includes(k))]));
+  return value;
+ };
+ return visit(data);
+}
+export const asText=(v:any,language='en'):string=>normalizeRoyalHonorific(typeof v==='string'?v:v&&typeof v[language]==='string'?v[language]:v&&typeof v.en==='string'?v.en:'');
 export const itemTitle=(d:Record<string,any>,language='en')=>asText(d.title,language)||asText(d.name,language)||asText(d.businessName,language)||asText(d.id)||'Untitled';
 export const itemDescription=(d:Record<string,any>,language='en')=>asText(d.excerpt,language)||asText(d.description,language)||asText(d.body,language)||asText(d.bio,language)||asText(d.note,language);
 export const slugify=(s:string)=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,100)||'content';
@@ -23,7 +37,7 @@ export function sanitizeRichText(value:unknown):string{
   const match=/^<\s*(\/?)\s*([a-z][a-z0-9]*)\b[^>]*>$/i.exec(part);
   if(!match||!tags.has(match[2].toLowerCase()))return '';
   const tag=match[2].toLowerCase();return tag==='br'?'<br>':'<'+match[1]+tag+'>';
- }).join('');
+ }).join('').replace(/\bHis(?:\s|&nbsp;|<\/?(?:b|strong|i|em|u)>)+Imperial(?:\s|&nbsp;|<\/?(?:b|strong|i|em|u)>)+Majesty\b/gi,match=>ROYAL_HONORIFIC+(match.match(/<\/?(?:b|strong|i|em|u)>/gi)||[]).join(''));
 }
 export const plainText=(html:string)=>sanitizeRichText(html).replace(/<\/?(?:p|div|li|h2|h3|blockquote|br|ul|ol)[^>]*>/g,'\n').replace(/<[^>]*>/g,'').replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&').replace(/\n{3,}/g,'\n\n').trim();
 // Never accept executable or protocol-relative URLs from an editor.

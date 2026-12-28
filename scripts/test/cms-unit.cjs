@@ -7,6 +7,14 @@ function load(relative,mocks={}){
  new Function('require','module','exports',output.outputText)(key=>key in mocks?mocks[key]:require(key),mod,mod.exports);return mod.exports;
 }
 const policy=load('lib/cms.ts');
+const oldTitle='His Imperial Majesty',newTitle='Arole Odua; Olofin Adimula';
+assert.equal(policy.normalizeRoyalHonorific(oldTitle+' and HIS IMPERIAL MAJESTY'),newTitle+' and '+newTitle);
+assert.equal(policy.normalizeRoyalHonorific(newTitle),newTitle);
+assert.equal(policy.sanitizeRichText('<p><b>His</b>&nbsp;Imperial Majesty</p>'),'<p><b>'+newTitle+'</b></p>');
+const titleData={title:{en:oldTitle,yo:'Ọọ̀ni'},note:'Welcome '+oldTitle,id:oldTitle,sourceUrl:'https://example.com/His%20Imperial%20Majesty',updates:[{description:oldTitle}]};
+assert.deepEqual(policy.normalizeCmsEditorial(titleData),{...titleData,title:{en:newTitle,yo:'Ọọ̀ni'},note:'Welcome '+newTitle,updates:[{description:newTitle}]});
+assert.equal(titleData.title.en,oldTitle);
+assert.equal(policy.itemTitle(titleData),newTitle);
 assert.equal(policy.slugify('Ilé-Ifẹ̀ heritage'),'ile-ife-heritage');
 assert.equal(policy.cmsVisible({status:'draft',data:{}}),false);
 assert.equal(policy.cmsVisible({status:'scheduled',data:{}}),false);
