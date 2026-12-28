@@ -1,7 +1,7 @@
 import {randomUUID} from 'node:crypto';
 import {database,HttpError,cleanText} from './db';
 import {actorFor,rateLimit,audit} from './auth';
-import {enqueueNotification} from './notifications';
+import {enqueueNotification,emailConfigured,processNotificationQueue} from './notifications';
 import {parseAudience,parseChannels,canReceive,objectIdPattern,type BroadcastChannel} from '@/lib/announcements';
 import type {UserPublic} from '@/lib/auth/types';
 import {requireAudience,requireChannels,audiencePreferenceFilter,recipientPreview} from './broadcast-audience';
@@ -77,9 +77,9 @@ export async function changeNotifications(req:Request,body:any){
  if(body.operation==='cancel')return cancelBroadcast(a,body.id);
  return scheduleBroadcast(a,body,true);
 }
-export async function dispatchBroadcasts(batch=100){
- const db=await database(),now=new Date();
- const job=await db.collection('hub_broadcast_jobs').findOneAndUpdate({state:{$in:['queued','dispatching']},scheduledAt:{$lte:now},$or:[{leaseUntil:{$exists:false}},{leaseUntil:{$lt:now}}]},{$set:{state:'dispatching',leaseUntil:new Date(Date.now()+5*60000),startedAt:now}},{sort:{scheduledAt:1},returnDocument:'after'});
+export async function dispatchBroadcasts(batch=100,broadcastJobId?:string){
+ const db=await database(),now=new Date(),scope=broadcastJobId?{id:broadcastJobId}:{};
+ const job=await db.collection('hub_broadcast_jobs').findOneAndUpdate({...scope,state:{$in:['queued','dispatching']},scheduledAt:{$lte:now},$or:[{leaseUntil:{$exists:false}},{leaseUntil:{$lt:now}}]},{$set:{state:'dispatching',leaseUntil:new Date(Date.now()+5*60000),startedAt:now}},{sort:{scheduledAt:1},returnDocument:'after'});
  if(!job)return {queued:0};
  const source=await resolveBroadcastSource(db,{noticeRef:job.noticeRef,sourceType:job.sourceType,sourceVersion:job.sourceVersion}),audience=job.audience===undefined?{mode:'all' as const}:parseAudience(job.audience),channels=parseChannels(job.channels,job.sourceType==='newsletter');
  if(!source||!audience||!channels){await db.collection('hub_broadcast_jobs').updateOne({id:job.id,state:'dispatching'},{$set:{state:'cancelled',note:'Content, newsletter sources or audience are no longer approved or valid.'},$unset:{leaseUntil:''}});return {queued:0};}
@@ -99,4 +99,47 @@ export async function dispatchBroadcasts(batch=100){
  }
  await db.collection('hub_broadcast_jobs').updateOne({id:job.id,state:'dispatching'},{$set:{cursor:preferences[preferences.length-1]?.userId||job.cursor,state:preferences.length<batch?'dispatched':'queued'},$unset:{leaseUntil:''}});
  return {queued};
+}
+
+
+// Immediate delivery uses the same durable, deduplicated job and per-recipient
+// eligibility checks as the cron. Never run unrelated jobs or an unbounded SMTP
+// loop inside a Vercel request. The page can continue in bounded requests.
+export async function sendNewsletterNow(a:UserPublic,body:any){
+ if(!roles.includes(a.role))throw new HttpError(403,'Broadcast permission required.');
+ if(body.sourceType!=='newsletter')throw new HttpError(400,'Select an approved newsletter.');
+ if(!emailConfigured())throw new HttpError(503,'Email delivery is not configured.');
+ // Override any client schedule: this operation always makes the job due now.
+ const job=await scheduleBroadcast(a,{...body,sourceType:'newsletter',scheduledAt:new Date().toISOString()});
+ await audit(a,'NEWSLETTER_SEND_NOW','ADMIN',body.reference,{id:job.id});
+ try{return {...job,...await runNewsletterDeliveryNow(a,job.id)};}
+ catch(e){console.error('Newsletter immediate batch failed',e instanceof Error?e.name:'Unknown error');return {...job,more:false,warning:'Newsletter was queued but immediate delivery could not complete. Use Continue sending in broadcast history.'};}
+}
+
+export async function runNewsletterDeliveryNow(a:UserPublic,id:unknown,expedite=false){
+ if(!roles.includes(a.role))throw new HttpError(403,'Broadcast permission required.');
+ if(!emailConfigured())throw new HttpError(503,'Email delivery is not configured.');
+ await rateLimit('newsletter-delivery:'+a.id,120,60);
+ const db=await database(),key=cleanText(id,36),jobs=db.collection('hub_broadcast_jobs'),notifications=db.collection('hub_notifications');
+ const filter={id:key,sourceType:'newsletter',...ownerFilter(a)};
+ const job=await jobs.findOne(filter);
+ if(!job)throw new HttpError(404,'Newsletter broadcast not found.');
+ if(job.state==='cancelled')throw new HttpError(409,'This newsletter broadcast has been cancelled.');
+ if(!await resolveBroadcastSource(db,{noticeRef:job.noticeRef,sourceType:job.sourceType,sourceVersion:job.sourceVersion}))throw new HttpError(409,'Newsletter or its source stories are no longer approved or current. Review before sending.');
+ if(+new Date(job.scheduledAt)>Date.now()){
+  if(!expedite)throw new HttpError(409,'This newsletter is scheduled for later. Choose Send now to change its schedule.');
+  const changed=await jobs.updateOne({...filter,state:'queued',cursor:'',startedAt:{$exists:false},scheduledAt:job.scheduledAt},{$set:{scheduledAt:new Date()}});
+  if(!changed.modifiedCount)throw new HttpError(409,'Broadcast changed. Refresh before continuing.');
+  await audit(a,'NEWSLETTER_SEND_NOW','ADMIN',job.noticeRef,{id:key,previousSchedule:job.scheduledAt});
+ }
+ // The existing job lease and atomic notification claims make concurrent cron,
+ // retry, or multiple clicks safe. No direct SMTP call can bypass these checks.
+ await dispatchBroadcasts(100,key);
+ const delivery=await processNotificationQueue(6,key);
+ const current=await jobs.findOne(filter);
+ const stats=await notifications.aggregate([{$match:{jobId:key}},{$group:{_id:'$state',count:{$sum:1}}}]).toArray();
+ const counts:Record<string,number>=Object.fromEntries(stats.map(x=>[String(x._id),Number(x.count)]));
+ const due=await notifications.countDocuments({jobId:key,state:'queued',nextAttemptAt:{$lte:new Date()}});
+ const state=String(current?.state||'cancelled');
+ return {id:key,state,counts,processed:delivery.length,more:state!=='cancelled'&&(state==='queued'||due>0),preparing:state==='dispatching',scheduledAt:current?.scheduledAt||job.scheduledAt};
 }
