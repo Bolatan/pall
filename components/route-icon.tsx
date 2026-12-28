@@ -15,6 +15,7 @@ const routeIcons: Record<string, AppIcon> = {
   '/heritage': BookOpen,
   '/content': BookOpen,
   '/admin/content': BookOpen,
+  '/admin/announcements': Bell,
   '/development': HandHeart,
   '/marketplace': ShoppingBag,
   '/explore': MapPin,

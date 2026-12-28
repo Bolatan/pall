@@ -63,18 +63,24 @@ export async function deliverNotification(id:string){
   if(!source||!cmsVisible(source as any)||!preference||!user?.isActive||!accountEnabled(user)||!user.email){await notifications.updateOne({id,state:'sending'},{$set:{state:'skipped',updatedAt:new Date()}});return 'skipped';}
   job.to=user.email;
  }
+ let presentation:EmailPresentation='standard';
  if(job.jobId){
-  const source=await db.collection('hub_broadcast_jobs').findOne({id:job.jobId,state:{$in:['queued','dispatching','dispatched']}});
+  const {resolveBroadcastSource}=await import('./broadcast-content');
+  const {parseAudience,parseChannels,canReceive,objectIdPattern}=await import('@/lib/announcements');
+  const broadcast=await db.collection('hub_broadcast_jobs').findOne({id:job.jobId,state:{$in:['queued','dispatching','dispatched']}});
   const preference=await db.collection('hub_preferences').findOne({userId:job.recipientId,[job.channel]:true});
-  const notice=source?await db.collection('hub_records').findOne({id:source.noticeRef,status:'approved'}):null;
-  const {User}=await import('@/lib/models');const user=await User.findById(job.recipientId).lean();
-  if(!source||!preference||!notice||!user?.isActive||!accountEnabled(user)||!user[job.channel==='sms'?'phone':'email']){await notifications.updateOne({id,state:'sending'},{$set:{state:'skipped',updatedAt:new Date()}});return 'skipped';}
-  job.to=user[job.channel==='sms'?'phone':'email'];job.subject=notice.title;job.body=String(notice.description).slice(0,job.channel==='sms'?600:6000);
+  const content=broadcast?await resolveBroadcastSource(db,{noticeRef:broadcast.noticeRef,sourceType:broadcast.sourceType,sourceVersion:broadcast.sourceVersion}):null;
+  const audience=broadcast?(broadcast.audience===undefined?{mode:'all' as const}:parseAudience(broadcast.audience)):null;
+  const channels=broadcast?parseChannels(broadcast.channels,broadcast.sourceType==='newsletter'):null;
+  const {User}=await import('@/lib/models');const user=typeof job.recipientId==='string'&&objectIdPattern.test(job.recipientId)?await User.findById(job.recipientId).lean():null;
+  if(!broadcast||!content||!audience||!channels||!['email','sms'].includes(job.channel)||!channels[job.channel as 'email'|'sms']||!canReceive(user,preference,audience,job.channel as 'email'|'sms')){await notifications.updateOne({id,state:'sending'},{$set:{state:'skipped',updatedAt:new Date()}});return 'skipped';}
+  job.to=user![job.channel==='sms'?'phone':'email'];job.subject=content.title;job.body=content.body.slice(0,job.channel==='sms'?600:10000);
+  if(content.type==='newsletter')presentation='newsletter';
  }
  const configured=job.channel==='email'?emailConfigured():smsConfigured();
  if(!configured){await notifications.updateOne({id,state:'sending'},{$set:{state:'queued',nextAttemptAt:new Date(Date.now()+6*3600000),note:'Provider not configured.'}});return 'queued';}
  try{
-  const providerId=job.channel==='email'?await sendEmail(job.to,job.subject,job.body):await sendSms(job.to,job.body);
+  const providerId=job.channel==='email'?await sendEmail(job.to,job.subject,job.body,presentation):await sendSms(job.to,job.body);
   await notifications.updateOne({id,state:'sending'},{$set:{state:'accepted',providerId,updatedAt:new Date()},$unset:{to:''}});return 'accepted';
  }catch(e){
   // An ambiguous network failure might follow provider acceptance. Do not blindly resend.

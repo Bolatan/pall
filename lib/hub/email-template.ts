@@ -1,6 +1,6 @@
 // All SMTP notifications render through this image-free, email-client-safe template.
 // Content is always escaped plain text, not trusted HTML from a CMS or user.
-export type EmailPresentation = 'standard' | 'verification' | 'password-reset';
+export type EmailPresentation = 'standard' | 'verification' | 'password-reset' | 'newsletter';
 
 const escape = (value:string) => value.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!));
 const font = "Poppins, 'Segoe UI', Arial, sans-serif";
@@ -17,8 +17,8 @@ function platformLink(raw:string,origin:string,presentation:EmailPresentation){
   const url=new URL(raw);
   if(url.origin!==origin||url.protocol!=='https:'||url.username||url.password)return null;
   if(url.pathname==='/reset-password')return presentation==='password-reset'&&/^[a-f0-9]{64}$/.test(url.searchParams.get('token')||'')?{href:url.href,label:'Reset your password'}:null;
-  const names:Record<string,string>={'/hub/my':'View my submissions','/hub/review':'Review request','/admin/operations/review':'Open moderation queue','/revenue/invoice':'View payment receipt','/hub/ticketing':'View my tickets','/login':'Sign in'};
-  const label=names[url.pathname]||(/^\/content\/[a-z0-9-]+$/i.test(url.pathname)?'Read the full announcement':'');
+  const names:Record<string,string>={'/hub/my':'View my submissions','/hub/review':'Review request','/admin/operations/review':'Open moderation queue','/revenue/invoice':'View payment receipt','/hub/ticketing':'View my tickets','/login':'Sign in','/hub/notifications':'Manage notification preferences'};
+  const label=names[url.pathname]||(/^\/content\/[a-z0-9-]+$/i.test(url.pathname)?(presentation==='newsletter'?'Read the full story':'Read the full announcement'):/^\/hub\/(community|palace|festival|chiefs|development|opportunities)$/.test(url.pathname)&&/^[a-z0-9-]{1,64}$/i.test(url.searchParams.get('record')||'')?'Read the community update':'');
   return label?{href:url.href,label}:null;
  }catch{return null;}
 }
@@ -39,6 +39,7 @@ export function renderEmailHtml(subject:string,body:string,options:{site?:string
  for(const raw of body.replace(/\r\n?/g,'\n').split('\n')){
   const line=raw.trim();
   if(!line){flushRows();continue;}
+  if(presentation==='newsletter'&&line.startsWith('## ')){flushRows();blocks.push('<h2 style="margin:24px 0 8px;padding-top:15px;border-top:1px solid #e5dbc9;color:#103d2d;font-size:18px;line-height:1.4;">'+escape(line.slice(3))+'</h2>');continue;}
   const otp=presentation==='verification'&&line.match(/^Your verification code is (\d{6})\.(.*)$/);
   if(otp){
    flushRows();
