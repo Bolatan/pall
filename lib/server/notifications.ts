@@ -55,6 +55,25 @@ export async function enqueueNotification({to,subject,body,actorId,ref,key,recip
 export async function deliverNotification(id:string){
  const db=await database(),notifications=db.collection('hub_notifications');
  const job=await notifications.findOneAndUpdate({id,state:'queued',nextAttemptAt:{$lte:new Date()}},{$set:{state:'sending',claimedAt:new Date()}},{returnDocument:'after'});if(!job)return 'skipped';
+ if(job.approvalAlert){
+  const {User}=await import('@/lib/models');
+  const user=await User.findById(job.recipientId).lean();
+  if(!user?.isActive||!accountEnabled(user)||!Array.isArray(job.approvalRoles)||!job.approvalRoles.includes(user.role)){
+   await notifications.updateOne({id,state:'sending'},{$set:{state:'skipped',updatedAt:new Date()}});return 'skipped';
+  }
+  const target=job.approvalTarget;
+  const pending=target?.type==='record'?await db.collection('hub_records').findOne({id:target.id,status:'pending'}):
+   target?.type==='action'?await db.collection('hub_actions').findOne({id:target.id,status:'pending'}):
+   target?.type==='cms'?await db.collection('site_cms_items').findOne({id:target.id,status:'pending_review',deleted:{$ne:true}}):
+   target?.type==='refund'?await db.collection('hub_refunds').findOne({id:target.id,state:'requested'}):
+   target?.type==='newsletter'?await db.collection('hub_newsletters').findOne({id:target.id,status:'pending'}):
+   target?.type==='membership'?await User.findOne({_id:target.id,isActive:true,membershipStatus:'PENDING'}).lean():null;
+  if(!pending){await notifications.updateOne({id,state:'sending'},{$set:{state:'skipped',updatedAt:new Date()}});return 'skipped';}
+  if(!user.email){await notifications.updateOne({id,state:'sending'},{$set:{state:'in_app',channel:'in_app',updatedAt:new Date()}});return 'in_app';}
+  // Resolve the address at delivery time; never email a stale address.
+  const {approvalReviewHref,approvalMessage}=await import('@/lib/hub/approval-alerts');
+  job.to=user.email;Object.assign(job,approvalMessage(job.approvalLabel,target.id,approvalReviewHref(target,user.role),process.env.APP_BASE_URL||process.env.NEXT_PUBLIC_SITE_URL));
+ }
  if(job.cmsPublication){
   const source=await db.collection('site_cms_items').findOne({id:job.ref,publication:job.cmsPublication,status:'published',deleted:{$ne:true},notify:true,sample:false});
   const preference=await db.collection('hub_preferences').findOne({userId:job.recipientId,email:true});

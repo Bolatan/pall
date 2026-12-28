@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, X, Languages, User, LogOut, LogIn, UserPlus, ShieldAlert, LayoutDashboard } from '@/components/icons';
+import { ApprovalNotificationBell } from '@/components/approval-alerts';
 import { WebsiteSearch } from '@/components/site-search';
 import { Button } from '@/components/ui/button';
 import { IfeWordmark } from '@/components/ife-wordmark';
@@ -115,7 +116,7 @@ export function SiteHeader() {
         </nav>
 
         {/* Actions */}
-        <div className="flex shrink-0 items-center gap-1 sm:gap-2"><WebsiteSearch/>
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2"><WebsiteSearch/><ApprovalNotificationBell/>
           <Button
             variant="outline"
             size="sm"

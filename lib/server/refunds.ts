@@ -7,6 +7,7 @@ import type {Payment} from './payments';
 import {getKind} from '@/lib/hub/catalog';
 import {canModerate} from './hub';
 import {trackedNotification} from './notifications';
+import {queueApprovalAlerts,dispatchApprovalAlerts} from './approval-alerts';
 type Refund={id:string;paymentRef:string;provider:Provider;actorId:string;requestedBy:string;amountMinor:number;reason:string;state:string;createdAt:Date;reviewedBy?:string;providerId?:string;providerStatus?:string;nextCheckAt?:Date;note?:string};
 const financeRoles=['SUPER_ADMIN','PALACE_ADMIN','UNION_OFFICER'];
 export async function requestRefund(req:Request,body:any){
@@ -16,13 +17,15 @@ export async function requestRefund(req:Request,body:any){
  const amountMinor=Math.round(Number(body.amount)*100),reason=cleanText(body.reason,1000);
  if(!reason||!Number.isSafeInteger(amountMinor)||amountMinor<100||amountMinor>pay.amountMinor)throw new HttpError(400,'Enter a valid refund amount and reason.');
  if(pay.kind==='festival-event'&&amountMinor+(pay.refundedMinor||0)!==pay.amountMinor)throw new HttpError(400,'Event tickets require a full remaining-order refund.');
- const id='REF-'+randomUUID(),session=await mongoose.startSession();
+ const id='REF-'+randomUUID(),session=await mongoose.startSession();let alerts:string[]=[];
  try{await session.withTransaction(async()=>{
   const modified=await db.collection<Payment>('hub_payments').updateOne({reference:pay.reference,state:'paid',$expr:{$lte:[{$add:[{$ifNull:['$refundedMinor',0]},{$ifNull:['$refundReservedMinor',0]},amountMinor]},'$amountMinor']}},{$inc:{refundReservedMinor:amountMinor}},{session});
   if(!modified.matchedCount)throw new HttpError(409,'Refund amount exceeds the refundable balance.');
   if(pay.kind==='festival-event'&&await db.collection('hub_event_tickets').findOne({paymentRef:pay.reference,state:'checked_in'},{session}))throw new HttpError(409,'A checked-in ticket cannot be refunded through the automatic workflow. Contact the event administrator.');
   await db.collection<Refund>('hub_refunds').insertOne({id,paymentRef:pay.reference,actorId:pay.actorId,requestedBy:a.id,amountMinor,reason,provider:pay.provider,state:'requested',createdAt:new Date()},{session});
+  alerts=await queueApprovalAlerts(db,a,{target:{type:'refund',id},label:'Payment refund request',roles:financeRoles,revision:id},session);
  });}finally{await session.endSession();}
+ await dispatchApprovalAlerts(alerts);
  await audit(a,'REFUND_REQUESTED','FINANCIAL',id,{paymentRef:pay.reference,amountMinor});return {id,state:'requested'};
 }
 async function completeRefund(r:Refund,p:Payment,status:string,providerId?:string){
@@ -80,6 +83,6 @@ export async function reviewRefund(req:Request,body:any){
  }catch{await db.collection('hub_refunds').updateOne({id:r.id,state:'submitting'},{$set:{state:'needs_review',note:'Provider submission uncertain; verify before any additional refund.',nextCheckAt:new Date(Date.now()+300000)}});}
  const current=await db.collection<Refund>('hub_refunds').findOne({id:r.id});return {state:current?.state||'needs_review'};
 }
-export async function listRefunds(req:Request){const a=(await actorFor(req))!,db=await database(),review=new URL(req.url).searchParams.get('scope')==='review'&&financeRoles.includes(a.role);return db.collection<Refund>('hub_refunds').find(review?{}:{actorId:a.id},{projection:{_id:0,actorId:0,requestedBy:0,reviewedBy:0,providerId:0}}).sort({createdAt:-1}).limit(200).toArray();}
+export async function listRefunds(req:Request){const a=(await actorFor(req))!,db=await database(),params=new URL(req.url).searchParams,review=params.get('scope')==='review'&&financeRoles.includes(a.role),refund=cleanText(params.get('refund'),70);return db.collection<Refund>('hub_refunds').find({...(review?{}:{actorId:a.id}),...(refund?{id:refund}:{})},{projection:{_id:0,actorId:0,requestedBy:0,reviewedBy:0,providerId:0}}).sort({createdAt:-1}).limit(200).toArray();}
 export async function reconcileRefundEvent(provider:Provider,data:any){const db=await database(),id=String(data?.reference||''),fallback=String(data?.id||'');const r=await db.collection<Refund>('hub_refunds').findOne({provider,state:{$in:['submitting','processing','needs_review']},$or:[{id},{providerId:fallback&&fallback!=='0'?fallback:'__none__'}]});if(r)await checkRefund(r);}
 export async function reconcileRefunds(limit=3){const db=await database(),rows=await db.collection<Refund>('hub_refunds').find({state:{$in:['submitting','processing','needs_review']},nextCheckAt:{$lte:new Date()}}).sort({nextCheckAt:1}).limit(limit).toArray();return Promise.all(rows.map(async r=>{try{return await checkRefund(r);}catch{await db.collection('hub_refunds').updateOne({id:r.id},{$set:{nextCheckAt:new Date(Date.now()+3600000)}});return {state:'retry'};}}));}

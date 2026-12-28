@@ -19,7 +19,7 @@ export async function broadcastJobs(db:any,a:UserPublic){
 }
 export async function notificationSettings(req:Request){
  const a=(await actorFor(req))!,db=await database(),prefs=await db.collection('hub_preferences').findOne({userId:a.id});
- const jobs=await broadcastJobs(db,a),inbox=await db.collection('hub_notifications').find({recipientId:a.id},{projection:{_id:0,to:0,key:0,actorId:0,providerId:0}}).sort({createdAt:-1}).limit(60).toArray();
+ const jobs=await broadcastJobs(db,a),inbox=await db.collection('hub_notifications').find({recipientId:a.id,approvalAlert:{$ne:true}},{projection:{_id:0,to:0,key:0,actorId:0,providerId:0}}).sort({createdAt:-1}).limit(60).toArray();
  return {email:!!prefs?.email,sms:!!prefs?.sms,jobs,inbox};
 }
 function scheduleTime(value:unknown){

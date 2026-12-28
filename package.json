@@ -18,7 +18,8 @@
     "test:email": "node scripts/test/test-email-unit.cjs",
     "test:announcements": "node scripts/test/announcements-unit.cjs",
     "test:insights": "node scripts/test/community-insights-unit.cjs",
-    "test:experience": "node scripts/test/royal-experience-unit.cjs"
+    "test:experience": "node scripts/test/royal-experience-unit.cjs",
+    "test:approval-alerts": "node scripts/test/approval-alerts-unit.cjs"
   },
   "dependencies": {
     "@fontsource/noto-sans": "6.0.0",
