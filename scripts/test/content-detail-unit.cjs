@@ -62,3 +62,19 @@ const sponsor=load('lib/server/sponsored-listings.ts',{'./db':{database:async()=
  assert(admin.includes('Delete this record? It will be removed from public pages and kept in the archive.'));
  console.log('PASS: Palace deep links, invalid tab fallback, public-only active sponsored listings, current listing exclusion, public media, safe promotion routes, simplified controls and six validated quarter discussion topics.');
 })().catch(e=>{console.error(e);process.exitCode=1;});
+
+// Public storefront naming remains opt-in and applies to vendor profile edits.
+{
+ const vendor=catalog.getKind('vendor');
+ const registration={businessCategory:'Crafts',contact:'private contact',verification:'private evidence'};
+ const named={...registration,storefrontName:'  Ifẹ̀ Àdìrẹ & Crafts  ',storefrontPublic:true};
+ const validated=hub.validatedFields(vendor,named);
+ assert.equal(validated.storefrontName,'Ifẹ̀ Àdìrẹ & Crafts');
+ assert.equal(validated.storefrontPublic,true);
+ assert.throws(()=>hub.validatedFields(vendor,{...registration,storefrontPublic:true,storefrontName:'  '}),/public storefront name/);
+ assert.equal(hub.validatedFields(vendor,{...registration,storefrontName:'My private shop',storefrontPublic:false}).storefrontName,'My private shop');
+ assert.equal(hub.validatedFields(vendor,{...named,storefrontName:'Renamed Ifẹ̀ shop'},validated).storefrontName,'Renamed Ifẹ̀ shop');
+ // Old integrations and existing unnamed private registrations remain valid.
+ assert.deepEqual(hub.validatedFields(vendor,registration),registration);
+ console.log('PASS: vendor name validation, renaming, opt-in publication, and legacy registration compatibility.');
+}

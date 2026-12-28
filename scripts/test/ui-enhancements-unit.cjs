@@ -193,3 +193,28 @@ console.log('PASS: event calendar and WhatsApp links, public link safety, iCalen
  assert(source.includes('inDisclosure={compactView}'));assert(source.includes("id={inDisclosure?undefined:record.id}"));
  console.log('PASS: collapsible submission and review rows, lazy media, retained details, accessible disclosure, Lagos dates, and shared route wiring.');
 }
+
+// Approved and consenting vendor names are displayed; private, pending, and
+// internally flagged profile names must not leak through the storefront.
+{
+ const original=profiles[0],ownerProduct=products[0],oldId=storefront.buildStorefronts([ownerProduct],[original])[0].id;
+ const renamed={...original,fields:{...original.fields,storefrontName:'  Aṣọ Òkè Ile-Ife  '}};
+ const result=storefront.buildStorefronts([ownerProduct],[renamed])[0];
+ assert.equal(result.name,'Aṣọ Òkè Ile-Ife');assert.equal(result.id,oldId);
+ for(const profile of [
+  {...renamed,status:'pending'},{...renamed,status:'rejected'},{...renamed,internal:true},{...renamed,interview:true},{...renamed,deleted:true},{...renamed,sample:true},
+  {...renamed,fields:{...renamed.fields,storefrontPublic:false}},{...renamed,fields:{...renamed.fields,internal:true}},
+  {...renamed,fields:{...renamed.fields,interview:true}},{...renamed,fields:{...renamed.fields,visibility:'restricted'}}
+ ])assert.match(storefront.buildStorefronts([ownerProduct],[profile])[0].name,/^Local vendor · /);
+ const workspace=fs.readFileSync(path.join(root,'components/hub-workspace.tsx'),'utf8');
+ assert(workspace.includes('name="storefrontName"'));
+ assert(workspace.includes('Publish my store name and storefront details after approval'));
+ assert(workspace.includes('storefrontFieldKeys.includes(f.key)'));
+ assert(workspace.includes('Edit store profile'));
+ assert(workspace.includes('Register your store'));
+ assert(workspace.includes('Save store profile for review'));
+ assert(workspace.includes('Public storefront consent:'));
+ const dashboard=fs.readFileSync(path.join(root,'components/vendor-dashboard.tsx'),'utf8');
+ assert(dashboard.includes("['profile','Store profile',Store]"));
+ console.log('PASS: user-selected names, stable storefront links, non-public profile filtering, dedicated store profile controls.');
+}
