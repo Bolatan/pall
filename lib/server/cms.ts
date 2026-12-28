@@ -486,9 +486,9 @@ export async function saveCms(actor:UserPublic,body:any){
   data[key]=shape(template[key],body.data[key],key);
  }
  data.id=old?.data.id||id;
- if(linkedCmsKinds[section]&&body.data.liveRecordId===undefined&&old?.data.liveRecordId)data.liveRecordId=old.data.liveRecordId;
- if(linkedCmsKinds[section]&&data.liveRecordId){
-  const linked=await db.collection('hub_records').findOne({id:data.liveRecordId,kind:linkedCmsKinds[section],status:'approved',sample:{$ne:true},deleted:{$ne:true},internal:{$ne:true},interview:{$ne:true},'fields.internal':{$ne:true},'fields.interview':{$ne:true},'fields.visibility':{$in:[null,'','public']}});
+ if((linkedCmsKinds[section]||section==='eventItems')&&body.data.liveRecordId===undefined&&old?.data.liveRecordId)data.liveRecordId=old.data.liveRecordId;
+ if((linkedCmsKinds[section]||section==='eventItems')&&data.liveRecordId){
+  const linked=await db.collection('hub_records').findOne({id:data.liveRecordId,kind:section==='eventItems'?{$in:['festival-event','community-event','townhall']}:linkedCmsKinds[section],...(section==='eventItems'?{'fields.eventRef':{$exists:false}}:{}),status:'approved',sample:{$ne:true},deleted:{$ne:true},internal:{$ne:true},interview:{$ne:true},'fields.internal':{$ne:true},'fields.interview':{$ne:true},'fields.visibility':{$in:[null,'','public']}});
   // Preserve an existing link if the listing was taken down; do not silently transfer its identity.
   if(!linked&&data.liveRecordId!==old?.data.liveRecordId)throw new HttpError(400,'Select an approved public live listing of the matching kind.');
  }

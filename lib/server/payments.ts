@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 import {database,HttpError,cleanText,validEmail} from './db';
 import {actorFor,audit,rateLimit} from './auth';
 import {getKind,type HubRecord} from '@/lib/hub/catalog';
-import {canModerate} from './hub';
+import {canModerate,publishedHubRecord} from './hub';
 import {commissionFor} from './revenue';
 import {snapshotEvent,issueEventTickets} from './ticketing';
 import type {TicketEventSnapshot} from '@/lib/hub/ticketing';
@@ -21,7 +21,7 @@ export async function initialize(request:Request,body:any){
  const email=actor.email;if(!email||!validEmail(email))throw new HttpError(400,'An email-verified account is required for hosted payments.');
  const id=cleanText(body.recordId,64),record=await db.collection<HubRecord>('hub_records').findOne({id,status:'approved'});
  if(!record)throw new HttpError(404,'Listing unavailable.');const k=getKind(record.kind);
- if(!k?.payment||k.private||k.restricted)throw new HttpError(400,'Payment unavailable.');
+ if(!k?.payment||k.private||k.restricted||(['festival-event','sponsorship'].includes(k.id)&&!publishedHubRecord(record,null,k)))throw new HttpError(400,'Payment unavailable.');
  if(record.fields.endDate&&Date.parse(String(record.fields.endDate)+'T23:59:59Z')<Date.now())throw new HttpError(400,'This listing has closed.');
  if((record.kind==='tour'||record.kind==='festival-event'&&!record.fields.eventRef)&&record.fields.date&&Date.parse(String(record.fields.date)+'T23:59:59Z')<Date.now())throw new HttpError(400,'This event has ended.');
  const quantity=k.payment==='quantity'?Number(body.quantity):1;

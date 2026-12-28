@@ -6,6 +6,8 @@ export const linkedCmsKinds:Record<string,string>={products:'product',tours:'tou
 export const isCommerceModule=(id:string)=>commerceModules.some(x=>x===id);
 export const publicHubHref=(kind:string,module:string,id:string)=>{
  const q=new URLSearchParams({record:id});
+ if(['festival-event','community-event','townhall'].includes(kind))return '/hub/ticketing?'+new URLSearchParams({event:id});
+ if(kind==='sponsorship')return '/hub/ticketing?'+new URLSearchParams({tab:'sponsorship',record:id});
  if(kind==='product')return '/marketplace?'+new URLSearchParams({product:id});
  if(module==='marketplace')return '/marketplace?'+q+'#reviews';
  if(module==='tourism')return '/tourism?'+q+'#'+(kind==='landmark'?'landmarks':kind==='guide'?'guides':'tours');

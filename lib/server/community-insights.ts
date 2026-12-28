@@ -36,7 +36,7 @@ export function publicCmsInsightFilter(section?:string){
 export function buildPublicationInsights(hub:Count[],cms:Count[]):PublicationInsights{
  const count=(n:unknown)=>typeof n==='number'&&Number.isSafeInteger(n)&&n>=0?n:0;
  const hubCounts=new Map(hub.map(row=>[row._id,count(row.count)])),cmsCounts=new Map(cms.map(row=>[row._id,count(row.count)]));
- const hubBreakdown=hubModules.map(m=>({id:m.id,label:m.title,href:'/hub/'+m.id,count:kinds.filter(k=>k.module===m.id&&!k.private).reduce((sum,k)=>sum+(hubCounts.get(k.id)||0),0)}));
+ const hubBreakdown=hubModules.map(m=>({id:m.id,label:m.id==='festival'?'Events, Festivals & Ticketing':m.title,href:m.id==='festival'?'/hub/ticketing':'/hub/'+m.id,count:kinds.filter(k=>k.module===m.id&&!k.private).reduce((sum,k)=>sum+(hubCounts.get(k.id)||0),0)}));
  const cmsBreakdown=cmsSections.map(id=>({id,label:sectionLabels[id]||id,href:sectionRoutes[id]||'/content',count:cmsCounts.get(id)||0}));
  const hubTotal=hubBreakdown.reduce((n,m)=>n+m.count,0),cmsTotal=cmsBreakdown.reduce((n,m)=>n+m.count,0);
  return {total:hubTotal+cmsTotal,hubTotal,cmsTotal,hubModules:hubBreakdown,cmsSections:cmsBreakdown};
@@ -62,7 +62,7 @@ export async function insightDetail(db:DB,params:URLSearchParams):Promise<Insigh
  // fields, owners, evidence, media, drafts, or member-only content are returned.
  const projection=source==='hub'?{_id:0,id:1,kind:1,title:1,createdAt:1,updatedAt:1}:{_id:0,id:1,slug:1,section:1,publishedAt:1,'data.title':1,'data.name':1,'data.businessName':1,'data.id':1};
  const rows=await col.find(filter,{projection}).sort(source==='hub'?{createdAt:-1,id:1}:{publishedAt:-1,id:1}).skip((page-1)*LIMIT).limit(LIMIT).toArray();
- const module:InsightModule={id,label:hub?.title||sectionLabels[id],href:hub?'/hub/'+id:sectionRoutes[id]||'/content',count:total};
+ const module:InsightModule={id,label:id==='festival'?'Events, Festivals & Ticketing':hub?.title||sectionLabels[id],href:hub?(id==='festival'?'/hub/ticketing':'/hub/'+id):sectionRoutes[id]||'/content',count:total};
  const records=rows.map(row=>source==='hub'?{id:String(row.id),title:String(row.title||'Untitled'),category:getKind(row.kind)?.label||module.label,href:module.href+'?record='+encodeURIComponent(String(row.id)),publishedAt:row.updatedAt||row.createdAt}:{id:String(row.id),title:itemTitle(row.data||{}),category:module.label,href:typeof row.slug==='string'&&row.slug?cmsUrl(row.slug):module.href,publishedAt:row.publishedAt});
  return {source,module,records,page,pages,total};
 }

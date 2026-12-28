@@ -77,7 +77,7 @@ export default function ContentAdmin(){
  },[section,status,search,page,filterKey]);
  useEffect(()=>{setSelected({});setBulkOpen(false);setBulkFailures([]);},[filterKey,draft?.section,draft?.id]);
  useEffect(()=>{if(selectAllRef.current)selectAllRef.current.indeterminate=selectedRows.length>0&&!allSelected;},[selectedRows.length,allSelected,listing]);
- useEffect(()=>{const target=searchParams.get('section');if(target&&target in sectionLabels){setSection(target);setPage(1);setDraft(null);setSearch('');}},[searchParams]);
+ useEffect(()=>{const target=searchParams.get('section');if(target&&target in sectionLabels){setSection(target);setPage(1);setDraft(null);setSearch('');const filter=searchParams.get('status');setStatus(cmsStatuses.includes(filter as CmsStatus)?filter!:'');}},[searchParams]);
  useEffect(()=>{if(allowed)void load();},[allowed,load]);
  useEffect(()=>{const id=searchParams.get('item'),target=searchParams.get('section');if(!allowed||!id||!target||!(target in sectionLabels))return;let active=true;request('/api/admin/content?'+new URLSearchParams({section:target,id})).then(r=>{if(active&&r.items?.[0]){setDraft(makeDraft(target,r.items[0]));setPreview(false);setSidePreview(true);}}).catch(e=>{if(active)setError(e.message);});return()=>{active=false;};},[allowed,searchParams]);
  useEffect(()=>{if(allowed&&section==='businesses')void loadCategories();},[allowed,section,loadCategories]);

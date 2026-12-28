@@ -29,7 +29,8 @@ export async function snapshotEvent(record:HubRecord,session:any,requireOpen=tru
   const event=parentId===record.id?record:await db.collection<HubRecord>('hub_records').findOne({id:parentId,kind:'festival-event','fields.eventRef':{$exists:false}},{session});
   if(!event)throw new HttpError(409,'The main event is no longer available.');
   if(requireOpen){
-    if(event.status!=='approved'||!isTicketSaleOpen(event.fields)||!isTicketSaleOpen(record.fields.eventRef?{endDate:record.fields.endDate}:record.fields))throw new HttpError(409,'Ticket sales are closed for this event.');
+    const {publishedHubRecord}=await import('./hub'),{getKind}=await import('@/lib/hub/catalog');
+    if(!publishedHubRecord(event,null,getKind('festival-event')!)||!publishedHubRecord(record,null,getKind('festival-event')!)||!isTicketSaleOpen(event.fields)||!isTicketSaleOpen(record.fields.eventRef?{endDate:record.fields.endDate}:record.fields))throw new HttpError(409,'Ticket sales are closed for this event.');
     // Serialize checkout with event changes and independently reserve the chosen category below.
     if(event.id!==record.id){
       const lock=await db.collection('hub_records').updateOne({id:event.id,status:'approved',updatedAt:event.updatedAt},{$inc:{ticketVersion:1}},{session});
@@ -81,7 +82,8 @@ export async function ticketingView(req:Request){
   const q=new URL(req.url).searchParams, view=q.get('view')||'events',db=await database();
   const records=db.collection<HubRecord>('hub_records'),tickets=db.collection<EventTicket>('hub_event_tickets'),payments=db.collection<Payment>('hub_payments');
   if(view==='events'){
-    const rows=await records.find({kind:'festival-event',status:'approved'}).sort({'fields.date':1,createdAt:-1}).limit(1000).toArray();
+    const {publishedHubRecord}=await import('./hub'),{getKind}=await import('@/lib/hub/catalog');
+    const rows=(await records.find({kind:'festival-event',status:'approved'}).sort({'fields.date':1,createdAt:-1}).limit(1000).toArray()).filter(r=>publishedHubRecord(r,null,getKind('festival-event')!));
     const groups=rows.filter(r=>!r.fields.eventRef&&isTicketSaleOpen(r.fields)).map(event=>({
       id:event.id,title:event.title,titleYo:event.titleYo,description:event.description,descriptionYo:event.descriptionYo,
       date:event.fields.date,venue:event.fields.location,programme:event.fields.programme,image:event.attachments?.find(a=>!a.private&&a.mime.startsWith('image/'))?attachmentUrl(event.attachments.find(a=>!a.private&&a.mime.startsWith('image/'))!.id):event.fields.image,
@@ -98,6 +100,20 @@ export async function ticketingView(req:Request){
     const issued=await tickets.find({buyerId:a.id,paymentRef:{$in:refs}},{projection:{_id:0,buyerId:0,checkedInBy:0}}).sort({issuedAt:-1,sequence:1}).toArray();
     const current=await payments.find({reference:{$in:refs},actorId:a.id},{projection:{_id:0,reference:1,recordTitle:1,quantity:1,amountMinor:1,state:1,fulfilment:1,refundedMinor:1,refundReservedMinor:1,checkoutUrl:1,ticketEvent:1}}).sort({createdAt:-1}).toArray();
     return {orders:current,tickets:issued};
+  }
+  if(view==='registrations'){
+    if(!isStaff(a.role))throw new HttpError(403,'Event registration administration requires an authorised officer.');
+    const {canModerate}=await import('./hub'),{getKind}=await import('@/lib/hub/catalog');
+    const kinds=['community-event','townhall'].filter(id=>canModerate(getKind(id)!,a));
+    const events=await records.find({kind:{$in:kinds}},{projection:{_id:0,id:1,title:1,status:1,'fields.date':1,'fields.capacity':1,actionSlots:1}}).sort({'fields.date':-1}).limit(1000).toArray();
+    const id=cleanText(q.get('event'),64);if(!id)return {events};
+    const event=events.find(e=>e.id===id);if(!event)throw new HttpError(404,'Event not found.');
+    const actions=db.collection('hub_actions'),filter={recordId:id,action:'rsvp'},page=Math.max(1,Math.min(100000,Math.floor(Number(q.get('page'))||1))),pageSize=50;
+    const [rows,total,counts]=await Promise.all([actions.find(filter,{projection:{_id:0,id:1,actorId:1,status:1,createdAt:1,reviewNote:1}}).sort({createdAt:-1,id:1}).skip((page-1)*pageSize).limit(pageSize).toArray(),actions.countDocuments(filter),actions.aggregate([{$match:filter},{$group:{_id:'$status',n:{$sum:1}}}]).toArray()]);
+    const ids=Array.from(new Set(rows.map(r=>String(r.actorId)))).filter(id=>mongoose.Types.ObjectId.isValid(id)).map(id=>new mongoose.Types.ObjectId(id));
+    const people=ids.length?await db.collection('users').find({_id:{$in:ids}},{projection:{name:1}}).toArray():[];
+    const names=new Map(people.map(p=>[String(p._id),String(p.name||'Registered member')]));
+    return {events,event,page,pageSize,total,counts:Object.fromEntries(counts.map(c=>[c._id,c.n])),attendees:rows.map(r=>({id:r.id,name:names.get(String(r.actorId))||'Registered member',status:r.status,createdAt:r.createdAt,reviewNote:r.reviewNote}))};
   }
   if(view!=='admin'||!isStaff(a.role))throw new HttpError(403,'Ticket administration requires an authorised officer.');
   const roots=await records.find({kind:'festival-event','fields.eventRef':{$exists:false}},{projection:{_id:0,id:1,title:1,status:1,'fields.date':1,'fields.location':1}}).sort({createdAt:-1}).limit(1000).toArray();

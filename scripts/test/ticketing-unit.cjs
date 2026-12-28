@@ -36,7 +36,7 @@ const collections={
  hub_audit_logs:{insertOne:async r=>auditRows.push(r)}
 };
 const fakeMongoose={startSession:async()=>({withTransaction:async fn=>fn(),endSession:async()=>{}})};
-const modules={'mongoose':fakeMongoose,'./db':{database:async()=>({collection:n=>{assert(collections[n],n);return collections[n];}}),cleanText:(v,n)=>typeof v==='string'?v.trim().slice(0,n):'',HttpError},'./auth':{actorFor:async()=>actor,rateLimit:async()=>{}},'@/lib/hub/ticketing':policy};
+const modules={'mongoose':fakeMongoose,'./db':{database:async()=>({collection:n=>{assert(collections[n],n);return collections[n];}}),cleanText:(v,n)=>typeof v==='string'?v.trim().slice(0,n):'',HttpError},'./auth':{actorFor:async()=>actor,rateLimit:async()=>{}},'@/lib/hub/ticketing':policy,'@/lib/hub/media':load('lib/hub/media.ts')};
 const {eligibleTicketPayment,issueEventTickets,checkIn}=load('lib/server/ticketing.ts',modules);
 const req=new Request('https://example.test/api/hub/ticketing');
 (async()=>{

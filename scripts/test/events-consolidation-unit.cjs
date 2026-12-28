@@ -1,0 +1,26 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),ts=require('typescript');
+function load(path,mocks={}){const mod={exports:{}};const out=ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2020,module:ts.ModuleKind.CommonJS,esModuleInterop:true}});new Function('require','module','exports',out.outputText)(key=>key in mocks?mocks[key]:require(key),mod,mod.exports);return mod.exports;}
+const routes=load('lib/event-routes.ts'),cal=load('lib/event-calendar.ts'),policy=load('lib/hub/ticketing.ts'),cms=load('lib/cms.ts'),catalog=load('lib/event-catalogue.ts',{'./event-routes':routes,'./cms':cms,'./event-calendar':cal,'./hub/ticketing':policy});
+assert.equal(routes.legacyFestivalHref({record:'old',kind:'sponsorship'}),'/hub/ticketing?record=old&kind=sponsorship&tab=sponsorship');
+assert.equal(routes.legacyFestivalHref({scope:'review',record:'old'}),'/admin/ticketing?record=old');
+assert.equal(routes.legacyFestivalHref({scope:'mine',record:'old'}),'/hub/my?record=old');
+const root={id:'root',kind:'festival-event',status:'approved',title:'Ọlọ́jọ́ Festival',description:'Celebration',createdAt:'2026-01-01',fields:{date:'2027-01-05',eventEndDate:'2027-01-08',endDate:'2027-01-03',location:'Ilé-Ifẹ̀ Palace',price:1000,capacity:20},unitsCommitted:5};
+const vip={...root,id:'vip',fields:{eventRef:'root',ticketCategory:'VIP',price:2500,capacity:7},unitsCommitted:2};
+const free={...root,id:'free',kind:'community-event',title:'Community meeting',fields:{date:'2027-02-01',location:'Town hall',capacity:10},actionSlots:3};
+const published=[{id:'cms1',cmsSlug:'announcement',title:{en:'Olojo Festival'},date:'2027-01-05',location:'Ile-Ife Palace',image:'/ife/olojo.webp'},{id:'cms2',cmsSlug:'linked',title:{en:'Ticketed programme'},date:'2027-01-07',liveRecordId:'root'},{id:'cms3',cmsSlug:'standalone',title:{en:'Other festival'},date:'2027-03-01',categoryKey:'festival',location:'Hall'}];
+let events=catalog.buildEventCatalogue(published,[root,vip,free],'2027-01-01');
+assert.equal(events.length,3);
+const paid=events.find(e=>e.recordId==='root');assert.equal(paid.admission,'tickets');assert.equal(paid.categories.length,2);assert.equal(paid.categories[1].id,'vip');assert.equal(paid.categories[1].available,5);assert.equal(paid.categories[0].available,15);assert(paid.aliases.includes('cms:cms1'));assert(paid.aliases.includes('cms:cms2'));assert(paid.aliases.includes('vip'));assert.equal(paid.references.length,2);assert.equal(paid.endDate,'2027-01-08');assert.equal(paid.image,'/ife/olojo.webp');
+assert.equal(events.find(e=>e.recordId==='free').available,7);
+assert.equal(events.find(e=>e.id==='cms:cms3').admission,'information');assert.equal(events.find(e=>e.id==='cms:cms3').categories.length,0);
+assert.equal(catalog.selectCatalogue(events,'festivals','','2027-01-01').length,2);
+assert.equal(catalog.selectCatalogue(events,'registrations','','2027-01-01').length,1);
+assert.equal(catalog.selectCatalogue(events,'events','','2027-02-01','vip')[0].recordId,'root');
+events=catalog.buildEventCatalogue(published,[root,vip,free],'2027-01-06');
+assert.equal(events.find(e=>e.recordId==='root').salesOpen,false);
+assert.equal(catalog.isPastEvent(events.find(e=>e.recordId==='root'),'2027-01-06'),false);
+assert.equal(catalog.isPastEvent(events.find(e=>e.recordId==='root'),'2027-01-09'),true);
+const ambiguous=catalog.buildEventCatalogue([published[0]],[root,{...root,id:'other'}],'2027-01-01');
+assert.equal(ambiguous.length,3);assert.equal(ambiguous.find(e=>e.id==='cms:cms1').admission,'information');
+const orphan=catalog.buildEventCatalogue([{...published[0],liveRecordId:'unpublished'}],[root],'2027-01-01');assert.equal(orphan.length,2);assert.equal(orphan.find(e=>e.id==='cms:cms1').admission,'information');
+console.log('PASS: legacy URLs, explicit or unambiguous CMS/HUB linking, no fake inventory, original IDs/ticket tiers, free availability, archive dates, search filters and saved event aliases.');
