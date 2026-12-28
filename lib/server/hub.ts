@@ -1,3 +1,4 @@
+import {normaliseListingCategory} from './business-categories';
 import {enabledFilter} from '@/lib/auth/account-state';
 import mongoose from 'mongoose';
 import {prepareAttachments} from './media';
@@ -75,7 +76,8 @@ export function publicRecord(r:HubRecord,a:UserPublic|null,kind:Kind):HubRecord{
 export async function getRecords(request:Request){
   const url=new URL(request.url),module=url.searchParams.get('module')||'',mode=url.searchParams.get('scope')||'public',kindId=url.searchParams.get('kind')||'',q=cleanText(url.searchParams.get('q'),120).toLowerCase();
   const a=await actorFor(request,false);const db=await database();
-  let valid=kinds.filter(k=>(!module||k.module===module)&&(!kindId||k.id===kindId));
+  const requestedKinds=(url.searchParams.get('kinds')||'').split(',').filter(Boolean);
+  let valid=kinds.filter(k=>(!module||k.module===module)&&(!kindId||k.id===kindId)&&(!requestedKinds.length||requestedKinds.includes(k.id)));
   if(mode==='mine'&&!a)throw new HttpError(401,'Please sign in.');
   if(mode==='review'){if(!a)throw new HttpError(401,'Please sign in.');valid=valid.filter(k=>canModerate(k,a));}
   const filter:any={kind:{$in:valid.map(k=>k.id)}};const recordId=cleanText(url.searchParams.get('record'),64);if(recordId)filter.id=recordId;const quarter=url.searchParams.get('quarter');if(quarter){if(!(traditionalQuarters as readonly string[]).includes(quarter))throw new HttpError(400,'Invalid Quarter');filter['fields.quarter']=quarter;}
@@ -89,6 +91,10 @@ export async function getRecords(request:Request){
     const ids=list.filter(r=>r.kind==='townhall').map(r=>r.id);
     const mine=ids.length?await db.collection('hub_actions').find({recordId:{$in:ids},actorId:a.id,action:'rsvp',status:{$in:['approved','in_progress','resolved']}}).toArray():[];
     for(const r of list)if(mine.some(x=>x.recordId===r.id)){const full=result.find(x=>x.id===r.id);if(full?.fields.meeting)r.fields.meeting=full.fields.meeting;}
+  }
+  if(list.some(r=>['service','vendor'].includes(r.kind)&&r.fields.categoryId||r.kind==='vendor'&&r.fields.businessCategoryId)){
+    const {listBusinessCategories}=await import('./business-categories'),categories=await listBusinessCategories();
+    for(const r of list){const key=r.kind==='service'?'category':r.kind==='vendor'?'businessCategory':'';if(key){const c=categories.find(c=>c.id===r.fields[key+'Id']);if(c)r.fields[key]=c.name.en;}}
   }
   // Totals derive from verified settled payments only, not from visitor submitted data.
   const refs=list.map(r=>r.id);
@@ -111,6 +117,7 @@ export async function createRecord(request:Request,body:any){
   const title=cleanText(body.title,180),description=cleanText(body.description,6000);
   if(!title||!description)throw new HttpError(400,'Title and description are required.');
   const fields=validatedFields(kind,body.fields||{}),db=await database();
+  await normaliseListingCategory(kind.id,fields);
   if(kind.id==='audience'&&fields.date&&String(fields.date)<new Date().toLocaleDateString('sv-SE',{timeZone:'Africa/Lagos'}))throw new HttpError(400,'Choose today or a future preferred date.');
   if(kind.id==='festival-event')await validateEventTier(fields);
   if(kind.id==='expense'){const project=await db.collection('hub_records').findOne({id:fields.projectRef,kind:'project',status:{$in:['approved','in_progress','resolved']}});if(!project)throw new HttpError(400,'Use a valid project reference.');}
@@ -121,7 +128,12 @@ export async function createRecord(request:Request,body:any){
   const now=new Date().toISOString(),record:HubRecord={id:randomUUID(),kind:kind.id,title,titleYo:cleanText(body.titleYo,180),description,descriptionYo:cleanText(body.descriptionYo,6000),fields,status:'pending',ownerId:a.id,createdAt:now,updatedAt:now,history:[{status:'pending',at:now}]};
   let alerts:string[]=[];
   const session=await mongoose.startSession();
-  try{await session.withTransaction(async()=>{record.attachments=await prepareAttachments(body.attachments,a,record.id,[],session);await db.collection<HubRecord>('hub_records').insertOne(record,{session});alerts=await queueApprovalAlerts(db,a,{target:{type:'record',id:record.id},label:kind.label,roles:approvalRolesForKind(kind),revision:now},session);});}catch(e:any){if(e?.code===11000&&kind.id==='festival-event')throw new HttpError(409,'This ticket category already exists.');throw e;}finally{await session.endSession();}
+  try{await session.withTransaction(async()=>{
+    if(kind.id==='vendor'){
+      await db.collection('hub_vendor_locks').updateOne({_id:a.id as any},{$inc:{version:1}},{upsert:true,session});
+      if(await db.collection('hub_records').findOne({kind:'vendor',ownerId:a.id,status:{$in:['pending','approved','in_progress']}},{session}))throw new HttpError(409,'You already have a vendor application or profile. Manage it in the vendor workspace.');
+    }
+    record.attachments=await prepareAttachments(body.attachments,a,record.id,[],session);await db.collection<HubRecord>('hub_records').insertOne(record,{session});alerts=await queueApprovalAlerts(db,a,{target:{type:'record',id:record.id},label:kind.label,roles:approvalRolesForKind(kind),revision:now},session);});}catch(e:any){if(e?.code===11000&&kind.id==='vendor')throw new HttpError(409,'Another vendor registration is being processed. Refresh your profile.');if(e?.code===11000&&kind.id==='festival-event')throw new HttpError(409,'This ticket category already exists.');throw e;}finally{await session.endSession();}
   await dispatchApprovalAlerts(alerts);
   await audit(a,'RECORD_SUBMITTED','ADMIN',record.id,{kind:kind.id});
   if(kind.id==='audience'){
@@ -161,6 +173,7 @@ export async function updateRecord(request:Request,body:any){
     const title=cleanText(body.title,180),description=cleanText(body.description,6000);
     if(!title||!description)throw new HttpError(400,'Title and description are required.');
     const fields=validatedFields(k,body.fields||{});
+    await normaliseListingCategory(k.id,fields,record.fields);
     if(k.id==='festival-event'){
       await validateEventTier(fields,record);
       if(!record.fields.eventRef&&(fields.date!==record.fields.date||fields.location!==record.fields.location)){

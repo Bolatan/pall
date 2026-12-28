@@ -1,3 +1,4 @@
+import {publicHubHref} from '@/lib/commerce-routes';
 import type {Db,Filter,Document} from 'mongodb';
 import {kinds} from '@/lib/hub/catalog';
 import {type AiSource,type AiHistory,type AiLanguage,type AiResponse,publicDetailKeys,normalize,tokens,related,rankSources,searchQuestion,officialQuestion} from '@/lib/hub/ai-assistant';
@@ -35,7 +36,7 @@ function sourceFrom(row:Document,language:AiLanguage):AiSource|null{
  }
  const title=safeString(language==='yo'?row.titleYo||row.title:row.title,240);
  const description=safeString(language==='yo'?row.descriptionYo||row.description:row.description,1500);
- return {id:row.id,kind:kind.id,origin:'hub',title,description,details,url:'/hub/'+kind.module+'?record='+encodeURIComponent(row.id)};
+ return {id:row.id,kind:kind.id,origin:'hub',title,description,details,url:publicHubHref(row.kind,kind.module,row.id)};
 }
 async function retrieve(db:Db,query:string,expanded:string[],language:AiLanguage,official:boolean){
  const words=tokens(query),lookup=Array.from(new Set([...words,...expanded,...related(words)])).slice(0,35);

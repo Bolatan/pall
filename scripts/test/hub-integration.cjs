@@ -138,9 +138,24 @@ async function run(){
  const records={};for(const [kind,fields,a] of fixtures){const r=await record(kind,fields,a);await approve(r);records[kind]=r;}
  const job=await request('/api/hub/actions','POST',{recordId:records.vacancy.id,action:'apply',message:'Application'},other.cookie,201);await request('/api/hub/actions','PATCH',{id:job.data.id,status:'approved'},buyer.cookie);check('all 15 module categories and listing-owner application review');
  const vendor=await record('vendor',{businessCategory:'Crafts',contact:'buyer@pall.test',verification:'Test registration'});await approve(vendor);const product=await record('product',{price:1000,stock:1,consent:true},buyer);await approve(product);
+ // The consolidated screens keep the same live records and preserve old URLs.
+ for(const [from,to] of [['/hub/marketplace','/marketplace'],['/hub/tourism','/tourism'],['/hub/directories','/directory']]){
+  const redirected=await fetch(base+from,{redirect:'manual'});assert([307,308].includes(redirected.status));assert.equal(new URL(redirected.headers.get('location'),base).pathname,to);assert((await fetch(base+to)).ok);
+ }
+ const sharedCats=(await request('/api/hub/business-categories')).data.categories;assert(sharedCats.some(c=>c.id==='education'));
+ assert.equal((await db.collection('hub_records').findOne({id:records.service.id})).fields.categoryId,'education');
+ const overview=(await request('/api/hub/vendor-workspace?view=overview','GET',undefined,buyer.cookie)).data;assert(overview.listings.some(r=>r._id.kind==='product'&&r.count===1));
+ const outsider=(await request('/api/hub/vendor-workspace?view=overview','GET',undefined,other.cookie)).data;assert(!outsider.listings.some(r=>r._id.kind==='product'));
+ await request('/api/hub/vendor-workspace?view=overview','GET',undefined,'',401);
+ const enquiry=await request('/api/hub/actions','POST',{recordId:product.id,action:'enquire',message:'Consolidated enquiry test'},other.cookie,201);
+ assert((await request('/api/hub/vendor-workspace?view=enquiries','GET',undefined,buyer.cookie)).data.actions.some(x=>x.id===enquiry.data.id));
+ assert(!(await request('/api/hub/vendor-workspace?view=enquiries','GET',undefined,other.cookie)).data.actions.some(x=>x.id===enquiry.data.id));
+ check('canonical commerce routes, shared category identity, owner dashboard and enquiry isolation');
  const purchase=async (provider,rec,qty=1,more={})=>(await request('/api/hub/payments','POST',{provider,recordId:rec.id,quantity:qty,...more},other.cookie)).data;
  const p=await purchase('paystack',product);await request('/api/hub/payments','POST',{provider:'paystack',recordId:product.id,quantity:1},buyer.cookie,409);
  await request('/api/hub/payments','POST',{operation:'verify',reference:p.reference},other.cookie).then(r=>assert.equal(r.data.state,'paid'));await request('/api/hub/payments','POST',{operation:'verify',reference:p.reference},other.cookie);
+ assert((await request('/api/hub/payments?scope=owned','GET',undefined,buyer.cookie)).data.payments.some(x=>x.reference===p.reference));
+ assert(!(await request('/api/hub/payments?scope=owned','GET',undefined,other.cookie)).data.payments.some(x=>x.reference===p.reference));
  const refund=(await request('/api/hub/refunds','POST',{reference:p.reference,amount:1000,reason:'Test refund'},other.cookie)).data;
  await request('/api/hub/refunds','PATCH',{id:refund.id,operation:'approve',note:'Test approval'},admin.cookie);
  await request('/api/hub/refunds','PATCH',{id:refund.id,operation:'verify'},other.cookie).then(r=>assert.equal(r.data.state,'processed'));

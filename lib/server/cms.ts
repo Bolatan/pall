@@ -1,3 +1,4 @@
+import {linkedCmsKinds} from '@/lib/commerce-routes';
 import {CMS_BULK_LIMIT,bulkCategoryField,bulkDateField,bulkUrgentField,bulkCategoryLabel,enumFields,type CmsBulkChanges,type CmsBulkResult} from '@/lib/cms';
 import {randomUUID} from 'node:crypto';
 import type {UserPublic} from '@/lib/auth/types';
@@ -485,6 +486,12 @@ export async function saveCms(actor:UserPublic,body:any){
   data[key]=shape(template[key],body.data[key],key);
  }
  data.id=old?.data.id||id;
+ if(linkedCmsKinds[section]&&body.data.liveRecordId===undefined&&old?.data.liveRecordId)data.liveRecordId=old.data.liveRecordId;
+ if(linkedCmsKinds[section]&&data.liveRecordId){
+  const linked=await db.collection('hub_records').findOne({id:data.liveRecordId,kind:linkedCmsKinds[section],status:'approved',sample:{$ne:true},deleted:{$ne:true},internal:{$ne:true},interview:{$ne:true},'fields.internal':{$ne:true},'fields.interview':{$ne:true},'fields.visibility':{$in:[null,'','public']}});
+  // Preserve an existing link if the listing was taken down; do not silently transfer its identity.
+  if(!linked&&data.liveRecordId!==old?.data.liveRecordId)throw new HttpError(400,'Select an approved public live listing of the matching kind.');
+ }
  if(['businesses','landmarks','quarters'].includes(section)&&data.coordinates){const {lat,lng}=data.coordinates;if(!Number.isFinite(lat)||!Number.isFinite(lng)||Math.abs(lat)>85.05112878||Math.abs(lng)>180)throw new HttpError(400,'Enter valid map coordinates or leave both at zero.');}
  if(section==='eventItems'&&data.endDate&&(!isCalendarDate(data.date)||!isCalendarDate(data.endDate)||data.endDate<data.date))throw new HttpError(400,'Event end date must be on or after the start date.');
  if(section==='royalLineage'&&(!Number.isInteger(data.successionNumber)||data.successionNumber<0||data.successionNumber>51))throw new HttpError(400,'Enter a succession number between 1 and 51, or 0 if unknown.');

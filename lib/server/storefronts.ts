@@ -12,7 +12,7 @@ export function buildStorefronts(products:HubRecord[],profiles:HubRecord[]):Stor
  const publishedProfiles=new Map<string,HubRecord>();
  for(const p of profiles)if(p.ownerId&&p.kind==='vendor'&&p.status==='approved'&&p.fields.storefrontPublic===true&&typeof p.fields.storefrontName==='string'&&p.fields.storefrontName.trim()&&!publishedProfiles.has(p.ownerId))publishedProfiles.set(p.ownerId,p);
  for(const p of products){
-  if(!p.ownerId||p.kind!=='product'||p.status!=='approved')continue;
+  if(!p.ownerId||p.kind!=='product'||p.status!=='approved'||(p as any).sample===true||(p as any).deleted===true||(p as any).internal===true||(p as any).interview===true||p.fields.internal===true||p.fields.interview===true||p.fields.visibility&&!['public',''].includes(String(p.fields.visibility)))continue;
   const id=storefrontId(p.ownerId),profile=publishedProfiles.get(p.ownerId);
   let store=groups.get(id);
   if(!store){store={id,name:profile?String(profile.fields.storefrontName):'Local vendor · '+id.slice(0,6).toUpperCase(),description:profile?String(profile.fields.storefrontDescription||''):'',category:profile?String(profile.fields.storefrontCategory||''):'',location:profile?String(profile.fields.storefrontLocation||''):'',products:[]};groups.set(id,store);}
