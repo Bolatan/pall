@@ -107,3 +107,6 @@ The `ife-showcase-v1` migration inserts 25 attributed editorial references into 
 - Chiefs, Isoro Priests and Emese are accessible from Palace navigation. Obaloran, Wasin and Obalaaye of Iraye are displayed in their respective Quarter cards, retaining their original CMS records and detail URLs.
 - Royal showcase sections may be edited by Palace Administrators and Super Administrators; existing publication workflow remains in effect.
 
+
+### Managing the Palace and Community directories
+In Website content management (`/admin/content`), select a section using the Palace & Community directories shortcuts or the Section dropdown. Add item creates a record; Edit changes existing content; Delete archives the record and removes it from the public site. Drafts and pending reviews remain private. Management controls are confined to Website content management; public directory pages remain read-only. Palace and Super Administrators can manage all sections; Union Officers retain their existing permissions and cannot mutate palace-restricted sections. Existing event-discovery verification, media permission and source requirements still apply. No new environment variables or database migrations are required.

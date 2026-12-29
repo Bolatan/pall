@@ -3,7 +3,7 @@
 import {useMemo,useState} from 'react';
 import {quarterChiefPlacement} from '@/lib/chief-placement';
 import Link from 'next/link';
-import {Crown,MapPin,Search,ArrowRight,FileEdit} from '@/components/icons';
+import {Crown,MapPin,Search,ArrowRight} from '@/components/icons';
 import {HeroBackdrop} from '@/components/hero-backdrop';
 import {RoyalPortrait,RoyalImageCredit} from '@/components/royal-portrait';
 import {CmsRichText} from '@/components/cms-content-view';
@@ -15,11 +15,9 @@ import {Button} from '@/components/ui/button';
 import {Input} from '@/components/ui/input';
 import {Dialog,DialogContent,DialogHeader,DialogTitle,DialogDescription} from '@/components/ui/dialog';
 import {useLanguage} from '@/components/language-provider';
-import {useAuth} from '@/components/auth-provider';
 import {useCommunity} from '@/components/community-provider';
 import {ifeImages} from '@/lib/ife-theme';
 import {asText,safeMediaUrl} from '@/lib/cms';
-import {isContentAdmin} from '@/lib/content';
 import type {ChiefExt} from '@/lib/community-store';
 
 const evidenceLabel=(chief:ChiefExt,yo:boolean)=>chief.evidence==='historical'?(yo?'Àkọsílẹ̀ ìtàn':'Historical office'):chief.evidence==='appointment'?(yo?'Ìkéde ìyàn':'Appointment announced'):chief.evidence==='recent'?(yo?'Àkọsílẹ̀ tuntun':'Recently documented'):'';
@@ -46,7 +44,7 @@ function ChiefImage({chief,language}:{chief:ChiefExt;language:string}){
 }
 export default function ChiefsPage(){
  const {t,language}=useLanguage(),yo=language==='yo';
- const {user}=useAuth(),{publishedChiefs:allChiefs}=useCommunity();
+ const {publishedChiefs:allChiefs}=useCommunity();
  const publishedChiefs=useMemo(()=>allChiefs.filter(c=>!quarterChiefPlacement(c)),[allChiefs]);
  const [search,setSearch]=useState(''),[quarter,setQuarter]=useState('all'),[selected,setSelected]=useState<ChiefExt|null>(null);
  const quarters=useMemo(()=>Array.from(new Set(publishedChiefs.map(c=>asText(c.quarter)).filter(Boolean))),[publishedChiefs]);
@@ -56,7 +54,7 @@ export default function ChiefsPage(){
    <HeroBackdrop src={ifeImages.oranmiyan} alt="Opa Oranmiyan at the Oranmiyan grove"/>
    <div className="container relative z-10 mx-auto flex min-h-[25vh] flex-col justify-end px-4 py-8 lg:px-8">
     <div className="flex flex-wrap justify-between gap-3 mb-3"><Badge className="w-fit border-[#d6b86e] bg-[#10382a] text-[#f7e4b3]"><Crown className="mr-1.5 h-3.5 w-3.5"/>{yo?'Ìgbìmọ̀ Àtijọ́':'Traditional Council'}</Badge>
-    {isContentAdmin(user?.role)&&<Button asChild size="sm" className="bg-[#e0b65e] text-[#142a20] hover:bg-[#efc97b]"><Link href="/admin/content"><FileEdit className="mr-2 h-4 w-4"/>{yo?'Ṣàtúnṣe àkọsílẹ̀':'Manage chief profiles'}</Link></Button>}</div>
+    </div>
     <h1 className="font-display text-3xl font-bold text-white sm:text-4xl lg:text-5xl">{t('chiefs.title')}</h1>
     <p className="mt-3 max-w-2xl text-white">{yo?'Àwọn ìjòyè, orúkọ oyè àti ìtàn ìgbìmọ̀ ìbílẹ̀ Ilé-Ifẹ̀.':'Discover the traditional offices of Ilé-Ifẹ̀, their documented holders and the six historic quarters.'}</p>
    </div>

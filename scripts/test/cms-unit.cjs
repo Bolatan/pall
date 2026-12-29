@@ -518,6 +518,42 @@ const actor={id:'admin',name:'Admin Test',role:'SUPER_ADMIN'};
  const eventBulk=await cms.bulkEditCms(actor,{section:'eventItems',items:[{id:storedEvent.id,revision:storedEvent.revision}],changes:{category:'festival'}});
  assert.equal(eventBulk.updated,1);assert.equal(storedEvent.data.category.en,'Festival');assert.equal(storedEvent.data.categoryKey,'festival');
  console.log('PASS: bulk editing, partial success, revision conflicts, role/section checks, date/category validation, sample review, publication safeguards, and rich text/media/author preservation.');
+ // Verify complete editorial lifecycle for every recently added directory and related Palace records.
+ const directoryCases=policy.cmsDirectoryGroups.flatMap(group=>group.sections);
+ const bilingual=en=>({en,yo:''});
+ const palaceAdmin={id:'palace-editor',name:'Palace editor',role:'PALACE_ADMIN'};
+ const union={id:'union-editor',name:'Union editor',role:'UNION_OFFICER'};
+ for(const section of directoryCases){
+  assert(cfg.sections[section]&&policy.contentTemplates[section]&&policy.sectionRoutes[section],section);
+  assert(policy.canManageCmsSection(actor.role,section));assert(policy.canManageCmsSection(palaceAdmin.role,section));
+  assert(!policy.canManageCmsSection('MEMBER',section));
+  const data=structuredClone(policy.contentTemplates[section]),name='CRUD test '+section;
+  if('name' in data)data.name=typeof data.name==='string'?name:bilingual(name);
+  if('title' in data)data.title=typeof data.title==='string'?name:bilingual(name);
+  if('sourceUrl' in data){data.sourceUrl='https://example.com/directory-test';data.sourceLabel='Test source';}
+  if(section==='palaceDepartments'){data.head='Test Department Head';data.supportingStaff=bilingual('Test staff');}
+  if(section==='ooniNews'){data.date='2026-12-29';data.publisher='Test publisher';}
+  if(section==='ooniGallery'){data.type='photo';data.src='/ife/palace.webp';}
+  const create={section,operation:'create',data,status:'draft',mediaIds:[]};
+  if(!policy.canManageCmsSection(union.role,section))await assert.rejects(()=>cms.saveCms(union,create),e=>e.status===403);
+  const draft=(await cms.saveCms(palaceAdmin,create)).item;
+  const read=async()=>((await cms.publicCmsContent())[section]).find(r=>r.id===draft.data.id);
+  assert.equal(await read(),undefined,section+' draft leaked');
+  const updatedData={...draft.data};
+  if('title' in updatedData)updatedData.title=typeof updatedData.title==='string'?name+' edited':bilingual(name+' edited');
+  else updatedData.name=typeof updatedData.name==='string'?name+' edited':bilingual(name+' edited');
+  const published=(await cms.saveCms(palaceAdmin,{...create,operation:'update',id:draft.id,revision:draft.revision,data:updatedData,status:'published',slug:draft.slug})).item;
+  assert.equal(published.revision,draft.revision+1);assert.equal(policy.itemTitle(await read()),name+' edited');
+  const deletion={section,operation:'delete',id:published.id,revision:published.revision};
+  if(!policy.canManageCmsSection(union.role,section)){
+   await assert.rejects(()=>cms.saveCms(union,{...create,operation:'update',id:published.id,revision:published.revision}),e=>e.status===403);
+   await assert.rejects(()=>cms.saveCms(union,deletion),e=>e.status===403);
+  }
+  await cms.saveCms(palaceAdmin,deletion);
+  assert.equal(await read(),undefined,section+' deleted record leaked');
+  assert(tables.site_cms_items.some(r=>r.id===published.id&&r.deleted&&r.status==='archived'));
+ }
+ console.log('PASS: all recent Palace and Community sections support create, edit, publish, delete and enforce editorial roles.');
  const models=load('lib/models/index.ts');for(const model of Object.values(models)){if(!model?.schema?.indexes)continue;const indexes=model.schema.indexes(),keys=indexes.map(([key])=>JSON.stringify(key));assert.equal(new Set(keys).size,keys.length,model.modelName+' has duplicate indexes');}
  const biz=models.Business.schema.indexes();assert.equal(biz.filter(([k])=>k.phone===1).length,1);assert.equal(biz.find(([k])=>k.phone===1)[1].sparse,true);
  assert.equal(models.User.schema.indexes().find(([k])=>k.email===1)[1].unique,true);

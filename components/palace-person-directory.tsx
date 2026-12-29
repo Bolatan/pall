@@ -2,7 +2,7 @@
 
 import {useMemo,useState} from 'react';
 import Link from 'next/link';
-import {Crown,MapPin,Search,ArrowRight,FileEdit} from '@/components/icons';
+import {Crown,MapPin,Search,ArrowRight} from '@/components/icons';
 import {HeroBackdrop} from '@/components/hero-backdrop';
 import {RoyalPortrait,RoyalImageCredit} from '@/components/royal-portrait';
 import {CmsRichText} from '@/components/cms-content-view';
@@ -12,10 +12,8 @@ import {Button} from '@/components/ui/button';
 import {Input} from '@/components/ui/input';
 import {Dialog,DialogContent,DialogHeader,DialogTitle,DialogDescription} from '@/components/ui/dialog';
 import {useLanguage} from '@/components/language-provider';
-import {useAuth} from '@/components/auth-provider';
 import {ifeImages} from '@/lib/ife-theme';
 import {asText,safeMediaUrl} from '@/lib/cms';
-import {isContentAdmin} from '@/lib/content';
 import {isoroPriests,emese,type ShowcaseRow} from '@/lib/data';
 
 const evidenceLabel=(chief:ShowcaseRow,yo:boolean)=>chief.evidence==='historical'?(yo?'Àkọsílẹ̀ ìtàn':'Historical office'):chief.evidence==='appointment'?(yo?'Ìkéde ìyàn':'Appointment announced'):chief.evidence==='recent'?(yo?'Àkọsílẹ̀ ẹ̀rí':'Documented profile'):'';
@@ -43,7 +41,7 @@ function ChiefImage({chief,language}:{chief:ShowcaseRow;language:string}){
 export function PalacePersonDirectory({section}:{section:'isoroPriests'|'emese'}){
  const {language}=useLanguage(),yo=language==='yo',isIsoro=section==='isoroPriests';
  const title=isIsoro?(yo?'Àwọn Ìsòrò':'Isoro Priests'):'Emese';
- const {user}=useAuth(),publishedChiefs=isIsoro?isoroPriests:emese;
+ const publishedChiefs=isIsoro?isoroPriests:emese;
  const [search,setSearch]=useState(''),[quarter,setQuarter]=useState('all'),[selected,setSelected]=useState<ShowcaseRow|null>(null);
  const quarters=useMemo(()=>Array.from(new Set(publishedChiefs.map(c=>asText(c.quarter)).filter(Boolean))),[publishedChiefs]);
  const filtered=useMemo(()=>publishedChiefs.filter(c=>(quarter==='all'||asText(c.quarter)===quarter)&&[c.name,c.title,c.quarter,c.bio].some(v=>[asText(v,language),asText(v,'en')].some(s=>s.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())))).sort((a,b)=>a.order-b.order),[publishedChiefs,quarter,search,language]);
@@ -52,7 +50,7 @@ export function PalacePersonDirectory({section}:{section:'isoroPriests'|'emese'}
    <HeroBackdrop src={ifeImages.oranmiyan} alt="Opa Oranmiyan at the Oranmiyan grove"/>
    <div className="container relative z-10 mx-auto flex min-h-[25vh] flex-col justify-end px-4 py-8 lg:px-8">
     <div className="flex flex-wrap justify-between gap-3 mb-3"><Badge className="w-fit border-[#d6b86e] bg-[#10382a] text-[#f7e4b3]"><Crown className="mr-1.5 h-3.5 w-3.5"/>{yo?'Ààfin Ọọ̀ni':'Palace'}</Badge>
-    {isContentAdmin(user?.role)&&user?.role!=='UNION_OFFICER'&&<Button asChild size="sm" className="bg-[#e0b65e] text-[#142a20] hover:bg-[#efc97b]"><Link href="/admin/content"><FileEdit className="mr-2 h-4 w-4"/>{yo?'Ṣàtúnṣe àkọsílẹ̀':'Manage profiles'}</Link></Button>}</div>
+    </div>
     <h1 className="font-display text-3xl font-bold text-white sm:text-4xl lg:text-5xl">{title}</h1>
     <p className="mt-3 max-w-2xl text-white">{isIsoro?(yo?'Mọ àwọn oyè ìsòrò àti àwọn àkọsílẹ̀ wọn ní Ilé-Ifẹ̀.':'Explore documented traditional priestly offices and profiles in Ilé-Ifẹ̀.'):(yo?'Mọ àwọn olùrànlọ́wọ́ ààfin Ọọ̀ni àti ipa wọn.':'Explore the traditional palace attendants and their documented roles.')}<Link href="/palace" className="ml-2 underline">{yo?'Padà sí ààfin':'Back to Palace'}</Link></p>
    </div>
