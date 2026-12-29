@@ -58,7 +58,7 @@ const photos=load('lib/reference-photos.ts'),heritageRefs=load('lib/heritage-ref
 const marketRefs=load('lib/marketplace-references.ts',{'./reference-photos':photos,'./business-categories':load('lib/business-categories.ts')});
 const chiefRefs=load('lib/chief-references.ts');
 const experience=load('lib/royal-experience.ts',{'./cms':policy,'./event-calendar':calendar});
-const cmsMocks={'@/lib/hub/catalog':load('lib/hub/catalog.ts',{'./countries':load('lib/hub/countries.ts')}),'@/lib/commerce-routes':load('lib/commerce-routes.ts'),'./approval-alerts':{notifyApproval:async()=>{}},'@/lib/royal-experience':experience,'@/lib/chief-references':chiefRefs,'@/lib/marketplace-references':marketRefs,'@/lib/reference-photos':photos,'@/lib/heritage-references':heritageRefs,'@/lib/event-references':eventRefs,'@/lib/event-calendar':calendar,'@/lib/landmark-references':landmarks,'@/lib/royal-lineage-references':royal,'@/lib/quarter-locations':quarterReferences,'@/lib/explore-map':map,'./business-categories':categoryService,'./db':{database:async()=>db,HttpError},'@/lib/content':cfg,'@/lib/cms':policy};
+const cmsMocks={'@/lib/hub/catalog':load('lib/hub/catalog.ts',{'./countries':load('lib/hub/countries.ts')}),'@/lib/commerce-routes':load('lib/commerce-routes.ts'),'./approval-alerts':{notifyApproval:async()=>{}},'@/lib/royal-experience':experience,'@/lib/chief-references':chiefRefs,'@/lib/marketplace-references':marketRefs,'@/lib/reference-photos':photos,'@/lib/heritage-references':heritageRefs,'@/lib/event-references':eventRefs,'@/lib/event-discovery':discovery,'@/lib/event-calendar':calendar,'@/lib/landmark-references':landmarks,'@/lib/royal-lineage-references':royal,'@/lib/quarter-locations':quarterReferences,'@/lib/explore-map':map,'./business-categories':categoryService,'./db':{database:async()=>db,HttpError},'@/lib/content':cfg,'@/lib/cms':policy};
 let cms=load('lib/server/cms.ts',cmsMocks);
 const actor={id:'admin',name:'Admin Test',role:'SUPER_ADMIN'};
 (async()=>{
@@ -201,6 +201,18 @@ const actor={id:'admin',name:'Admin Test',role:'SUPER_ADMIN'};
  await assert.rejects(()=>cms.saveCms(actor,{operation:'update',section:'eventItems',id:discovered.id,revision:discovered.revision,data:{...discovered.data,discoveryImported:false},status:'published',slug:discovered.slug,mediaIds:[]}),e=>e.status===400);
  assert.equal(discovered.status,'pending_review');
  tables.site_cms_items.splice(tables.site_cms_items.indexOf(discovered),1);
+ const incomplete=discovery.assessEvent({title:'Ile-Ife Community Heritage Workshop',description:'Upcoming workshop in Ile-Ife; date to be announced.',url:'https://example.org/heritage-workshop'},'2026-12-27');
+ assert.equal(incomplete.outcome,'needs_verification');assert(await cms.insertDiscoveredEvent(db,{...incomplete.data,id:'test-incomplete'}));
+ const candidateRow=tables.site_cms_items.find(x=>x.data.id==='test-incomplete');
+ assert.equal(candidateRow.status,'pending_review');assert(!policy.cmsVisible(candidateRow));assert(!candidateRow.data.date);
+ assert((await cms.listCms(new URLSearchParams({section:'eventItems',status:'needs_verification'}))).items.some(x=>x.id===candidateRow.id));
+ await assert.rejects(()=>cms.saveCms(actor,{operation:'update',section:'eventItems',id:candidateRow.id,revision:candidateRow.revision,data:{...candidateRow.data,sourceVerified:true,sourceCheckedAt:'',discoveryImported:false},status:'published',slug:candidateRow.slug,mediaIds:[]}),e=>e.status===400);
+ await assert.rejects(()=>cms.saveCms(actor,{operation:'update',section:'eventItems',id:candidateRow.id,revision:candidateRow.revision,data:{...candidateRow.data,sourceVerified:true},status:'pending_review',slug:candidateRow.slug,mediaIds:[]}),e=>e.status===400);
+ const bulkIncomplete=await cms.bulkEditCms(actor,{section:'eventItems',items:[{id:candidateRow.id,revision:candidateRow.revision}],changes:{status:'published'},confirmReviewed:true});assert.equal(bulkIncomplete.failed,1);
+ const dated=discovery.discoverEvent({title:'Ile-Ife Community Heritage Workshop',description:'Upcoming workshop in Ile-Ife on 25 January 2027.',url:'https://example.org/heritage-workshop'},'2026-12-27');
+ assert(await cms.refreshDiscoveredEventReview(db,candidateRow.id,dated));assert.equal(candidateRow.status,'pending_review');assert.equal(candidateRow.data.date,'2027-01-25');assert.equal(candidateRow.data.discoveryNeedsVerification,false);assert(!candidateRow.data.sourceVerified);assert(!policy.cmsVisible(candidateRow));
+ assert(!await cms.refreshDiscoveredEventReview(db,candidateRow.id,dated));
+ tables.site_cms_items.splice(tables.site_cms_items.indexOf(candidateRow),1);
  console.log('PASS: licensed event photos, preserved admin media, cultural archive and review-only discovered items.');
  n=tables.site_cms_items.length;
  const importedEvents=tables.site_cms_items.filter(x=>x.section==='eventItems'&&x.data.sourceCheckedAt==='2026-12-27');
