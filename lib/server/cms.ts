@@ -5,7 +5,7 @@ import {randomUUID} from 'node:crypto';
 import type {UserPublic} from '@/lib/auth/types';
 import {database,HttpError} from './db';
 import {contentSeeds} from '@/lib/content';
-import {type CmsItem,type CmsStatus,type CmsMedia,cmsStatuses,contentTemplates,sectionLabels,itemTitle,itemDescription,slugify,legacyStatus,publicationStatusSections,accessLevel,cmsVisible,sanitizeRichText,plainText,safeMediaUrl,cmsUrl,normalizeRoyalHonorific,normalizeCmsEditorial} from '@/lib/cms';
+import {type CmsItem,type CmsStatus,type CmsMedia,cmsStatuses,contentTemplates,sectionLabels,itemTitle,itemDescription,slugify,legacyStatus,publicationStatusSections,accessLevel,cmsVisible,sanitizeRichText,plainText,safeMediaUrl,cmsUrl,normalizeRoyalHonorific,normalizeCmsEditorial,asText} from '@/lib/cms';
 import {listBusinessCategories} from "./business-categories";
 import {featuredNewsMedia} from "@/lib/cms";
 import {quarterReferences,findQuarterReference,locationText,matchesReferenceCoordinates} from '@/lib/quarter-locations';
@@ -13,6 +13,7 @@ import {royalReferences,referenceMatches,royalReferenceData,untouchedRoyalSeed,c
 import {landmarkReferences,landmarkReferenceData,landmarkReferenceMatches,untouchedLandmarkSeed} from '@/lib/landmark-references';
 import {validCoordinates} from '@/lib/explore-map';
 import {eventReferences,eventReferenceData,eventReferenceMatches} from '@/lib/event-references';
+import {sameDiscoveredEvent} from '@/lib/event-discovery';
 import {eventReferencePhotos} from '@/lib/reference-photos';
 import {heritageReferences,heritageReferenceData,heritageReferenceMatches} from '@/lib/heritage-references';
 import {isCalendarDate} from '@/lib/event-calendar';
@@ -302,10 +303,12 @@ export async function insertDiscoveredEvent(db:DB,data:Record<string,any>){
 // A newly dated announcement may resolve an untouched recurring-festival reminder.
 export async function refreshDiscoveredEventReview(db:DB,id:string,candidate:Record<string,any>){
  const col=collection(db),row=await col.findOne({id,section:'eventItems',status:'pending_review',deleted:{$ne:true}});
- if(!row||row.sample||row.authorId!=='system'||row.authorName!=='Sourced event announcement'||!row.history?.length||row.history.some(h=>h.by!=='system')||row.data.date||row.data.discoveryImported||accessLevel(row.data)!=='public'||!isCalendarDate(candidate.date))return false;
- if(!eventReferences.some(ref=>ref.reviewOnly&&eventReferenceMatches(ref,row)&&eventReferenceMatches(ref,{data:candidate})))return false;
- const now=new Date().toISOString(),data={...row.data,date:candidate.date,endDate:candidate.endDate,sourceUrl:candidate.sourceUrl,sourceLabel:candidate.sourceLabel,sourceCheckedAt:candidate.sourceCheckedAt,sourceEvidence:candidate.sourceEvidence,sourceVerified:false,discoveryImported:true,provisional:true,admissionNote:candidate.admissionNote};
- const result=await col.updateOne({id,revision:row.revision,status:'pending_review',deleted:{$ne:true}},{$set:{data,updatedAt:now,searchText:searchText(data,row.seoTitle,row.seoDescription)},$inc:{revision:1},$push:{history:{$each:[{at:now,by:'system',name:'Automated event discovery',action:'found a dated announcement for recurring festival review',status:'pending_review'}],$slice:-50}}});
+ if(!row||row.sample||row.authorId!=='system'||!row.history?.length||row.history.some(h=>h.by!=='system')||row.data.sourceVerified||accessLevel(row.data)!=='public'||!isCalendarDate(candidate.date)||candidate.discoveryNeedsVerification===true)return false;
+ const recurring=row.authorName==='Sourced event announcement'&&!row.data.date&&!row.data.discoveryImported&&eventReferences.some(ref=>ref.reviewOnly&&eventReferenceMatches(ref,row)&&eventReferenceMatches(ref,{data:candidate}));
+ const incomplete=row.authorName==='Automated event discovery'&&row.data.discoveryImported===true&&row.data.discoveryNeedsVerification===true&&sameDiscoveredEvent(candidate as {title:any;date:string;endDate?:string;sourceUrl:string},row);
+ if(!recurring&&!incomplete)return false;
+ const now=new Date().toISOString(),data={...row.data,date:candidate.date,endDate:candidate.endDate,sourceUrl:candidate.sourceUrl,sourceLabel:candidate.sourceLabel,sourceCheckedAt:candidate.sourceCheckedAt,sourceEvidence:candidate.sourceEvidence,sourceVerified:false,discoveryImported:true,discoveryNeedsVerification:false,discoveryReason:'dated',provisional:true,admissionNote:candidate.admissionNote,...(incomplete?{location:candidate.location,organizer:candidate.organizer}: {})};
+ const result=await col.updateOne({id,revision:row.revision,status:'pending_review',deleted:{$ne:true}},{$set:{data,updatedAt:now,searchText:searchText(data,row.seoTitle,row.seoDescription)},$inc:{revision:1},$push:{history:{$each:[{at:now,by:'system',name:'Automated event discovery',action:'found stronger dated evidence for event review',status:'pending_review'}],$slice:-50}}});
  return result.modifiedCount===1;
 }
 // Public directory and catalogue references are deliberately separate from Hub commerce.
@@ -386,7 +389,7 @@ export function cmsPublicData(row:CmsItem):Record<string,any>{
  row=normalizeCmsItem(row);
  const data={...row.data};
  if(row.section==='newsItems')data.featuredMediaId=featuredNewsMedia(data,row.media)?.id||'';
- for(const k of ['consentGiver','consentForm','contributorId','rejectionReason','sourceEvidence','discoveryImported','sourceVerified','rsvps','broadcastLogs','createdBy','ownerName','email'])delete data[k];
+ for(const k of ['consentGiver','consentForm','contributorId','rejectionReason','sourceEvidence','discoveryImported','discoveryNeedsVerification','discoveryReason','sourceVerified','rsvps','broadcastLogs','createdBy','ownerName','email'])delete data[k];
  if(publicationStatusSections.includes(row.section))data.status='published';
  if(row.section==='vendors')delete data.phone;
  return {...data,cmsSlug:row.slug,cmsFeatured:row.featured,cmsMedia:row.media||[],cmsRichText:row.richText||{},cmsAuthor:normalizeRoyalHonorific(row.authorId==='system'?(typeof data.author==='string'&&data.author?data.author:'Community archive'):(row.authorName||'')),cmsPublishedAt:row.publishedAt};
@@ -411,6 +414,7 @@ export async function listCms(params:URLSearchParams){
  const query:Record<string,any>={deleted:{$ne:true}},section=params.get('section')||'',status=params.get('status')||'',q=text(params.get('q'),120);
  if(section&&validSection(section))query.section=section;
  if(cmsStatuses.includes(status as CmsStatus))query.status=status;
+ if(section==='eventItems'&&status==='needs_verification'){query.status='pending_review';query['data.discoveryImported']=true;query['data.discoveryNeedsVerification']=true;}
  const id=text(params.get('id'),180);if(id)query.id=id;
  if(q)query.searchText={$regex:escapeRegex(q),$options:'i'};
  const page=Math.max(1,Math.min(10000,Math.floor(Number(params.get('page'))||1))),limit=20;
@@ -455,6 +459,8 @@ async function getMedia(db:DB,actor:UserPublic,id:string,raw:any,old?:Stored,new
  }
  return result;
 }
+const needsVenueCheck=(data:Record<string,any>)=>['location_unconfirmed','location_date_unconfirmed'].includes(data.discoveryReason);
+const verifiedVenue=(data:Record<string,any>)=>{const venue=asText(data.location).trim();return !!venue&&!/to confirm|to be confirmed|unconfirmed|unknown|tbc/i.test(venue);};
 function validatePublication(section:string,data:Record<string,any>,sample:boolean,confirmed:boolean){
  if(section==='eventItems'&&data.homepageTheme&&(data.categoryKey!=='festival'||data.provisional||!isCalendarDate(data.date)||data.endDate&&(!isCalendarDate(data.endDate)||data.endDate<data.date)))throw new HttpError(400,'Homepage festival themes require confirmed festival dates.');
  if(section==='eventItems'&&data.heroVideoUrl&&!safeHeroVideo(data.heroVideoUrl))throw new HttpError(400,'Use an uploaded MP4/WebM video or a secure direct video URL.');
@@ -462,7 +468,8 @@ function validatePublication(section:string,data:Record<string,any>,sample:boole
  if(section==='landmarks'&&Array.isArray(data.hotspots)&&data.hotspots.length&&(data.hotspots.length>20||imageHotspots(data.hotspots).length!==data.hotspots.length||!safeMediaUrl(data.panoramaUrl)))throw new HttpError(400,'Add a panorama and up to 20 complete hotspots using coordinates from 0 to 100.');
  if(['products','tours','businesses'].includes(section)&&data.referenceOnly&&(!/^https:\/\//i.test(data.sourceUrl||'')||!data.sourceLabel||data.contactUrl&&!/^https:\/\//i.test(data.contactUrl)))throw new HttpError(400,'Informational marketplace listings need a public HTTPS source and source label.');
  if(sample&&!confirmed)throw new HttpError(400,'Review and correct the imported content, then confirm review before publishing.');
- if(section==='eventItems'&&data.discoveryImported===true&&(!data.sourceVerified||!data.sourceUrl||!/^https:\/\//i.test(data.sourceUrl)))throw new HttpError(400,'Verify the discovered event against its source before publishing.');
+ if(section==='eventItems'&&data.discoveryImported===true&&(!data.sourceVerified||!data.sourceUrl||!/^https:\/\//i.test(data.sourceUrl)||!isCalendarDate(data.date)))throw new HttpError(400,'Verify the discovered event against its source and confirm its exact date before publishing.');
+ if(section==='eventItems'&&data.discoveryImported===true&&needsVenueCheck(data)&&!verifiedVenue(data))throw new HttpError(400,'Enter the verified local event venue before publishing.');
  if(section==='heritageItems'&&data.consentStatus==='public_reference'&&(!/^https:\/\//i.test(data.sourceUrl||'')||!data.sourceLabel))throw new HttpError(400,'Provide the public cultural reference URL and source label.');
  if(section==='heritageItems'&&data.consentStatus==='public_reference'&&(['audio','video'].includes(data.mediaType)||data.audioUrl||data.videoUrl||data.pronunciationAudioUrl||data.pronunciationAudioUrlYo||data.documentaryUrl))throw new HttpError(400,'Recordings require documented contributor consent instead of public-reference status.');
  if(section==='eventItems'&&data.sourceCheckedAt&&!isCalendarDate(data.date))throw new HttpError(400,'Confirm the event date before publishing this sourced listing.');
@@ -486,7 +493,7 @@ export async function saveCms(actor:UserPublic,body:any){
  if(!body.data||typeof body.data!=='object'||Array.isArray(body.data))throw new HttpError(400,'Complete the content fields.');
  const data:Record<string,any>={};
  for(const key of Object.keys(template)){
-  if(['id','createdBy','rsvps','broadcastLogs','contributorId','rejectionReason','discoveryImported'].includes(key)){if(old?.data[key]!==undefined)data[key]=old.data[key];continue;}
+  if(['id','createdBy','rsvps','broadcastLogs','contributorId','rejectionReason','discoveryImported','discoveryNeedsVerification','discoveryReason'].includes(key)){if(old?.data[key]!==undefined)data[key]=old.data[key];continue;}
   if(key==='status'&&publicationStatusSections.includes(section))continue;
   data[key]=shape(template[key],body.data[key],key);
  }
@@ -514,6 +521,10 @@ export async function saveCms(actor:UserPublic,body:any){
   const html=sanitizeRichText(value);richText[path]=html;data[field][lang]=plainText(html);
  }
  Object.assign(data,normalizeCmsEditorial(data));
+ if(section==='eventItems'&&data.discoveryImported&&data.sourceVerified){
+  if(!isCalendarDate(data.date)||!data.sourceUrl||!/^https:\/\//i.test(data.sourceUrl)||needsVenueCheck(data)&&!verifiedVenue(data))throw new HttpError(400,'Confirm the source, exact date and required venue before marking this event verified.');
+  if(data.discoveryNeedsVerification)data.discoveryNeedsVerification=false;
+ }
  if(JSON.stringify({data,richText}).length>300000)throw new HttpError(400,'Content exceeds the size limit.');
  if(status==='published'||status==='scheduled')validatePublication(section,data,old?.sample===true,body.confirmReviewed===true);
  const slug=slugify(text(body.slug,100)||itemTitle(data)+'-'+id.slice(-8));
@@ -600,6 +611,7 @@ export async function bulkEditCms(actor:UserPublic,body:any){
     const bilingual=bulkCategoryLabel(section,changes.category);
     if(bilingual&&row.data[categoryField]!==changes.category)data[bilingual.field]=bilingual.name;
    }
+   if(section==='eventItems'&&data.discoveryImported&&changes.date!==undefined&&changes.date!==data.date)throw new HttpError(400,'Edit and verify the source and date of a discovered event individually.');
    if(changes.date!==undefined&&dateField)data[dateField]=changes.date;
    if(section==='eventItems'&&data.endDate&&(!isCalendarDate(data.date)||!isCalendarDate(data.endDate)||data.endDate<data.date))throw new HttpError(400,'Event end date must be on or after the start date.');
    if(changes.urgent!==undefined)data.urgent=changes.urgent;
