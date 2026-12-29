@@ -10,6 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test:cms": "node scripts/test/cms-unit.cjs",
     "test:ai": "node scripts/test/ai-assistant-unit.cjs",
+    "test:search": "node scripts/test/web-search-unit.cjs",
     "test:integration": "node scripts/test/hub-integration.cjs",
     "test:ui": "node scripts/test/ui-enhancements-unit.cjs",
     "test:events": "node scripts/test/event-discovery-unit.cjs",

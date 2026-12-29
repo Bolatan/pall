@@ -1,12 +1,27 @@
 import type {Db} from 'mongodb';
-import {type AiSource} from '@/lib/hub/ai-assistant';
+import type {AiSource} from '@/lib/hub/ai-assistant';
 
-export const googleSearchConfigured=()=>Boolean(process.env.SERPER_API_KEY?.trim());
-export function googleSearchDailyLimit(){
- const requested=Number(process.env.GOOGLE_SEARCH_DAILY_LIMIT||100);
- return Number.isFinite(requested)?Math.max(1,Math.min(1000,Math.floor(requested))):100;
+// Free-first order: monthly Tavily allowance, monthly Brave credits, then Serper.
+export type WebSearchProvider='tavily'|'brave'|'serper';
+const providers:ReadonlyArray<{id:WebSearchProvider;env:string;label:string}>=[
+ {id:'tavily',env:'TAVILY_API_KEY',label:'Tavily'},
+ {id:'brave',env:'BRAVE_SEARCH_API_KEY',label:'Brave'},
+ {id:'serper',env:'SERPER_API_KEY',label:'Serper'}
+];
+const configuredProviders=()=>providers.flatMap(p=>{
+ const apiKey=process.env[p.env]?.trim();
+ return apiKey?[{...p,apiKey}]:[];
+});
+export const webSearchProviders=()=>configuredProviders().map(p=>p.label);
+export const webSearchConfigured=()=>configuredProviders().length>0;
+export function webSearchDailyLimit(){
+ const requested=Number(process.env.WEB_SEARCH_DAILY_LIMIT?.trim()||process.env.GOOGLE_SEARCH_DAILY_LIMIT?.trim()||25);
+ return Number.isFinite(requested)?Math.max(1,Math.min(1000,Math.floor(requested))):25;
 }
-// Only user search terms are sent to Google-results provider, never retrieved
+// Compatibility for existing integrations; these now describe all providers.
+export const googleSearchConfigured=webSearchConfigured;
+export const googleSearchDailyLimit=webSearchDailyLimit;
+// Only user search terms are sent to the external search provider, never retrieved
 // application items, AI answers, session/account details or private data.
 // Refuse external search for likely personal/transactional identifiers.
 export function externalSearchQuery(question:string):string|null{
@@ -20,44 +35,85 @@ function knownAppHosts(){
  for(const raw of [process.env.APP_BASE_URL,process.env.NEXT_PUBLIC_SITE_URL])try{if(raw)hosts.add(new URL(raw).hostname.toLowerCase());}catch{}
  return hosts;
 }
-export function parseGoogleResults(value:unknown):AiSource[]{
- if(!value||typeof value!=='object'||!Array.isArray((value as any).organic))return [];
+function parseResults(items:unknown[],provider:WebSearchProvider):AiSource[]{
  const appHosts=knownAppHosts(),seen=new Set<string>(),sources:AiSource[]=[];
- for(const item of (value as any).organic.slice(0,20)){
-  if(!item||typeof item!=='object'||typeof item.link!=='string'||item.link.length>2000)continue;
-  const title=clean(item.title,240),description=clean(item.snippet,1000);
+ for(const item of items.slice(0,20)){
+  if(!item||typeof item!=='object')continue;
+  const row=item as Record<string,unknown>;
+  const link=provider==='serper'?row.link:row.url;
+  if(typeof link!=='string'||link.length>2000)continue;
+  const title=clean(row.title,240),description=clean(provider==='serper'?row.snippet:provider==='tavily'?row.content:row.description,1000);
+  const date=provider==='serper'?row.date:provider==='tavily'?row.published_date:row.page_age;
   if(!title||!description)continue;
-  let url:URL;try{url=new URL(item.link);}catch{continue;}
+  let url:URL;try{url=new URL(link);}catch{continue;}
   const host=url.hostname.toLowerCase();
   if(url.protocol!=='https:'||url.username||url.password||!host.includes('.')||/[\[\]:]/.test(host)||/^\d+\.\d+\.\d+\.\d+$/.test(host)||/\.(?:local|internal|localhost)$/.test(host)||appHosts.has(host)||host.endsWith('.pall-rouge.vercel.app'))continue;
-  // Never use Google-indexed copies of the platform to bypass CMS visibility.
+  // Never use search-indexed copies of the platform to bypass CMS visibility.
   url.hash='';if(seen.has(url.href))continue;seen.add(url.href);
-  sources.push({id:'web:'+(sources.length+1),kind:'web',origin:'web',title,description,url:url.href,details:{publisher:host,...(typeof item.date==='string'&&item.date.trim()?{date:clean(item.date,80)}:{})}});
+  sources.push({id:'web:'+(sources.length+1),kind:'web',origin:'web',title,description,url:url.href,details:{publisher:host,provider:providers.find(p=>p.id===provider)!.label,...(typeof date==='string'&&date.trim()?{date:clean(date,80)}:{})}});
   if(sources.length===5)break;
  }
  return sources;
 }
+function resultItems(provider:WebSearchProvider,value:unknown):unknown[]|null{
+ if(!value||typeof value!=='object')return null;
+ const row=value as Record<string,any>;
+ if(provider==='brave'&&row.type==='search'&&row.web===undefined)return [];
+ const items=provider==='serper'?row.organic:provider==='tavily'?row.results:row.web?.results;
+ return Array.isArray(items)?items:null;
+}
+export function parseGoogleResults(value:unknown):AiSource[]{
+ return parseResults(resultItems('serper',value)||[],'serper');
+}
 type SearchResult={ok:true;sources:AiSource[]}|{ok:false;reason:string};
-export async function searchGoogle(db:Db,question:string,timeout=4500):Promise<SearchResult>{
- const key=process.env.SERPER_API_KEY?.trim(),q=externalSearchQuery(question);
- if(!key)return {ok:false,reason:'not_configured'};
- if(!q)return {ok:false,reason:'private_query'};
+async function attemptProvider(db:Db,provider:WebSearchProvider,key:string,q:string,timeout:number):Promise<SearchResult>{
  const startedAt=new Date();
- // Reserve one quota unit atomically across all serverless instances.
- const day=Math.floor(startedAt.getTime()/86400000);
- try{
-  const quota=await db.collection('hub_rate_limits').findOneAndUpdate({_id:('assistant-google:'+day) as any},{$inc:{count:1},$setOnInsert:{expiresAt:new Date((day+2)*86400000)}},{upsert:true,returnDocument:'after'});
-  if(!quota||Number(quota.count)>googleSearchDailyLimit())return {ok:false,reason:'daily_limit'};
- }catch{return {ok:false,reason:'quota_unavailable'};}
+ const signal=AbortSignal.timeout(timeout);
+ const init={cache:'no-store' as const,redirect:'error' as const,signal};
  let result:SearchResult={ok:false,reason:'network'},status:number|undefined;
  try{
-  const response=await fetch('https://google.serper.dev/search',{method:'POST',headers:{'X-API-KEY':key,'Content-Type':'application/json'},body:JSON.stringify({q,gl:'ng',hl:'en',num:8}),cache:'no-store',signal:AbortSignal.timeout(timeout)});
+  let response:Response;
+  if(provider==='tavily'){
+   // Basic search only: one credit per request, no generated answers or raw-page extraction.
+   response=await fetch('https://api.tavily.com/search',{...init,method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({query:q,search_depth:'basic',auto_parameters:false,max_results:8,topic:'general',country:'nigeria',include_answer:false,include_raw_content:false,include_images:false})});
+  }else if(provider==='brave'){
+   // ALL avoids an unsupported country code; Ile-Ife event queries already include Nigeria locality.
+   const params=new URLSearchParams({q:q.split(/\s+/).slice(0,75).join(' '),country:'ALL',search_lang:'en',count:'8',result_filter:'web',safesearch:'moderate',text_decorations:'false'});
+   response=await fetch('https://api.search.brave.com/res/v1/web/search?'+params.toString(),{...init,headers:{'X-Subscription-Token':key,Accept:'application/json'}});
+  }else{
+   response=await fetch('https://google.serper.dev/search',{...init,method:'POST',headers:{'X-API-KEY':key,'Content-Type':'application/json'},body:JSON.stringify({q,gl:'ng',hl:'en',num:8})});
+  }
   status=response.status;
-  if(!response.ok){result={ok:false,reason:status===401||status===403?'authentication':status===429?'rate_limited':'upstream'};return result;}
-  try{const value=await response.json();if(!value||typeof value!=='object'||!Array.isArray(value.organic)){result={ok:false,reason:'invalid_response'};return result;}result={ok:true,sources:parseGoogleResults(value)};return result;}catch{result={ok:false,reason:'invalid_response'};return result;}
+  if(!response.ok){result={ok:false,reason:status===401||status===403?'authentication':status===429?'rate_limited':[402,432,433].includes(status)?'quota_exhausted':'upstream'};return result;}
+  try{
+   const items=resultItems(provider,await response.json());
+   result=items===null?{ok:false,reason:'invalid_response'}:{ok:true,sources:parseResults(items,provider)};
+   return result;
+  }catch{result={ok:false,reason:'invalid_response'};return result;}
  }catch(e){result={ok:false,reason:e instanceof Error&&['TimeoutError','AbortError'].includes(e.name)?'timeout':'network'};return result;}
  finally{
-  // Metrics only: no query, source text, URL, user identifier or secret.
-  try{await db.collection('hub_ai_web_usage').insertOne({startedAt,expiresAt:new Date(+startedAt+30*86400000),ok:result.ok,reason:result.ok?undefined:result.reason,status,durationMs:Date.now()-Number(startedAt),results:result.ok?result.sources.length:0});}catch{console.warn('AI web search metric could not be recorded');}
+  // Metrics only: never store queries, source text, URLs, credentials or user identifiers.
+  try{await db.collection('hub_ai_web_usage').insertOne({provider,startedAt,expiresAt:new Date(+startedAt+30*86400000),ok:result.ok,reason:result.ok?undefined:result.reason,status,durationMs:Date.now()-Number(startedAt),results:result.ok?result.sources.length:0});}catch{console.warn('AI web search metric could not be recorded');}
  }
 }
+export async function searchWeb(db:Db,question:string,timeout=4500):Promise<SearchResult>{
+ const available=configuredProviders(),q=externalSearchQuery(question);
+ if(!available.length)return {ok:false,reason:'not_configured'};
+ if(!q)return {ok:false,reason:'private_query'};
+ let last:SearchResult={ok:false,reason:'not_configured'},empty=false;
+ for(const {id,apiKey} of available){
+  // Every upstream attempt, including fallback and failed calls, consumes one
+  // shared atomic quota unit across the assistant, discovery and instances.
+  // Retain the legacy counter ID so deployment cannot reset today's usage.
+  const day=Math.floor(Date.now()/86400000);
+  try{
+   const quota=await db.collection('hub_rate_limits').findOneAndUpdate({_id:('assistant-google:'+day) as any},{$inc:{count:1},$setOnInsert:{expiresAt:new Date((day+2)*86400000)}},{upsert:true,returnDocument:'after'});
+   if(!quota||Number(quota.count)>webSearchDailyLimit())return {ok:false,reason:'daily_limit'};
+  }catch{return {ok:false,reason:'quota_unavailable'};}
+  last=await attemptProvider(db,id,apiKey,q,timeout);
+  if(last.ok&&last.sources.length)return last;
+  if(last.ok)empty=true;
+ }
+ return empty?{ok:true,sources:[]}:last;
+}
+export const searchGoogle=searchWeb;
