@@ -3,7 +3,7 @@ import {QuarterLocationDetails} from '@/components/quarter-location-details';
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
 import {palaceTab,type PalaceTab} from '@/lib/palace-tabs';
-import {cmsUrl} from '@/lib/cms';
+import {cmsUrl,safeMediaUrl} from '@/lib/cms';
 import {CulturalLineage} from '@/components/cultural-lineage';
 import {GalleryLightbox,type GalleryAsset} from '@/components/gallery-lightbox';
 import {RoyalAudienceForm} from '@/components/royal-audience-form';
@@ -100,8 +100,7 @@ export function PalacePageClient({initialTab='profile'}:{initialTab?:PalaceTab})
 
   // Filtered Palace Statements
   const filteredStatements = useMemo(() => {
-    if (statementCategory === 'all') return palaceStatements;
-    return palaceStatements.filter((s) => s.category === statementCategory);
+    return palaceStatements.filter(s => statementCategory === 'all' || s.category === statementCategory).sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
   }, [statementCategory]);
 
   // Filtered Gallery Items
@@ -388,6 +387,7 @@ export function PalacePageClient({initialTab='profile'}:{initialTab?:PalaceTab})
               {[
                 { key: 'all', label: t('palace.announcements.filterAll') },
                 { key: 'decree', label: t('palace.announcements.filterDecree') },
+                { key: 'announcement', label: language === 'en' ? 'Announcements' : 'Ìkéde' },
                 { key: 'press_release', label: t('palace.announcements.filterPress') },
                 { key: 'statement', label: t('palace.announcements.filterStatement') },
               ].map((filter) => (
@@ -405,6 +405,7 @@ export function PalacePageClient({initialTab='profile'}:{initialTab?:PalaceTab})
 
             {/* List of Statements */}
             <div className="grid grid-cols-1 gap-6">
+              {!filteredStatements.length&&<div className="culture-empty">{language==='en'?'No published statements match this category.':'Kò sí ìkéde tí a tẹ̀ jáde nínú ẹ̀ka yìí.'}</div>}
               {filteredStatements.map((stmt) => (
                 <Card key={stmt.id} className={`border-border/60 p-6 shadow-md transition-all hover:border-gold/40 ${stmt.urgent ? 'border-l-4 border-l-destructive bg-destructive/5' : ''}`}>
                   <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
@@ -418,14 +419,15 @@ export function PalacePageClient({initialTab='profile'}:{initialTab?:PalaceTab})
                             {language === 'en' ? 'Urgent Decree' : 'Ìkéde Pàtàkì'}
                           </Badge>
                         )}
-                        <span className="text-xs font-mono text-muted-foreground">{t('palace.announcements.ref')}: {stmt.refNumber}</span>
+                        {stmt.refNumber&&<span className="text-xs font-mono text-muted-foreground">{t('palace.announcements.ref')}: {stmt.refNumber}</span>}
+                        {stmt.reportedSummary&&<Badge variant="outline">{language==='en'?'Archived report':'Ìròyìn àtijọ́'}</Badge>}
                       </div>
 
                       <h3 className="font-display text-xl font-bold leading-snug">{stmt.title[language]}</h3>
                       <p className="text-sm leading-relaxed text-muted-foreground">{stmt.excerpt[language]}</p>
 
                       <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground pt-2">
-                        <span>{formatDate(stmt.date, language)}</span>
+                        <span>{stmt.reportedSummary&&(language==='en'?'Reported: ':'Ọjọ́ ìròyìn: ')}{formatDate(stmt.date, language)}</span>
                         <span>•</span>
                         <span className="font-medium text-primary">{stmt.issuedBy[language]}</span>
                       </div>
@@ -437,7 +439,7 @@ export function PalacePageClient({initialTab='profile'}:{initialTab?:PalaceTab})
                       size="sm"
                       className="border-primary/30 flex-shrink-0 self-start md:self-center"
                     >
-                      {t('palace.announcements.readFull')}
+                      {stmt.reportedSummary?(language==='en'?'Read summary':'Ka àkótán'):t('palace.announcements.readFull')}
                       <ChevronRight className="ml-1.5 h-4 w-4" />
                     </Button>
                   </div>
@@ -454,19 +456,21 @@ export function PalacePageClient({initialTab='profile'}:{initialTab?:PalaceTab})
                       <Badge className="bg-gold/15 text-primary border-gold/30 capitalize">
                         {selectedStatement.category.replace('_', ' ')}
                       </Badge>
-                      <span className="text-xs font-mono text-muted-foreground">{selectedStatement.refNumber}</span>
+                      {selectedStatement.refNumber&&<span className="text-xs font-mono text-muted-foreground">{selectedStatement.refNumber}</span>}
                     </div>
                     <DialogTitle className="font-display text-2xl font-bold leading-snug">
                       {selectedStatement.title[language]}
                     </DialogTitle>
                     <DialogDescription className="text-xs text-muted-foreground pt-1">
-                      {selectedStatement.issuedBy[language]} • {formatDate(selectedStatement.date, language)}
+                      {selectedStatement.issuedBy[language]} • {selectedStatement.reportedSummary&&(language==='en'?'Reported: ':'Ọjọ́ ìròyìn: ')}{formatDate(selectedStatement.date, language)}
                     </DialogDescription>
                   </DialogHeader>
 
                   <div className="mt-4 border-t border-border pt-4 text-sm leading-relaxed space-y-4 text-muted-foreground">
+                    {selectedStatement.reportedSummary&&<p className="rounded border border-gold/40 bg-gold/10 p-3 text-sm text-foreground">{language==='en'?'Archival summary of a publicly reported palace statement, not the original release.':'Àkótán ìkéde ààfin tí a ròyìn ní gbangba ni èyí, kì í ṣe ìkéde ìpilẹ̀ṣẹ̀.'}</p>}
                     <p className="font-medium text-foreground">{selectedStatement.excerpt[language]}</p>
                     <p className="whitespace-pre-line">{selectedStatement.body[language]}</p>
+                    {[{url:selectedStatement.sourceUrl,label:selectedStatement.sourceLabel},{url:selectedStatement.additionalSourceUrl,label:selectedStatement.additionalSourceLabel}].filter(s=>s.url&&/^https:\/\//i.test(s.url)&&safeMediaUrl(s.url)).map(s=><p key={s.url}><a className="text-primary underline break-words" href={s.url} target="_blank" rel="noopener noreferrer">{s.label||'Source'} <ExternalLink className="inline h-3.5 w-3.5"/></a></p>)}
                   </div>
 
                   <div className="mt-6 flex justify-end">

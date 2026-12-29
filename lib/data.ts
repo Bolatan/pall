@@ -50,6 +50,11 @@ export type PalaceStatement = {
   date: string;
   urgent?: boolean;
   refNumber: string;
+  reportedSummary?: boolean;
+  sourceUrl?: string;
+  sourceLabel?: string;
+  additionalSourceUrl?: string;
+  additionalSourceLabel?: string;
 };
 
 export const palaceStatements: PalaceStatement[] = [];
