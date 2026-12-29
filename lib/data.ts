@@ -20,6 +20,7 @@ export const ooniNews:ShowcaseRow[]=[];
 export const ooniGallery:ShowcaseRow[]=[];
 export const isoroPriests:ShowcaseRow[]=[];
 export const emese:ShowcaseRow[]=[];
+export const palaceDepartments:ShowcaseRow[]=[];
 
 export type ContentStatus = 'draft' | 'review' | 'published' | 'archived';
 

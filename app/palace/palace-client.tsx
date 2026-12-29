@@ -182,6 +182,7 @@ export function PalacePageClient({initialTab='profile'}:{initialTab?:PalaceTab})
                 <TabsTrigger value="ooni-news" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground rounded-lg px-4 py-2 text-sm font-medium"><FileText className="mr-2 h-4 w-4"/>{language==='en'?'Ooni in the News':'Ọọ̀ni nínú ìròyìn'}</TabsTrigger>
                 <TabsTrigger value="ooni-gallery" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground rounded-lg px-4 py-2 text-sm font-medium"><ImageIcon className="mr-2 h-4 w-4"/>{language==='en'?'Ooni’s Gallery':'Àwòrán Ọọ̀ni'}</TabsTrigger>
                 <Link href="/chiefs" className="inline-flex items-center rounded-lg px-4 py-2 text-sm font-medium hover:bg-muted"><Crown className="mr-2 h-4 w-4"/>{language==='en'?'Chiefs':'Àwọn ìjòyè'}</Link>
+                <Link href="/palace/departments" className="inline-flex items-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium hover:bg-muted">{language==='en'?'Palace Departments':'Àwọn ẹ̀ka ààfin'}</Link>
                 <Link href="/palace/isoro-priests" className="inline-flex items-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium hover:bg-muted">{language==='en'?'Isoro Priests':'Àwọn Ìsòrò'}</Link>
                 <Link href="/palace/emese" className="inline-flex items-center rounded-lg px-4 py-2 text-sm font-medium hover:bg-muted">Emese</Link>
                 <TabsTrigger

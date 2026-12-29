@@ -35,7 +35,7 @@ const sanitized=policy.sanitizeRichText('<h2 onclick="evil()">Title</h2><img src
 assert.equal(sanitized,'<h2>Title</h2><ul><li><em>Yorùbá</em></li></ul>');assert(!policy.safeMediaUrl('javascript:alert(1)'));assert(!policy.safeMediaUrl('//evil.test/image'));assert(policy.safeMediaUrl('/ife/palace.webp'));
 const theme=load('lib/ife-theme.ts'),data=load('lib/data.ts',{'./ife-theme':theme}),community=load('lib/community-store.ts',{'./data':data}),market=load('lib/marketplace-store.ts',{'./data':data,'./ife-theme':theme});
 const cfg=load('lib/content.ts',{'@/lib/data':data,'@/lib/community-store':community,'@/lib/marketplace-store':market});
-assert.equal(Object.keys(cfg.contentSeeds).length,22);assert(cfg.contentSeeds.royalLineage.every(x=>x.id));assert(cfg.isContentAdmin('SUPER_ADMIN'));assert(!cfg.isContentAdmin('CONTENT_EDITOR'));assert(!cfg.isContentAdmin('CHIEF'));
+assert.equal(Object.keys(cfg.contentSeeds).length,23);assert(cfg.contentSeeds.royalLineage.every(x=>x.id));assert(cfg.isContentAdmin('SUPER_ADMIN'));assert(!cfg.isContentAdmin('CONTENT_EDITOR'));assert(!cfg.isContentAdmin('CHIEF'));
 const clone=x=>structuredClone(x),tables={site_content:[{key:'newsItems',items:[{id:'real-editorial',title:{en:'Existing saved article',yo:''},body:{en:'Existing body',yo:''},status:'published'}],updatedBy:'legacy-admin',updatedAt:new Date()}],hub_preferences:[{userId:'member',email:true}],hub_media:[],hub_notifications:[]};
 function match(row,q){return Object.entries(q).every(([k,v])=>{if(k==='$or')return v.some(x=>match(row,x));const a=k.split('.').reduce((v,key)=>v?.[key],row);if(v&&typeof v==='object'&&!Array.isArray(v)){return Object.entries(v).every(([op,b])=>op==='$ne'?a!==b:op==='$in'?b.includes(a):op==='$lte'?a!==undefined&&a<=b:op==='$gt'?a>b:op==='$exists'?(a!==undefined)===b:op==='$regex'?new RegExp(b,v.$options||'').test(a):op==='$options'?true:false);}return a===v;});}
 function apply(row,u){if(u.$set)Object.assign(row,clone(u.$set));if(u.$unset)for(const k of Object.keys(u.$unset))delete row[k];if(u.$inc)for(const [k,v] of Object.entries(u.$inc))row[k]=(row[k]||0)+v;if(u.$push)for(const [k,v] of Object.entries(u.$push))row[k]=[...(row[k]||[]),...v.$each].slice(v.$slice);}
@@ -58,9 +58,10 @@ const photos=load('lib/reference-photos.ts'),heritageRefs=load('lib/heritage-ref
 const marketRefs=load('lib/marketplace-references.ts',{'./reference-photos':photos,'./business-categories':load('lib/business-categories.ts')});
 const chiefRefs=load('lib/chief-references.ts');
 const palaceRefs=load('lib/palace-statement-references.ts');
+const departmentRefs=load('lib/palace-departments.ts');
 const showcaseRefs=load('lib/ife-showcase-references.ts'),placement=load('lib/chief-placement.ts');
 const experience=load('lib/royal-experience.ts',{'./cms':policy,'./event-calendar':calendar});
-const cmsMocks={'@/lib/hub/catalog':load('lib/hub/catalog.ts',{'./countries':load('lib/hub/countries.ts')}),'@/lib/commerce-routes':load('lib/commerce-routes.ts'),'./approval-alerts':{notifyApproval:async()=>{}},'@/lib/royal-experience':experience,'@/lib/chief-references':chiefRefs,'@/lib/palace-statement-references':palaceRefs,'@/lib/ife-showcase-references':showcaseRefs,'@/lib/marketplace-references':marketRefs,'@/lib/reference-photos':photos,'@/lib/heritage-references':heritageRefs,'@/lib/event-references':eventRefs,'@/lib/event-discovery':discovery,'@/lib/event-calendar':calendar,'@/lib/landmark-references':landmarks,'@/lib/royal-lineage-references':royal,'@/lib/quarter-locations':quarterReferences,'@/lib/explore-map':map,'./business-categories':categoryService,'./db':{database:async()=>db,HttpError},'@/lib/content':cfg,'@/lib/cms':policy};
+const cmsMocks={'@/lib/hub/catalog':load('lib/hub/catalog.ts',{'./countries':load('lib/hub/countries.ts')}),'@/lib/commerce-routes':load('lib/commerce-routes.ts'),'./approval-alerts':{notifyApproval:async()=>{}},'@/lib/royal-experience':experience,'@/lib/chief-references':chiefRefs,'@/lib/palace-statement-references':palaceRefs,'@/lib/ife-showcase-references':showcaseRefs,'@/lib/palace-departments':departmentRefs,'@/lib/marketplace-references':marketRefs,'@/lib/reference-photos':photos,'@/lib/heritage-references':heritageRefs,'@/lib/event-references':eventRefs,'@/lib/event-discovery':discovery,'@/lib/event-calendar':calendar,'@/lib/landmark-references':landmarks,'@/lib/royal-lineage-references':royal,'@/lib/quarter-locations':quarterReferences,'@/lib/explore-map':map,'./business-categories':categoryService,'./db':{database:async()=>db,HttpError},'@/lib/content':cfg,'@/lib/cms':policy};
 let cms=load('lib/server/cms.ts',cmsMocks);
 const actor={id:'admin',name:'Admin Test',role:'SUPER_ADMIN'};
 (async()=>{
@@ -163,6 +164,25 @@ const actor={id:'admin',name:'Admin Test',role:'SUPER_ADMIN'};
  }
  assert.equal(placement.quarterChiefPlacement({id:'sourced-obalufe'}),undefined);
  console.log('PASS: six sourced directories, attributed records, preserved edits and deletions, and three quarter chief placements.');
+ // The department migration must run on installations with the older showcase marker.
+ await cms.syncPalaceDepartments(db);
+ const departments=tables.site_cms_items.filter(x=>x.section==='palaceDepartments');
+ assert.equal(departments.length,3);
+ assert.deepEqual(departments.map(x=>x.data.head),['Mr. Idowu Salami','Otunba Moses Olafare','Mr. Kolawole Emmanuel']);
+ assert.equal(departments[0].data.supportingStaff.en,'Tope Awoyefa and other staff members');
+ assert.equal(departments[1].data.supportingStaff.en,'Other staff members');
+ assert.equal(departments[2].data.supportingStaff.en,'Other security officers');
+ assert(departments.every(x=>x.status==='published'&&!x.sample&&!x.notify&&cms.canReadCms(x)));
+ departments[0].data.head='Preserve editor update';departments[2].status='archived';departments[2].deleted=true;
+ tables.site_cms_control=tables.site_cms_control.filter(x=>x.key!=='palace-departments-v1');
+ cms=load('lib/server/cms.ts',cmsMocks);await cms.syncPalaceDepartments(db);
+ assert.equal(tables.site_cms_items.filter(x=>x.section==='palaceDepartments').length,3);
+ assert.equal(departments[0].data.head,'Preserve editor update');assert(departments[2].deleted);
+ const publishedDepartments=(await cms.publicCmsContent()).palaceDepartments;
+ assert.equal(publishedDepartments.length,2);assert(publishedDepartments.some(x=>x.head==='Preserve editor update'));
+ await assert.rejects(()=>cms.saveCms({id:'union',name:'Union',role:'UNION_OFFICER'},{section:'palaceDepartments',operation:'create',status:'draft',data:{}}),e=>e.status===403);
+ await assert.rejects(()=>cms.saveCms(actor,{section:'palaceDepartments',operation:'create',status:'published',data:{name:{en:'Incomplete department',yo:''}}}),e=>e.status===400);
+ console.log('PASS: three supplied palace departments, preserved edits and tombstones, public hydration and palace editorial permissions.');
  // The user-requested historical catalogue is migrated into MongoDB, not exposed as a sample.
  const oldAderemi=tables.site_cms_items.find(x=>x.id==='royalLineage:lineage-2'),oldSlug=oldAderemi.slug;
  await cms.syncRoyalLineage(db);n=tables.site_cms_items.length;
@@ -501,5 +521,5 @@ const actor={id:'admin',name:'Admin Test',role:'SUPER_ADMIN'};
  const models=load('lib/models/index.ts');for(const model of Object.values(models)){if(!model?.schema?.indexes)continue;const indexes=model.schema.indexes(),keys=indexes.map(([key])=>JSON.stringify(key));assert.equal(new Set(keys).size,keys.length,model.modelName+' has duplicate indexes');}
  const biz=models.Business.schema.indexes();assert.equal(biz.filter(([k])=>k.phone===1).length,1);assert.equal(biz.find(([k])=>k.phone===1)[1].sparse,true);
  assert.equal(models.User.schema.indexes().find(([k])=>k.email===1)[1].unique,true);
- console.log('PASS: sample migration and v1 repair, all 22 sections, private review flags and published-only Hub API, non-destructive sync, access roles, rich-text sanitization, editorial CRUD, scheduling, revision conflicts, email queue dedupe and Mongoose index invariants.');
+ console.log('PASS: sample migration and v1 repair, all 23 sections, private review flags and published-only Hub API, non-destructive sync, access roles, rich-text sanitization, editorial CRUD, scheduling, revision conflicts, email queue dedupe and Mongoose index invariants.');
 })().catch(e=>{console.error(e);process.exitCode=1;});
