@@ -94,3 +94,16 @@ The Marketplace page displays the catalogue with category/search filters, provid
 ## Sourced palace announcements and statements
 
 The one-time `sourced-palace-statements-v1` migration inserts six bilingual archival summaries of publicly reported palace statements (September 2025–December 2026), including named palace media officers, the primary report's publication date, and two attributed source links. These are published sourced editorial summaries, not original palace releases or newly issued decrees; no official reference numbers are invented. The public Palace → Announcements page shows the newest reported dates first, category filters and links to the reports. Palace and super administrators may edit, archive or remove records under Website content management → Palace statements. Existing matching records of any status, including deleted records, are preserved; no notification, event, ticket, or scheduled job is created, and no new environment variable is required.
+
+
+## Ilé-Ifẹ̀ showcases and Palace navigation
+
+The `ife-showcase-v1` migration inserts 25 attributed editorial references into six independent CMS sections: Agboles (6), Prominent individuals (6), Ooni in the News (3), Ooni’s Gallery (3), Isoro Priests (6) and Emese (1). Admins can extend these through Website content management. The new public directories and Palace tabs use published CMS records; existing edits, archives and tombstones are preserved. No notifications, new search providers or environment variables are required.
+
+- Agboles are documented historical mentions, not a complete family register. Unconfirmed quarters, family heads and private details are not invented.
+- Prominent individuals distinguish documented birth connection from contributions in Ilé-Ifẹ̀. No unlicensed portraits are supplied.
+- News entries are dated, attributed summaries with links to original coverage, not palace releases. Gallery records use the existing licensed portrait and two credited Wikimedia Commons photographs; administrators may add authorised images/videos through the MongoDB-backed CMS.
+- Isoro Priests and Emese follow the Chiefs directory layout with searchable cards and profile dialogs. Historical offices are not assertions of present officeholders; the Emese group reference is not a list of serving individuals.
+- Chiefs, Isoro Priests and Emese are accessible from Palace navigation. Obaloran, Wasin and Obalaaye of Iraye are displayed in their respective Quarter cards, retaining their original CMS records and detail URLs.
+- Royal showcase sections may be edited by Palace Administrators and Super Administrators; existing publication workflow remains in effect.
+

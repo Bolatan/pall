@@ -4,8 +4,8 @@ export type CmsStatus=typeof cmsStatuses[number];
 export type CmsMedia={id:string;name:string;mime:string;size:number;url:string};
 export type CmsHistory={at:string;by:string;name:string;action:string;status:CmsStatus};
 export type CmsItem={id:string;section:string;data:Record<string,any>;status:CmsStatus;slug:string;seoTitle:string;seoDescription:string;featured:boolean;sample:boolean;richText:Record<string,string>;media:CmsMedia[];createdAt:string;updatedAt:string;authorName:string;authorId:string;revision:number;history:CmsHistory[];scheduledAt?:string;publishedAt?:string;notify:boolean;publication?:string;notifyCursor?:string;notifyState?:'pending'|'queued';deleted?:boolean;internal?:boolean;interview?:boolean};
-export const sectionLabels:Record<string,string>={newsItems:'News & announcements',eventItems:'Events & festivals',chiefs:'Chiefs',palaceStatements:'Palace statements',heritageItems:'Heritage',royalLineage:'Royal lineage',quarters:'Traditional quarters',galleryItems:'Gallery',campaigns:'Campaigns',developmentProjects:'Development projects',scholarshipRecords:'Scholarships',products:'Marketplace products',tours:'Tours',businesses:'Local businesses',landmarks:'Sacred landmarks',vendors:'Vendors'};
-export const sectionRoutes:Record<string,string>={newsItems:'/community',eventItems:'/hub/ticketing',chiefs:'/chiefs',palaceStatements:'/palace?tab=announcements',heritageItems:'/heritage',royalLineage:'/palace?tab=lineage',quarters:'/palace?tab=quarters',galleryItems:'/palace?tab=gallery',campaigns:'/development',developmentProjects:'/development',scholarshipRecords:'/development',products:'/marketplace',tours:'/tourism',businesses:'/directory',landmarks:'/tourism#landmarks',vendors:'/marketplace/vendors'};
+export const sectionLabels:Record<string,string>={isoroPriests:'Isoro Priests',emese:'Emese',agboles:'Agboles (family compounds)',prominentPeople:'Prominent individuals',ooniNews:'Ooni in the News',ooniGallery:'Ooni’s Gallery',newsItems:'News & announcements',eventItems:'Events & festivals',chiefs:'Chiefs',palaceStatements:'Palace statements',heritageItems:'Heritage',royalLineage:'Royal lineage',quarters:'Traditional quarters',galleryItems:'Gallery',campaigns:'Campaigns',developmentProjects:'Development projects',scholarshipRecords:'Scholarships',products:'Marketplace products',tours:'Tours',businesses:'Local businesses',landmarks:'Sacred landmarks',vendors:'Vendors'};
+export const sectionRoutes:Record<string,string>={isoroPriests:'/palace/isoro-priests',emese:'/palace/emese',agboles:'/community/agboles',prominentPeople:'/community/prominent-individuals',ooniNews:'/palace?tab=ooni-news',ooniGallery:'/palace?tab=ooni-gallery',newsItems:'/community',eventItems:'/hub/ticketing',chiefs:'/chiefs',palaceStatements:'/palace?tab=announcements',heritageItems:'/heritage',royalLineage:'/palace?tab=lineage',quarters:'/palace?tab=quarters',galleryItems:'/palace?tab=gallery',campaigns:'/development',developmentProjects:'/development',scholarshipRecords:'/development',products:'/marketplace',tours:'/tourism',businesses:'/directory',landmarks:'/tourism#landmarks',vendors:'/marketplace/vendors'};
 export const ROYAL_HONORIFIC='Arole Odua; Olofin Adimula';
 export const normalizeRoyalHonorific=(value:string)=>value.replace(/\bHis\s+Imperial\s+Majesty\b/gi,ROYAL_HONORIFIC);
 // Apply the title only to editorial text, leaving record identities, URLs,
@@ -43,8 +43,16 @@ export const plainText=(html:string)=>sanitizeRichText(html).replace(/<\/?(?:p|d
 // Never accept executable or protocol-relative URLs from an editor.
 export const safeMediaUrl=(v:unknown)=>typeof v==='string'&&(/^\/(?!\/)[^\s\\]*$/.test(v)||/^https:\/\/[^\s\\]+$/i.test(v))?v:'';
 const bi=()=>({en:'',yo:''});
+const publicSource=()=>({sourceUrl:'',sourceLabel:'',additionalSourceUrl:'',additionalSourceLabel:'',imageCredit:'',imageCaption:'',imageSourceUrl:'',imageLicenseUrl:''});
+export const palaceEditorialSections=['palaceStatements','ooniNews','ooniGallery','isoroPriests','emese'];
 const marketplaceSource=()=>({liveRecordId:'',referenceOnly:false,sourceUrl:'',sourceLabel:'',sourceCheckedAt:'',contactUrl:'',imageCaption:'',imageCredit:'',imageSourceUrl:'',imageLicenseUrl:''});
 export const contentTemplates:Record<string,Record<string,any>>={
+ isoroPriests:{name:bi(),title:bi(),quarter:bi(),order:1,image:'',bio:bi(),responsibilities:bi(),evidence:'historical',referenceDate:'',sourceCheckedAt:'',...publicSource()},
+ emese:{name:bi(),title:bi(),quarter:bi(),order:1,image:'',bio:bi(),responsibilities:bi(),evidence:'historical',referenceDate:'',sourceCheckedAt:'',...publicSource()},
+ agboles:{name:bi(),quarter:'',description:bi(),referenceNote:bi(),image:'',...publicSource()},
+ prominentPeople:{name:bi(),category:'community',connection:bi(),bio:bi(),image:'',...publicSource()},
+ ooniNews:{title:bi(),excerpt:bi(),body:bi(),date:'',publisher:'',category:'community',image:'',...publicSource()},
+ ooniGallery:{title:bi(),description:bi(),type:'photo',category:'portrait',date:'',src:'',videoUrl:'',...publicSource()},
  newsItems:{title:bi(),excerpt:bi(),body:bi(),category:'community',author:'',date:'',image:'',featuredMediaId:'',urgent:false},
  eventItems:{liveRecordId:'',homepageTheme:false,heroVideoUrl:'',programme:bi(),title:bi(),description:bi(),date:'',endDate:'',time:bi(),location:bi(),category:bi(),categoryKey:'community',image:'',attending:0,capacity:0,free:false,rsvpEnabled:false,organizer:'',sourceUrl:'',sourceLabel:'',sourceCheckedAt:'',admissionNote:'',provisional:false,imageCaption:'',imageCredit:'',imageSourceUrl:'',imageLicenseUrl:'',discoveryImported:false,discoveryNeedsVerification:false,discoveryReason:'',sourceEvidence:'',sourceVerified:false},
  chiefs:{name:bi(),title:bi(),quarter:bi(),order:1,image:'',bio:bi(),responsibilities:bi(),evidence:'',referenceDate:'',sourceCheckedAt:'',sourceUrl:'',sourceLabel:'',additionalSourceUrl:'',additionalSourceLabel:'',imageCaption:'',imageCredit:'',imageSourceUrl:'',imageLicenseUrl:''},
@@ -63,6 +71,10 @@ export const contentTemplates:Record<string,Record<string,any>>={
  vendors:{businessName:bi(),ownerName:'',email:'',phone:'',quarter:bi(),category:'services',approved:false,rating:0,image:'',createdAt:''},
 };
 export const enumFields:Record<string,string[]>={
+ 'isoroPriests.evidence':['recent','appointment','historical'],'emese.evidence':['recent','appointment','historical'],
+ 'prominentPeople.category':['arts','education','law','heritage','enterprise','public_service','community','sports','health','other'],
+ 'ooniNews.category':['heritage','education','community','festival','royal_engagement','development','other'],
+ 'ooniGallery.category':['portrait','festival','royal_engagement','community','other'],'ooniGallery.type':['photo','video'],
  'chiefs.evidence':['recent','appointment','historical'],
  'newsItems.category':['announcement','event','festival','community','development','security','emergency'],
  'eventItems.categoryKey':['festival','meeting','funeral','ceremony','community'],
@@ -96,7 +108,7 @@ export const bulkCategoryField=(section:string):string|undefined=>{
  if(section==='galleryItems')return 'event';
  return undefined;
 };
-export const bulkDateField=(section:string):string|undefined=>['newsItems','eventItems','heritageItems','palaceStatements','galleryItems'].includes(section)?'date':['campaigns','scholarshipRecords'].includes(section)?'deadline':section==='developmentProjects'?'startDate':undefined;
+export const bulkDateField=(section:string):string|undefined=>['newsItems','eventItems','heritageItems','palaceStatements','galleryItems','ooniNews','ooniGallery'].includes(section)?'date':['campaigns','scholarshipRecords'].includes(section)?'deadline':section==='developmentProjects'?'startDate':undefined;
 export const bulkUrgentField=(section:string)=>['newsItems','palaceStatements'].includes(section);
 export type CmsBulkChanges={status?:CmsStatus;scheduledAt?:string;featured?:boolean;category?:string;date?:string;urgent?:boolean};
 export type CmsBulkResult={id:string;title:string;outcome:'updated'|'unchanged'|'failed';error?:string};

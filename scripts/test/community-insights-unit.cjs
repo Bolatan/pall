@@ -38,9 +38,9 @@ const params=(source,module,page='1')=>new URLSearchParams({source,module,page})
 (async()=>{
  assert.equal(await service.insightsDatabase(),db);assert.equal(initialized,1);assert.equal(published,1);
  const {publication,listingCounts,cmsCounts}=await service.publicationInsights(db);
- assert.equal(publication.hubTotal,27);assert.equal(publication.cmsTotal,41);assert.equal(publication.total,68);
+ assert.equal(publication.hubTotal,27);assert.equal(publication.cmsTotal,47);assert.equal(publication.total,74);
  assert.equal(publication.hubModules.reduce((n,x)=>n+x.count,0),27);
- assert.equal(publication.cmsSections.reduce((n,x)=>n+x.count,0),41);assert.equal(publication.cmsSections.length,16);
+ assert.equal(publication.cmsSections.reduce((n,x)=>n+x.count,0),47);assert.equal(publication.cmsSections.length,22);
  assert.equal(publication.hubModules.find(x=>x.id==='community').count,25);
  assert.equal(publication.cmsSections.find(x=>x.id==='royalLineage').count,1);
  assert.equal(publication.hubModules.find(x=>x.id==='palace').count,0);
@@ -59,6 +59,6 @@ const params=(source,module,page='1')=>new URLSearchParams({source,module,page})
  await assert.rejects(()=>service.insightDetail(db,params('private','community')),e=>e.status===400);
  // Counts reflect publication changes, not historical snapshots.
  cmsRows.push(editorial('newly-approved','chiefs'));hubRows[0].status='archived';
- const updated=(await service.publicationInsights(db)).publication;assert.equal(updated.hubTotal,26);assert.equal(updated.cmsTotal,42);assert.equal(updated.total,68);
- console.log('PASS: all 16 public CMS sections, public Hub module totals, shared filters and paginated drilldown, empty modules, invalid filters, dynamic publication changes, sample/private/internal/restricted exclusions, safe public record projections and links.');
+ const updated=(await service.publicationInsights(db)).publication;assert.equal(updated.hubTotal,26);assert.equal(updated.cmsTotal,48);assert.equal(updated.total,74);
+ console.log('PASS: all 22 public CMS sections, public Hub module totals, shared filters and paginated drilldown, empty modules, invalid filters, dynamic publication changes, sample/private/internal/restricted exclusions, safe public record projections and links.');
 })().catch(e=>{console.error(e);process.exitCode=1;});
