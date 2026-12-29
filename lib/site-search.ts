@@ -9,6 +9,7 @@ export function rankSearch(items:SearchResult[],query:string,limit=40){
  }).filter(r=>r.score>0).sort((a,b)=>b.score-a.score||a.item.title.localeCompare(b.item.title)).slice(0,limit).map(({item:{keywords,...item}})=>item);
 }
 export const searchPages:SearchResult[]=[
+ {id:'page-palace-departments',title:'Palace Departments',description:'Directory of palace departments, heads and supporting staff.',category:'Page',href:'/palace/departments'},
  {"id":"page-agboles","title":"Agboles","description":"Traditional family compounds of Ilé-Ifẹ̀.","category":"Page","href":"/community/agboles"},
  {"id":"page-people","title":"Prominent individuals","description":"People with documented connections to Ilé-Ifẹ̀.","category":"Page","href":"/community/prominent-individuals"},
  {"id":"page-ooni-news","title":"Ooni in the News","description":"News coverage of the Ooni’s public activities.","category":"Page","href":"/palace?tab=ooni-news"},

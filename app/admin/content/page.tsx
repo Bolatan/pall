@@ -65,7 +65,7 @@ export default function ContentAdmin(){
  const filterKey=JSON.stringify([section,status,search,page]);
  const listing=listingKey===filterKey?loadedListing:undefined;
  const rows=listing?.items||[],selectedRows=rows.filter(row=>Object.prototype.hasOwnProperty.call(selected,row.id));
- const canBulk=!['palaceStatements','ooniNews','ooniGallery','isoroPriests','emese'].includes(section)||user?.role!=='UNION_OFFICER';
+ const canBulk=!['palaceStatements','ooniNews','ooniGallery','isoroPriests','emese','palaceDepartments'].includes(section)||user?.role!=='UNION_OFFICER';
  const allSelected=rows.length>0&&rows.every(row=>Object.prototype.hasOwnProperty.call(selected,row.id));
  const searchParams=useSearchParams();
  const [sidePreview,setSidePreview]=useState(false);

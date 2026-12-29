@@ -23,11 +23,12 @@ import {chiefReferences,chiefReferenceData,chiefReferenceMatches,chiefPhotoForEx
 import {palaceStatementReferences,palaceStatementReferenceMatches} from '@/lib/palace-statement-references';
 import {ifeShowcaseReferences,ifeShowcaseMatches} from '@/lib/ife-showcase-references';
 import {palaceEditorialSections} from '@/lib/cms';
+import {palaceDepartmentReferences,palaceDepartmentMatches} from '@/lib/palace-departments';
 type DB=Awaited<ReturnType<typeof database>>;
 type Stored=CmsItem&{searchText:string};
 const collection=(db:DB)=>db.collection<Stored>('site_cms_items');
 const validSection=(section:string)=>Object.prototype.hasOwnProperty.call(contentTemplates,section);
-const searchText=(d:Record<string,any>,seoTitle='',seoDescription='')=>[itemTitle(d),itemTitle(d,'yo'),itemDescription(d),itemDescription(d,'yo'),seoTitle,seoDescription].join(' ').slice(0,20000);
+const searchText=(d:Record<string,any>,seoTitle='',seoDescription='')=>[itemTitle(d),itemTitle(d,'yo'),itemDescription(d),itemDescription(d,'yo'),asText(d.head),asText(d.supportingStaff),asText(d.supportingStaff,'yo'),seoTitle,seoDescription].join(' ').slice(0,20000);
 const text=(v:unknown,n:number)=>typeof v==='string'?v.trim().slice(0,n):'';
 const escapeRegex=(s:string)=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 function normalSeed(section:string,raw:any,archived:boolean,origin:string,authorId:string,originalDate:string):Stored{
@@ -410,7 +411,25 @@ export async function syncIfeShowcase(db:DB){
  })().catch(e=>{showcaseSync=undefined;throw e;});
  await showcaseSync;
 }
-export async function cmsDatabase(){const db=await database();await syncCms(db);await syncQuarterLocations(db);await syncRoyalLineage(db);await syncSacredLandmarks(db);await syncEventReferences(db);await syncEventPhotos(db);await syncHeritageReferences(db);await syncMarketplaceReferences(db);await syncChiefReferences(db);await syncChiefPhotos(db);await syncPalaceStatementReferences(db);await syncIfeShowcase(db);return db;}
+// Separate migration for installations where the existing showcase migration is already complete.
+let palaceDepartmentSync:Promise<void>|undefined;
+export async function syncPalaceDepartments(db:DB){
+ if(!palaceDepartmentSync)palaceDepartmentSync=(async()=>{
+  const col=collection(db),marker=db.collection('site_cms_control'),key='palace-departments-v1',name='Administrator-supplied palace directory';
+  if(await marker.findOne({key,complete:true}))return;
+  const existing=await col.find({section:'palaceDepartments'}).toArray();
+  for(const ref of palaceDepartmentReferences){
+   if(existing.some(row=>palaceDepartmentMatches(ref,row)))continue;
+   const item=normalSeed('palaceDepartments',ref,false,name,'',''),now=new Date().toISOString();
+   item.sample=false;item.status='published';item.publishedAt=now;item.notify=false;
+   item.history[0]={...item.history[0],action:'published supplied department directory entry',status:'published'};
+   try{await col.updateOne({id:item.id},{$setOnInsert:item},{upsert:true});}catch(e:any){if(e.code!==11000||!await col.findOne({id:item.id}))throw e;}
+  }
+  await marker.updateOne({key},{$set:{complete:true,completedAt:new Date()}},{upsert:true});
+ })().catch(e=>{palaceDepartmentSync=undefined;throw e;});
+ await palaceDepartmentSync;
+}
+export async function cmsDatabase(){const db=await database();await syncCms(db);await syncQuarterLocations(db);await syncRoyalLineage(db);await syncSacredLandmarks(db);await syncEventReferences(db);await syncEventPhotos(db);await syncHeritageReferences(db);await syncMarketplaceReferences(db);await syncChiefReferences(db);await syncChiefPhotos(db);await syncPalaceStatementReferences(db);await syncIfeShowcase(db);await syncPalaceDepartments(db);return db;}
 export async function publishDue(db:DB){
  const now=new Date().toISOString(),due=await collection(db).find({status:'scheduled',deleted:{$ne:true},scheduledAt:{$lte:now}}).sort({scheduledAt:1}).limit(100).toArray();let published=0;
  for(const row of due){
@@ -441,7 +460,7 @@ export async function publicCmsContent(actor?:UserPublic|null){
  for(const row of rows)if(row.section==='businesses'){const c=categories.find(c=>c.id===row.data.categoryId);if(c)row.data.category=c.name;}
  const featuredControl=await db.collection('site_cms_control').findOne({key:'homepage_featured_order'});
  const featuredIds=Array.isArray(featuredControl?.ids)?featuredControl!.ids as string[]:[];
- return Object.fromEntries(Object.keys(contentTemplates).map(section=>[section,rows.filter(x=>x.section===section&&canReadCms(x,actor)).sort((a,b)=>section==='royalLineage'?compareRoyalProfiles(a.data,b.data):section==='chiefs'?Number(a.data.order||0)-Number(b.data.order||0):section==='palaceStatements'?String(b.data.date||'').localeCompare(String(a.data.date||'')):0).map((row):Record<string,any>=>({...cmsPublicData(row),cmsHomepageOrder:featuredIds.includes(row.id)?featuredIds.indexOf(row.id):9999}))]));
+ return Object.fromEntries(Object.keys(contentTemplates).map(section=>[section,rows.filter(x=>x.section===section&&canReadCms(x,actor)).sort((a,b)=>section==='royalLineage'?compareRoyalProfiles(a.data,b.data):(section==='chiefs'||section==='palaceDepartments')?Number(a.data.order||0)-Number(b.data.order||0):section==='palaceStatements'?String(b.data.date||'').localeCompare(String(a.data.date||'')):0).map((row):Record<string,any>=>({...cmsPublicData(row),cmsHomepageOrder:featuredIds.includes(row.id)?featuredIds.indexOf(row.id):9999}))]));
 }
 export async function publicCmsArticle(slug:string,actor?:UserPublic|null){
  const db=await cmsDatabase();await publishDue(db);
@@ -507,6 +526,7 @@ function validateOoniGalleryMedia(data:Record<string,any>,media:CmsMedia[]){
   if(url&&/^https:\/\//i.test(url)&&(!data.imageCredit||!/^https:\/\//i.test(data.imageSourceUrl||'')||!/^https:\/\//i.test(data.imageLicenseUrl||'')))throw new HttpError(400,'Provide the media credit, original source and reuse licence for external media.');
  }
 function validatePublication(section:string,data:Record<string,any>,sample:boolean,confirmed:boolean){
+ if(section==='palaceDepartments'&&(!asText(data.head).trim()||!asText(data.supportingStaff).trim()))throw new HttpError(400,'Enter the department head and supporting staff before publication.');
  if(['agboles','prominentPeople','ooniNews','isoroPriests','emese'].includes(section)&&(!/^https:\/\//i.test(data.sourceUrl||'')||!safeMediaUrl(data.sourceUrl)||!data.sourceLabel))throw new HttpError(400,'Provide a credible public HTTPS source and source label before publication.');
  if(section==='ooniNews'&&(!isCalendarDate(data.date)||!data.publisher))throw new HttpError(400,'Enter the news publication date and publisher.');
  if(section==='ooniGallery'&&data.date&&!isCalendarDate(data.date))throw new HttpError(400,'Enter a valid photograph or video date, or leave it blank if unknown.');
