@@ -40,6 +40,17 @@ console.log('PASS: event evidence, explicit future dates, ranges, rejection of a
  assert.equal((await transport.fetchEventPage(pageSource)).state,'enriched');assert.equal(transportCalls,1);
  dnsAddress='169.254.169.254';assert.equal((await transport.fetchEventPage(pageSource)).state,'blocked');assert.equal(transportCalls,1);
  dnsAddress='8.8.8.8';redirectTo='https://127.0.0.1/private';assert.equal((await transport.fetchEventPage(pageSource)).state,'blocked');assert.equal(transportCalls,2);
+ // Exercise the actual manual API: five attempts per administrator per 60-minute bucket.
+ const rateCalls=[],scanCalls=[];
+ const endpoint=load('app/api/admin/events/discovery/route.ts',{
+  'next/server':{NextResponse:{json:(value,opts)=>({value,opts})}},
+  '@/lib/server/auth':{adminRoles:['SUPER_ADMIN'],requireRole:async()=>({id:'test-admin'}),rateLimit:async(...args)=>{rateCalls.push(args);if(rateCalls.length>5)throw Object.assign(Error('Too many attempts.'),{status:429});}},
+  '@/lib/server/db':{sameOrigin:()=>{},failure:e=>({status:e.status})},
+  '@/lib/server/event-discovery':{eventDiscoveryStatus:async()=>({configured:true}),runEventDiscovery:async()=>{scanCalls.push(1);return {state:'completed'};}}
+ });
+ for(let i=0;i<5;i++)assert.equal((await endpoint.POST({})).value.state,'completed');
+ assert.equal((await endpoint.POST({})).status,429);assert.equal(scanCalls.length,5);
+ assert(rateCalls.every(args=>JSON.stringify(args)===JSON.stringify(['event-discovery:test-admin',5,60])));
  // Exercise the actual worker with deterministic search responses and mocked MongoDB.
  const upcoming=new Date(Date.now()+90*86400000).toISOString().slice(0,10);
  let enabled=true,lastScan=null,lease=null,queries=0,pageChecks=0;
