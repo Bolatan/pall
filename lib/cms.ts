@@ -45,6 +45,15 @@ export const safeMediaUrl=(v:unknown)=>typeof v==='string'&&(/^\/(?!\/)[^\s\\]*$
 const bi=()=>({en:'',yo:''});
 const publicSource=()=>({sourceUrl:'',sourceLabel:'',additionalSourceUrl:'',additionalSourceLabel:'',imageCredit:'',imageCaption:'',imageSourceUrl:'',imageLicenseUrl:''});
 export const palaceEditorialSections=['palaceStatements','ooniNews','ooniGallery','isoroPriests','emese','palaceDepartments'];
+// Shared by the CMS editor and mutation APIs.
+export const cmsDirectoryGroups=[
+ {label:'Palace',sections:['palaceDepartments','chiefs','isoroPriests','emese','ooniNews','ooniGallery','palaceStatements','quarters','galleryItems']},
+ {label:'Community',sections:['agboles','prominentPeople']}
+];
+export function canManageCmsSection(role:string|undefined,section:string){
+ return Object.prototype.hasOwnProperty.call(sectionLabels,section)&&
+  (role==='SUPER_ADMIN'||role==='PALACE_ADMIN'||role==='UNION_OFFICER'&&!palaceEditorialSections.includes(section));
+}
 const marketplaceSource=()=>({liveRecordId:'',referenceOnly:false,sourceUrl:'',sourceLabel:'',sourceCheckedAt:'',contactUrl:'',imageCaption:'',imageCredit:'',imageSourceUrl:'',imageLicenseUrl:''});
 export const contentTemplates:Record<string,Record<string,any>>={
  palaceDepartments:{name:bi(),head:'',supportingStaff:bi(),order:1},

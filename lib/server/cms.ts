@@ -22,7 +22,7 @@ import {marketplaceReferences,marketplaceReferenceMatches} from '@/lib/marketpla
 import {chiefReferences,chiefReferenceData,chiefReferenceMatches,chiefPhotoForExistingRecord} from '@/lib/chief-references';
 import {palaceStatementReferences,palaceStatementReferenceMatches} from '@/lib/palace-statement-references';
 import {ifeShowcaseReferences,ifeShowcaseMatches} from '@/lib/ife-showcase-references';
-import {palaceEditorialSections} from '@/lib/cms';
+import {palaceEditorialSections,canManageCmsSection} from '@/lib/cms';
 import {palaceDepartmentReferences,palaceDepartmentMatches} from '@/lib/palace-departments';
 type DB=Awaited<ReturnType<typeof database>>;
 type Stored=CmsItem&{searchText:string};
@@ -550,7 +550,7 @@ function validatePublication(section:string,data:Record<string,any>,sample:boole
 export async function saveCms(actor:UserPublic,body:any){
  const db=await cmsDatabase(),col=collection(db),now=new Date().toISOString(),section=text(body?.section,50),op=body?.operation;
  if(!validSection(section)||!['create','update','delete'].includes(op))throw new HttpError(400,'Invalid content operation.');
- if(palaceEditorialSections.includes(section)&&actor.role==='UNION_OFFICER')throw new HttpError(403,'Only palace or super administrators may edit royal content.');
+ if(!canManageCmsSection(actor.role,section))throw new HttpError(403,'You do not have permission to edit this content section.');
  const old=op==='create'?undefined:await col.findOne({id:text(body.id,150),section,deleted:{$ne:true}});
  if(op!=='create'&&(!old||old.revision!==body.revision))throw new HttpError(409,'Record changed or no longer exists. Reload before editing.');
  if(op==='delete'&&old){
@@ -633,7 +633,7 @@ export async function bulkEditCms(actor:UserPublic,body:any){
  if(!['SUPER_ADMIN','PALACE_ADMIN','UNION_OFFICER'].includes(actor.role))throw new HttpError(403,'You do not have permission.');
  const section=text(body?.section,50);
  if(!validSection(section))throw new HttpError(400,'Select a valid section.');
- if(palaceEditorialSections.includes(section)&&actor.role==='UNION_OFFICER')throw new HttpError(403,'Only palace or super administrators may edit royal content.');
+ if(!canManageCmsSection(actor.role,section))throw new HttpError(403,'You do not have permission to edit this content section.');
  if(!Array.isArray(body.items)||!body.items.length||body.items.length>CMS_BULK_LIMIT)throw new HttpError(400,'Select 1–'+CMS_BULK_LIMIT+' records.');
  const ids=new Set<string>();
  const items:{id:string;revision:number}[]=body.items.map((item:any)=>{
