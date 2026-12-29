@@ -20,6 +20,7 @@ import {isCalendarDate} from '@/lib/event-calendar';
 import {imageHotspots,safeHeroVideo} from '@/lib/royal-experience';
 import {marketplaceReferences,marketplaceReferenceMatches} from '@/lib/marketplace-references';
 import {chiefReferences,chiefReferenceData,chiefReferenceMatches,chiefPhotoForExistingRecord} from '@/lib/chief-references';
+import {palaceStatementReferences,palaceStatementReferenceMatches} from '@/lib/palace-statement-references';
 type DB=Awaited<ReturnType<typeof database>>;
 type Stored=CmsItem&{searchText:string};
 const collection=(db:DB)=>db.collection<Stored>('site_cms_items');
@@ -370,7 +371,25 @@ export async function syncChiefPhotos(db:DB){
  })().catch(e=>{chiefPhotoSync=undefined;throw e;});
  await chiefPhotoSync;
 }
-export async function cmsDatabase(){const db=await database();await syncCms(db);await syncQuarterLocations(db);await syncRoyalLineage(db);await syncSacredLandmarks(db);await syncEventReferences(db);await syncEventPhotos(db);await syncHeritageReferences(db);await syncMarketplaceReferences(db);await syncChiefReferences(db);await syncChiefPhotos(db);return db;}
+// Import attributed archival summaries into already-initialised installations.
+let palaceStatementSync:Promise<void>|undefined;
+export async function syncPalaceStatementReferences(db:DB){
+ if(!palaceStatementSync)palaceStatementSync=(async()=>{
+  const col=collection(db),marker=db.collection('site_cms_control'),key='sourced-palace-statements-v1',name='Sourced palace statement archive';
+  if(await marker.findOne({key,complete:true}))return;
+  const existing=await col.find({section:'palaceStatements'}).toArray();
+  for(const ref of palaceStatementReferences){
+   if(existing.some(row=>palaceStatementReferenceMatches(ref,row)))continue;
+   const item=normalSeed('palaceStatements',ref,false,name,'',''),now=new Date().toISOString();
+   item.sample=false;item.status='published';item.publishedAt=now;item.notify=false;
+   item.history[0]={...item.history[0],action:'published attributed archival summary of publicly reported palace statement',status:'published'};
+   try{await col.updateOne({id:item.id},{$setOnInsert:item},{upsert:true});}catch(e:any){if(e.code!==11000||!await col.findOne({id:item.id}))throw e;}
+  }
+  await marker.updateOne({key},{$set:{complete:true,completedAt:new Date()}},{upsert:true});
+ })().catch(e=>{palaceStatementSync=undefined;throw e;});
+ await palaceStatementSync;
+}
+export async function cmsDatabase(){const db=await database();await syncCms(db);await syncQuarterLocations(db);await syncRoyalLineage(db);await syncSacredLandmarks(db);await syncEventReferences(db);await syncEventPhotos(db);await syncHeritageReferences(db);await syncMarketplaceReferences(db);await syncChiefReferences(db);await syncChiefPhotos(db);await syncPalaceStatementReferences(db);return db;}
 export async function publishDue(db:DB){
  const now=new Date().toISOString(),due=await collection(db).find({status:'scheduled',deleted:{$ne:true},scheduledAt:{$lte:now}}).sort({scheduledAt:1}).limit(100).toArray();let published=0;
  for(const row of due){
@@ -401,7 +420,7 @@ export async function publicCmsContent(actor?:UserPublic|null){
  for(const row of rows)if(row.section==='businesses'){const c=categories.find(c=>c.id===row.data.categoryId);if(c)row.data.category=c.name;}
  const featuredControl=await db.collection('site_cms_control').findOne({key:'homepage_featured_order'});
  const featuredIds=Array.isArray(featuredControl?.ids)?featuredControl!.ids as string[]:[];
- return Object.fromEntries(Object.keys(contentTemplates).map(section=>[section,rows.filter(x=>x.section===section&&canReadCms(x,actor)).sort((a,b)=>section==='royalLineage'?compareRoyalProfiles(a.data,b.data):section==='chiefs'?Number(a.data.order||0)-Number(b.data.order||0):0).map((row):Record<string,any>=>({...cmsPublicData(row),cmsHomepageOrder:featuredIds.includes(row.id)?featuredIds.indexOf(row.id):9999}))]));
+ return Object.fromEntries(Object.keys(contentTemplates).map(section=>[section,rows.filter(x=>x.section===section&&canReadCms(x,actor)).sort((a,b)=>section==='royalLineage'?compareRoyalProfiles(a.data,b.data):section==='chiefs'?Number(a.data.order||0)-Number(b.data.order||0):section==='palaceStatements'?String(b.data.date||'').localeCompare(String(a.data.date||'')):0).map((row):Record<string,any>=>({...cmsPublicData(row),cmsHomepageOrder:featuredIds.includes(row.id)?featuredIds.indexOf(row.id):9999}))]));
 }
 export async function publicCmsArticle(slug:string,actor?:UserPublic|null){
  const db=await cmsDatabase();await publishDue(db);
