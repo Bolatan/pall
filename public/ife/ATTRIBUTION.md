@@ -41,3 +41,7 @@ These resized copies are delivered from the application itself; the CMS stores t
 - [Faculty of sciences side view Building at Obafemi Awolowo University](https://commons.wikimedia.org/wiki/File:Faculty_of_sciences_side_view_Building_at_Obafemi_Awolowo_University.jpg) — Pink Edit, [CC0](https://creativecommons.org/publicdomain/zero/1.0/); resized photograph, `oau-science-faculty.jpg`.
 - [Department of Chemistry Obafemi Awolowo University 1](https://commons.wikimedia.org/wiki/File:Department_of_Chemistry_Obafemi_Awolowo_University_1.jpg) — Samchem, [CC0](https://creativecommons.org/publicdomain/zero/1.0/); resized photograph, `oau-chemistry.png`.
 - Campus, palace and shrine archive photographs used for upcoming listings are contextual, not photographs of future events. Event and heritage cards retain the source, caption, photographer and license.
+
+## Ooni’s Gallery references
+- [Ooni of Ife at Olojo 2016](https://commons.wikimedia.org/wiki/File:Ooni_of_Ife_at_Olojo_2016.jpg) — House of Oduduwa, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), externally hosted original.
+- [Ooni wearing the Adé Ààrẹ́ at Olojo 2024](https://commons.wikimedia.org/wiki/File:Ooni_of_Ife,_wearing_the_sacred_Ad%C3%A9_%C3%80%C3%A0r%E1%BA%B9%CC%81_during_Olojo_Festival_05.jpg) — SM Igbalode, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), Wikimedia thumbnail.

@@ -293,6 +293,10 @@ export default function CommunityPage() {
         </div>
       </section>
 
+      <section className="container mx-auto px-4 pt-8 lg:px-8 grid gap-4 sm:grid-cols-2">
+       <Link href="/community/agboles" className="culture-panel p-5 flex items-center justify-between gap-4 hover:border-gold"><div><h2 className="font-display text-xl font-bold text-primary">{language==='yo'?'Àgbo-ilé Ilé-Ifẹ̀':'Agboles of Ilé-Ifẹ̀'}</h2><p className="mt-1 text-sm text-muted-foreground">{language==='yo'?'Àwọn ilé ẹbí ìbílẹ̀':'Traditional family compounds'}</p></div><ArrowRight className="h-5 w-5 text-primary"/></Link>
+       <Link href="/community/prominent-individuals" className="culture-panel p-5 flex items-center justify-between gap-4 hover:border-gold"><div><h2 className="font-display text-xl font-bold text-primary">{language==='yo'?'Àwọn ènìyàn olókìkí':'Prominent individuals'}</h2><p className="mt-1 text-sm text-muted-foreground">{language==='yo'?'Àwọn ènìyàn àti àfikún wọn':'People and their contributions'}</p></div><ArrowRight className="h-5 w-5 text-primary"/></Link>
+      </section>
       {/* Urgent Emergency & Security Notices (FR-COM-04) */}
       {urgentNotices.length > 0 && (
         <section className="container mx-auto px-4 py-8 lg:px-8">

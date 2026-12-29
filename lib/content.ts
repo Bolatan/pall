@@ -4,6 +4,7 @@ import * as c from '@/lib/community-store';
 import * as m from '@/lib/marketplace-store';
 export const sections:Record<string,any[]> = {
  newsItems:c.initialNewsItems,eventItems:c.initialEventItems,chiefs:c.initialChiefs,
+ isoroPriests:d.isoroPriests,emese:d.emese,agboles:d.agboles,prominentPeople:d.prominentPeople,ooniNews:d.ooniNews,ooniGallery:d.ooniGallery,
  palaceStatements:d.palaceStatements,heritageItems:d.heritageItems,royalLineage:d.royalLineage,quarters:d.quarters,galleryItems:d.galleryItems,
  campaigns:d.campaigns,developmentProjects:d.developmentProjects,scholarshipRecords:d.scholarshipRecords,
  products:m.initialProducts,tours:m.initialTours,businesses:m.initialLocalBusinesses,landmarks:m.initialSacredLandmarks,vendors:m.initialVendors,

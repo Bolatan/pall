@@ -1,4 +1,9 @@
 'use client';
+import {quarterChiefPlacement,quarterPlacementKey} from '@/lib/chief-placement';
+import {useCommunity} from '@/components/community-provider';
+import {RoyalImageCredit} from '@/components/royal-portrait';
+import {asText} from '@/lib/cms';
+import {IfeShowcase} from '@/components/ife-showcase';
 import {QuarterLocationDetails} from '@/components/quarter-location-details';
 import Link from 'next/link';
 import {useRouter} from 'next/navigation';
@@ -61,6 +66,7 @@ function formatDate(dateStr: string, lang: string) {
 
 export function PalacePageClient({initialTab='profile'}:{initialTab?:PalaceTab}) {
   const { t, language } = useLanguage();
+  const {publishedChiefs}=useCommunity();
   const router=useRouter();
   const [activeTab, setActiveTab] = useState<PalaceTab>(initialTab);
   useEffect(()=>setActiveTab(initialTab),[initialTab]);
@@ -173,6 +179,11 @@ export function PalacePageClient({initialTab='profile'}:{initialTab?:PalaceTab})
                   <FileText className="mr-2 h-4 w-4" />
                   {t('palace.tab.announcements')}
                 </TabsTrigger>
+                <TabsTrigger value="ooni-news" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground rounded-lg px-4 py-2 text-sm font-medium"><FileText className="mr-2 h-4 w-4"/>{language==='en'?'Ooni in the News':'Ọọ̀ni nínú ìròyìn'}</TabsTrigger>
+                <TabsTrigger value="ooni-gallery" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground rounded-lg px-4 py-2 text-sm font-medium"><ImageIcon className="mr-2 h-4 w-4"/>{language==='en'?'Ooni’s Gallery':'Àwòrán Ọọ̀ni'}</TabsTrigger>
+                <Link href="/chiefs" className="inline-flex items-center rounded-lg px-4 py-2 text-sm font-medium hover:bg-muted"><Crown className="mr-2 h-4 w-4"/>{language==='en'?'Chiefs':'Àwọn ìjòyè'}</Link>
+                <Link href="/palace/isoro-priests" className="inline-flex items-center whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium hover:bg-muted">{language==='en'?'Isoro Priests':'Àwọn Ìsòrò'}</Link>
+                <Link href="/palace/emese" className="inline-flex items-center rounded-lg px-4 py-2 text-sm font-medium hover:bg-muted">Emese</Link>
                 <TabsTrigger
                   value="gallery"
                   className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground rounded-lg px-4 py-2 text-sm font-medium"
@@ -342,7 +353,7 @@ export function PalacePageClient({initialTab='profile'}:{initialTab?:PalaceTab})
 
             <div className="flex justify-end"><Link className="culture-link" href="/explore">Explore quarters on the map<ArrowRight className="h-4 w-4"/></Link></div>
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {!quarters.length&&<div className="culture-empty">No traditional quarter profiles have been published yet.</div>}{quarters.map((q, i) => (
+              {!quarters.length&&<div className="culture-empty">No traditional quarter profiles have been published yet.</div>}{quarters.map((q) => {const key=quarterPlacementKey(q),chief=key?publishedChiefs.find(c=>quarterChiefPlacement(c)===key):undefined;return (
                 <Card
                   key={q.id}
                   className="culture-panel group p-6 transition-all hover:shadow-lg"
@@ -355,7 +366,7 @@ export function PalacePageClient({initialTab='profile'}:{initialTab?:PalaceTab})
                       <h3 className="font-display text-xl font-bold">{q.name[language]}</h3>
                       <div className="text-xs font-semibold text-primary">
                         <span className="text-muted-foreground font-normal">{t('palace.quarters.chiefTitle')}: </span>
-                        {q.chief[language]}
+                        {chief?asText(chief.title,language):q.chief[language]}
                       </div>
                       <div className="text-xs text-gold font-medium flex items-center gap-1">
                         <MapPin className="h-3 w-3 flex-shrink-0" />
@@ -364,8 +375,9 @@ export function PalacePageClient({initialTab='profile'}:{initialTab?:PalaceTab})
                       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{q.description[language]}</p><QuarterLocationDetails data={q} language={language}/>{(q as any).cmsSlug&&<Link className="culture-link text-sm" href={'/content/'+encodeURIComponent((q as any).cmsSlug)}>Quarter profile</Link>}
                     </div>
                   </div>
+                  {chief&&<div className="mt-5 border-t border-gold/30 pt-4 space-y-2"><h4 className="font-display text-lg font-bold text-primary">{asText(chief.name,language)}</h4><p className="text-sm font-semibold">{asText(chief.title,language)}</p>{safeMediaUrl(chief.image)&&<img src={safeMediaUrl(chief.image)} alt={asText(chief.name,language)} loading="lazy" className="max-h-40 w-full object-contain"/>}<RoyalImageCredit row={chief}/><p className="text-sm text-muted-foreground">{asText(chief.bio,language)}</p>{chief.referenceDate&&<p className="text-xs text-muted-foreground">{language==='en'?'Evidence date':'Ọjọ́ ẹ̀rí'}: {chief.referenceDate}</p>}{(chief as any).cmsSlug&&<Link className="culture-link text-sm" href={cmsUrl((chief as any).cmsSlug)}>{language==='en'?'View chief profile':'Wo àkọsílẹ̀ ìjòyè'}</Link>}{safeMediaUrl(chief.sourceUrl)&&<a className="block text-sm text-primary underline" href={safeMediaUrl(chief.sourceUrl)} target="_blank" rel="noopener noreferrer">{chief.sourceLabel||'Source'}</a>}</div>}
                 </Card>
-              ))}
+              );})}
             </div>
           </div>
         )}
@@ -607,6 +619,8 @@ export function PalacePageClient({initialTab='profile'}:{initialTab?:PalaceTab})
           </div>
         )}
 
+        {activeTab==='ooni-news'&&<IfeShowcase section="ooniNews"/>}
+        {activeTab==='ooni-gallery'&&<IfeShowcase section="ooniGallery"/>}
         {activeTab === 'audience' && (
           <div className="ife-section-enter max-w-3xl mx-auto"><RoyalAudienceForm returnTo="/palace?tab=audience"/></div>
         )}

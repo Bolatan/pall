@@ -12,6 +12,14 @@ export const siteConfig = {
 };
 
 export type Bilingual = { en: string; yo: string };
+// Public CMS hydration supplies these arrays; no sample records are exposed.
+export type ShowcaseRow=Record<string,any>&{id:string;cmsSlug?:string};
+export const agboles:ShowcaseRow[]=[];
+export const prominentPeople:ShowcaseRow[]=[];
+export const ooniNews:ShowcaseRow[]=[];
+export const ooniGallery:ShowcaseRow[]=[];
+export const isoroPriests:ShowcaseRow[]=[];
+export const emese:ShowcaseRow[]=[];
 
 export type ContentStatus = 'draft' | 'review' | 'published' | 'archived';
 

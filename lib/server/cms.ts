@@ -21,6 +21,8 @@ import {imageHotspots,safeHeroVideo} from '@/lib/royal-experience';
 import {marketplaceReferences,marketplaceReferenceMatches} from '@/lib/marketplace-references';
 import {chiefReferences,chiefReferenceData,chiefReferenceMatches,chiefPhotoForExistingRecord} from '@/lib/chief-references';
 import {palaceStatementReferences,palaceStatementReferenceMatches} from '@/lib/palace-statement-references';
+import {ifeShowcaseReferences,ifeShowcaseMatches} from '@/lib/ife-showcase-references';
+import {palaceEditorialSections} from '@/lib/cms';
 type DB=Awaited<ReturnType<typeof database>>;
 type Stored=CmsItem&{searchText:string};
 const collection=(db:DB)=>db.collection<Stored>('site_cms_items');
@@ -389,7 +391,26 @@ export async function syncPalaceStatementReferences(db:DB){
  })().catch(e=>{palaceStatementSync=undefined;throw e;});
  await palaceStatementSync;
 }
-export async function cmsDatabase(){const db=await database();await syncCms(db);await syncQuarterLocations(db);await syncRoyalLineage(db);await syncSacredLandmarks(db);await syncEventReferences(db);await syncEventPhotos(db);await syncHeritageReferences(db);await syncMarketplaceReferences(db);await syncChiefReferences(db);await syncChiefPhotos(db);await syncPalaceStatementReferences(db);return db;}
+let showcaseSync:Promise<void>|undefined;
+export async function syncIfeShowcase(db:DB){
+ if(!showcaseSync)showcaseSync=(async()=>{
+  const col=collection(db),marker=db.collection('site_cms_control'),key='ife-showcase-v1',name='Sourced Ife showcase';
+  if(await marker.findOne({key,complete:true}))return;
+  for(const [section,refs] of Object.entries(ifeShowcaseReferences)){
+   const existing=await col.find({section}).toArray();
+   for(const ref of refs){
+    if(existing.some(row=>ifeShowcaseMatches(section,ref,row)))continue;
+    const item=normalSeed(section,ref,false,name,'',''),now=new Date().toISOString();
+    item.sample=false;item.status='published';item.publishedAt=now;item.notify=false;
+    item.history[0]={...item.history[0],action:'published attributed public-source reference',status:'published'};
+    try{await col.updateOne({id:item.id},{$setOnInsert:item},{upsert:true});}catch(e:any){if(e.code!==11000||!await col.findOne({id:item.id}))throw e;}
+   }
+  }
+  await marker.updateOne({key},{$set:{complete:true,completedAt:new Date()}},{upsert:true});
+ })().catch(e=>{showcaseSync=undefined;throw e;});
+ await showcaseSync;
+}
+export async function cmsDatabase(){const db=await database();await syncCms(db);await syncQuarterLocations(db);await syncRoyalLineage(db);await syncSacredLandmarks(db);await syncEventReferences(db);await syncEventPhotos(db);await syncHeritageReferences(db);await syncMarketplaceReferences(db);await syncChiefReferences(db);await syncChiefPhotos(db);await syncPalaceStatementReferences(db);await syncIfeShowcase(db);return db;}
 export async function publishDue(db:DB){
  const now=new Date().toISOString(),due=await collection(db).find({status:'scheduled',deleted:{$ne:true},scheduledAt:{$lte:now}}).sort({scheduledAt:1}).limit(100).toArray();let published=0;
  for(const row of due){
@@ -480,7 +501,17 @@ async function getMedia(db:DB,actor:UserPublic,id:string,raw:any,old?:Stored,new
 }
 const needsVenueCheck=(data:Record<string,any>)=>['location_unconfirmed','location_date_unconfirmed'].includes(data.discoveryReason);
 const verifiedVenue=(data:Record<string,any>)=>{const venue=asText(data.location).trim();return !!venue&&!/to confirm|to be confirmed|unconfirmed|unknown|tbc/i.test(venue);};
+function validateOoniGalleryMedia(data:Record<string,any>,media:CmsMedia[]){
+  const kind=data.type==='video'?'video/':'image/',url=data.type==='video'?data.videoUrl:data.src;
+  if(!safeMediaUrl(url)&&!media.some(m=>m.mime.startsWith(kind)))throw new HttpError(400,'Attach or link an authorised photo or video before publishing.');
+  if(url&&/^https:\/\//i.test(url)&&(!data.imageCredit||!/^https:\/\//i.test(data.imageSourceUrl||'')||!/^https:\/\//i.test(data.imageLicenseUrl||'')))throw new HttpError(400,'Provide the media credit, original source and reuse licence for external media.');
+ }
 function validatePublication(section:string,data:Record<string,any>,sample:boolean,confirmed:boolean){
+ if(['agboles','prominentPeople','ooniNews','isoroPriests','emese'].includes(section)&&(!/^https:\/\//i.test(data.sourceUrl||'')||!safeMediaUrl(data.sourceUrl)||!data.sourceLabel))throw new HttpError(400,'Provide a credible public HTTPS source and source label before publication.');
+ if(section==='ooniNews'&&(!isCalendarDate(data.date)||!data.publisher))throw new HttpError(400,'Enter the news publication date and publisher.');
+ if(section==='ooniGallery'&&data.date&&!isCalendarDate(data.date))throw new HttpError(400,'Enter a valid photograph or video date, or leave it blank if unknown.');
+ if(section==='ooniGallery'&&!['photo','video'].includes(data.type))throw new HttpError(400,'Choose photo or video.');
+ if(section==='agboles'&&data.quarter&&!(traditionalQuarters as readonly string[]).includes(data.quarter))throw new HttpError(400,'Select a valid quarter or leave it unspecified.');
  if(section==='eventItems'&&data.homepageTheme&&(data.categoryKey!=='festival'||data.provisional||!isCalendarDate(data.date)||data.endDate&&(!isCalendarDate(data.endDate)||data.endDate<data.date)))throw new HttpError(400,'Homepage festival themes require confirmed festival dates.');
  if(section==='eventItems'&&data.heroVideoUrl&&!safeHeroVideo(data.heroVideoUrl))throw new HttpError(400,'Use an uploaded MP4/WebM video or a secure direct video URL.');
  if(section==='galleryItems'&&data.homepageBackground&&(data.type!=='video'||!safeHeroVideo(data.videoUrl||data.src)))throw new HttpError(400,'Choose a published gallery video with an uploaded or direct MP4/WebM source for the homepage film.');
@@ -499,7 +530,7 @@ function validatePublication(section:string,data:Record<string,any>,sample:boole
 export async function saveCms(actor:UserPublic,body:any){
  const db=await cmsDatabase(),col=collection(db),now=new Date().toISOString(),section=text(body?.section,50),op=body?.operation;
  if(!validSection(section)||!['create','update','delete'].includes(op))throw new HttpError(400,'Invalid content operation.');
- if(section==='palaceStatements'&&actor.role==='UNION_OFFICER')throw new HttpError(403,'Only palace or super administrators may edit palace statements.');
+ if(palaceEditorialSections.includes(section)&&actor.role==='UNION_OFFICER')throw new HttpError(403,'Only palace or super administrators may edit royal content.');
  const old=op==='create'?undefined:await col.findOne({id:text(body.id,150),section,deleted:{$ne:true}});
  if(op!=='create'&&(!old||old.revision!==body.revision))throw new HttpError(409,'Record changed or no longer exists. Reload before editing.');
  if(op==='delete'&&old){
@@ -558,6 +589,7 @@ export async function saveCms(actor:UserPublic,body:any){
  // Unlinked or non-CMS media routes cannot be introduced through a string field.
  const serialized=JSON.stringify(data);
  for(const match of Array.from(serialized.matchAll(/\/api\/hub\/media\/([a-z0-9-]+)/gi)))if(!media.some(m=>m.id===match[1]))throw new HttpError(400,'Upload or attach referenced media to this item.');
+ if(section==='ooniGallery'&&(status==='published'||status==='scheduled'))validateOoniGalleryMedia(data,media);
  const sample=old?.sample===true&&body.confirmReviewed!==true;
  const notify=body.notify===true&&!sample&&accessLevel(data)==='public'&&['newsItems','palaceStatements'].includes(section);
  const freshPublication=status==='published'&&old?.status!=='published';
@@ -571,7 +603,7 @@ export async function saveCms(actor:UserPublic,body:any){
  }catch(e:any){if(e.code===11000)throw new HttpError(409,'Slug already exists.');throw e;}
  if(item.status==='pending_review'){
   const {notifyApproval}=await import('./approval-alerts');
-  await notifyApproval(db,actor,{target:{type:'cms',id,section},label:'Website content — '+sectionLabels[section],roles:section==='palaceStatements'?['SUPER_ADMIN','PALACE_ADMIN']:['SUPER_ADMIN','PALACE_ADMIN','UNION_OFFICER'],revision:String(item.revision)});
+  await notifyApproval(db,actor,{target:{type:'cms',id,section},label:'Website content — '+sectionLabels[section],roles:palaceEditorialSections.includes(section)?['SUPER_ADMIN','PALACE_ADMIN']:['SUPER_ADMIN','PALACE_ADMIN','UNION_OFFICER'],revision:String(item.revision)});
  }
  return {ok:true,item};
 }
@@ -581,7 +613,7 @@ export async function bulkEditCms(actor:UserPublic,body:any){
  if(!['SUPER_ADMIN','PALACE_ADMIN','UNION_OFFICER'].includes(actor.role))throw new HttpError(403,'You do not have permission.');
  const section=text(body?.section,50);
  if(!validSection(section))throw new HttpError(400,'Select a valid section.');
- if(section==='palaceStatements'&&actor.role==='UNION_OFFICER')throw new HttpError(403,'Only palace or super administrators may edit palace statements.');
+ if(palaceEditorialSections.includes(section)&&actor.role==='UNION_OFFICER')throw new HttpError(403,'Only palace or super administrators may edit royal content.');
  if(!Array.isArray(body.items)||!body.items.length||body.items.length>CMS_BULK_LIMIT)throw new HttpError(400,'Select 1–'+CMS_BULK_LIMIT+' records.');
  const ids=new Set<string>();
  const items:{id:string;revision:number}[]=body.items.map((item:any)=>{
@@ -637,6 +669,7 @@ export async function bulkEditCms(actor:UserPublic,body:any){
    const publishing=changes.status==='published'||changes.status==='scheduled';
    if(publishing){
     validatePublication(section,data,row.sample===true,body.confirmReviewed===true);
+    if(section==='ooniGallery')validateOoniGalleryMedia(data,row.media||[]);
     if(section==='businesses'){
      if(!businessCategory&&!data.categoryId&&!data.category?.en)throw new HttpError(400,'Select a local business category.');
      if(data.categoryId&&!businessCategory&&!businessCategories.some(c=>c.id===data.categoryId))throw new HttpError(400,'Select an available business category.');
@@ -667,7 +700,7 @@ export async function bulkEditCms(actor:UserPublic,body:any){
    if(!result.modifiedCount)throw new HttpError(409,'Record changed. Refresh and select it again.');
    if(row.status!=='pending_review'&&status==='pending_review'){
     const {notifyApproval}=await import('./approval-alerts');
-    await notifyApproval(db,actor,{target:{type:'cms',id:row.id,section},label:'Website content — '+sectionLabels[section],roles:section==='palaceStatements'?['SUPER_ADMIN','PALACE_ADMIN']:['SUPER_ADMIN','PALACE_ADMIN','UNION_OFFICER'],revision:String(row.revision+1)});
+    await notifyApproval(db,actor,{target:{type:'cms',id:row.id,section},label:'Website content — '+sectionLabels[section],roles:palaceEditorialSections.includes(section)?['SUPER_ADMIN','PALACE_ADMIN']:['SUPER_ADMIN','PALACE_ADMIN','UNION_OFFICER'],revision:String(row.revision+1)});
    }
    if(set.notifyState==='pending')notifyPending=true;
    results.push({id:row.id,title,outcome:'updated'});

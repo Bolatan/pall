@@ -1,6 +1,7 @@
 'use client';
 
 import {useMemo,useState} from 'react';
+import {quarterChiefPlacement} from '@/lib/chief-placement';
 import Link from 'next/link';
 import {Crown,MapPin,Search,ArrowRight,FileEdit} from '@/components/icons';
 import {HeroBackdrop} from '@/components/hero-backdrop';
@@ -45,7 +46,8 @@ function ChiefImage({chief,language}:{chief:ChiefExt;language:string}){
 }
 export default function ChiefsPage(){
  const {t,language}=useLanguage(),yo=language==='yo';
- const {user}=useAuth(),{publishedChiefs}=useCommunity();
+ const {user}=useAuth(),{publishedChiefs:allChiefs}=useCommunity();
+ const publishedChiefs=useMemo(()=>allChiefs.filter(c=>!quarterChiefPlacement(c)),[allChiefs]);
  const [search,setSearch]=useState(''),[quarter,setQuarter]=useState('all'),[selected,setSelected]=useState<ChiefExt|null>(null);
  const quarters=useMemo(()=>Array.from(new Set(publishedChiefs.map(c=>asText(c.quarter)).filter(Boolean))),[publishedChiefs]);
  const filtered=useMemo(()=>publishedChiefs.filter(c=>(quarter==='all'||asText(c.quarter)===quarter)&&[c.name,c.title,c.quarter,c.bio].some(v=>[asText(v,language),asText(v,'en')].some(s=>s.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())))).sort((a,b)=>a.order-b.order),[publishedChiefs,quarter,search,language]);
