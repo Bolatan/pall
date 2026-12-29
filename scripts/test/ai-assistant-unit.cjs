@@ -112,7 +112,7 @@ assert(!assistant.tokenRegex('olojo').source.includes('\\u'));
 assert(assistant.tokenRegex('olojo').test('Ọlọ́jọ́'));
 assert(assistant.tokenRegex('olojo').test('O\u0323lo\u0301jo\u0301'));
 (async()=>{
- process.env.GROQ_API_KEY='TEST_ONLY';delete process.env.GROQ_MODEL;delete process.env.SERPER_API_KEY;delete process.env.GOOGLE_SEARCH_DAILY_LIMIT;
+ process.env.GROQ_API_KEY='TEST_ONLY';delete process.env.GROQ_MODEL;delete process.env.SERPER_API_KEY;delete process.env.GOOGLE_SEARCH_DAILY_LIMIT;delete process.env.WEB_SEARCH_DAILY_LIMIT;delete process.env.TAVILY_API_KEY;delete process.env.BRAVE_SEARCH_API_KEY;
  const ask=(q,history=[])=>assistant.answerCommunityQuestion(db,q,history,'en');
  assert.deepEqual(rows.filter(r=>matches(r,assistant.publicSourceFilter)).map(r=>r.id),['1','6']);
  let result=await ask('Olojo Museum');assert.equal(result.mode,'ai');assert.deepEqual(result.sources.map(s=>s.id),['1']);assert(!('contact' in result.sources[0].details));

@@ -25,11 +25,11 @@ console.log('PASS: event evidence, explicit future dates, ranges, rejection of a
  const google=load('lib/server/google-search.ts');
  const worker=load('lib/server/event-discovery.ts',{
   './cms':{cmsDatabase:async()=>db,insertDiscoveredEvent:async(db,data)=>{items.push({id:data.id,data,status:'pending_review'});return true;}},
-  './google-search':{googleSearchConfigured:()=>enabled,searchGoogle:async(db,query)=>{assert(google.externalSearchQuery(query),'worker query must be allowed by provider privacy guard');queries++;return {ok:true,sources:[{title:'Ile-Ife Technology Workshop',description:'Ile-Ife event on '+upcoming,url:'https://example.org/upcoming-workshop'}]};}},
+  './google-search':{webSearchConfigured:()=>enabled,webSearchProviders:()=>enabled?['Tavily']:[],searchWeb:async(db,query)=>{assert(google.externalSearchQuery(query),'worker query must be allowed by provider privacy guard');queries++;return {ok:true,sources:[{title:'Ile-Ife Technology Workshop',description:'Ile-Ife event on '+upcoming,url:'https://example.org/upcoming-workshop'}]};}},
   '@/lib/event-discovery':d,'@/lib/event-references':{eventReferences:[],eventReferenceMatches:()=>false}
  });
  assert.equal((await worker.runEventDiscovery()).added,1);assert.equal(items.length,1);assert.equal(items[0].status,'pending_review');assert.equal(queries,3);
  assert.equal((await worker.runEventDiscovery()).duplicates,1);assert.equal(items.length,1);
- enabled=false;assert.equal((await worker.runEventDiscovery()).state,'not_configured');assert.equal(queries,6);assert.equal((await worker.eventDiscoveryStatus()).configured,false);
+ enabled=false;assert.equal((await worker.runEventDiscovery()).state,'not_configured');assert.equal(queries,6);assert.equal((await worker.eventDiscoveryStatus()).configured,false);assert.deepEqual((await worker.eventDiscoveryStatus()).providers,[]);
  console.log('PASS: daily worker, fixed privacy-safe search queries, shared lease, duplicate protection, review queue and explicit missing configuration.');
 })().catch(e=>{console.error(e);process.exitCode=1;});

@@ -74,5 +74,5 @@ export function rankSources(sources:AiSource[],query:string,expanded:string[]=[]
  }).filter(x=>x.score>=3).sort((a,b)=>b.score-a.score||b.direct-a.direct||a.source.id.localeCompare(b.source.id)).slice(0,5);
 }
 export const modeLabel:Record<AiMode,string>={
- ai:'AI answer from approved community records',application:'Answer from published application content',general:'General Groq knowledge — not community-verified',web:'Answer from Google Search results — external sources',web_search:'Google Search results — answer not confirmed',search:'Published application and community records',unverified:'Official information not independently confirmed',unavailable:'Assistant temporarily unavailable'
+ ai:'AI answer from approved community records',application:'Answer from published application content',general:'General Groq knowledge — not community-verified',web:'Answer from Web search results — external sources',web_search:'Web search results — answer not confirmed',search:'Published application and community records',unverified:'Official information not independently confirmed',unavailable:'Assistant temporarily unavailable'
 };
