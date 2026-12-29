@@ -37,7 +37,7 @@ function dateAssessment(evidence:string,today:string):DateAssessment{
   if(date>max||endDate&&endDate>max){outside=true;return;}
   ranges.push({date,endDate,phrase:match[0]});
  }
- function scan(pattern:string,parse:(r:RegExpMatchArray)=>[string,string?,boolean?]){for(const r of evidence.matchAll(new RegExp(pattern,'gi'))){const [a,b,uncertain]=parse(r);add(r,a,b||'',uncertain);}}
+ function scan(pattern:string,parse:(r:RegExpMatchArray)=>[string,string?,boolean?]){for(const r of Array.from(evidence.matchAll(new RegExp(pattern,'gi')))){const [a,b,uncertain]=parse(r);add(r,a,b||'',uncertain);}}
  // Ranges first, so a shorter date cannot mask an invalid or conflicting range.
  scan('\\b'+m+'\\.?\\s+'+day+sep+m+'\\.?\\s+'+day+',?\\s+'+year,r=>[format(r[5],r[1],r[2]),format(r[5],r[3],r[4])]);
  scan('\\b'+m+'\\.?\\s+'+day+sep+day+',?\\s+'+year,r=>[format(r[4],r[1],r[2]),format(r[4],r[1],r[3])]);

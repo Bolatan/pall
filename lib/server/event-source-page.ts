@@ -74,7 +74,7 @@ function structuredEvents(html:string){
   if(types.some((t:unknown)=>typeof t==='string'&&/(?:^|\/)(?:[A-Za-z]+)?Event$/i.test(t))&&typeof v.name==='string')candidates.push(v);
   for(const k of ['@graph','mainEntity','itemListElement','item','event','subEvent'])if(v[k])walk(v[k],depth+1);
  };
- for(const match of html.matchAll(/<script\b[^>]*\btype\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script\s*>/gi)){try{walk(JSON.parse(match[1]));}catch{}}
+ for(const match of Array.from(html.matchAll(/<script\b[^>]*\btype\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script\s*>/gi))){try{walk(JSON.parse(match[1]));}catch{}}
  return candidates;
 }
 // Prefer structured Event markup that matches the indexed title. Never use datePublished,

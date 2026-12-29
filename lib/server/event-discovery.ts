@@ -49,7 +49,8 @@ export async function runEventDiscovery(){
    }));
    const [cms,hub]=await Promise.all([db.collection('site_cms_items').find({section:'eventItems'},{projection:{id:1,data:1}}).toArray(),db.collection('hub_records').find({kind:{$in:['community-event','festival-event','townhall']}},{projection:{id:1,title:1,fields:1}}).toArray()]);
    const rows:any[]=[...cms,...hub];
-   for(const [index,original] of sources.entries()){
+   for(let index=0;index<sources.length;index++){
+    const original=sources[index];
     const page=pageResults.get(index),source=page?.source||original,assessment=assessEvent(source,today);
     const report:SourceReport={title:source.title.slice(0,240),url:canonicalEventSource(source.url),outcome:'rejected',reason:assessment.reason,page:page?.state||'not_checked',evidence:(assessment.data?.sourceEvidence||(source.pageEvidence?source.pageEvidence+' · ':'')+source.description).slice(0,650)};
     result.sources.push(report);
