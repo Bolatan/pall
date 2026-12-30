@@ -59,9 +59,11 @@ const marketRefs=load('lib/marketplace-references.ts',{'./reference-photos':phot
 const chiefRefs=load('lib/chief-references.ts');
 const palaceRefs=load('lib/palace-statement-references.ts');
 const departmentRefs=load('lib/palace-departments.ts');
+const seedPhoto=name=>load('lib/server/seed-assets/oauthc-'+name+'.ts').default;
+const oauthc=load('lib/server/ooni-oauthc-release.ts',{'@/lib/hub/media':load('lib/hub/media.ts'),'./seed-assets/oauthc-cover':{__esModule:true,default:seedPhoto('cover')},'./seed-assets/oauthc-meeting':{__esModule:true,default:seedPhoto('meeting')},'./seed-assets/oauthc-audience':{__esModule:true,default:seedPhoto('audience')}});
 const showcaseRefs=load('lib/ife-showcase-references.ts'),placement=load('lib/chief-placement.ts');
 const experience=load('lib/royal-experience.ts',{'./cms':policy,'./event-calendar':calendar});
-const cmsMocks={'@/lib/hub/catalog':load('lib/hub/catalog.ts',{'./countries':load('lib/hub/countries.ts')}),'@/lib/commerce-routes':load('lib/commerce-routes.ts'),'./approval-alerts':{notifyApproval:async()=>{}},'@/lib/royal-experience':experience,'@/lib/chief-references':chiefRefs,'@/lib/palace-statement-references':palaceRefs,'@/lib/ife-showcase-references':showcaseRefs,'@/lib/palace-departments':departmentRefs,'@/lib/marketplace-references':marketRefs,'@/lib/reference-photos':photos,'@/lib/heritage-references':heritageRefs,'@/lib/event-references':eventRefs,'@/lib/event-discovery':discovery,'@/lib/event-calendar':calendar,'@/lib/landmark-references':landmarks,'@/lib/royal-lineage-references':royal,'@/lib/quarter-locations':quarterReferences,'@/lib/explore-map':map,'./business-categories':categoryService,'./db':{database:async()=>db,HttpError},'@/lib/content':cfg,'@/lib/cms':policy};
+const cmsMocks={'@/lib/hub/catalog':load('lib/hub/catalog.ts',{'./countries':load('lib/hub/countries.ts')}),'@/lib/commerce-routes':load('lib/commerce-routes.ts'),'./approval-alerts':{notifyApproval:async()=>{}},'@/lib/royal-experience':experience,'@/lib/chief-references':chiefRefs,'@/lib/palace-statement-references':palaceRefs,'@/lib/ife-showcase-references':showcaseRefs,'@/lib/palace-departments':departmentRefs,'./ooni-oauthc-release':oauthc,'@/lib/marketplace-references':marketRefs,'@/lib/reference-photos':photos,'@/lib/heritage-references':heritageRefs,'@/lib/event-references':eventRefs,'@/lib/event-discovery':discovery,'@/lib/event-calendar':calendar,'@/lib/landmark-references':landmarks,'@/lib/royal-lineage-references':royal,'@/lib/quarter-locations':quarterReferences,'@/lib/explore-map':map,'./business-categories':categoryService,'./db':{database:async()=>db,HttpError},'@/lib/content':cfg,'@/lib/cms':policy};
 let cms=load('lib/server/cms.ts',cmsMocks);
 const actor={id:'admin',name:'Admin Test',role:'SUPER_ADMIN'};
 (async()=>{
@@ -183,6 +185,21 @@ const actor={id:'admin',name:'Admin Test',role:'SUPER_ADMIN'};
  await assert.rejects(()=>cms.saveCms({id:'union',name:'Union',role:'UNION_OFFICER'},{section:'palaceDepartments',operation:'create',status:'draft',data:{}}),e=>e.status===403);
  await assert.rejects(()=>cms.saveCms(actor,{section:'palaceDepartments',operation:'create',status:'published',data:{name:{en:'Incomplete department',yo:''}}}),e=>e.status===400);
  console.log('PASS: three supplied palace departments, preserved edits and tombstones, public hydration and palace editorial permissions.');
+ // Supplied Palace statement with three real MongoDB attachments, stable publication and no email blast.
+ const release=tables.site_cms_items.find(r=>r.data.id===oauthc.oauthcRelease.id);
+ assert(release&&release.status==='published'&&!release.sample&&!release.notify);
+ assert.equal(release.data.sourceType,'palace_release');assert.equal(release.data.date,'2026-12-29');assert.equal(release.media.length,3);
+ assert.equal(release.data.image,release.media[0].url);
+ for(const image of release.media){const stored=tables.hub_media.find(r=>r.id===image.id);assert.equal(stored.recordId,'cms:'+release.id);assert.equal(stored.scope,'cms');const chunk=tables.hub_media_chunks.find(r=>r.fileId===image.id);assert.equal(chunk.size,image.size);assert.equal(Buffer.from(chunk.data).toString('ascii',8,12),'WEBP');}
+ const nowPublished=await cms.publicCmsContent();assert(nowPublished.ooniNews.some(r=>r.id===release.data.id&&r.cmsMedia.length===3));
+ const savedRelease=(await cms.saveCms(actor,{section:'ooniNews',operation:'update',id:release.id,revision:release.revision,data:{...release.data,title:{...release.data.title,en:release.data.title.en+' (updated)'}},slug:release.slug,status:'published',mediaIds:release.media.map(m=>m.id)})).item;
+ assert.equal(savedRelease.media.length,3);assert.equal(savedRelease.data.title.en.endsWith('(updated)'),true);
+ tables.site_cms_control=tables.site_cms_control.filter(x=>x.key!=='ooni-oauthc-release-2026-12-29-v1');
+ cms=load('lib/server/cms.ts',cmsMocks);await cms.syncOauthcRelease(db);
+ assert.equal(tables.site_cms_items.filter(r=>r.id===release.id).length,1);
+ assert(tables.site_cms_items.find(r=>r.id===release.id).data.title.en.endsWith('(updated)'));
+ await assert.rejects(()=>cms.saveCms(actor,{section:'ooniNews',operation:'create',status:'published',data:{title:{en:'Unsigned release',yo:''},date:'2026-12-29',publisher:'Palace',sourceType:'palace_release'},mediaIds:[]}),e=>e.status===400);
+ console.log('PASS: supplied OAUTHC release, real CMS images, preserved metadata and edit, signed-source validation.');
  // The user-requested historical catalogue is migrated into MongoDB, not exposed as a sample.
  const oldAderemi=tables.site_cms_items.find(x=>x.id==='royalLineage:lineage-2'),oldSlug=oldAderemi.slug;
  await cms.syncRoyalLineage(db);n=tables.site_cms_items.length;
@@ -257,7 +274,7 @@ const actor={id:'admin',name:'Admin Test',role:'SUPER_ADMIN'};
  await cms.syncMarketplaceReferences(db);assert.equal(marketplaceRows().length,29);assert(archivedBusiness.deleted);assert.equal(updatedCraft.data.description.en,'Administrator-authored description');
  const marketplacePublic=await cms.publicCmsContent();
  assert.equal(marketplacePublic.agboles.length,5);assert.equal(marketplacePublic.prominentPeople.length,6);
- assert.equal(marketplacePublic.ooniNews.length,3);assert.equal(marketplacePublic.ooniGallery.length,3);
+ assert.equal(marketplacePublic.ooniNews.length,4);assert.equal(marketplacePublic.ooniGallery.length,3);
  assert.equal(marketplacePublic.isoroPriests.length,6);assert.equal(marketplacePublic.emese.length,1);
  for(const section of ['isoroPriests','emese','ooniNews','ooniGallery'])await assert.rejects(()=>cms.saveCms({id:'union',name:'Union',role:'UNION_OFFICER'},{section,operation:'create',status:'draft',data:{}}),e=>e.status===403);
  await assert.rejects(()=>cms.saveCms(actor,{section:'agboles',operation:'create',status:'published',data:{name:{en:'Unverified',yo:''}}}),e=>e.status===400);
