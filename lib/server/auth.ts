@@ -1,15 +1,15 @@
 import { createHash, createHmac, randomBytes, randomInt, scryptSync, timingSafeEqual } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import { Types } from 'mongoose';
-import {accountEnabled,versionOf,versionFilter,enabledFilter} from '@/lib/auth/account-state';
+import {accountEnabled,versionOf,versionFilter,enabledFilter,rolesFor,hasAnyRole,primaryRole,normalizedManagedRoles} from '@/lib/auth/account-state';
 import { User } from '@/lib/models';
 import type { UserPublic, UserRole } from '@/lib/auth/types';
 import { database, HttpError, cleanText, validEmail, validPhone } from './db';
 import { notifyContact, emailConfigured, smsConfigured } from './notifications';
 const ACCESS_MS=15*60*1000, REFRESH_MS=7*24*60*60*1000, OTP_MS=10*60*1000;
-export const staffRoles: UserRole[]=['PALACE_ADMIN','SUPER_ADMIN','UNION_OFFICER','CONTENT_EDITOR','CHIEF'];
+export const staffRoles: UserRole[]=['PALACE_ADMIN','SUPER_ADMIN','UNION_OFFICER','CONTENT_EDITOR','CHIEF','NEWS_AUTHOR'];
 export const adminRoles: UserRole[]=['PALACE_ADMIN','SUPER_ADMIN','UNION_OFFICER'];
-const ROLES: UserRole[]=['USER','MEMBER','CHIEF','CONTENT_EDITOR','UNION_OFFICER','PALACE_ADMIN','VENDOR','SUPER_ADMIN'];
+export const cmsEditorRoles:UserRole[]=[...adminRoles,'NEWS_AUTHOR'];
 export const sha=(x:string)=>createHash('sha256').update(x).digest('hex');
 function otpDigest(code:string) {
   if (!process.env.AUTH_CODE_SECRET || process.env.AUTH_CODE_SECRET.length < 32) throw new HttpError(503,'Account verification is not configured.');
@@ -20,7 +20,7 @@ function equal(a:string,b:string){const x=Buffer.from(a),y=Buffer.from(b);return
 function normalizeIdentifier(raw:unknown){return cleanText(raw,254).toLowerCase();}
 function userFilter(identifier:string){return identifier.includes('@')?{email:identifier}:{phone:identifier};}
 export function publicUser(u:any):UserPublic {
-  return {id:String(u._id),name:u.name,email:u.email,phone:u.phone,quarter:u.quarter,role:u.role,isActive:u.isActive,membershipStatus:u.membershipStatus,
+  return {id:String(u._id),name:u.name,email:u.email,phone:u.phone,quarter:u.quarter,role:primaryRole(rolesFor(u)),roles:rolesFor(u),isActive:u.isActive,membershipStatus:u.membershipStatus,
     accountStatus:u.accountStatus??'enabled',updatedAt:u.updatedAt?.toISOString?.()||'',membershipApprovedBy:u.membershipApprovedBy,membershipApprovedAt:u.membershipApprovedAt?.toISOString?.(),createdAt:u.createdAt?.toISOString?.()||new Date().toISOString()};
 }
 export async function rateLimit(key:string, max=8, minutes=15) {
@@ -102,7 +102,7 @@ export async function login(body:any){
   // Existing PBKDF2 legacy hashes cannot be used as scrypt hashes; use password recovery for legacy accounts.
   if(!u||!accountEnabled(u)||!equal(passwordHash(password,u.passwordSalt),u.passwordHash))throw new HttpError(401,'Invalid credentials. Use password recovery if your account predates this upgrade.');
   if(!u.isActive){await issueOtp(u,'activation');return NextResponse.json({requiresVerification:true,verificationPurpose:'activation',message:'Verification code sent.'});}
-  if(staffRoles.includes(u.role)){await issueOtp(u,'mfa');return NextResponse.json({requiresVerification:true,verificationPurpose:'mfa',message:'Administrative sign-in requires a second verification code.'});}
+  if(hasAnyRole(u,staffRoles)){await issueOtp(u,'mfa');return NextResponse.json({requiresVerification:true,verificationPurpose:'mfa',message:'Administrative sign-in requires a second verification code.'});}
   await audit(publicUser(u),'LOGIN','AUTH');
   return makeSession(u);
 }
@@ -126,7 +126,7 @@ export async function verify(body:any){
    const activated=await User.findOneAndUpdate({_id:u._id,...enabledFilter,...versionFilter(versionOf(u))},{$set:{isActive:true}},{new:true});
    if(!activated)throw new HttpError(400,'Invalid or expired code.');
    verifiedUser=activated;
-   if(activated.membershipStatus==='PENDING'&&!staffRoles.includes(activated.role)){
+   if(activated.membershipStatus==='PENDING'&&!hasAnyRole(activated,staffRoles)){
     const {notifyApproval}=await import('./approval-alerts');
     await notifyApproval(db,publicUser(activated),{target:{type:'membership',id:String(activated._id)},label:'New verified membership application',roles:adminRoles,revision:'activation'});
    }
@@ -159,23 +159,23 @@ export async function reset(body:any){
   await db.collection('hub_sessions').deleteMany({userId:record.userId});
   return NextResponse.json({message:'Password updated. Please sign in.'});
 }
-export async function requireRole(request:Request,roles:UserRole[]){const a=await actorFor(request);if(!a||!roles.includes(a.role))throw new HttpError(403,'You do not have permission.');return a;}
-export async function listMembers(request:Request){await requireRole(request,adminRoles);await database();const users=(await User.find({accountStatus:{$ne:'deleted'}}).select('name email phone quarter role isActive accountStatus membershipStatus membershipApprovedBy membershipApprovedAt createdAt updatedAt').sort({createdAt:-1}).limit(1000).lean()).map(publicUser);return {allUsers:users,pending:users.filter(u=>accountEnabled(u)&&u.membershipStatus==='PENDING')};}
+export async function requireRole(request:Request,roles:UserRole[]){const a=await actorFor(request);if(!a||!hasAnyRole(a,roles))throw new HttpError(403,'You do not have permission.');return a;}
+export async function listMembers(request:Request){await requireRole(request,adminRoles);await database();const users=(await User.find({accountStatus:{$ne:'deleted'}}).select('name email phone quarter role roles isActive accountStatus membershipStatus membershipApprovedBy membershipApprovedAt createdAt updatedAt').sort({createdAt:-1}).limit(1000).lean()).map(publicUser);return {allUsers:users,pending:users.filter(u=>accountEnabled(u)&&u.membershipStatus==='PENDING')};}
 export async function changeMember(request:Request,body:any){
   const a=await requireRole(request,adminRoles);const id=cleanText(body.targetUserId,32);
   if(!Types.ObjectId.isValid(id)||!['APPROVED','REJECTED'].includes(body.action)||id===a.id)throw new HttpError(400,'Invalid membership change.');
-  const u=await User.findById(id);if(!u||!u.isActive||!accountEnabled(u)||staffRoles.includes(u.role))throw new HttpError(403,'Cannot change administrative membership.');
+  const u=await User.findById(id);if(!u||!u.isActive||!accountEnabled(u)||hasAnyRole(u,staffRoles))throw new HttpError(403,'Cannot change administrative membership.');
   u.membershipStatus=body.action;u.membershipApprovedBy=a.id;u.membershipApprovedAt=new Date();
-  if(u.role==='USER'&&body.action==='APPROVED')u.role='MEMBER';
-  if(u.role==='MEMBER'&&body.action==='REJECTED')u.role='USER';
-  const changed=await User.findOneAndUpdate({_id:u._id,role:{$nin:staffRoles},isActive:true,...enabledFilter,...versionFilter(versionOf(u)),updatedAt:u.updatedAt??{$exists:false}},{$set:{role:u.role,membershipStatus:u.membershipStatus,membershipApprovedBy:a.id,membershipApprovedAt:u.membershipApprovedAt}},{new:true});
+  const nextRoles=normalizedManagedRoles(rolesFor(u),u.membershipStatus)!;u.role=primaryRole(nextRoles);
+  const changed=await User.findOneAndUpdate({_id:u._id,role:{$nin:staffRoles},roles:{$nin:staffRoles},isActive:true,...enabledFilter,...versionFilter(versionOf(u)),updatedAt:u.updatedAt??{$exists:false}},{$set:{role:u.role,roles:nextRoles,membershipStatus:u.membershipStatus,membershipApprovedBy:a.id,membershipApprovedAt:u.membershipApprovedAt}},{new:true});
   if(!changed)throw new HttpError(409,'Account changed. Refresh and retry.');
   await audit(a,'MEMBERSHIP_'+body.action,'MEMBERSHIP',id);return publicUser(changed);
 }
 export async function changeRole(request:Request,body:any){
-  const a=await requireRole(request,['SUPER_ADMIN']);const id=cleanText(body.targetUserId,32),role=body.role as UserRole;
-  if(!Types.ObjectId.isValid(id)||id===a.id||!ROLES.includes(role)||role==='SUPER_ADMIN')throw new HttpError(400,'Invalid role change.');
-  const u=await User.findById(id);if(!u||!u.isActive||!accountEnabled(u)||u.role==='SUPER_ADMIN')throw new HttpError(403,'Cannot change a super administrator.');
-  const changed=await User.findOneAndUpdate({_id:u._id,role:{$ne:'SUPER_ADMIN' as const},...enabledFilter,...versionFilter(versionOf(u)),updatedAt:u.updatedAt??{$exists:false}},{$set:{role,authVersion:versionOf(u)+1}},{new:true});if(!changed)throw new HttpError(409,'Account changed. Refresh and retry.');const db=await database();await db.collection('hub_sessions').deleteMany({userId:id});await db.collection('hub_otp').deleteMany({userId:id});await db.collection('hub_resets').deleteMany({userId:id});await audit(a,'ROLE_CHANGED','ADMIN',id,{role});
+  const a=await requireRole(request,['SUPER_ADMIN']);const id=cleanText(body.targetUserId,32);
+  if(!Types.ObjectId.isValid(id)||id===a.id)throw new HttpError(400,'Invalid role change.');
+  const u=await User.findById(id);if(!u||!u.isActive||!accountEnabled(u)||hasAnyRole(u,['SUPER_ADMIN']))throw new HttpError(403,'Cannot change a super administrator.');
+  const roles=normalizedManagedRoles(body.roles??[body.role,...rolesFor(u).filter(r=>r!==u.role)],u.membershipStatus);if(!roles)throw new HttpError(400,'Invalid role change.');const role=primaryRole(roles);
+  const changed=await User.findOneAndUpdate({_id:u._id,role:{$ne:'SUPER_ADMIN' as const},roles:{$ne:'SUPER_ADMIN' as const},...enabledFilter,...versionFilter(versionOf(u)),updatedAt:u.updatedAt??{$exists:false}},{$set:{role,roles,authVersion:versionOf(u)+1}},{new:true});if(!changed)throw new HttpError(409,'Account changed. Refresh and retry.');const db=await database();await db.collection('hub_sessions').deleteMany({userId:id});await db.collection('hub_otp').deleteMany({userId:id});await db.collection('hub_resets').deleteMany({userId:id});await audit(a,'ROLE_CHANGED','ADMIN',id,{role,roles});
   return publicUser(changed);
 }

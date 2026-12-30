@@ -3,6 +3,7 @@ export type UserRole =
   | 'MEMBER'
   | 'CHIEF'
   | 'CONTENT_EDITOR'
+  | 'NEWS_AUTHOR'
   | 'UNION_OFFICER'
   | 'PALACE_ADMIN'
   | 'VENDOR'
@@ -23,6 +24,7 @@ export interface User {
   passwordHash: string;
   passwordSalt: string;
   role: UserRole;
+  roles?: UserRole[];
   accountStatus?: AccountStatus;
   isActive: boolean; // Must be true after OTP verification
   membershipStatus: MembershipStatus;
@@ -43,6 +45,7 @@ export interface UserPublic {
   name: string;
   quarter?: string;
   role: UserRole;
+  roles?: UserRole[];
   accountStatus?: AccountStatus;
   updatedAt?: string;
   isActive: boolean;

@@ -48,7 +48,9 @@ export function SiteHeader() {
   const isActive = (href: string) =>
     href==='/'?pathname==='/':href==='/palace'?pathname.startsWith('/palace')||pathname==='/chiefs':href==='/hub'?pathname.startsWith('/hub')&&!pathname.startsWith('/hub/ticketing'):pathname.startsWith(href);
 
-  const isOfficerOrAdmin = !!user && ['UNION_OFFICER','PALACE_ADMIN','SUPER_ADMIN'].includes(user.role);
+  const isOfficerOrAdmin = !!user && ['UNION_OFFICER','PALACE_ADMIN','SUPER_ADMIN'].some(role=>user.role===role||user.roles?.some(r=>r===role));
+  const isNewsAuthor=!!user&&(user.role==='NEWS_AUTHOR'||user.roles?.includes('NEWS_AUTHOR'));
+  const adminHref=isOfficerOrAdmin?'/admin':'/admin/content?section=ooniNews';
 
   return (
     <header
@@ -111,8 +113,8 @@ export function SiteHeader() {
               {communityDirectories.map(l=><DropdownMenuItem key={l.href} asChild><Link href={l.href} className="flex items-center gap-2"><RouteIcon href="/community" className="h-4 w-4"/>{language==='en'?l.en:l.yo}</Link></DropdownMenuItem>)}
             </DropdownMenuContent>
           </DropdownMenu>
-          {isOfficerOrAdmin && <Link
-            href="/admin"
+          {(isOfficerOrAdmin||isNewsAuthor) && <Link
+            href={adminHref}
             className={cn(
               'relative rounded-md px-3 py-2 text-sm font-semibold transition-colors text-amber-700 dark:text-amber-400 hover:text-primary flex items-center gap-1.5',
               isActive('/admin') ? 'text-primary' : ''
@@ -157,7 +159,7 @@ export function SiteHeader() {
                     <p className="text-xs leading-none text-muted-foreground">{user.email || user.phone}</p>
                     <div className="pt-1">
                       <span className="inline-block rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
-                        {user.role}
+                        {(user.roles?.length?user.roles:[user.role]).map(r=>r.replaceAll('_',' ')).join(', ')}
                       </span>
                     </div>
                   </div>
@@ -171,9 +173,9 @@ export function SiteHeader() {
                     Dashboard
                   </Link>
                 </DropdownMenuItem>
-                {isOfficerOrAdmin && (
+                {(isOfficerOrAdmin||isNewsAuthor) && (
                   <DropdownMenuItem asChild>
-                    <Link href="/admin" className="cursor-pointer flex items-center gap-2">
+                    <Link href={adminHref} className="cursor-pointer flex items-center gap-2">
                       <ShieldAlert className="h-4 w-4 text-amber-600" />
                       Admin Panel & Governance
                     </Link>
@@ -242,8 +244,8 @@ export function SiteHeader() {
             ))}
             <div className="grid gap-1 border-t pt-2">{communityDirectories.map(l=><Link key={l.href} href={l.href} onClick={()=>setMobileOpen(false)} className="flex items-center gap-3 rounded-lg px-4 py-2 text-sm hover:bg-muted"><RouteIcon href="/community"/>{language==='en'?l.en:l.yo}</Link>)}</div>
             <div className="grid gap-1 border-t pt-2">{commerceNav.slice(1).map(l=><Link key={l.href} href={l.href} className="flex items-center gap-3 rounded-lg px-4 py-2 text-sm hover:bg-muted"><RouteIcon href={l.href.split('?')[0]}/>{language==='en'?l.en:l.yo}</Link>)}</div>
-            {isOfficerOrAdmin && <Link
-              href="/admin"
+            {(isOfficerOrAdmin||isNewsAuthor) && <Link
+              href={adminHref}
               className="flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-semibold text-amber-700 hover:bg-muted"
             >
               <ShieldAlert className="h-4 w-4 shrink-0" aria-hidden="true" />

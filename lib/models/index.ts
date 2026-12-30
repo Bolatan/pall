@@ -22,7 +22,8 @@ export interface IUser extends Document {
   quarter?: string;
   passwordHash: string;
   passwordSalt: string;
-  role: 'USER' | 'MEMBER' | 'CHIEF' | 'CONTENT_EDITOR' | 'UNION_OFFICER' | 'PALACE_ADMIN' | 'VENDOR' | 'SUPER_ADMIN';
+  role: 'USER' | 'MEMBER' | 'CHIEF' | 'CONTENT_EDITOR' | 'NEWS_AUTHOR' | 'UNION_OFFICER' | 'PALACE_ADMIN' | 'VENDOR' | 'SUPER_ADMIN';
+  roles?: IUser['role'][];
   isActive: boolean;
   accountStatus?: 'enabled' | 'disabled' | 'deleted';
   authVersion?: number;
@@ -47,9 +48,10 @@ const UserSchema = new Schema<IUser>(
     passwordSalt: { type: String, required: true },
     role: {
       type: String,
-      enum: ['USER', 'MEMBER', 'CHIEF', 'CONTENT_EDITOR', 'UNION_OFFICER', 'PALACE_ADMIN', 'VENDOR', 'SUPER_ADMIN'],
+      enum: ['USER', 'MEMBER', 'CHIEF', 'CONTENT_EDITOR', 'NEWS_AUTHOR', 'UNION_OFFICER', 'PALACE_ADMIN', 'VENDOR', 'SUPER_ADMIN'],
       default: 'USER',
     },
+    roles: {type: [String], enum: ['USER','MEMBER','CHIEF','CONTENT_EDITOR','NEWS_AUTHOR','UNION_OFFICER','PALACE_ADMIN','VENDOR','SUPER_ADMIN'], default: undefined},
     isActive: { type: Boolean, default: false },
     accountStatus: { type: String, enum: ['enabled','disabled','deleted'], default: 'enabled' },
     authVersion: { type: Number, default: 0, min: 0 },
