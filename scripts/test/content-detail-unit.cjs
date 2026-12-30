@@ -46,7 +46,7 @@ let filter;
 const db={collection(name){assert.equal(name,'hub_records');return {find(q){filter=q;return {sort(){return this},limit(n){assert.equal(n,60);return this},async toArray(){return rows;}}}}}};
 const sponsor=load('lib/server/sponsored-listings.ts',{'./db':{database:async()=>db},'./hub':hub,'@/lib/hub/catalog':catalog,'@/lib/commerce-routes':routes,'@/lib/cms':cms});
 (async()=>{
- assert(sponsor.hasSponsoredSidebar('galleryItems'));assert(sponsor.hasSponsoredSidebar('businesses'));assert(sponsor.hasSponsoredSidebar('royalLineage'));assert(!sponsor.hasSponsoredSidebar('newsItems'));
+ assert(sponsor.hasSponsoredSidebar('galleryItems'));assert(sponsor.hasSponsoredSidebar('businesses'));assert(sponsor.hasSponsoredSidebar('royalLineage'));assert(sponsor.hasSponsoredSidebar('ooniNews'));assert(!sponsor.hasSponsoredSidebar('newsItems'));
  const ads=sponsor.selectSponsoredListings(rows,'self',now);
  assert.deepEqual(ads.map(x=>x.id),['service','craft','classified']);
  assert.equal(ads[0].href,'/directory?record=service');
