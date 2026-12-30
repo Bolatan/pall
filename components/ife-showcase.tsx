@@ -1,6 +1,7 @@
 'use client';
 import {useState} from 'react';
 import Link from 'next/link';
+import {OoniNewsPhoto} from '@/components/ooni-news-photo';
 import {Search,Image as ImageIcon,Play,ArrowRight,ExternalLink} from '@/components/icons';
 import {Card} from '@/components/ui/card';
 import {Input} from '@/components/ui/input';
@@ -51,13 +52,13 @@ export function IfeShowcase({section,showTitle=true}:{section:Section;showTitle?
   {!filtered.length?<div className="culture-empty text-center">{yo?'Kò sí àkọsílẹ̀ tí ó bá àwárí mu.':'No published records match these filters.'}</div>:<div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">{filtered.map(row=>{
    const title=itemTitle(row,language),description=itemDescription(row,language),asset=gallery?assets.find(a=>a.id===row.id):undefined,photo=safeMediaUrl(row.image),source=external(row.sourceUrl);
    return <Card key={row.id} className="overflow-hidden flex flex-col border-gold/20 transition-shadow hover:shadow-md">
-    {gallery?asset?<button type="button" onClick={()=>setSelected(asset.id)} aria-label={'Open '+title} className="relative w-full text-left focus-visible:ring-2 focus-visible:ring-gold">{asset.type==='image'?<Photo url={asset.url} alt={title}/>:<div className="grid aspect-[4/3] place-items-center bg-black text-white">{asset.poster?<img src={asset.poster} alt="" className="h-full w-full object-contain"/>:null}<Play className="absolute h-12 w-12 text-white"/></div>}</button>:<Photo url="" alt={title}/>:photo?<Photo url={photo} alt={title}/>:null}
+    {news?<OoniNewsPhoto data={row} media={Array.isArray(row.cmsMedia)?row.cmsMedia:[]} language={language} thumbnail/>:gallery?asset?<button type="button" onClick={()=>setSelected(asset.id)} aria-label={'Open '+title} className="relative w-full text-left focus-visible:ring-2 focus-visible:ring-gold">{asset.type==='image'?<Photo url={asset.url} alt={title}/>:<div className="grid aspect-[4/3] place-items-center bg-black text-white">{asset.poster?<img src={asset.poster} alt="" className="h-full w-full object-contain"/>:null}<Play className="absolute h-12 w-12 text-white"/></div>}</button>:<Photo url="" alt={title}/>:photo?<Photo url={photo} alt={title}/>:null}
     <div className="flex flex-1 flex-col gap-3 p-5">
      <div className="flex flex-wrap gap-2 items-center">{categoryOf(row)&&<Badge variant="outline">{label(categoryOf(row))}</Badge>}{gallery&&<Badge variant="secondary">{row.type==='video'?'Video':'Photo'}</Badge>}{(news||gallery)&&row.date&&<span className="text-xs text-muted-foreground">{row.date}</span>}</div>
      <h3 className="font-display text-lg font-bold leading-snug">{row.cmsSlug?<Link href={cmsUrl(row.cmsSlug)} className="hover:underline">{title}</Link>:title}</h3>
      {asText(row.connection,language)&&<p className="text-sm font-medium text-primary">{asText(row.connection,language)}</p>}{news&&row.publisher&&<p className="text-sm font-medium text-primary">{row.publisher}</p>}
      {description&&<p className="text-sm leading-relaxed text-muted-foreground line-clamp-4">{description}</p>}
-     {gallery||photo?<RoyalImageCredit row={row}/>:null}
+     {!news&&(gallery||photo)?<RoyalImageCredit row={row}/>:null}
      <div className="mt-auto flex flex-wrap gap-2 pt-2 border-t">{row.cmsSlug&&<Button variant="outline" size="sm" asChild><Link href={cmsUrl(row.cmsSlug)}>{yo?'Àlàyé':'View details'}<ArrowRight className="ml-1 h-4 w-4"/></Link></Button>}{source&&<Button variant={news?'default':'ghost'} size="sm" asChild><a href={source} target="_blank" rel="noopener noreferrer">{news?(yo?'Ka ìròyìn':'Read original report'):(yo?'Orísun':'Source')}<ExternalLink className="ml-1 h-3.5 w-3.5"/></a></Button>}</div>
     </div></Card>;
   })}</div>}

@@ -139,3 +139,15 @@ const sponsor=load('lib/server/sponsored-listings.ts',{'./db':{database:async()=
  const workspace=fs.readFileSync('components/hub-workspace.tsx','utf8');assert(workspace.includes('Approve my store'));assert(workspace.includes('record.ownerId===user.id&&approvalRolesForKind(k).includes(user.role)'));
  console.log('PASS: Super Admin and Palace Admin self-store approval, retained roles, audit/notification, ordinary-user denial, unchanged independent expense review.');
 })().catch(e=>{console.error(e);process.exitCode=1});
+
+// Ooni news uses one authorised cover photo in both cards and article previews.
+{
+ const theme=load('lib/ife-theme.ts'),photos=load('lib/ooni-news-photo.ts',{'@/lib/cms':cms,'@/lib/ife-theme':theme});
+ const fallback=photos.ooniNewsImage({});assert.equal(fallback.url,theme.ifeImages.ooni);assert.equal(fallback.filePhoto,true);assert.match(fallback.imageCaption,/not a photograph of this event/);assert(fallback.imageCredit&&fallback.imageSourceUrl&&fallback.imageLicenseUrl);
+ const attachments=[{id:'video',mime:'video/mp4',url:'/api/hub/media/video'},{id:'unsafe',mime:'image/jpeg',url:'javascript:alert(1)'},{id:'photo',mime:'image/jpeg',url:'/api/hub/media/photo'}];
+ assert.equal(photos.ooniNewsImage({},attachments).url,'/api/hub/media/photo');assert.equal(photos.ooniNewsImage({},attachments).mediaId,'photo');
+ const cover=photos.ooniNewsImage({image:'https://example.test/authorised.jpg',imageCredit:'Photographer'},attachments);assert.equal(cover.url,'https://example.test/authorised.jpg');assert.equal(cover.imageCredit,'Photographer');assert.equal(cover.filePhoto,false);
+ assert.equal(photos.ooniNewsImage({image:'javascript:alert(1)'}).filePhoto,true);
+ assert.equal(photos.ooniNewsImage({image:theme.ifeImages.ooni}).filePhoto,true);
+ console.log('PASS: Ooni news photo selection, uploaded photo fallback, safe URLs and attributed file portrait.');
+}
