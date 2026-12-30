@@ -24,6 +24,7 @@ import {palaceStatementReferences,palaceStatementReferenceMatches} from '@/lib/p
 import {ifeShowcaseReferences,ifeShowcaseMatches} from '@/lib/ife-showcase-references';
 import {palaceEditorialSections,canManageCmsSection} from '@/lib/cms';
 import {palaceDepartmentReferences,palaceDepartmentMatches} from '@/lib/palace-departments';
+import {oauthcRelease,oauthcReleaseSlug,seedOauthcReleaseMedia} from './ooni-oauthc-release';
 type DB=Awaited<ReturnType<typeof database>>;
 type Stored=CmsItem&{searchText:string};
 const collection=(db:DB)=>db.collection<Stored>('site_cms_items');
@@ -429,7 +430,25 @@ export async function syncPalaceDepartments(db:DB){
  })().catch(e=>{palaceDepartmentSync=undefined;throw e;});
  await palaceDepartmentSync;
 }
-export async function cmsDatabase(){const db=await database();await syncCms(db);await syncQuarterLocations(db);await syncRoyalLineage(db);await syncSacredLandmarks(db);await syncEventReferences(db);await syncEventPhotos(db);await syncHeritageReferences(db);await syncMarketplaceReferences(db);await syncChiefReferences(db);await syncChiefPhotos(db);await syncPalaceStatementReferences(db);await syncIfeShowcase(db);await syncPalaceDepartments(db);return db;}
+let oauthcReleaseSync:Promise<void>|undefined;
+export async function syncOauthcRelease(db:DB){
+ if(!oauthcReleaseSync)oauthcReleaseSync=(async()=>{
+  const col=collection(db),marker=db.collection('site_cms_control'),key='ooni-oauthc-release-2026-12-29-v1',id='ooniNews:'+oauthcRelease.id;
+  if(await marker.findOne({key,complete:true}))return;
+  // Include archived/deleted entries to preserve administrator decisions.
+  const existing=await col.find({section:'ooniNews'}).toArray();
+  if(!existing.some(row=>row.id===id||row.slug===oauthcReleaseSlug||slugify(itemTitle(row.data))===slugify(itemTitle(oauthcRelease)))){
+   const media=await seedOauthcReleaseMedia(db,id);
+   const item=normalSeed('ooniNews',{...oauthcRelease,image:media[0].url},false,'Supplied Palace press release','','2026-12-29T00:00:00.000Z');
+   item.slug=oauthcReleaseSlug;item.status='published';item.sample=false;item.notify=false;item.publishedAt='2026-12-29T00:00:00.000Z';item.media=media;
+   item.history[0]={...item.history[0],action:'published administrator-supplied signed statement',status:'published'};
+   try{await col.updateOne({id},{$setOnInsert:item},{upsert:true});}catch(e:any){if(e.code!==11000||!await col.findOne({id}))throw e;}
+  }
+  await marker.updateOne({key},{$set:{complete:true,completedAt:new Date()}},{upsert:true});
+ })().catch(e=>{oauthcReleaseSync=undefined;throw e;});
+ await oauthcReleaseSync;
+}
+export async function cmsDatabase(){const db=await database();await syncCms(db);await syncQuarterLocations(db);await syncRoyalLineage(db);await syncSacredLandmarks(db);await syncEventReferences(db);await syncEventPhotos(db);await syncHeritageReferences(db);await syncMarketplaceReferences(db);await syncChiefReferences(db);await syncChiefPhotos(db);await syncPalaceStatementReferences(db);await syncIfeShowcase(db);await syncPalaceDepartments(db);await syncOauthcRelease(db);return db;}
 export async function publishDue(db:DB){
  const now=new Date().toISOString(),due=await collection(db).find({status:'scheduled',deleted:{$ne:true},scheduledAt:{$lte:now}}).sort({scheduledAt:1}).limit(100).toArray();let published=0;
  for(const row of due){
@@ -527,7 +546,8 @@ function validateOoniGalleryMedia(data:Record<string,any>,media:CmsMedia[]){
  }
 function validatePublication(section:string,data:Record<string,any>,sample:boolean,confirmed:boolean){
  if(section==='palaceDepartments'&&(!asText(data.head).trim()||!asText(data.supportingStaff).trim()))throw new HttpError(400,'Enter the department head and supporting staff before publication.');
- if(['agboles','prominentPeople','ooniNews','isoroPriests','emese'].includes(section)&&(!/^https:\/\//i.test(data.sourceUrl||'')||!safeMediaUrl(data.sourceUrl)||!data.sourceLabel))throw new HttpError(400,'Provide a credible public HTTPS source and source label before publication.');
+ if(section==='ooniNews'&&data.sourceType==='palace_release'&&(!asText(data.releaseSignedBy).trim()||!asText(data.sourceLabel).trim()||data.sourceUrl&&(!/^https:\/\//i.test(data.sourceUrl)||!safeMediaUrl(data.sourceUrl))))throw new HttpError(400,'Enter the signatory and source label for the supplied Palace press release; use a public HTTPS URL if available.');
+ if(['agboles','prominentPeople','ooniNews','isoroPriests','emese'].includes(section)&&!(section==='ooniNews'&&data.sourceType==='palace_release')&&(!/^https:\/\//i.test(data.sourceUrl||'')||!safeMediaUrl(data.sourceUrl)||!data.sourceLabel))throw new HttpError(400,'Provide a credible public HTTPS source and source label before publication.');
  if(section==='ooniNews'&&(!isCalendarDate(data.date)||!data.publisher))throw new HttpError(400,'Enter the news publication date and publisher.');
  if(section==='ooniGallery'&&data.date&&!isCalendarDate(data.date))throw new HttpError(400,'Enter a valid photograph or video date, or leave it blank if unknown.');
  if(section==='ooniGallery'&&!['photo','video'].includes(data.type))throw new HttpError(400,'Choose photo or video.');

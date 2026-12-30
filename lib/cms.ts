@@ -61,7 +61,7 @@ export const contentTemplates:Record<string,Record<string,any>>={
  emese:{name:bi(),title:bi(),quarter:bi(),order:1,image:'',bio:bi(),responsibilities:bi(),evidence:'historical',referenceDate:'',sourceCheckedAt:'',...publicSource()},
  agboles:{name:bi(),quarter:'',description:bi(),referenceNote:bi(),image:'',...publicSource()},
  prominentPeople:{name:bi(),category:'community',connection:bi(),bio:bi(),image:'',...publicSource()},
- ooniNews:{title:bi(),excerpt:bi(),body:bi(),date:'',publisher:'',category:'community',image:'',...publicSource()},
+ ooniNews:{title:bi(),excerpt:bi(),body:bi(),date:'',publisher:'',author:'',sourceType:'public_report',releaseSignedBy:'',category:'community',image:'',...publicSource()},
  ooniGallery:{title:bi(),description:bi(),type:'photo',category:'portrait',date:'',src:'',videoUrl:'',...publicSource()},
  newsItems:{title:bi(),excerpt:bi(),body:bi(),category:'community',author:'',date:'',image:'',featuredMediaId:'',urgent:false},
  eventItems:{liveRecordId:'',homepageTheme:false,heroVideoUrl:'',programme:bi(),title:bi(),description:bi(),date:'',endDate:'',time:bi(),location:bi(),category:bi(),categoryKey:'community',image:'',attending:0,capacity:0,free:false,rsvpEnabled:false,organizer:'',sourceUrl:'',sourceLabel:'',sourceCheckedAt:'',admissionNote:'',provisional:false,imageCaption:'',imageCredit:'',imageSourceUrl:'',imageLicenseUrl:'',discoveryImported:false,discoveryNeedsVerification:false,discoveryReason:'',sourceEvidence:'',sourceVerified:false},
@@ -83,6 +83,7 @@ export const contentTemplates:Record<string,Record<string,any>>={
 export const enumFields:Record<string,string[]>={
  'isoroPriests.evidence':['recent','appointment','historical'],'emese.evidence':['recent','appointment','historical'],
  'prominentPeople.category':['arts','education','law','heritage','enterprise','public_service','community','sports','health','other'],
+ 'ooniNews.sourceType':['public_report','palace_release'],
  'ooniNews.category':['heritage','education','community','festival','royal_engagement','development','other'],
  'ooniGallery.category':['portrait','festival','royal_engagement','community','other'],'ooniGallery.type':['photo','video'],
  'chiefs.evidence':['recent','appointment','historical'],
