@@ -24,8 +24,6 @@ const config: Config = {
         md: 'calc(var(--radius) - 2px)',
         sm: 'calc(var(--radius) - 4px)',
       },
-      // Silver accents need a darker ink than their light surface fill.
-      textColor: { gold: { DEFAULT: 'hsl(var(--gold-ink) / <alpha-value>)', foreground: 'hsl(var(--gold-foreground) / <alpha-value>)' } },
       colors: {
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
