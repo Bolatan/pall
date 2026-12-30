@@ -5,7 +5,7 @@ import {publicHubHref} from '@/lib/commerce-routes';
 import {safeMediaUrl} from '@/lib/cms';
 
 export const sponsoredKinds=['product','classified','service','guide','tour'] as const;
-export const hasSponsoredSidebar=(section:string)=>['galleryItems','businesses','royalLineage'].includes(section);
+export const hasSponsoredSidebar=(section:string)=>['galleryItems','businesses','royalLineage','ooniNews'].includes(section);
 export type SponsoredListing={id:string;title:string;description:string;image:string;href:string};
 
 // Paid featured listings are the public advertising inventory. Never display
