@@ -136,7 +136,7 @@ const sponsor=load('lib/server/sponsored-listings.ts',{'./db':{database:async()=
  setup('SUPER_ADMIN','vendor','USER',false);await approve();assert.equal(owner.role,'VENDOR');assert(!audits[0].details.selfApproved);
  setup('PALACE_ADMIN','expense');await assert.rejects(approve,e=>e.status===403&&/separate authorised reviewer/.test(e.message));assert.equal(transactions,0);
  setup('SUPER_ADMIN');record.status='archived';await assert.rejects(approve,e=>e.status===400);assert.equal(transactions,0);
- const workspace=fs.readFileSync('components/hub-workspace.tsx','utf8');assert(workspace.includes('Approve my store'));assert(workspace.includes('record.ownerId===user.id&&approvalRolesForKind(k).includes(user.role)'));
+ const workspace=fs.readFileSync('components/hub-workspace.tsx','utf8');assert(workspace.includes('Approve my store'));assert(workspace.includes('record.ownerId===user.id&&(approvalRolesForKind(k).includes(user.role)||user.roles?.some(role=>approvalRolesForKind(k).includes(role)))'));
  console.log('PASS: Super Admin and Palace Admin self-store approval, retained roles, audit/notification, ordinary-user denial, unchanged independent expense review.');
 })().catch(e=>{console.error(e);process.exitCode=1});
 
@@ -149,5 +149,11 @@ const sponsor=load('lib/server/sponsored-listings.ts',{'./db':{database:async()=
  const cover=photos.ooniNewsImage({image:'https://example.test/authorised.jpg',imageCredit:'Photographer'},attachments);assert.equal(cover.url,'https://example.test/authorised.jpg');assert.equal(cover.imageCredit,'Photographer');assert.equal(cover.filePhoto,false);
  assert.equal(photos.ooniNewsImage({image:'javascript:alert(1)'}).filePhoto,true);
  assert.equal(photos.ooniNewsImage({image:theme.ifeImages.ooni}).filePhoto,true);
- console.log('PASS: Ooni news photo selection, uploaded photo fallback, safe URLs and attributed file portrait.');
+ const view=fs.readFileSync('components/cms-content-view.tsx','utf8');
+ const articleBody=view.slice(view.indexOf('{isRoyal||isOoniNews?<div className="flow-root">'),view.indexOf('{isLandmark&&<LandmarkDetails'));
+ assert(articleBody.includes('md:float-left md:mr-6 md:mb-3 md:w-[45%]'));
+ assert(articleBody.includes('max-w-[340px]'));assert(articleBody.indexOf('<OoniNewsPhoto')<articleBody.indexOf('<CmsRichText'));
+ assert.equal((view.match(/<OoniNewsPhoto\b/g)||[]).length,1);
+ assert(view.includes('m.id!==ooniPhoto?.mediaId'));
+ console.log('PASS: Ooni news photo selection, uploaded photo fallback, safe URLs, attributed file portrait and responsive article text wrapping.');
 }
