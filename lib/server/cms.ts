@@ -22,7 +22,7 @@ import {marketplaceReferences,marketplaceReferenceMatches} from '@/lib/marketpla
 import {chiefReferences,chiefReferenceData,chiefReferenceMatches,chiefPhotoForExistingRecord} from '@/lib/chief-references';
 import {palaceStatementReferences,palaceStatementReferenceMatches} from '@/lib/palace-statement-references';
 import {ifeShowcaseReferences,ifeShowcaseMatches} from '@/lib/ife-showcase-references';
-import {palaceEditorialSections,canManageCmsSection} from '@/lib/cms';
+import {palaceEditorialSections,canManageCmsSection,canPublishCmsSection,canEditCmsRecord,hasCmsAdminAccess,hasCmsAccess,newsAuthorSections} from '@/lib/cms';
 import {palaceDepartmentReferences,palaceDepartmentMatches} from '@/lib/palace-departments';
 import {oauthcRelease,oauthcReleaseSlug,seedOauthcReleaseMedia} from './ooni-oauthc-release';
 type DB=Awaited<ReturnType<typeof database>>;
@@ -487,17 +487,22 @@ export async function publicCmsArticle(slug:string,actor?:UserPublic|null){
  if(row?.section==='businesses'&&row.data.categoryId){const c=(await listBusinessCategories()).find(c=>c.id===row.data.categoryId);if(c)row.data.category=c.name;}
  return row&&canReadCms(row,actor)?normalizeCmsItem(row):null;
 }
-export async function listCms(params:URLSearchParams){
+export async function listCms(params:URLSearchParams,actor?:UserPublic){
+ if(actor&&!hasCmsAccess(actor.role,actor.roles))throw new HttpError(403,'Content management access required.');
  const db=await cmsDatabase();await publishDue(db);
  const query:Record<string,any>={deleted:{$ne:true}},section=params.get('section')||'',status=params.get('status')||'',q=text(params.get('q'),120);
- if(section&&validSection(section))query.section=section;
+ const authorOnly=!!actor&&!hasCmsAdminAccess(actor.role,actor.roles);
+ if(authorOnly&&section&&!newsAuthorSections.includes(section))throw new HttpError(403,'This section is not available to news authors.');
+ if(section&&validSection(section))query.section=section;else if(authorOnly)query.section={$in:newsAuthorSections};
+ // An author-only account sees its own records, not other unpublished editorial material.
+ if(authorOnly||actor&&section&&canManageCmsSection(actor.role,section,actor.roles)&&!canPublishCmsSection(actor.role,section,actor.roles))query.authorId=actor!.id;
  if(cmsStatuses.includes(status as CmsStatus))query.status=status;
  if(section==='eventItems'&&status==='needs_verification'){query.status='pending_review';query['data.discoveryImported']=true;query['data.discoveryNeedsVerification']=true;}
  const id=text(params.get('id'),180);if(id)query.id=id;
  if(q)query.searchText={$regex:escapeRegex(q),$options:'i'};
  const page=Math.max(1,Math.min(10000,Math.floor(Number(params.get('page'))||1))),limit=20;
- const [items,total,counts]=await Promise.all([collection(db).find(query,{projection:{_id:0,searchText:0}}).sort({updatedAt:-1,id:1}).skip((page-1)*limit).limit(limit).toArray(),collection(db).countDocuments(query),collection(db).aggregate([{$match:{deleted:{$ne:true}}},{$group:{_id:'$section',count:{$sum:1}}}]).toArray()]);
- return {items:items.map(normalizeCmsItem),total,page,limit,counts:Object.fromEntries(counts.map(c=>[c._id,c.count])),sections:sectionLabels};
+ const [items,total,counts]=await Promise.all([collection(db).find(query,{projection:{_id:0,searchText:0}}).sort({updatedAt:-1,id:1}).skip((page-1)*limit).limit(limit).toArray(),collection(db).countDocuments(query),collection(db).aggregate([{$match:{deleted:{$ne:true},...(authorOnly?{section:{$in:newsAuthorSections},authorId:actor!.id}:{})}},{$group:{_id:'$section',count:{$sum:1}}}]).toArray()]);
+ return {items:items.map(normalizeCmsItem),total,page,limit,counts:Object.fromEntries(counts.map(c=>[c._id,c.count])),sections:authorOnly?Object.fromEntries(newsAuthorSections.map(key=>[key,sectionLabels[key]])):sectionLabels};
 }
 function cleanValue(value:any,depth=0):any{
  if(depth>6)throw new HttpError(400,'Content nesting is too deep.');
@@ -570,15 +575,18 @@ function validatePublication(section:string,data:Record<string,any>,sample:boole
 export async function saveCms(actor:UserPublic,body:any){
  const db=await cmsDatabase(),col=collection(db),now=new Date().toISOString(),section=text(body?.section,50),op=body?.operation;
  if(!validSection(section)||!['create','update','delete'].includes(op))throw new HttpError(400,'Invalid content operation.');
- if(!canManageCmsSection(actor.role,section))throw new HttpError(403,'You do not have permission to edit this content section.');
+ if(!canManageCmsSection(actor.role,section,actor.roles))throw new HttpError(403,'You do not have permission to edit this content section.');
  const old=op==='create'?undefined:await col.findOne({id:text(body.id,150),section,deleted:{$ne:true}});
  if(op!=='create'&&(!old||old.revision!==body.revision))throw new HttpError(409,'Record changed or no longer exists. Reload before editing.');
+ const mayPublish=canPublishCmsSection(actor.role,section,actor.roles);
+ if(!mayPublish&&old&&!canEditCmsRecord(actor.role,actor.roles,actor.id,old))throw new HttpError(403,'Only your own unpublished records may be edited or deleted. An administrator must change published content.');
  if(op==='delete'&&old){
   const result=await col.updateOne({id:old.id,revision:old.revision},{$set:{deleted:true,status:'archived',updatedAt:now,notify:false},$unset:{scheduledAt:'',notifyState:''},$inc:{revision:1},$push:{history:{$each:[{at:now,by:actor.id,name:actor.name,action:'deleted',status:'archived'}],$slice:-50}}});
   if(!result.modifiedCount)throw new HttpError(409,'Record changed.');return {ok:true};
  }
  const status=body.status as CmsStatus;
  if(!cmsStatuses.includes(status))throw new HttpError(400,'Invalid publication status.');
+ if(!mayPublish&&(!['draft','pending_review'].includes(status)||body.featured===true||body.notify===true||body.scheduledAt))throw new HttpError(403,'News authors may save drafts or submit for administrator approval, not publish, schedule, feature or broadcast.');
  const id=old?.id||randomUUID(),template={...old?.data,...contentTemplates[section]};
  if(!body.data||typeof body.data!=='object'||Array.isArray(body.data))throw new HttpError(400,'Complete the content fields.');
  const data:Record<string,any>={};
@@ -650,10 +658,10 @@ export async function saveCms(actor:UserPublic,body:any){
 // Only the explicitly selected shared fields are patched; existing content, rich text,
 // media, author, slug, SEO details and unrelated metadata never round-trip via the client.
 export async function bulkEditCms(actor:UserPublic,body:any){
- if(!['SUPER_ADMIN','PALACE_ADMIN','UNION_OFFICER'].includes(actor.role))throw new HttpError(403,'You do not have permission.');
+ if(!hasCmsAdminAccess(actor.role,actor.roles))throw new HttpError(403,'You do not have permission.');
  const section=text(body?.section,50);
  if(!validSection(section))throw new HttpError(400,'Select a valid section.');
- if(!canManageCmsSection(actor.role,section))throw new HttpError(403,'You do not have permission to edit this content section.');
+ if(!canPublishCmsSection(actor.role,section,actor.roles))throw new HttpError(403,'Bulk updates require editorial administrator permission.');
  if(!Array.isArray(body.items)||!body.items.length||body.items.length>CMS_BULK_LIMIT)throw new HttpError(400,'Select 1–'+CMS_BULK_LIMIT+' records.');
  const ids=new Set<string>();
  const items:{id:string;revision:number}[]=body.items.map((item:any)=>{

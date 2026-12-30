@@ -42,6 +42,7 @@ function apply(row,u){if(u.$set)Object.assign(row,clone(u.$set));if(u.$unset)for
 const db={collection(name){const table=tables[name]||=([]);const api={
  find(q={}){let list=table.filter(r=>match(r,q)).map(clone);return {sort(){return this;},limit(n){list=list.slice(0,n);return this;},skip(n){list=list.slice(n);return this;},async toArray(){return list;}};},
  aggregate(){return {async toArray(){return [];}};},
+ async countDocuments(q){return table.filter(r=>match(r,q)).length;},
  async findOne(q){return clone(table.find(r=>match(r,q))||null);},
  async updateOne(q,u,opts={}){const row=table.find(r=>match(r,q));if(row){apply(row,u);return {modifiedCount:1,matchedCount:1,upsertedCount:0};}if(opts.upsert){const next={...q,...clone(u.$setOnInsert||{}),...clone(u.$set||{})};table.push(next);return {modifiedCount:0,matchedCount:0,upsertedCount:1};}return {modifiedCount:0,matchedCount:0,upsertedCount:0};},
  async bulkWrite(ops){for(const {updateOne:o} of ops)await api.updateOne(o.filter,o.update,{upsert:o.upsert});},
@@ -571,6 +572,54 @@ const actor={id:'admin',name:'Admin Test',role:'SUPER_ADMIN'};
   assert(tables.site_cms_items.some(r=>r.id===published.id&&r.deleted&&r.status==='archived'));
  }
  console.log('PASS: all recent Palace and Community sections support create, edit, publish, delete and enforce editorial roles.');
+
+ // News authors can manage only their own unpublished submissions, never approve them.
+ const newsAuthor={id:'news-author',name:'News Author',role:'NEWS_AUTHOR',roles:['NEWS_AUTHOR','MEMBER']};
+ const otherAuthor={...newsAuthor,id:'other-news-author'};
+ const multiRoleAuthor={...newsAuthor,role:'UNION_OFFICER',roles:['UNION_OFFICER','NEWS_AUTHOR']};
+ const approvingAdmin={id:'news-approver',name:'Palace Admin',role:'PALACE_ADMIN',roles:['PALACE_ADMIN','NEWS_AUTHOR']};
+ for(const section of policy.newsAuthorSections){
+  const data=structuredClone(policy.contentTemplates[section]),name='Author submission '+section;
+  data.title={en:name,yo:''};if('body' in data)data.body={en:'Test article',yo:''};
+  if('description' in data)data.description={en:'Test description',yo:''};
+  if('sourceUrl' in data){data.sourceUrl='https://example.com/official-test';data.sourceLabel='Official test source';}
+  if('date' in data)data.date='2026-12-29';
+  if(section==='ooniNews')data.publisher='Test publisher';
+  if(section==='ooniGallery'){data.type='photo';data.src='/ife/palace.webp';}
+  const create={section,operation:'create',data,status:'draft',mediaIds:[]};
+  assert(policy.canManageCmsSection(newsAuthor.role,section,newsAuthor.roles));
+  assert(!policy.canPublishCmsSection(newsAuthor.role,section,newsAuthor.roles));
+  assert(!policy.canPublishCmsSection(multiRoleAuthor.role,section,multiRoleAuthor.roles));
+  for(const forbidden of [{status:'published'},{status:'scheduled',scheduledAt:'2027-01-01'},{featured:true},{notify:true}])
+   await assert.rejects(()=>cms.saveCms(newsAuthor,{...create,...forbidden}),e=>e.status===403);
+  const draft=(await cms.saveCms(newsAuthor,create)).item;
+  const upd={...create,operation:'update',id:draft.id,revision:draft.revision,slug:draft.slug,status:'pending_review'};
+  await assert.rejects(()=>cms.saveCms(otherAuthor,upd),e=>e.status===403);
+  await assert.rejects(()=>cms.saveCms(otherAuthor,{...upd,operation:'delete'}),e=>e.status===403);
+  const pending=(await cms.saveCms(newsAuthor,upd)).item;
+  assert.equal(pending.status,'pending_review');
+  assert.equal(pending.authorId,newsAuthor.id);
+  assert(!(await cms.publicCmsContent())[section].some(r=>r.id===draft.data.id));
+  const scoped=(await cms.listCms(new URLSearchParams({section}),newsAuthor)).items;
+  assert(scoped.some(r=>r.id===draft.id));assert(scoped.every(r=>r.authorId===newsAuthor.id));
+  assert(!(await cms.listCms(new URLSearchParams({section}),otherAuthor)).items.some(r=>r.id===draft.id));
+  const approved=(await cms.saveCms(approvingAdmin,{...upd,revision:pending.revision,status:'published'})).item;
+  assert.equal(approved.authorId,newsAuthor.id);
+  assert((await cms.publicCmsContent())[section].some(r=>r.id===approved.data.id));
+  await assert.rejects(()=>cms.saveCms(newsAuthor,{...upd,revision:approved.revision}),e=>e.status===403);
+  await assert.rejects(()=>cms.saveCms(newsAuthor,{...upd,revision:approved.revision,operation:'delete'}),e=>e.status===403);
+  const disposable=(await cms.saveCms(newsAuthor,{...create,slug:'disposable-'+section})).item;
+  await cms.saveCms(newsAuthor,{operation:'delete',section,id:disposable.id,revision:disposable.revision});
+  assert(tables.site_cms_items.find(r=>r.id===disposable.id).deleted);
+ }
+ await assert.rejects(()=>cms.saveCms(newsAuthor,{section:'prominentPeople',operation:'create',status:'draft',data:{}}),e=>e.status===403);
+ await assert.rejects(()=>cms.listCms(new URLSearchParams({section:'prominentPeople'}),newsAuthor),e=>e.status===403);
+ const rolePolicy=load('lib/auth/account-state.ts');
+ assert.deepEqual(rolePolicy.normalizedManagedRoles(['NEWS_AUTHOR','VENDOR','NEWS_AUTHOR'],'APPROVED'),['VENDOR','NEWS_AUTHOR']);
+ assert.equal(rolePolicy.normalizedManagedRoles(['NEWS_AUTHOR','SUPER_ADMIN'],'APPROVED'),null);
+ assert(rolePolicy.hasAnyRole({role:'VENDOR',roles:['NEWS_AUTHOR','VENDOR']},['NEWS_AUTHOR']));
+ assert.deepEqual(rolePolicy.rolesFor({role:'PALACE_ADMIN'}),['PALACE_ADMIN']);
+ console.log('PASS: News Author scoped CRUD, administrator publication, combined and legacy roles.');
  const models=load('lib/models/index.ts');for(const model of Object.values(models)){if(!model?.schema?.indexes)continue;const indexes=model.schema.indexes(),keys=indexes.map(([key])=>JSON.stringify(key));assert.equal(new Set(keys).size,keys.length,model.modelName+' has duplicate indexes');}
  const biz=models.Business.schema.indexes();assert.equal(biz.filter(([k])=>k.phone===1).length,1);assert.equal(biz.find(([k])=>k.phone===1)[1].sparse,true);
  assert.equal(models.User.schema.indexes().find(([k])=>k.email===1)[1].unique,true);

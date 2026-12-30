@@ -731,6 +731,20 @@ export const userRoles: UserRoleData[] = [
     targetAudience: { en: 'High Chiefs, Quarter Chiefs, and Traditional Council members', yo: 'Àwọn Ìjòyè Àgbà àti Olórí Àdúgbò' },
   },
   {
+    id: 'news_author',
+    role: {en:'News Author',yo:'Akọ̀ròyìn'},
+    description:{en:'Creates news, official announcement and gallery drafts for Palace review.',yo:'Kọ ìròyìn, ìkéde àti àwòrán fún àyẹ̀wò ààfin.'},
+    iconName:'FileText',
+    badgeColor:'bg-blue-500/10 text-blue-700 border-blue-300 dark:text-blue-400',
+    scope:{en:'Ooni in the News, Palace Announcements and Ooni’s Gallery',yo:'Ìròyìn Ọọ̀ni, ìkéde ààfin àti àwòrán Ọọ̀ni'},
+    permissions:[
+      {en:'Create, edit and delete own unpublished records in the three assigned sections',yo:'Ṣẹ̀dá, ṣàtúnṣe àti pa àkọsílẹ̀ tirẹ̀ tí a kò tíì tẹ̀ jáde rẹ́'},
+      {en:'Upload authorised photos and videos; submit records for administrator approval',yo:'Po àwòrán àti fídíò tí a fọwọ́ sí; fi àkọsílẹ̀ ránṣẹ́ fún àyẹ̀wò'},
+      {en:'Cannot publish, schedule, broadcast or change published content without an editorial administrator role',yo:'Kò lè tẹ̀ jáde tàbí yí àkọsílẹ̀ tí a tẹ̀ jáde padà láìsí àṣẹ alákóso'}
+    ],
+    targetAudience:{en:'Palace news and media contributors',yo:'Àwọn akọ̀ròyìn ààfin'}
+  },
+  {
     id: 'content_editor',
     role: { en: 'Content Editor', yo: 'Olóòtú Àkóónú' },
     description: {

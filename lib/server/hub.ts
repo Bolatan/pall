@@ -15,7 +15,7 @@ import {validProductFeaturedMedia} from '@/lib/product-media';
 import {approvalRolesForKind} from '@/lib/hub/approval-alerts';
 import {queueApprovalAlerts,dispatchApprovalAlerts} from './approval-alerts';
 
-export const canModerate=(kind:Kind,a:UserPublic|null)=>!!a&&approvalRolesForKind(kind).includes(a.role);
+export const canModerate=(kind:Kind,a:UserPublic|null)=>!!a&&[a.role,...(a.roles||[])].some(role=>approvalRolesForKind(kind).includes(role));
 const safeUrl=(v:string)=>{try{const u=new URL(v);return u.protocol==='https:'&&!u.username&&!u.password;}catch{return false;}};
 const validNumber=(x:unknown)=>typeof x==='number'||(typeof x==='string'&&x.trim()!==''&&!isNaN(Number(x)));
 export function validatedFields(kind:Kind,raw:unknown,existing?:HubRecord['fields']) {
@@ -116,7 +116,7 @@ export async function createRecord(request:Request,body:any){
   const a=(await actorFor(request))!,kind=getKind(cleanText(body.kind,80));if(!kind)throw new HttpError(400,'Unknown record type.');
   await rateLimit('record:'+a.id,30,60);
   if(kind.staffOnly&&!canModerate(kind,a))throw new HttpError(403,'This item must be submitted by an authorised officer.');
-  if(kind.id==='product'&&a.role!=='VENDOR'&&!canModerate(kind,a))throw new HttpError(403,'Only approved vendors can submit product listings.');
+  if(kind.id==='product'&&a.role!=='VENDOR'&&!a.roles?.includes('VENDOR')&&!canModerate(kind,a))throw new HttpError(403,'Only approved vendors can submit product listings.');
   const title=cleanText(body.title,180),description=cleanText(body.description,6000);
   if(!title||!description)throw new HttpError(400,'Title and description are required.');
   const fields=validatedFields(kind,body.fields||{}),db=await database();

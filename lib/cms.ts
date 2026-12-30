@@ -50,10 +50,18 @@ export const cmsDirectoryGroups=[
  {label:'Palace',sections:['palaceDepartments','chiefs','isoroPriests','emese','ooniNews','ooniGallery','palaceStatements','quarters','galleryItems']},
  {label:'Community',sections:['agboles','prominentPeople']}
 ];
-export function canManageCmsSection(role:string|undefined,section:string){
+export const newsAuthorSections=['ooniNews','palaceStatements','ooniGallery'];
+const hasCmsRole=(role:string|undefined,roles:readonly string[]|undefined,allowed:readonly string[])=>[role,...(roles||[])].some(r=>!!r&&allowed.includes(r));
+export const hasCmsAdminAccess=(role:string|undefined,roles?:readonly string[])=>hasCmsRole(role,roles,['SUPER_ADMIN','PALACE_ADMIN','UNION_OFFICER']);
+export const hasCmsAccess=(role:string|undefined,roles?:readonly string[])=>hasCmsAdminAccess(role,roles)||hasCmsRole(role,roles,['NEWS_AUTHOR']);
+export function canPublishCmsSection(role:string|undefined,section:string,roles?:readonly string[]){
  return Object.prototype.hasOwnProperty.call(sectionLabels,section)&&
-  (role==='SUPER_ADMIN'||role==='PALACE_ADMIN'||role==='UNION_OFFICER'&&!palaceEditorialSections.includes(section));
+  (hasCmsRole(role,roles,['SUPER_ADMIN','PALACE_ADMIN'])||hasCmsRole(role,roles,['UNION_OFFICER'])&&!palaceEditorialSections.includes(section));
 }
+export function canManageCmsSection(role:string|undefined,section:string,roles?:readonly string[]){
+ return canPublishCmsSection(role,section,roles)||newsAuthorSections.includes(section)&&hasCmsRole(role,roles,['NEWS_AUTHOR']);
+}
+export const canEditCmsRecord=(role:string|undefined,roles:readonly string[]|undefined,actorId:string|undefined,item:Pick<CmsItem,'section'|'authorId'|'status'|'publishedAt'>)=>canPublishCmsSection(role,item.section,roles)||canManageCmsSection(role,item.section,roles)&&item.authorId===actorId&&!item.publishedAt&&['draft','pending_review','archived'].includes(item.status);
 const marketplaceSource=()=>({liveRecordId:'',referenceOnly:false,sourceUrl:'',sourceLabel:'',sourceCheckedAt:'',contactUrl:'',imageCaption:'',imageCredit:'',imageSourceUrl:'',imageLicenseUrl:''});
 export const contentTemplates:Record<string,Record<string,any>>={
  palaceDepartments:{name:bi(),head:'',supportingStaff:bi(),order:1},

@@ -27,7 +27,7 @@ function signature(mime:string,b:Buffer){
 const dataBuffer=(data:any)=>Buffer.isBuffer(data)?data:Buffer.from(data.buffer.subarray(0,data.position??data.buffer.length));
 export async function startUpload(req:Request,body:any,scope?:'cms'){
  const a=(await actorFor(req))!,db=await database();await rateLimit('upload:'+a.id,20,60);
- if(scope==='cms'&&!adminRoles.includes(a.role))throw new HttpError(403,'Administrator access required.');
+ if(scope==='cms'&&![...adminRoles,'NEWS_AUTHOR'].some(role=>a.role===role||a.roles?.some(r=>r===role)))throw new HttpError(403,'Administrator access required.');
  const mime=cleanText(body.mime,60),size=Number(body.size);
  if(scope==='cms'&&!/^(image|audio|video)\//.test(mime))throw new HttpError(400,'Choose an image, audio file or video.');
  if(!allowedMime.includes(mime as any)||!Number.isInteger(size)||size<12||size>maxSize(mime))throw new HttpError(400,'Use a supported image, PDF, audio or video within the stated file-size limit.');
@@ -80,8 +80,9 @@ export async function mediaResponse(req:Request,id:string){
  if(f.scope==='cms'){
   const {canReadCms}=await import('./cms');
   const item=f.recordId?.startsWith('cms:')?await db.collection('site_cms_items').findOne({id:f.recordId.slice(4),'media.id':id}):null;
-  const isAdmin=!!a&&adminRoles.includes(a.role);
-  if(!isAdmin&&(!item||!canReadCms(item as any,a)))throw new HttpError(404,'File not found.');
+  const isAdmin=!!a&&adminRoles.some(role=>a.role===role||a.roles?.includes(role));
+  const ownCmsMedia=!!a&&[...adminRoles,'NEWS_AUTHOR'].some(role=>a.role===role||a.roles?.some(r=>r===role))&&f.ownerId===a.id;
+  if(!isAdmin&&!ownCmsMedia&&(!item||!canReadCms(item as any,a)))throw new HttpError(404,'File not found.');
  }else{
  const r=f.recordId?await db.collection<HubRecord>('hub_records').findOne({id:f.recordId,'attachments.id':id}):null;
  const k=r?getKind(r.kind):undefined,attachment=r?.attachments?.find(x=>x.id===id);
