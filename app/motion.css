@@ -1,4 +1,4 @@
-/* Royal Heritage Motion — short, one-shot effects using the pearl/silver
+/* Royal Heritage Motion — short, one-shot effects using the existing green/gold
    palette. No layout shifts, no scroll interception, no hidden pre-JS content. */
 :root { --ife-motion-ease: cubic-bezier(.2,.65,.3,1); }
 @keyframes ife-arrive {
@@ -69,7 +69,7 @@
   [data-ife-motion="public"] .ife-action:hover > svg:not(.animate-spin),header .ife-action:hover > svg:not(.animate-spin),
   [data-ife-motion="public"] .culture-link:hover > svg {translate:2px 0;}
   [data-ife-motion="public"] :is(.culture-editorial-card,.ife-gallery-thumb,.ife-lift-card):hover,
-  [data-ife-motion="public"] .ife-card.group:hover {translate:0 -3px;border-color:var(--ife-antique);box-shadow:0 8px 20px rgb(45 53 65 / .10);}
+  [data-ife-motion="public"] .ife-card.group:hover {translate:0 -3px;border-color:var(--ife-antique);box-shadow:0 8px 20px rgb(16 56 42 / .10);}
  }
  [data-ife-motion="public"] :is(.culture-editorial-card,.ife-gallery-thumb,.ife-lift-card):focus-within {border-color:var(--ife-antique);}
  [data-ife-motion="public"] .ife-action:active,header .ife-action:active {translate:0 0;}

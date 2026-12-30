@@ -5,36 +5,35 @@
 @layer base {
   :root {
     --font-family-sans: "Poppins", "Noto Sans", Arial, sans-serif;
-    --background: 210 20% 98%;
-    --foreground: 215 15% 16%;
+    --background: 42 48% 95%;
+    --foreground: 72 7% 14%;
     --card: 0 0% 100%;
-    --card-foreground: 215 15% 16%;
+    --card-foreground: 20 14% 12%;
     --popover: 0 0% 100%;
-    --popover-foreground: 215 15% 16%;
-    --primary: 215 13% 22%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 210 20% 96%;
-    --secondary-foreground: 215 15% 16%;
-    --muted: 210 16% 94%;
-    --muted-foreground: 215 10% 38%;
-    --accent: 210 17% 91%;
-    --accent-foreground: 215 15% 16%;
+    --popover-foreground: 20 14% 12%;
+    --primary: 159 56% 14%;
+    --primary-foreground: 40 33% 98%;
+    --secondary: 159 56% 14%;
+    --secondary-foreground: 40 33% 98%;
+    --muted: 36 38% 91%;
+    --muted-foreground: 20 10% 40%;
+    --accent: 42 63% 46%;
+    --accent-foreground: 150 25% 12%;
     --destructive: 0 72% 45%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 210 13% 85%;
-    --input: 210 12% 76%;
-    --ring: 215 12% 39%;
-    --gold: 210 12% 84%;
-    --gold-ink: 215 11% 33%;
-    --gold-foreground: 215 15% 16%;
+    --destructive-foreground: 40 33% 98%;
+    --border: 37 29% 83%;
+    --input: 38 25% 86%;
+    --ring: 159 56% 14%;
+    --gold: 40 50% 57%;
+    --gold-foreground: 20 14% 12%;
     --emerald: 152 45% 28%;
-    --emerald-foreground: 0 0% 100%;
+    --emerald-foreground: 40 33% 98%;
     --terracotta: 16 51% 43%;
-    --terracotta-foreground: 0 0% 100%;
+    --terracotta-foreground: 40 33% 98%;
     --success: 142 55% 38%;
-    --success-foreground: 0 0% 100%;
+    --success-foreground: 40 33% 98%;
     --warning: 38 92% 50%;
-    --warning-foreground: 215 15% 16%;
+    --warning-foreground: 20 14% 12%;
     --chart-1: 38 78% 38%;
     --chart-2: 152 45% 28%;
     --chart-3: 16 60% 48%;
@@ -43,28 +42,27 @@
     --radius: 0.5rem;
   }
   .dark {
-    --background: 215 13% 10%;
-    --foreground: 210 15% 93%;
-    --card: 215 12% 15%;
-    --card-foreground: 210 15% 93%;
-    --popover: 215 12% 15%;
-    --popover-foreground: 210 15% 93%;
-    --primary: 210 14% 88%;
-    --primary-foreground: 215 15% 12%;
-    --secondary: 215 12% 19%;
-    --secondary-foreground: 210 15% 93%;
-    --muted: 215 11% 22%;
-    --muted-foreground: 210 10% 71%;
-    --accent: 215 10% 27%;
-    --accent-foreground: 210 15% 93%;
+    --background: 20 14% 8%;
+    --foreground: 40 30% 92%;
+    --card: 20 14% 12%;
+    --card-foreground: 40 30% 92%;
+    --popover: 20 14% 12%;
+    --popover-foreground: 40 30% 92%;
+    --primary: 43 85% 55%;
+    --primary-foreground: 20 14% 8%;
+    --secondary: 152 35% 32%;
+    --secondary-foreground: 40 30% 92%;
+    --muted: 20 14% 18%;
+    --muted-foreground: 40 15% 65%;
+    --accent: 16 65% 55%;
+    --accent-foreground: 40 30% 92%;
     --destructive: 0 62% 50%;
     --destructive-foreground: 40 30% 92%;
-    --border: 215 10% 30%;
-    --input: 215 10% 38%;
-    --ring: 210 14% 77%;
-    --gold: 210 11% 73%;
-    --gold-ink: 210 13% 82%;
-    --gold-foreground: 215 15% 12%;
+    --border: 20 14% 22%;
+    --input: 20 14% 22%;
+    --ring: 43 85% 55%;
+    --gold: 40 50% 57%;
+    --gold-foreground: 20 14% 8%;
     --emerald: 152 45% 38%;
     --emerald-foreground: 40 30% 92%;
     --terracotta: 16 60% 55%;
@@ -104,41 +102,41 @@
     justify-content: center;
     flex-shrink: 0;
     border-radius: 0.65rem;
-    color: #f8fafb;
-    background: #30353b;
-    border: 1px solid #a9afb7;
-    box-shadow: inset 0 0 0 3px #30353b, inset 0 0 0 4px #a9afb7;
+    color: #f7e8c7;
+    background: #193a30;
+    border: 1px solid #b8833d;
+    box-shadow: inset 0 0 0 3px #193a30, inset 0 0 0 4px #b8833d;
     font-weight: 700;
     font-size: 0.83rem;
     letter-spacing: -0.055em;
   }
 
   .ife-welcome {
-    color: #f4f6f8;
+    color: #f7e4b3;
   }
 
   .ife-photo-frame {
-    border: 1px solid #dce1e6;
+    border: 1px solid #d3ab69;
     border-radius: 9rem 9rem 0.6rem 0.6rem;
-    background: #f4f5f6;
-    box-shadow: 0 18px 50px rgb(0 0 0 / 0.25), 12px 12px 0 rgb(255 255 255 / 0.18);
+    background: #18392c;
+    box-shadow: 0 18px 50px rgb(0 0 0 / 0.25), 12px 12px 0 rgb(210 170 99 / 0.18);
   }
 
   .ife-quick-card {
     border: 1px solid hsl(var(--border));
-    border-top: 3px solid #a9afb7;
+    border-top: 3px solid #b8833d;
   }
 
   .ife-stat {
-    border-bottom: 2px solid #b8bfc7;
+    border-bottom: 2px solid #c49a57;
   }
 
   .ife-place-section {
-    background-color: #f0f2f4;
+    background-color: #ede4d4;
   }
 
   .dark .ife-place-section {
-    background-color: #282c31;
+    background-color: #202821;
   }
 
   .ife-home-hero .hero-backdrop img {
@@ -147,13 +145,13 @@
 
   .hero-section {
     isolation: isolate;
-    background-color: #30363d;
+    background-color: #12372a;
   }
 
   .hero-backdrop {
     position: absolute;
     inset: 0;
-    background-color: #30363d;
+    background-color: #12372a;
     pointer-events: none;
   }
 
@@ -164,9 +162,9 @@
     inset: 0;
     background: linear-gradient(
       180deg,
-      rgba(25, 30, 35, 0.68) 0%,
-      rgba(25, 30, 35, 0.74) 50%,
-      rgba(25, 30, 35, 0.84) 100%
+      rgba(8, 35, 25, 0.68) 0%,
+      rgba(8, 35, 25, 0.74) 50%,
+      rgba(8, 35, 25, 0.84) 100%
     );
   }
 }
@@ -177,20 +175,20 @@
   }
   /* A woven-strip-inspired motif: independent artwork, not a royal emblem. */
   .bg-aso-oke {
-    background-color: #e3e6ea;
+    background-color: #143b31;
     background-image:
       repeating-linear-gradient(0deg, rgb(255 255 255 / .13) 0 1px, transparent 1px 3px),
-      repeating-linear-gradient(90deg, #d4d8dd 0 18px, #f5f6f7 18px 21px,
-        #bfc5cb 21px 32px, #ffffff 32px 35px, #aab2ba 35px 44px,
-        #ffffff 44px 47px, #bfc5cb 47px 58px, #f5f6f7 58px 61px);
+      repeating-linear-gradient(90deg, #153d32 0 18px, #bf9250 18px 21px,
+        #243d65 21px 32px, #f0e0b8 32px 35px, #a94f36 35px 44px,
+        #f0e0b8 44px 47px, #243d65 47px 58px, #bf9250 58px 61px);
   }
   .bg-aso-oke-soft {
     background-image:
-      repeating-linear-gradient(90deg, rgb(155 165 177 / 0.13) 0 2px, transparent 2px 24px),
-      repeating-linear-gradient(0deg, rgb(155 165 177 / 0.08) 0 1px, transparent 1px 4px);
+      repeating-linear-gradient(90deg, rgb(218 175 96 / 0.16) 0 2px, transparent 2px 24px),
+      repeating-linear-gradient(0deg, rgb(218 175 96 / 0.09) 0 1px, transparent 1px 4px);
   }
   .gold-border {
-    border-image: linear-gradient(90deg, hsl(210 12% 78%), hsl(215 11% 44%), hsl(210 12% 78%)) 1;
+    border-image: linear-gradient(90deg, hsl(39 64% 56%), hsl(155 55% 24%), hsl(39 64% 56%)) 1;
   }
   .animate-fade-up {
     animation: fade-up 0.6s ease-out both;
@@ -205,7 +203,7 @@
     background: linear-gradient(
       110deg,
       transparent 25%,
-      hsl(0 0% 100% / 0.65) 50%,
+      hsl(43 90% 56% / 0.25) 50%,
       transparent 75%
     );
     background-size: 200% 100%;
@@ -259,11 +257,11 @@
   background: hsl(var(--muted));
 }
 ::-webkit-scrollbar-thumb {
-  background: hsl(210 10% 71%);
+  background: hsl(38 25% 70%);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: hsl(215 11% 44%);
+  background: hsl(155 55% 24%);
 }
 
 /* Compact inner-page banners (the home hero uses its own class). */
@@ -293,12 +291,12 @@ main .hero-section:not(.ife-home-hero) h1 + p { margin-top: .5rem; }
 
 /* Ilé-Ifẹ̀ cultural identity. Textile geometry is original, not a sacred or royal seal. */
 :root {
-  --ife-royal: #30363d;
-  --ife-antique: #c1c7ce;
-  --ife-ivory: #fafbfc;
-  --ife-earth: #939ca6;
-  --ife-ink: #262a30;
-  --ife-bronze: #616a75;
+  --ife-royal: #10382a;
+  --ife-antique: #c9a45c;
+  --ife-ivory: #f8f4eb;
+  --ife-earth: #a45335;
+  --ife-ink: #252621;
+  --ife-bronze: #92652e;
 }
 @layer components {
  .culture-heading { @apply flex flex-wrap items-end justify-between gap-3 mb-7; }
@@ -315,25 +313,25 @@ main .hero-section:not(.ife-home-hero) h1 + p { margin-top: .5rem; }
  .culture-lineage-list { @apply space-y-3 border-l-2 pl-4; border-color:var(--ife-antique); }
  .culture-lineage-node { @apply relative rounded-lg border bg-card; }
  .culture-lineage-node::before { content:""; position:absolute; width:10px; height:10px; border-radius:50%; top:24px; left:-22px; background:var(--ife-antique); border:2px solid var(--ife-royal); }
- .culture-countdown { @apply flex flex-col items-center min-w-[3.6rem] rounded-md border p-2; background:hsl(var(--card)); color:hsl(var(--card-foreground)); border-color:hsl(var(--border)); }
+ .culture-countdown { @apply flex flex-col items-center min-w-[3.6rem] rounded-md border p-2; background:var(--ife-royal); color:var(--ife-ivory); border-color:var(--ife-antique); }
  .culture-countdown strong { @apply font-semibold text-lg tabular-nums; }
- .culture-countdown small { @apply text-xs; color:hsl(var(--muted-foreground)); }
+ .culture-countdown small { @apply text-xs; color:#efd9a9; }
  .culture-arch { border-radius: 6rem 6rem .75rem .75rem; border:1px solid var(--ife-antique); overflow:hidden; }
- .culture-footer { background:linear-gradient(175deg,hsl(var(--card)),hsl(var(--secondary))); color:hsl(var(--secondary-foreground)); border-top:1px solid hsl(var(--border)); }
+ .culture-footer { background:var(--ife-royal); color:var(--ife-ivory); }
  .culture-admin-rail { border-right:1px solid hsl(var(--border)); background:linear-gradient(180deg,hsl(var(--card)),hsl(var(--background))); }
  .culture-admin-rail [aria-current="page"] { box-shadow:inset 3px 0 var(--ife-antique); }
  .culture-admin-rail nav { border-top:3px solid var(--ife-antique); padding-top:.5rem; }
  .culture-hero-tile { @apply relative overflow-hidden rounded-xl text-white min-h-[220px] flex flex-col justify-end p-6; background:var(--ife-royal); border:1px solid var(--ife-antique); }
- .culture-hero-tile::after { content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(25,30,35,.92),rgba(25,30,35,.30)); pointer-events:none; }
+ .culture-hero-tile::after { content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(8,35,25,.92),rgba(8,35,25,.30)); pointer-events:none; }
  .culture-hero-tile > :not(img) { position:relative; z-index:1; }
  .culture-hero-tile img { position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s; }
  .culture-hero-tile:hover img { transform:scale(1.04); }
 }
 .hero-section:not(.ife-home-hero)::after { content:""; position:absolute; bottom:0; left:0; right:0; height:4px; z-index:11; pointer-events:none; background:repeating-linear-gradient(90deg,var(--ife-royal) 0 24px,var(--ife-antique) 24px 28px,var(--ife-earth) 28px 40px,var(--ife-antique) 40px 44px); }
 .ife-wordmark { background:var(--ife-royal); border-color:var(--ife-antique); box-shadow:inset 0 0 0 3px var(--ife-royal),inset 0 0 0 4px var(--ife-antique); border-radius:50% 50% .55rem .55rem; }
-.ife-home-hero .hero-overlay { background:linear-gradient(90deg,rgba(25,29,34,.92) 0%,rgba(25,30,35,.78) 60%,rgba(25,30,35,.70) 100%); }
+.ife-home-hero .hero-overlay { background:linear-gradient(90deg,rgba(7,30,22,.92) 0%,rgba(8,35,25,.78) 60%,rgba(8,35,25,.70) 100%); }
 .ife-home-hero { border-bottom:5px solid var(--ife-antique); }
-.ife-home-hero .ife-hero-figure figcaption { background: hsl(var(--card)); color: hsl(var(--card-foreground)); }
+.ife-home-hero .ife-hero-figure figcaption { background:var(--ife-royal); }
 main h2.font-display { text-wrap:balance; }
 main article.rounded-xl, main section.rounded-xl { border-color:hsl(var(--border)); }
 
@@ -343,27 +341,3 @@ main article.rounded-xl, main section.rounded-xl { border-color:hsl(var(--border
  .culture-news-lead > div:first-child > img { position:absolute; inset:0; }
  .culture-news-lead h3 { font-size:1.5rem; line-height:1.35; }
 }
-
-/* Glossy white is the default theme. Preserve an intentional dark-mode choice,
-   the original photographs, and sufficient contrast over photo/video banners. */
-html:not(.dark) body {
-  background-image: linear-gradient(168deg, #ffffff 0%, #f7f8fa 55%, #ffffff 100%);
-}
-html:not(.dark) :is(body > div > header, header.sticky, .culture-panel, .culture-editorial-card, .ife-quick-card, .ife-place-section, .culture-lineage-node) {
-  background-image: linear-gradient(155deg, #ffffff 0%, #ffffff 32%, #f2f4f6 100%);
-  box-shadow: 0 1px 0 rgb(255 255 255 / .9) inset, 0 3px 14px rgb(35 45 60 / .055);
-}
-html:not(.dark) header > .bg-secondary {
-  background-image: linear-gradient(90deg, #edf0f3, #ffffff 50%, #edf0f3);
-  border-bottom: 1px solid hsl(var(--border));
-}
-/* The dark photo scrim is a contrast treatment, not a competing brand colour. */
-.hero-section, section.relative.overflow-hidden.bg-primary.text-white, .culture-hero-tile {
-  --gold-ink: 210 14% 94%;
-}
-.dark section.relative.overflow-hidden.bg-primary.text-white {
-  background-color: #30363d;
-}
-.dark .ife-photo-frame { background: #30363d; }
-
-html:not(.dark) :is(.hero-section, section.relative.overflow-hidden.bg-primary.text-white, .culture-hero-tile) .bg-gold { --gold-ink: 215 11% 33%; }
