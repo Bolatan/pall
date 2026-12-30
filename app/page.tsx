@@ -86,7 +86,7 @@ export default function HomePage() {
   const festival=featuredFestival(sections.eventItems,lagosDate()),background=publishedBackground(sections.galleryItems);
   return (
     <div className="flex flex-col">
-      <div className="bg-primary text-primary-foreground px-4 py-3"><div className="container mx-auto flex flex-wrap items-center justify-between gap-2 text-sm"><span>Explore the new community hub: heritage, local business, diaspora and opportunities.</span><Link className="rounded bg-gold px-4 py-2 font-semibold text-black" href="/hub">Open Community Hub</Link></div></div>
+      <div className="bg-secondary text-secondary-foreground border-b px-4 py-3"><div className="container mx-auto flex flex-wrap items-center justify-between gap-2 text-sm"><span>Explore the new community hub: heritage, local business, diaspora and opportunities.</span><Link className="rounded bg-gold px-4 py-2 font-semibold text-black" href="/hub">Open Community Hub</Link></div></div>
       {/* Reviewed community notices */}
       {urgentNotices.length > 0 && (
         <div className="bg-destructive text-destructive-foreground py-3 px-4 shadow-lg border-b border-destructive/20 relative z-20">
@@ -132,10 +132,10 @@ export default function HomePage() {
               {t('home.hero.subtitle')}
             </p>
             <div className="animate-fade-up mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:flex-wrap lg:justify-start" style={{ animationDelay: '0.3s' }}>
-              <Button asChild size="lg" className="w-full bg-[#e0b65e] text-[#142a20] hover:bg-[#efc97b] font-semibold shadow-xl shadow-primary/30 sm:w-auto">
+              <Button asChild size="lg" className="w-full bg-white text-slate-900 hover:bg-slate-100 font-semibold shadow-xl shadow-primary/30 sm:w-auto">
                 <Link href="/contact">{t('cta.audience')}<ArrowRight className="ml-2 h-4 w-4" /></Link>
               </Button>
-              <Button asChild size="lg" variant="outline" className="w-full border-[#d6b86e] bg-[#10382a] text-white hover:bg-[#1c4b39] hover:text-white sm:w-auto">
+              <Button asChild size="lg" variant="outline" className="w-full border-white/80 bg-black/30 text-white hover:bg-black/55 hover:text-white sm:w-auto">
                 <Link href="/discover">{t('cta.explore')}</Link>
               </Button>
             </div>
@@ -144,9 +144,9 @@ export default function HomePage() {
           <figure className="ife-hero-figure relative mx-auto w-full max-w-[19rem] lg:max-w-[26rem]">
             <div className="ife-photo-frame p-2">
               <img src={ifeImages.ooni} alt={t('palace.oni.title')} className="aspect-[5/6] w-full rounded-t-[8rem] object-cover object-center" loading="eager" />
-              <figcaption className="bg-[#102c23] px-5 py-4 text-left text-white">
+              <figcaption className="bg-card px-5 py-4 text-left text-card-foreground">
                 <span className="block font-semibold">{t('palace.oni.title')}</span>
-                <span className="mt-1 block text-sm text-[#f7e4b3]">{t('palace.oni.role')}</span>
+                <span className="mt-1 block text-sm text-muted-foreground">{t('palace.oni.role')}</span>
               </figcaption>
             </div>
           </figure>
@@ -164,7 +164,7 @@ export default function HomePage() {
                   className="ife-quick-card group h-full cursor-pointer bg-card p-5 shadow-md transition-all hover:-translate-y-1 hover:shadow-lg"
                   style={{ animationDelay: `${i * 0.05}s` }}
                 >
-                  <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-[#efe1cd] text-[#714924] transition-all group-hover:bg-primary group-hover:text-primary-foreground">
+                  <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-muted text-primary transition-all group-hover:bg-primary group-hover:text-primary-foreground">
                     <Icon className="h-5 w-5" weight="regular" />
                   </div>
                   <h3 className="font-display text-base font-bold">{t(link.titleKey as never)}</h3>
@@ -484,7 +484,7 @@ export default function HomePage() {
 
       {/* CTA */}
       <section className="relative overflow-hidden py-20">
-        <div className="absolute inset-0 bg-gradient-to-br from-primary via-primary to-secondary" />
+        <div className="absolute inset-0 bg-gradient-to-br from-background via-card to-secondary" />
         <div className="absolute inset-0 bg-aso-oke-soft opacity-30" />
         <div className="container relative z-10 mx-auto max-w-3xl px-4 text-center text-secondary-foreground lg:px-8">
           <Sparkles className="mx-auto mb-6 h-12 w-12 text-gold animate-float" />
