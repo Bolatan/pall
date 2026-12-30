@@ -22,7 +22,9 @@ import { useAuth } from '@/components/auth-provider';
 import { navLinks } from '@/lib/data';
 import { cn } from '@/lib/utils';
 
-const primaryNav = ['/', '/palace', '/hub', '/marketplace', '/hub/ticketing'];
+const primaryNav = ['/', '/palace', '/hub', '/marketplace'];
+// Events are accessed within Community Hub; Chiefs remains within Palace.
+const extraNavLinks = navLinks.filter(l=>!primaryNav.includes(l.href)&&!['/chiefs','/hub/ticketing'].includes(l.href));
 const palaceNav=[{href:'/palace',en:'Palace overview',yo:'Ààfin'},{href:'/palace?tab=lineage',en:'Royal lineage',yo:'Ìran ọba'},{href:'/palace?tab=history',en:'Palace history',yo:'Ìtàn ààfin'},{href:'/palace?tab=quarters',en:'Traditional quarters',yo:'Àwọn àdúgbò'},{href:'/palace/departments',en:'Palace Departments',yo:'Àwọn ẹ̀ka ààfin'},{href:'/chiefs',en:'Chiefs',yo:'Àwọn ìjòyè'},{href:'/palace/isoro-priests',en:'Isoro Priests',yo:'Àwọn Ìsòrò'},{href:'/palace/emese',en:'Emese',yo:'Emèsè'},{href:'/palace?tab=announcements',en:'Palace announcements',yo:'Ìkéde ààfin'},{href:'/palace?tab=ooni-news',en:'Ooni in the News',yo:'Ọọ̀ni nínú ìròyìn'},{href:'/palace?tab=ooni-gallery',en:'Ooni’s Gallery',yo:'Àwòrán Ọọ̀ni'},{href:'/palace?tab=gallery',en:'Palace media gallery',yo:'Àwòrán ààfin'},{href:'/palace?tab=audience',en:'Royal audience',yo:'Ìpàdé ọba'}];
 const communityDirectories=[{href:'/community/agboles',en:'Agboles',yo:'Àgbo-ilé'},{href:'/community/prominent-individuals',en:'Prominent individuals',yo:'Àwọn ènìyàn olókìkí'}];
 const commerceNav=[{href:'/marketplace',en:'Crafts & textiles',yo:'Iṣẹ́ ọnà àti aṣọ'},{href:'/marketplace/vendors',en:'Vendor storefronts',yo:'Àwọn olùtajà'},{href:'/directory',en:'Local business directory',yo:'Àwọn ilé iṣẹ́'},{href:'/tourism',en:'Tourism & heritage',yo:'Ìrìn-àjò àti àṣà'},{href:'/vendor/dashboard?tab=profile',en:'Become a vendor',yo:'Di olùtajà'},{href:'/vendor/dashboard',en:'Vendor & visitor workspace',yo:'Ibi iṣẹ́ olùtajà àti àlejò'}];
@@ -46,7 +48,7 @@ export function SiteHeader() {
   }, [pathname]);
 
   const isActive = (href: string) =>
-    href==='/'?pathname==='/':href==='/palace'?pathname.startsWith('/palace')||pathname==='/chiefs':href==='/hub'?pathname.startsWith('/hub')&&!pathname.startsWith('/hub/ticketing'):pathname.startsWith(href);
+    href==='/'?pathname==='/':href==='/palace'?pathname.startsWith('/palace')||pathname==='/chiefs':href==='/hub'?pathname.startsWith('/hub'):pathname.startsWith(href);
 
   const isOfficerOrAdmin = !!user && ['UNION_OFFICER','PALACE_ADMIN','SUPER_ADMIN'].some(role=>user.role===role||user.roles?.some(r=>r===role));
   const isNewsAuthor=!!user&&(user.role==='NEWS_AUTHOR'||user.roles?.includes('NEWS_AUTHOR'));
@@ -109,7 +111,7 @@ export function SiteHeader() {
           <DropdownMenu>
             <DropdownMenuTrigger className="whitespace-nowrap rounded-md px-2 py-2 text-sm font-medium text-foreground/70 hover:text-primary">{language === 'en' ? 'More' : 'Sí i'} ▾</DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              {navLinks.filter((l) => !primaryNav.includes(l.href)&&l.href!=='/chiefs').map((l) => <DropdownMenuItem key={l.href} asChild><Link href={l.href} className="flex cursor-pointer items-center gap-2"><RouteIcon href={l.href} className="h-4 w-4" />{l.href==='/community'?(language==='en'?'News & announcements':'Ìròyìn àti ìkéde'):t(l.key as never)}</Link></DropdownMenuItem>)}
+              {extraNavLinks.map((l) => <DropdownMenuItem key={l.href} asChild><Link href={l.href} className="flex cursor-pointer items-center gap-2"><RouteIcon href={l.href} className="h-4 w-4" />{l.href==='/community'?(language==='en'?'News & announcements':'Ìròyìn àti ìkéde'):t(l.key as never)}</Link></DropdownMenuItem>)}
               {communityDirectories.map(l=><DropdownMenuItem key={l.href} asChild><Link href={l.href} className="flex items-center gap-2"><RouteIcon href="/community" className="h-4 w-4"/>{language==='en'?l.en:l.yo}</Link></DropdownMenuItem>)}
             </DropdownMenuContent>
           </DropdownMenu>
@@ -225,7 +227,7 @@ export function SiteHeader() {
       {mobileOpen && (
         <div id="site-mobile-menu" className="ife-mobile-menu border-t border-gold/10 bg-background xl:hidden">
           <nav className="container mx-auto flex flex-col gap-1 px-4 py-4">
-            {[...primaryNav.map(href=>navLinks.find(l=>l.href===href)!),...navLinks.filter(l=>!primaryNav.includes(l.href)&&l.href!=='/chiefs')].map((link) => link.href==='/palace'?(
+            {[...primaryNav.map(href=>navLinks.find(l=>l.href===href)!),...extraNavLinks].map((link) => link.href==='/palace'?(
               <div key={link.href} className="grid gap-1 border-y py-2"><p className="px-4 text-sm font-semibold text-primary">{t(link.key as never)}</p>{palaceNav.map(l=><Link key={l.href} href={l.href} onClick={()=>setMobileOpen(false)} className="flex items-center gap-3 rounded-lg py-2 pl-8 pr-4 text-sm hover:bg-muted"><RouteIcon href={l.href.split('?')[0]}/>{language==='en'?l.en:l.yo}</Link>)}</div>
             ):(
               <Link
