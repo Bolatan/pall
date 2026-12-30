@@ -201,7 +201,7 @@ export function SiteHeader() {
               <Button
                 asChild
                 size="sm"
-                className="hidden border border-input bg-gradient-to-b from-card to-secondary text-foreground font-semibold shadow-sm hover:shadow-md 2xl:inline-flex"
+                className="hidden bg-gradient-to-r from-primary to-gold font-semibold shadow-md shadow-primary/20 hover:shadow-lg hover:shadow-primary/30 2xl:inline-flex"
               >
                 <Link href="/register"><UserPlus className="mr-1.5 h-4 w-4 shrink-0" aria-hidden="true" />Register</Link>
               </Button>
